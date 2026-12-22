@@ -2,11 +2,43 @@
   <img src="assets/logo/AntTechGuardian-512.webp" alt="AntTechGuardian logo" width="180">
   <h1>AntTechGuardian</h1>
   <p><strong>Discover. Understand. Secure.</strong></p>
+
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License: AGPL-3.0"></a>
+    <a href="go.mod"><img src="https://img.shields.io/badge/go-1.26%2B-00ADD8.svg?logo=go&amp;logoColor=white" alt="Go 1.26+"></a>
+    <img src="https://img.shields.io/badge/status-pre--alpha-orange.svg" alt="Status: pre-alpha">
+    <a href="https://sumberdev.com"><img src="https://img.shields.io/badge/by-sumberdev-0A7B83.svg" alt="by:sumberdev"></a>
+  </p>
 </div>
 
-AntTechGuardian is an open-source software supply chain security tool: software composition analysis (SCA), vulnerability scanner and vulnerability intelligence with explainable findings, CISA KEV and EPSS risk context, malicious package detection, GitHub Actions and CI/CD hardening, and SBOM/VEX support. It is local-first and ships as a single Go binary (`antguard`).
+<p align="center">
 
-> **Status: pre-alpha.** There is no usable release yet. The repository currently contains the project skeleton only; nothing here should be relied on for security decisions.
+English | [Bahasa Indonesia](README.id.md)
+
+</p>
+
+AntTechGuardian is an open-source **software supply chain security** tool: a **software composition analysis (SCA)** and **vulnerability scanner** for open-source dependencies, designed around explainable findings. It aims to match dependencies against **CVE** and OSV advisories, prioritise them with **CISA KEV** and EPSS context, detect **malicious packages**, harden **GitHub Actions security** and CI/CD pipelines, and produce and consume **SBOM** and VEX documents. It is **local-first**: a single Go binary (`antguard`) with no telemetry and no account.
+
+> **Status: pre-alpha.** There is no usable release yet. The repository currently contains the project skeleton, design documents and the build/test tooling only. The capabilities described below are goals, not features you can use today. Nothing here should be relied on for security decisions.
+
+## What works today
+
+- `antguard version`: prints build information. That is all.
+- Build, test, lint and fuzz tooling (`make build test lint fuzz`).
+
+## Roadmap (planned, not implemented)
+
+- Project scanning for Go, npm and PyPI first, then more ecosystems.
+- Vulnerability matching against OSV and GitHub advisories with per-ecosystem version comparison.
+- A transparent, rule-based risk model using CVSS, CISA KEV and EPSS ([draft](docs/risk-model.md)).
+- A signed, TUF-verified offline vulnerability database distributed as an OCI artifact.
+- Malicious package detection and software supply chain defences.
+- GitHub Actions and CI/CD hardening checks.
+- SBOM (CycloneDX, SPDX) and VEX input and output; SARIF and JSON reports.
+- A policy engine for CI gating.
+- English and Bahasa Indonesia user interface.
+
+Priorities and scope may change. Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
 ## Building from source
 
@@ -18,8 +50,16 @@ make build          # builds ./bin/antguard
 make test lint      # tests (with -race) and golangci-lint
 ```
 
+## Documentation
+
+- [Threat model](docs/threat-model.md)
+- [Network behaviour](docs/network.md): the current binary makes no network connections.
+- [Risk model (draft)](docs/risk-model.md)
+- [Architecture decision records](docs/adr/README.md)
+- [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md), [Governance](GOVERNANCE.md)
+
 ## License
 
-AntTechGuardian is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE).
+AntTechGuardian is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE), with [additional terms under Section 7(b)](LICENSE-ADDITIONAL-TERMS.md) (draft, pending legal review). The intended commercial licensing model is described in [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) (draft; no commercial agreement has been published yet).
 
 [by:sumberdev](https://sumberdev.com)

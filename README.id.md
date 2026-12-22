@@ -1,0 +1,67 @@
+<div align="center">
+  <img src="assets/logo/AntTechGuardian-512.webp" alt="Logo AntTechGuardian" width="180">
+  <h1>AntTechGuardian</h1>
+  <p><strong>Discover. Understand. Secure.</strong></p>
+
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="Lisensi: AGPL-3.0"></a>
+    <a href="go.mod"><img src="https://img.shields.io/badge/go-1.26%2B-00ADD8.svg?logo=go&amp;logoColor=white" alt="Go 1.26+"></a>
+    <img src="https://img.shields.io/badge/status-pre--alpha-orange.svg" alt="Status: pre-alpha">
+    <a href="https://sumberdev.com"><img src="https://img.shields.io/badge/by-sumberdev-0A7B83.svg" alt="by:sumberdev"></a>
+  </p>
+</div>
+
+<p align="center">
+
+[English](README.md) | Bahasa Indonesia
+
+</p>
+
+AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply chain software**: **pemindai kerentanan** (vulnerability scanner) dan software composition analysis (SCA) untuk dependency open source, dengan temuan yang bisa dijelaskan. Tujuannya mencocokkan dependency dengan advisory **CVE** dan OSV, memprioritaskan temuan memakai konteks **CISA KEV** dan EPSS, **deteksi paket berbahaya** (malicious package), hardening keamanan GitHub Actions dan pipeline CI/CD, serta membuat dan membaca **SBOM** dan VEX. Semuanya berjalan lokal (local-first): satu binary Go (`antguard`), tanpa telemetri dan tanpa akun.
+
+> **Status: pre-alpha.** Belum ada rilis yang bisa dipakai. Repositori ini saat ini hanya berisi kerangka proyek, dokumen desain, dan tooling build/test. Kemampuan yang dijelaskan di bawah adalah tujuan, bukan fitur yang sudah bisa dipakai. Jangan jadikan apa pun di sini dasar keputusan keamanan.
+
+## Yang sudah berfungsi
+
+- `antguard version`: menampilkan informasi build. Hanya itu.
+- Tooling build, test, lint, dan fuzz (`make build test lint fuzz`).
+
+## Roadmap (direncanakan, belum tersedia)
+
+- Scan project untuk Go, npm, dan PyPI lebih dulu, lalu ekosistem lain.
+- Pencocokan kerentanan dengan advisory OSV dan GitHub, dengan perbandingan versi khusus per ekosistem.
+- Model risiko berbasis aturan yang transparan, memakai CVSS, CISA KEV, dan EPSS ([draf](docs/risk-model.md), dalam bahasa Inggris).
+- Database kerentanan offline yang ditandatangani dan diverifikasi dengan TUF, didistribusikan sebagai OCI artifact.
+- Deteksi paket berbahaya dan pertahanan supply chain software.
+- Pemeriksaan hardening GitHub Actions dan CI/CD.
+- Input dan output SBOM (CycloneDX, SPDX) dan VEX; laporan SARIF dan JSON.
+- Policy engine untuk gate di CI.
+- Antarmuka dalam bahasa Inggris dan Bahasa Indonesia.
+
+Prioritas dan cakupan bisa berubah. Keputusan desain dicatat di [docs/adr](docs/adr/README.md).
+
+## Build dari source
+
+Butuh Go 1.26 atau lebih baru.
+
+```bash
+make build          # build ./bin/antguard
+./bin/antguard version
+make test lint      # test (dengan -race) dan golangci-lint
+```
+
+## Dokumentasi
+
+Dokumen teknis saat ini tersedia dalam bahasa Inggris:
+
+- [Threat model](docs/threat-model.md)
+- [Perilaku network](docs/network.md): binary saat ini tidak membuat koneksi network apa pun.
+- [Model risiko (draf)](docs/risk-model.md)
+- [Architecture decision records](docs/adr/README.md)
+- [Kontribusi](CONTRIBUTING.md), [Kebijakan keamanan](SECURITY.md), [Tata kelola](GOVERNANCE.md)
+
+## Lisensi
+
+AntTechGuardian dilisensikan di bawah [GNU Affero General Public License v3.0 atau versi setelahnya](LICENSE), dengan [ketentuan tambahan berdasarkan Section 7(b)](LICENSE-ADDITIONAL-TERMS.md) (draf, menunggu review hukum). Rencana model lisensi komersial dijelaskan di [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) (draf; belum ada perjanjian komersial yang dipublikasikan).
+
+[by:sumberdev](https://sumberdev.com)

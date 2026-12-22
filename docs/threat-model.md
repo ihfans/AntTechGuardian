@@ -1,0 +1,101 @@
+# Threat model
+
+This document describes what AntTechGuardian defends against, the assumptions it makes, and the controls it requires. It covers the whole planned product; each control is marked with its current state.
+
+> **Project status: pre-alpha.** Today the `antguard` binary only prints build information. Most controls below are design requirements that new code must meet, not features that already exist. "Implemented" is only used for things that are in the repository now.
+
+## 1. Core assumption
+
+**Any repository, file, image or feed being scanned may be hostile.** A scanner is run by developers and CI systems that hold credentials, on code written by strangers. The scanner itself is therefore an attractive target, and it must never become the way an attacker gets code execution, data, or a false "clean" result.
+
+## 2. Assets
+
+| Asset | Why it matters |
+| --- | --- |
+| The user's machine and CI runner | Holds source code, credentials, signing keys. |
+| Scan results | Decide whether a build ships; a false "clean" result is a security failure. |
+| The vulnerability database | If tampered with, every user is silently blind to selected vulnerabilities. Most critical asset. |
+| AntTechGuardian release artifacts | A compromised release would attack every user. |
+| Server data (planned self-hosted server) | A map of every known weakness in an organisation. |
+| Sensitive local data (proxy logs, CI egress reports, asset inventories) | Reveal internal packages, pipeline behaviour and infrastructure. |
+
+## 3. Threats
+
+### 3.1 Hostile input during scanning
+
+| Threat | Required control | State |
+| --- | --- | --- |
+| Malicious manifests or lockfiles crafted to crash or exhaust the parser | Size limits per file, depth and count limits, context timeouts, fuzzing of every parser | Planned (fuzz harness exists in the build: `make fuzz`) |
+| Path traversal and symlink attacks (reading outside the project, writing outside the workspace) | Resolve and confine paths to the scan root, do not follow symlinks out of it, never write outside allowed directories | Planned |
+| Archive bombs and huge files (zip/tar/gzip, container layers) | Limit extracted size, file count and compression ratio | Planned |
+| Code execution through the project | Never run project code or package manager install scripts during a normal scan | Planned (design rule) |
+| Command injection | Avoid running external processes; where unavoidable (for example an explicit `fix` mode), pass arguments as a list, never through a shell | Planned |
+| Untrusted container images | Read layers as data only, with the same limits as archives | Planned |
+| Malicious plugins | Signed plugins, sandbox preferred (see [ADR-0004](adr/0004-plugin-system-direction.md)) | Planned |
+| Malicious IDE extensions, MCP server configs, ML model files | Static analysis only; model files are parsed as opcodes and never loaded or deserialised | Planned |
+| Manipulated third-party scanner exports (XML/JSON from Nmap, Nikto, Amass, nuclei) | Strict parsers, no external entity expansion, size limits, unknown format is an error | Planned |
+| Prompt injection against an optional AI assistant | Treat scanned content as data; assistant output never triggers actions on its own | Planned |
+
+### 3.2 Advisory data and database updates
+
+| Threat | Required control | State |
+| --- | --- | --- |
+| Tampered database in transit or at rest | Verify signatures before use; HTTPS for all remote sources | Planned ([ADR-0002](adr/0002-tuf-and-db-distribution.md)) |
+| Rollback (serving an old but validly signed database) | TUF metadata; the client refuses a database version lower than one already used | Planned |
+| Freeze (withholding updates so new CVEs are never seen) | Short-lived TUF timestamp metadata (for example 24 hours); stale data is reported | Planned |
+| Compromise of one signing key | TUF roles with offline, threshold-signed root keys; online keys short-lived and rotatable | Planned |
+| Compromise of the database build pipeline (silently dropping advisories) | Separate signing identity, isolated runners, no long-lived secrets, transparency log entries for every build, automatic block and two-maintainer review when advisories disappear without an upstream withdrawal record, user-side cross-check by rebuilding from original sources | Planned |
+| Poisoned upstream advisory feeds | Validate advisory IDs and schema, record provenance per source, keep multiple sources | Planned |
+| Corrupted local database | Integrity checks on open; refuse to use a database that fails them | Planned |
+| Missing data treated as "no risk" | Missing inputs produce `Unknown`, never `Low` ([risk model](risk-model.md)) | Planned |
+
+### 3.3 Policy and CI
+
+| Threat | Required control | State |
+| --- | --- | --- |
+| Policy weakened in the same pull request it is supposed to check | Read policy from the base branch in CI; organisation-level enforced policies; CODEOWNERS on policy files | Planned |
+| Forged scan results uploaded to a server | Per-project, write-only upload tokens; signed attestations that prove origin only; the server recomputes findings from the SBOM itself | Planned |
+
+### 3.4 Network
+
+| Threat | Required control | State |
+| --- | --- | --- |
+| Hidden or unexpected network traffic | No telemetry; every outbound connection documented in [network.md](network.md); offline mode | Implemented in the sense that the current binary makes no connections; the rest is planned |
+| Leaking project identity or package lists to third parties | Database downloads carry no project data; features that send package names are off by default | Planned |
+| Oversized or malicious responses from remote services | Response size limits, timeouts, schema validation | Planned |
+| SSRF through webhooks (planned server) | Block internal and cloud metadata addresses by default; HMAC-signed payloads | Planned |
+
+### 3.5 Planned network-facing components
+
+| Component | Main threat | Required control |
+| --- | --- | --- |
+| Registry firewall (pull-through proxy) | Bypassed or compromised proxy serves malicious packages to a whole organisation | Verify tarball integrity against upstream hashes and lockfiles, content-addressed cache, never modify package contents, client authentication, TLS, append-only audit log, refuse redirects to hosts outside the configured upstream |
+| CI egress guard | Runs with elevated rights on the runner | Minimal code, audited separately, rules read from the base branch only, audit mode before block mode |
+| Self-hosted server | High-value target | Authentication and authorisation on every endpoint, RBAC, rate limiting, CSRF protection, strict security headers, encryption at rest, encrypted backups, append-only audit log, MFA, short sessions |
+| Exposure module | Misuse for reconnaissance against third parties | Import only, no active scanning, explicit scope statement required |
+| Optional deception features (canary secrets, decoy endpoints) | Harming legitimate users or attacking back | Off by default, passive content only on the user's own infrastructure, no hack-back, decoy data is always fake, run decoys on a separate instance |
+
+### 3.6 AntTechGuardian's own supply chain
+
+A compromised release of a security scanner is one of the worst outcomes for its users. Required controls:
+
+- Immutable releases (tags cannot be force-pushed).
+- All artifacts signed with Sigstore cosign (keyless) and SLSA provenance (target: Build Level 3).
+- Branch protection, two-person review for releases, MFA for all maintainers, short-lived CI credentials (OIDC), no long-lived personal access tokens.
+- All GitHub Actions used by the project pinned to a commit SHA.
+- User documentation recommends pinning actions by SHA and verifying binary signatures.
+- An incident response plan for a compromised release (revocation and user notification).
+- A small, reviewed dependency set; every dependency must have an AGPL-3.0-compatible license ([ADR-0001](adr/0001-package-extraction-osv-scalibr.md) shows how this affects library choices).
+
+State: planned. The repository currently has no release pipeline.
+
+## 4. Out of scope
+
+- AntTechGuardian is not an anti-ransomware product and does not claim that a scan proves software is safe.
+- An installed dependency is never claimed to be exploitable just because it is present.
+- A compromised developer machine or CI runner that already controls the scanner process cannot be defended against by the scanner itself.
+- Reachability "not demonstrated" does not mean "safe".
+
+## 5. Reporting security issues
+
+See [SECURITY.md](../SECURITY.md).
