@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ihfans/AntTechGuardian/testdata/fixtures/schema/expected.schema.json",
+  "title": "AntTechGuardian regression fixture expectations",
+  "description": "Content of testdata/fixtures/<ecosystem>/<case>/expected.json: what antguard must report when scanning the case's inputs. Paths are relative to the case directory and always use '/'. Cross-field rules that JSON Schema cannot express (findings refer to listed packages, referenced paths are listed in inputs, incomplete coverage fails closed with exit code 3) are enforced by the Go validator in internal/testutil/fixture.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "description",
+    "ecosystem",
+    "inputs",
+    "exit_code",
+    "packages",
+    "findings",
+    "coverage"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this format. Only 1 exists.",
+      "const": 1
+    },
+    "description": {
+      "description": "What the case covers and why it exists.",
+      "type": "string",
+      "minLength": 1
+    },
+    "ecosystem": {
+      "description": "Ecosystem of the case. Must equal the name of the parent directory.",
+      "$ref": "#/$defs/ecosystem"
+    },
+    "synthetic": {
+      "description": "True when packages and versions are invented for the test and carry no real advisory data.",
+      "type": "boolean"
+    },
+    "inputs": {
+      "description": "Files of the case directory that are scanned. Every other path in this document must be one of them.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/relpath" },
+      "uniqueItems": true
+    },
+    "args": {
+      "description": "Extra command line arguments for the scan, appended after the case directory.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "exit_code": {
+      "description": "Expected exit code: 0 pass, 1 policy failure, 2 usage error, 3 incomplete scan or scan error. Precedence when several apply: 2 > 3 > 1 > 0.",
+      "type": "integer",
+      "enum": [0, 1, 2, 3]
+    },
+    "exit_reasons": {
+      "description": "Expected stable reason codes such as POLICY_FAIL or PARSE_ERROR. Required for a non-zero exit code, empty for 0.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+      "uniqueItems": true
+    },
+    "packages": {
+      "description": "Packages the scan must report. Use [] when none are expected.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/package" }
+    },
+    "findings": {
+      "description": "Advisory matches the scan must report. Use [] when none are expected.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "coverage": { "$ref": "#/$defs/coverage" },
+    "tags": {
+      "description": "Free-form labels used to select cases, for example 'synthetic' or 'malware'.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "references": {
+      "description": "Public sources backing a real-world case (advisory pages, release notes). Required in review for non-synthetic cases.",
+      "type": "array",
+      "items": { "type": "string", "format": "uri" },
+      "uniqueItems": true
+    },
+    "notes": {
+      "description": "Free text for reviewers.",
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "ecosystem": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "relpath": {
+      "description": "Clean path relative to the case directory, using '/', never absolute and never leaving the directory.",
+      "type": "string",
+      "minLength": 1,
+      "not": {
+        "anyOf": [
+          { "pattern": "\\\\" },
+          { "pattern": "^/" },
+          { "pattern": "^[A-Za-z]:" },
+          { "pattern": "(^|/)\\.\\.?(/|$)" },
+          { "pattern": "//" },
+          { "pattern": "/$" }
+        ]
+      }
+    },
+    "advisory_id": {
+      "description": "Advisory identifier such as GHSA-xxxx-xxxx-xxxx, CVE-YYYY-NNNN or MAL-YYYY-NNNN.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]*-[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "ecosystem": {
+          "description": "Only needed when it differs from the case ecosystem.",
+          "$ref": "#/$defs/ecosystem"
+        },
+        "direct": {
+          "description": "Whether the package is a direct dependency. Omit when the scan cannot know.",
+          "type": "boolean"
+        },
+        "source": {
+          "description": "Input file the package is read from.",
+          "$ref": "#/$defs/relpath"
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["advisory_id", "package", "version", "status"],
+      "properties": {
+        "advisory_id": { "$ref": "#/$defs/advisory_id" },
+        "aliases": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/advisory_id" },
+          "uniqueItems": true
+        },
+        "package": {
+          "description": "Name of a package listed in packages.",
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "description": "Installed version; together with package it must match an entry of packages.",
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "description": "Expected status, using VEX status names.",
+          "enum": ["affected", "not_affected", "fixed", "under_investigation"]
+        },
+        "fixed_versions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "description": "Where the scan must locate the finding.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path"],
+            "properties": {
+              "path": { "$ref": "#/$defs/relpath" },
+              "detail": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "description": "Which inputs the scan must have handled. 'complete' allows no failed or unsupported inputs. Failed inputs, and unsupported inputs that are not acknowledged, require exit code 3 (or 2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["complete", "partial", "unsupported"] },
+        "parsed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relpath" },
+          "uniqueItems": true
+        },
+        "failed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relpath" },
+          "uniqueItems": true
+        },
+        "unsupported": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relpath" },
+          "uniqueItems": true
+        },
+        "acknowledged_unsupported": {
+          "description": "Subset of unsupported that the scan configuration acknowledges explicitly.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/relpath" },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

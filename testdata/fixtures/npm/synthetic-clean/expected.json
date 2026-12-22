@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic npm lockfile v3 with one direct and one transitive dependency and no advisories. Package names are fictitious and must never match a real advisory.",
+  "ecosystem": "npm",
+  "synthetic": true,
+  "inputs": ["package-lock.json"],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/synthetic-a",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/synthetic-b",
+      "version": "2.1.3",
+      "direct": false,
+      "source": "package-lock.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": ["package-lock.json"]
+  },
+  "tags": ["synthetic", "lockfile-v3", "clean"]
+}
