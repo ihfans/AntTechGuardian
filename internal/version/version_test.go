@@ -10,7 +10,7 @@ import (
 )
 
 func TestForEcosystem(t *testing.T) {
-	for _, e := range []domain.Ecosystem{domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemCratesIO} {
+	for _, e := range []domain.Ecosystem{domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemCratesIO, domain.EcosystemPyPI} {
 		c, err := ForEcosystem(e)
 		if err != nil {
 			t.Fatalf("ForEcosystem(%q): %v", e, err)
@@ -22,7 +22,7 @@ func TestForEcosystem(t *testing.T) {
 			t.Errorf("%q comparator accepted an invalid version", e)
 		}
 	}
-	for _, e := range []domain.Ecosystem{domain.EcosystemPyPI, domain.EcosystemMaven, "", "Unknown"} {
+	for _, e := range []domain.Ecosystem{domain.EcosystemMaven, "", "Unknown"} {
 		if _, err := ForEcosystem(e); !errors.Is(err, ErrUnsupportedEcosystem) {
 			t.Errorf("ForEcosystem(%q) error = %v, want ErrUnsupportedEcosystem", e, err)
 		}

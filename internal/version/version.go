@@ -14,6 +14,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/version/cargo"
 	"github.com/ihfans/AntTechGuardian/internal/version/golang"
 	"github.com/ihfans/AntTechGuardian/internal/version/npm"
+	"github.com/ihfans/AntTechGuardian/internal/version/pep440"
 )
 
 // ErrUnsupportedEcosystem is returned for an ecosystem without a
@@ -24,6 +25,7 @@ var comparators = map[domain.Ecosystem]domain.VersionComparator{
 	domain.EcosystemGo:       golang.Comparator{},
 	domain.EcosystemNPM:      npm.Comparator{},
 	domain.EcosystemCratesIO: cargo.Comparator{},
+	domain.EcosystemPyPI:     pep440.Comparator{},
 }
 
 // ForEcosystem returns the comparator for e.
