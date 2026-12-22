@@ -22,6 +22,7 @@ import (
 var subcommands = []func(a *app, root *cobra.Command){
 	registerScanCmd,
 	registerVersionCmd,
+	registerDBCmd,
 	registerCompletionCmd,
 	registerHelpCmd,
 }

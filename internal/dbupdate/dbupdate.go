@@ -1,0 +1,273 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package dbupdate updates the local vulnerability database from the OSV
+// exports ("osv-direct" mode).
+//
+// An update never modifies the database in use. It copies the current
+// database to a temporary file next to it, imports into the copy, checks the
+// copy's integrity and only then renames it over the original. If anything
+// fails or the update is interrupted, the temporary file is removed and the
+// previous database stays as it was.
+package dbupdate
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"sort"
+	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
+)
+
+// SourcePrefix prefixes the source freshness entries written by this mode,
+// one per ecosystem, for example "osv-direct/Go". The distinct name keeps
+// data obtained without the signed database distribution recognizable.
+const SourcePrefix = "osv-direct/"
+
+// etagKey is the metadata key holding the ETag of an ecosystem export.
+func etagKey(eco domain.Ecosystem) string { return "osv-direct.etag." + string(eco) }
+
+// Options configure [Update].
+type Options struct {
+	// Path is the database file to update.
+	Path string
+	// Ecosystems are the OSV ecosystems to import.
+	Ecosystems []domain.Ecosystem
+	// Fresh builds a new database instead of copying the current one, and
+	// ignores stored ETags.
+	Fresh bool
+	// Provider fetches the exports.
+	Provider *osv.Provider
+	// Logger receives diagnostics; nil discards them.
+	Logger *slog.Logger
+	// Now returns the current time; nil means [time.Now].
+	Now func() time.Time
+	// OnEcosystem, if set, is called when an ecosystem starts.
+	OnEcosystem func(eco domain.Ecosystem, url string)
+}
+
+// Report describes a completed update.
+type Report struct {
+	Path     string
+	Archives []*osv.ArchiveResult
+	// Advisories is the number of advisories in the database afterwards.
+	Advisories int64
+	// SizeBytes is the size of the database file afterwards.
+	SizeBytes int64
+	Duration  time.Duration
+}
+
+// Update imports the requested ecosystems into the database at opts.Path,
+// creating it if needed. On error the existing database is unchanged.
+// Download and archive failures carry the reason [domain.ReasonDBUpdateFailed].
+func Update(ctx context.Context, opts Options) (_ *Report, retErr error) {
+	if opts.Provider == nil {
+		return nil, errors.New("no provider")
+	}
+	if len(opts.Ecosystems) == 0 {
+		return nil, errors.New("no ecosystems to update")
+	}
+	if opts.Logger == nil {
+		opts.Logger = slog.New(slog.DiscardHandler)
+	}
+	if opts.Now == nil {
+		opts.Now = time.Now
+	}
+	start := opts.Now()
+	path, err := filepath.Abs(opts.Path)
+	if err != nil {
+		return nil, err
+	}
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, fmt.Errorf("create database directory: %w", err)
+	}
+
+	tmp, err := tempName(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if retErr != nil {
+			for _, p := range []string{tmp, tmp + "-wal", tmp + "-shm", tmp + "-journal"} {
+				_ = os.Remove(p)
+			}
+		}
+	}()
+
+	fresh := opts.Fresh
+	if !fresh {
+		err := storage.Snapshot(ctx, path, tmp)
+		switch {
+		case errors.Is(err, storage.ErrMissing):
+			fresh = true
+		case err != nil:
+			return nil, fmt.Errorf("copy current database (use --fresh to rebuild it): %w", err)
+		}
+	}
+	opts.Logger.Debug("updating database copy", "path", path, "temp", tmp, "fresh", fresh)
+
+	st, err := storage.Open(ctx, tmp, storage.Options{})
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if st != nil {
+			_ = st.Close()
+		}
+	}()
+
+	rep := &Report{Path: path}
+	for _, eco := range opts.Ecosystems {
+		res, err := importEcosystem(ctx, st, opts, eco, fresh)
+		if err != nil {
+			return nil, err
+		}
+		rep.Archives = append(rep.Archives, res)
+	}
+	if err := st.Update(ctx, func(tx *storage.Tx) error {
+		return tx.SetBuiltAt(ctx, opts.Now())
+	}); err != nil {
+		return nil, err
+	}
+	if err := st.Check(ctx); err != nil {
+		return nil, err
+	}
+	if rep.Advisories, err = st.CountAdvisories(ctx); err != nil {
+		return nil, err
+	}
+	err = st.Close()
+	st = nil
+	if err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if err := storage.Replace(tmp, path); err != nil {
+		return nil, err
+	}
+	if fi, err := os.Stat(path); err == nil {
+		rep.SizeBytes = fi.Size()
+	}
+	rep.Duration = opts.Now().Sub(start)
+	return rep, nil
+}
+
+// importEcosystem imports one export in one transaction.
+func importEcosystem(ctx context.Context, st *storage.Store, opts Options, eco domain.Ecosystem, fresh bool) (*osv.ArchiveResult, error) {
+	req := osv.ArchiveRequest{Ecosystem: eco}
+	var previousUpstream time.Time
+	if !fresh {
+		etag, _, err := st.MetadataValue(ctx, etagKey(eco))
+		if err != nil {
+			return nil, err
+		}
+		req.ETag = etag
+		meta, err := st.Metadata(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, f := range meta.Sources {
+			if f.Source == SourcePrefix+string(eco) {
+				previousUpstream = f.UpstreamModified
+			}
+		}
+	}
+	url := opts.Provider.ArchiveURL(eco)
+	if opts.OnEcosystem != nil {
+		opts.OnEcosystem(eco, url)
+	}
+
+	var res *osv.ArchiveResult
+	licenses := map[storage.DataLicense]bool{}
+	err := st.Update(ctx, func(tx *storage.Tx) error {
+		var err error
+		res, err = opts.Provider.FetchArchive(ctx, req,
+			func(n *osv.Normalized) error {
+				a := n.Advisory
+				src := osv.SourceForID(a.ID)
+				licenses[storage.DataLicense{
+					Source:      "osv/" + src.Name,
+					License:     a.DataLicense,
+					Attribution: src.Title + ", via OSV.dev",
+					URL:         osv.DataSourcesURL,
+				}] = true
+				return tx.PutAdvisory(ctx, a, n.Raw)
+			},
+			func(e *osv.RecordError) {
+				opts.Logger.Info("skipped OSV record that could not be normalized",
+					"ecosystem", eco, "entry", e.Entry, "error", e.Err)
+			})
+		if err != nil {
+			return err
+		}
+		upstream := res.LastModified
+		if upstream.IsZero() {
+			upstream = res.Newest
+		}
+		if upstream.IsZero() && res.NotModified {
+			// An unchanged export may be answered without validators;
+			// the stored content is still as new as before.
+			upstream = previousUpstream
+		}
+		if err := tx.SetSourceFreshness(ctx, storage.SourceFreshness{
+			Source:           SourcePrefix + string(eco),
+			FetchedAt:        res.FetchedAt,
+			UpstreamModified: upstream,
+			Origin:           res.URL,
+		}); err != nil {
+			return err
+		}
+		if res.ETag != "" {
+			if err := tx.SetMetadata(ctx, etagKey(eco), res.ETag); err != nil {
+				return err
+			}
+		}
+		keys := make([]storage.DataLicense, 0, len(licenses))
+		for l := range licenses {
+			keys = append(keys, l)
+		}
+		sort.Slice(keys, func(i, j int) bool {
+			if keys[i].Source != keys[j].Source {
+				return keys[i].Source < keys[j].Source
+			}
+			return keys[i].License < keys[j].License
+		})
+		for _, l := range keys {
+			if err := tx.SetDataLicense(ctx, l); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		if errors.Is(err, osv.ErrNetwork) || errors.Is(err, osv.ErrArchive) {
+			return nil, exitcode.New(domain.ReasonDBUpdateFailed, fmt.Errorf("%s: %w", eco, err))
+		}
+		return nil, err
+	}
+	return res, nil
+}
+
+// tempName returns an unused file name in dir for the database copy. The
+// file itself is not left behind: VACUUM INTO and SQLite want to create it.
+func tempName(dir string) (string, error) {
+	f, err := os.CreateTemp(dir, ".vulndb-update-*.sqlite")
+	if err != nil {
+		return "", fmt.Errorf("create temporary database: %w", err)
+	}
+	name := f.Name()
+	_ = f.Close()
+	if err := os.Remove(name); err != nil {
+		return "", err
+	}
+	return name, nil
+}

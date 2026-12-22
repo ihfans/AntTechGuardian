@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan untuk perintah "db" dan subperintahnya.
+
+db_short = "Kelola database kerentanan lokal"
+db_long = '''
+Kelola database kerentanan lokal yang dipakai untuk mencocokkan hasil scan.
+
+Database berupa satu file di direktori cache antguard. Hanya "db update"
+yang menghubungi jaringan; lihat docs/network.md.'''
+
+db_update_short = "Perbarui database kerentanan dari sumbernya"
+db_update_long = '''
+Unduh advisory dan impor ke database kerentanan lokal.
+
+--source osv-direct membaca ekspor resmi OSV.dev per ekosistem
+(https://storage.googleapis.com/osv-vulnerabilities). Sebutkan setiap
+ekosistem yang ingin diimpor dengan --ecosystem, dengan ejaan seperti yang
+dipublikasikan OSV (misalnya Go, npm, PyPI, crates.io). Hanya data publik
+massal yang diunduh: tidak ada data project atau nama paket yang dikirim.
+
+Pembaruan dikerjakan pada salinan database dan baru menggantikan file setelah
+impor selesai, jadi pembaruan yang gagal atau dibatalkan tidak mengubah
+database sebelumnya. Data osv-direct hanya dilindungi HTTPS dan checksum yang
+dipublikasikan sumbernya; data ini tidak ditandatangani.'''
+db_status_short = "Tampilkan keadaan database kerentanan"
+db_status_long = '''
+Tampilkan lokasi, ukuran, jumlah advisory, kesegaran setiap sumber, dan
+lisensi data dari database kerentanan lokal. Tidak memakai jaringan.'''
+
+db_flag_source = "sumber advisory (didukung: osv-direct)"
+db_flag_ecosystem = "ekosistem OSV yang diimpor, misalnya Go atau crates.io (bisa diulang)"
+db_flag_db_path = "file database (default: vulndb.sqlite di direktori cache antguard)"
+db_flag_fresh = "bangun database baru alih-alih memperbarui salinan database yang ada"
+db_flag_output = "format output: text atau json"
+
+db_err_source_required = "--source wajib diisi (didukung: {{.Supported}})"
+db_err_ecosystem_required = "sebutkan minimal satu ekosistem dengan --ecosystem, misalnya --ecosystem Go"
+db_err_unknown_ecosystem = "ekosistem OSV {{.Value}} tidak dikenal (daftarnya ada di {{.URL}})"
+db_err_update_failed = "database kerentanan gagal diperbarui: {{.Error}}. Database sebelumnya tidak diubah."
+
+db_progress_download = "{{.Ecosystem}}: mengunduh {{.URL}}"
+db_update_ecosystem = "{{.Ecosystem}}: {{.Stored}} advisory diimpor (record tidak valid dilewati: {{.Rejected}}, ditarik: {{.Withdrawn}}, paket berbahaya: {{.Malicious}}), {{.Size}} diunduh, {{.Checksum}}"
+db_update_not_modified = "{{.Ecosystem}}: tidak berubah sejak pembaruan terakhir"
+db_update_checksum_ok = "checksum cocok"
+db_update_checksum_none = "sumber tidak mempublikasikan checksum"
+db_update_done = "Database diperbarui: {{.Path}} ({{.Advisories}} advisory, {{.Size}}, {{.Duration}})"
+db_note_osv_direct = "Catatan: data osv-direct hanya dilindungi HTTPS dan checksum sumber; data ini tidak ditandatangani."
+db_note_licenses = "Data advisory tetap memakai lisensi masing-masing sumber; \"antguard db status\" menampilkannya beserta atribusi yang wajib."
+
+db_status_label_path = "Database"
+db_status_label_schema = "Versi skema"
+db_status_label_built = "Diperbarui"
+db_status_label_advisories = "Advisory"
+db_status_label_size = "Ukuran"
+db_status_sources = "Sumber:"
+db_status_source = "{{.Source}}: diambil {{.Fetched}} ({{.Age}} lalu), dimodifikasi di sumber {{.Upstream}}"
+db_status_licenses = "Lisensi data:"
+db_status_none = "tidak ada"
+db_status_unknown = "tidak diketahui"

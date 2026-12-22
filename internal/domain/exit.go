@@ -86,6 +86,11 @@ const (
 	// ReasonDBUnverified (exit 3): the database signature could not be
 	// verified.
 	ReasonDBUnverified ReasonCode = "DB_UNVERIFIED"
+	// ReasonDBUpdateFailed (exit 3): the vulnerability database could not
+	// be updated from its source, for example because the source was
+	// unreachable, answered with an error or served invalid data. The
+	// previous database, if any, is left unchanged.
+	ReasonDBUpdateFailed ReasonCode = "DB_UPDATE_FAILED"
 	// ReasonPolicyInvalid (exit 3): the policy could not be loaded or is
 	// invalid.
 	ReasonPolicyInvalid ReasonCode = "POLICY_INVALID"
@@ -107,6 +112,7 @@ var reasonExitCodes = map[ReasonCode]ExitCode{
 	ReasonDBMissing:           ExitIncomplete,
 	ReasonDBStale:             ExitIncomplete,
 	ReasonDBUnverified:        ExitIncomplete,
+	ReasonDBUpdateFailed:      ExitIncomplete,
 	ReasonPolicyInvalid:       ExitIncomplete,
 	ReasonInterrupted:         ExitIncomplete,
 	ReasonInternalError:       ExitIncomplete,

@@ -4,9 +4,22 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 
 ## Current state
 
-**The current `antguard` binary makes no outbound network connections.** It only supports `antguard version`, which prints build information. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
+`antguard` makes outbound connections in exactly one situation: when you run `antguard db update`. Every other command (`version`, `db status`, `completion`, `help`) works entirely offline. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
 
-You can verify this yourself: the source in `cmd/` and `internal/` does not import `net/http` or open sockets, and the binary can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
+### `antguard db update --source osv-direct`
+
+| | |
+| --- | --- |
+| When | Only while `antguard db update --source osv-direct` runs. Nothing runs in the background and nothing is scheduled. |
+| Host | `storage.googleapis.com` (HTTPS, port 443): the public OSV.dev export bucket `osv-vulnerabilities`, documented at <https://google.github.io/osv.dev/data/#data-dumps>. Standard proxy environment variables (`HTTPS_PROXY`, `NO_PROXY`) are honoured. |
+| Requests | `GET https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt` once per run, to check the ecosystem names you gave; then `GET https://storage.googleapis.com/osv-vulnerabilities/<ECOSYSTEM>/all.zip` once for every `--ecosystem`. Failed requests are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s, or the server's `Retry-After`, at most 1 minute). |
+| Data sent | Only what any HTTP client sends: the URL above (which names the ecosystem, never a package), a `User-Agent: antguard/<version>` header, and `If-None-Match` with the ETag of the previous download of that export so an unchanged export is not downloaded again. No project data, package names, file paths, identifiers, cookies or credentials. |
+| Data received | `ecosystems.txt` (at most 1 MiB) and one zip archive per ecosystem (at most 2 GiB; each record at most 16 MiB, at most 2,000,000 records and 16 GiB uncompressed per archive, compression ratio of large records at most 200). Archives are written to a temporary file next to the database and deleted afterwards. |
+| Integrity | HTTPS with certificate verification (TLS 1.2 or later), plus the `x-goog-hash` CRC32C and MD5 checksums the storage service reports for the file. Redirects are only followed to HTTPS URLs. This mode has **no signature, rollback or freeze protection**; the output says so. The signed database distribution ([ADR-0002](adr/0002-tuf-and-db-distribution.md)) is not available yet. |
+| Timeouts | 15 s TLS handshake, 1 minute until response headers, 30 minutes for one complete download. Ctrl+C stops the download immediately. |
+| Failure | If a source cannot be reached, answers with an error or serves invalid data, the command exits with code `3` and reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
+
+You can verify this yourself: `net/http` is only used by `internal/intelligence/osv`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
 
 ## Principles
 
@@ -22,12 +35,12 @@ These apply to all future network features:
 
 ## Planned connections
 
-None of the following exists yet. They are listed so that users and reviewers know what to expect and can hold the project to it. Hosts may change before release; this table will be updated when each feature lands.
+None of the following exists yet. They are listed so that users and reviewers know what to expect and can hold the project to it. Hosts may change before release; this table will be updated when each feature lands. (Downloading the OSV exports directly is implemented, see above.)
 
 | Purpose | Destination (planned) | Data sent | Default |
 | --- | --- | --- | --- |
 | Vulnerability database download and update verification | OCI registry hosting the signed database (for example `ghcr.io`) and its TUF metadata, see [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Standard HTTPS/OCI requests; no project or package data | On when the user runs a scan or `db update`; disabled with `--offline` |
-| Building the database locally from original sources (`antguard db build`) | OSV data exports, GitHub Security Advisories, CISA KEV catalog, FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
+| Building the database locally from original sources (`antguard db build`) | OSV data exports (as above), GitHub Security Advisories, CISA KEV catalog, FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
 | Registry lookups for release age (cooldown) and provenance | Package registries (for example npm, PyPI) | Package names and versions | **Off**, explicit opt-in |
 | Container image scanning from a registry | The registry the user names | Image reference and the user's registry credentials (if configured) | Only when the user scans a remote image |
 | Third-party canary services | The service the user configures | Canary identifiers | **Off**, explicit opt-in |

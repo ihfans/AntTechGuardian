@@ -4,8 +4,9 @@ English | [Bahasa Indonesia](cli.id.md)
 
 > AntTechGuardian is pre-alpha. This page documents the behaviour that is
 > already implemented: global flags, configuration, exit codes, language,
-> colors, shell completion and project discovery with `antguard scan`.
-> Ecosystem adapters and vulnerability matching are not available yet.
+> colors, shell completion, project discovery with `antguard scan` and the
+> local vulnerability database (`antguard db`). Ecosystem adapters and
+> vulnerability matching are not available yet.
 
 ## Commands
 
@@ -13,6 +14,8 @@ English | [Bahasa Indonesia](cli.id.md)
 | --- | --- |
 | `antguard scan [path]` | Find the manifests and lockfiles of a project and report coverage, fail-closed. See [antguard scan](#antguard-scan). |
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
+| `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
+| `antguard db status` | Show the location, size, advisory count, source freshness and data licenses of the local database. Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Print a shell completion script. `--no-descriptions` omits descriptions. |
 | `antguard help [command]` | Show help for any command (same as `--help`). |
 
@@ -142,7 +145,7 @@ Exit codes are stable and safe to use in scripts and CI:
 | `0` | Success: the run completed and no policy failed. |
 | `1` | A policy failed. |
 | `2` | Usage error: invalid flag, argument, command or configuration. |
-| `3` | Incomplete: scan error, unsupported coverage, missing, stale or unverified database, invalid policy, an interrupted run, or an internal error. |
+| `3` | Incomplete: scan error, unsupported coverage, missing, stale or unverified database, a failed database update, invalid policy, an interrupted run, or an internal error. |
 
 When several conditions occur in one run, the code with the highest
 priority wins: `2` > `3` > `1` > `0`. A policy failure never hides
@@ -160,6 +163,7 @@ incomplete coverage. Machine-readable reports list every condition under
 | `DB_MISSING` | 3 | No vulnerability database is available. |
 | `DB_STALE` | 3 | The vulnerability database is older than allowed. |
 | `DB_UNVERIFIED` | 3 | The vulnerability database could not be verified. |
+| `DB_UPDATE_FAILED` | 3 | The vulnerability database could not be updated from its source (unreachable source, HTTP error or invalid data). The previous database is left unchanged. |
 | `POLICY_INVALID` | 3 | The policy could not be loaded or is invalid. |
 | `INTERRUPTED` | 3 | The run was cancelled (for example with Ctrl+C). |
 | `INTERNAL_ERROR` | 3 | An unexpected internal error occurred. |
@@ -174,6 +178,76 @@ stops cleanly and exits with code `3` (reason `INTERRUPTED`): an interrupted
 run is incomplete and never reports success. A second Ctrl+C terminates the
 process immediately with the operating system's default behaviour (on
 Unix shells usually status `130`).
+
+## Vulnerability database
+
+Scans will be matched against a local SQLite database, by default
+`vulndb.sqlite` in the antguard cache directory (`~/.cache/antguard` on
+Linux, `~/Library/Caches/antguard` on macOS, `%LocalAppData%\antguard` on
+Windows). `--db-path <file>` selects another file.
+
+### `antguard db update`
+
+```
+antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--source osv-direct` | Required. Read the official per-ecosystem exports of [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) directly. It is the only source so far; a signed database distribution is planned. |
+| `--ecosystem <name>` | Required, repeatable. An OSV ecosystem name as listed in [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), for example `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Case is ignored. An unknown name is a usage error (exit `2`). |
+| `--db-path <file>` | Database file to update. Created if it does not exist. |
+| `--fresh` | Build a new database instead of updating a copy of the current one. Use it to replace a database that cannot be read. |
+| `-o, --output text\|json` | Output format. |
+
+What it does:
+
+- Downloads `<ecosystem>/all.zip` for every ecosystem (see
+  [network.md](network.md) for hosts, data sent and limits). An export that
+  did not change since the last update (same ETag) is not downloaded again.
+- Converts every record to the canonical advisory model: aliases, affected
+  packages with ranges, events and versions, severity vectors per source,
+  withdrawn records, malicious package records (`MAL-*`, or records with a
+  `MAL-*` alias), references and CWEs. The original OSV record is stored
+  unchanged. Nothing is invented: a missing date stays unknown, and severity
+  scores stay "not available" because OSV publishes vectors, not scores.
+- Skips (and counts) records that do not follow the OSV schema instead of
+  storing them partially.
+- Records for every advisory its source URL, fetch time and data license,
+  and for every ecosystem the fetch time and the upstream modification time.
+- Works on a copy of the database and replaces the file atomically only
+  after the import finished and the copy passed an integrity check. A failed
+  or interrupted update leaves the previous database unchanged and exits
+  with code `3` (`DB_UPDATE_FAILED` or `INTERRUPTED`).
+
+Data obtained this way is protected by HTTPS and the checksums the source
+publishes only; it carries no signature, rollback or freeze protection, and
+the output says so.
+
+Records already in the database stay there when they disappear from a later
+export (OSV marks retracted advisories as withdrawn instead of deleting
+them). Use `--fresh` to rebuild the database from the current exports.
+
+### `antguard db status`
+
+Prints the database path, schema version, time of the last update, number
+of advisories, file size, the freshness of every source (`osv-direct/<ecosystem>`)
+and the data license of every source with its attribution. `-o json` prints
+the same as a stable JSON object with an `attribution` object. A missing
+database exits with code `3` (`DB_MISSING`); a damaged one with `3`
+(`DB_UNVERIFIED`).
+
+### Data licenses
+
+OSV.dev does not license its data as a whole; every upstream database keeps
+its own license (for example the GitHub Advisory Database: CC-BY-4.0,
+RustSec: CC0-1.0, OpenSSF Malicious Packages: Apache-2.0). antguard records
+the license per advisory from the license a record states for itself, or
+else from the source license listed on the
+[OSV data page](https://google.github.io/osv.dev/data/), matched by the
+identifier prefix. Sources whose license is not a single SPDX license there
+are recorded as `NOASSERTION`. `antguard db status` lists every license with
+the attribution to show.
 
 ## Language
 

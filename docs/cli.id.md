@@ -4,9 +4,9 @@
 
 > AntTechGuardian masih pra-alfa. Halaman ini menjelaskan perilaku yang
 > sudah tersedia: flag global, konfigurasi, exit code, bahasa,
-> warna, auto-complete shell, dan penemuan file project dengan
-> `antguard scan`. Adapter ekosistem dan pencocokan kerentanan belum
-> tersedia.
+> warna, auto-complete shell, penemuan file project dengan `antguard scan`,
+> dan database kerentanan lokal (`antguard db`). Adapter ekosistem dan
+> pencocokan kerentanan belum tersedia.
 
 ## Perintah
 
@@ -14,6 +14,8 @@
 | --- | --- |
 | `antguard scan [path]` | Menemukan manifest dan lockfile project lalu melaporkan cakupannya, fail-closed. Lihat [antguard scan](#antguard-scan). |
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
+| `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
+| `antguard db status` | Menampilkan lokasi, ukuran, jumlah advisory, kesegaran sumber, dan lisensi data dari database lokal. Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Mencetak skrip auto-complete shell. `--no-descriptions` menghilangkan deskripsi. |
 | `antguard help [perintah]` | Menampilkan bantuan perintah apa pun (sama dengan `--help`). |
 
@@ -143,7 +145,7 @@ Exit code stabil dan aman dipakai di skrip maupun CI:
 | `0` | Berhasil: proses selesai dan tidak ada policy yang gagal. |
 | `1` | Policy gagal. |
 | `2` | Error penggunaan: flag, argumen, perintah, atau konfigurasi tidak valid. |
-| `3` | Tidak lengkap: error scan, cakupan tidak didukung, database tidak ada, basi, atau tidak terverifikasi, policy tidak valid, proses dibatalkan, atau error internal. |
+| `3` | Tidak lengkap: error scan, cakupan tidak didukung, database tidak ada, basi, atau tidak terverifikasi, pembaruan database gagal, policy tidak valid, proses dibatalkan, atau error internal. |
 
 Jika beberapa kondisi terjadi bersamaan, kode berprioritas tertinggi yang
 dipakai: `2` > `3` > `1` > `0`. Kegagalan policy tidak pernah menyembunyikan
@@ -161,6 +163,7 @@ cakupan yang tidak lengkap. Laporan mesin mencantumkan setiap kondisi di
 | `DB_MISSING` | 3 | Database kerentanan tidak tersedia. |
 | `DB_STALE` | 3 | Database kerentanan melewati batas kesegaran. |
 | `DB_UNVERIFIED` | 3 | Database kerentanan tidak dapat diverifikasi. |
+| `DB_UPDATE_FAILED` | 3 | Database kerentanan gagal diperbarui dari sumbernya (sumber tidak terjangkau, error HTTP, atau data tidak valid). Database sebelumnya tidak diubah. |
 | `POLICY_INVALID` | 3 | Policy tidak dapat dimuat atau tidak valid. |
 | `INTERRUPTED` | 3 | Proses dibatalkan (misalnya dengan Ctrl+C). |
 | `INTERNAL_ERROR` | 3 | Terjadi error internal yang tidak terduga. |
@@ -175,6 +178,79 @@ perintah berhenti dengan rapi dan keluar dengan kode `3` (alasan
 `INTERRUPTED`): proses yang dibatalkan tidak lengkap dan tidak pernah
 melaporkan sukses. Ctrl+C kedua langsung menghentikan proses dengan
 perilaku bawaan sistem operasi (di shell Unix biasanya status `130`).
+
+## Database kerentanan
+
+Scan akan dicocokkan dengan database SQLite lokal, secara default
+`vulndb.sqlite` di direktori cache antguard (`~/.cache/antguard` di Linux,
+`~/Library/Caches/antguard` di macOS, `%LocalAppData%\antguard` di
+Windows). `--db-path <file>` memilih file lain.
+
+### `antguard db update`
+
+```
+antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
+```
+
+| Flag | Arti |
+| --- | --- |
+| `--source osv-direct` | Wajib. Membaca ekspor resmi [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) per ekosistem secara langsung. Saat ini satu-satunya sumber; distribusi database bertanda tangan direncanakan. |
+| `--ecosystem <nama>` | Wajib, bisa diulang. Nama ekosistem OSV seperti di [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), misalnya `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Huruf besar/kecil diabaikan. Nama yang tidak dikenal adalah error penggunaan (exit `2`). |
+| `--db-path <file>` | File database yang diperbarui. Dibuat jika belum ada. |
+| `--fresh` | Bangun database baru alih-alih memperbarui salinan database yang ada. Pakai untuk mengganti database yang tidak bisa dibaca. |
+| `-o, --output text\|json` | Format output. |
+
+Yang dilakukan:
+
+- Mengunduh `<ekosistem>/all.zip` untuk setiap ekosistem (host, data yang
+  dikirim, dan batasnya ada di [network.md](network.md)). Ekspor yang tidak
+  berubah sejak pembaruan terakhir (ETag sama) tidak diunduh ulang.
+- Mengubah setiap record ke model advisory kanonik: alias, paket terdampak
+  beserta range, event, dan versi, vektor severity per sumber, record yang
+  ditarik (withdrawn), record paket berbahaya (`MAL-*`, atau record dengan
+  alias `MAL-*`), referensi, dan CWE. Record OSV asli disimpan apa adanya.
+  Tidak ada yang dikarang: tanggal yang tidak ada tetap tidak diketahui, dan
+  skor severity tetap "tidak tersedia" karena OSV mempublikasikan vektor,
+  bukan skor.
+- Melewati (dan menghitung) record yang tidak mengikuti skema OSV, bukan
+  menyimpannya sebagian.
+- Mencatat URL sumber, waktu pengambilan, dan lisensi data untuk setiap
+  advisory, serta waktu pengambilan dan waktu modifikasi di sumber untuk
+  setiap ekosistem.
+- Bekerja pada salinan database dan mengganti file secara atomik hanya
+  setelah impor selesai dan salinan lolos pemeriksaan integritas. Pembaruan
+  yang gagal atau dibatalkan tidak mengubah database sebelumnya dan keluar
+  dengan kode `3` (`DB_UPDATE_FAILED` atau `INTERRUPTED`).
+
+Data yang diperoleh dengan cara ini hanya dilindungi HTTPS dan checksum yang
+dipublikasikan sumbernya; tidak ada perlindungan tanda tangan, rollback,
+atau freeze, dan output menyebutkannya.
+
+Record yang sudah ada di database tetap tersimpan jika hilang dari ekspor
+berikutnya (OSV menandai advisory yang ditarik sebagai withdrawn, bukan
+menghapusnya). Pakai `--fresh` untuk membangun ulang database dari ekspor
+terbaru.
+
+### `antguard db status`
+
+Menampilkan path database, versi skema, waktu pembaruan terakhir, jumlah
+advisory, ukuran file, kesegaran setiap sumber (`osv-direct/<ekosistem>`),
+dan lisensi data setiap sumber beserta atribusinya. `-o json` mencetak isi
+yang sama sebagai objek JSON stabil dengan objek `attribution`. Database
+yang tidak ada keluar dengan kode `3` (`DB_MISSING`); database yang rusak
+dengan `3` (`DB_UNVERIFIED`).
+
+### Lisensi data
+
+OSV.dev tidak melisensikan datanya sebagai satu kesatuan; setiap database
+sumber tetap memakai lisensinya sendiri (misalnya GitHub Advisory Database:
+CC-BY-4.0, RustSec: CC0-1.0, OpenSSF Malicious Packages: Apache-2.0).
+antguard mencatat lisensi per advisory dari lisensi yang dinyatakan record
+itu sendiri, atau dari lisensi sumber yang tercantum di
+[halaman data OSV](https://google.github.io/osv.dev/data/), dicocokkan lewat
+prefiks ID. Sumber yang lisensinya di sana bukan satu lisensi SPDX dicatat
+sebagai `NOASSERTION`. `antguard db status` menampilkan setiap lisensi
+beserta atribusi yang wajib ditampilkan.
 
 ## Bahasa
 
