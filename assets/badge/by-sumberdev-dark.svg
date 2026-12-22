@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="20" viewBox="0 0 96 20" role="img" aria-label="by:sumberdev">
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<title>by:sumberdev</title>
+<rect id="bg" width="96" height="20" rx="3" fill="#0D1117" stroke="#5CC8CF"/>
+<text id="label" x="48" y="14" fill="#5CC8CF" font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11" text-anchor="middle" textLength="80" lengthAdjust="spacingAndGlyphs">by:sumberdev</text>
+</svg>

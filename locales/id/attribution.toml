@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pemberitahuan atribusi di laporan. Hanya awalan yang diterjemahkan: teks
+# badge "by:sumberdev" dan tautannya tetap dan tidak boleh diubah.
+
+attribution_markdown_prefix = "Dipindai oleh AntTechGuardian"

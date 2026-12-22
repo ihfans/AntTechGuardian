@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Attribution notice shown in reports. Only the prefix is translated: the
+# badge text "by:sumberdev" and its link are fixed and must never change.
+
+attribution_markdown_prefix = "Scanned by AntTechGuardian"

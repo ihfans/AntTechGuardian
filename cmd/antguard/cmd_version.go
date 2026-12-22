@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/ihfans/AntTechGuardian/internal/buildinfo"
+	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
 )
 
 const (
@@ -36,15 +37,22 @@ func registerVersionCmd(a *app, root *cobra.Command) {
 	root.AddCommand(cmd)
 }
 
+// versionJSON is the machine-readable form of "antguard version".
+type versionJSON struct {
+	buildinfo.Info
+	Attribution attribution.Metadata `json:"attribution"`
+}
+
 // printVersion writes build information as localized text or as JSON.
-// The JSON field names are stable and never translated.
+// The JSON field names are stable and never translated. Both forms always
+// end with the attribution notice, regardless of --quiet.
 func (a *app) printVersion(w io.Writer, output string) error {
 	info := buildinfo.Get()
 	switch output {
 	case outputJSON:
 		enc := json.NewEncoder(w)
 		enc.SetIndent("", "  ")
-		return enc.Encode(info)
+		return enc.Encode(versionJSON{Info: info, Attribution: attribution.Meta()})
 	case outputText:
 	default:
 		return newUsageError("antguard version", a.loc.T("err_invalid_output", map[string]any{
@@ -79,6 +87,7 @@ func (a *app) printVersion(w io.Writer, output string) error {
 		pad := width - utf8.RuneCountInString(f.label)
 		fmt.Fprintf(&b, "  %s%s : %s\n", f.label, strings.Repeat(" ", pad), f.value)
 	}
+	b.WriteString("\n" + attribution.Terminal() + "\n")
 	_, err := io.WriteString(w, b.String())
 	return err
 }
