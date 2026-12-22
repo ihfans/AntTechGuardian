@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Code generation for the local database queries. Run `make generate`.
+version: "2"
+sql:
+  - engine: sqlite
+    schema: migrations
+    queries: queries/query.sql
+    gen:
+      go:
+        package: queries
+        out: queries
+        emit_empty_slices: true
+        emit_prepared_queries: true
