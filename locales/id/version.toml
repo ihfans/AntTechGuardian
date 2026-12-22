@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan untuk perintah "version".
+
+version_short = "Tampilkan informasi versi"
+version_long = "Tampilkan versi, commit, tanggal build, versi Go, dan platform dari binary antguard ini."
+version_flag_output = "format output: text atau json"
+version_label_version = "Versi"
+version_label_commit = "Commit"
+version_label_built = "Dibangun"
+version_label_go = "Versi Go"
+version_label_platform = "Platform"
+version_modified = "dimodifikasi"

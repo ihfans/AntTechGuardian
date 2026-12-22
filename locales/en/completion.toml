@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages of the "completion" command.
+
+completion_short = "Generate a shell completion script"
+completion_long = '''
+Generate a completion script for bash, zsh, fish or PowerShell.
+
+Load it in the current shell:
+  bash:       source <({{.Command}} completion bash)
+  zsh:        source <({{.Command}} completion zsh)
+  fish:       {{.Command}} completion fish | source
+  PowerShell: {{.Command}} completion powershell | Out-String | Invoke-Expression
+
+To load completions in every session, add the line above to your shell
+profile, or write the script to your shell's completion directory.'''
+completion_flag_no_desc = "disable completion descriptions"
+completion_err_shell = "exactly one shell is required: {{.Shells}}"

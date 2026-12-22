@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan untuk perintah "completion".
+
+completion_short = "Buat skrip auto-complete untuk shell"
+completion_long = '''
+Buat skrip auto-complete untuk bash, zsh, fish, atau PowerShell.
+
+Muat di shell saat ini:
+  bash:       source <({{.Command}} completion bash)
+  zsh:        source <({{.Command}} completion zsh)
+  fish:       {{.Command}} completion fish | source
+  PowerShell: {{.Command}} completion powershell | Out-String | Invoke-Expression
+
+Agar aktif di setiap sesi, tambahkan baris di atas ke profil shell Anda,
+atau simpan skripnya di direktori completion milik shell Anda.'''
+completion_flag_no_desc = "matikan deskripsi pada auto-complete"
+completion_err_shell = "harus memilih tepat satu shell: {{.Shells}}"

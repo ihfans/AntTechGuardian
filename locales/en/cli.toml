@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages shared by the whole command-line interface: root command,
+# global flags, help layout and generic errors.
+
+root_short = "Software supply chain security for your dependencies"
+root_long = '''
+AntTechGuardian is a local-first software supply chain security tool.
+
+Status: pre-alpha. Only the commands listed below are available.'''
+
+flag_config = "configuration file (default: .antguard.yaml in the current directory)"
+flag_lang = "interface language: {{.Languages}} (default: from LANG)"
+flag_ci = "CI mode: non-interactive output without colors (also enabled by CI=true)"
+flag_no_color = "disable colored output (also enabled by NO_COLOR)"
+flag_quiet = "only print errors"
+flag_verbose = "print informational messages"
+flag_debug = "print debug messages"
+flag_version = "print version information and exit"
+flag_help = "help for {{.Command}}"
+flag_default = "(default {{.Value}})"
+flag_deprecated = "(deprecated: {{.Message}})"
+
+usage_heading = "Usage:"
+usage_command_arg = "[command]"
+usage_flags_arg = "[flags]"
+usage_aliases = "Aliases:"
+usage_examples = "Examples:"
+usage_commands = "Available Commands:"
+usage_flags = "Flags:"
+usage_global_flags = "Global Flags:"
+usage_more = 'Use "{{.Command}} [command] --help" for more information about a command.'
+
+help_short = "Help about any command"
+help_long = '''
+Help shows the documentation of any command.
+Type "{{.Command}} help [command]" for details.'''
+help_unknown_topic = "unknown help topic {{.Topic}}"
+
+err_prefix = "Error:"
+err_hint_usage = "Run '{{.Command}} --help' for usage."
+err_did_you_mean = "Did you mean this?"
+err_missing_command = "no command given"
+err_unknown_command = "unknown command {{.Name}} for {{.Command}}"
+err_no_args = "{{.Command}} does not accept arguments, got: {{.Args}}"
+err_invalid_flag = "invalid flag: {{.Error}}"
+err_invalid_arg = "invalid argument {{.Value}} (supported: {{.Supported}})"
+err_invalid_output = "invalid output format {{.Value}} (supported: {{.Supported}})"
+err_invalid_config = "invalid configuration: {{.Error}}"
+err_unsupported_lang = "unsupported language {{.Lang}} (supported: {{.Languages}})"
+err_conflicting_flags = "flags {{.Flags}} cannot be used together"
+err_interrupted = "interrupted: the run did not complete and its results are incomplete"

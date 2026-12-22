@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan yang dipakai seluruh antarmuka baris perintah: perintah utama,
+# flag global, tata letak bantuan, dan error umum.
+
+root_short = "Keamanan rantai pasok perangkat lunak untuk dependency Anda"
+root_long = '''
+AntTechGuardian adalah alat keamanan rantai pasok perangkat lunak yang berjalan lokal.
+
+Status: pra-alfa. Hanya perintah yang tercantum di bawah yang tersedia.'''
+
+flag_config = "file konfigurasi (bawaan: .antguard.yaml di direktori saat ini)"
+flag_lang = "bahasa antarmuka: {{.Languages}} (bawaan: dari LANG)"
+flag_ci = "mode CI: output non-interaktif tanpa warna (juga aktif dengan CI=true)"
+flag_no_color = "matikan output berwarna (juga aktif dengan NO_COLOR)"
+flag_quiet = "hanya tampilkan error"
+flag_verbose = "tampilkan pesan informasi"
+flag_debug = "tampilkan pesan debug"
+flag_version = "tampilkan informasi versi lalu keluar"
+flag_help = "bantuan untuk {{.Command}}"
+flag_default = "(bawaan {{.Value}})"
+flag_deprecated = "(usang: {{.Message}})"
+
+usage_heading = "Penggunaan:"
+usage_command_arg = "[perintah]"
+usage_flags_arg = "[flag]"
+usage_aliases = "Alias:"
+usage_examples = "Contoh:"
+usage_commands = "Perintah yang Tersedia:"
+usage_flags = "Flag:"
+usage_global_flags = "Flag Global:"
+usage_more = 'Gunakan "{{.Command}} [perintah] --help" untuk informasi lebih lanjut tentang sebuah perintah.'
+
+help_short = "Bantuan untuk perintah apa pun"
+help_long = '''
+Help menampilkan dokumentasi perintah apa pun.
+Ketik "{{.Command}} help [perintah]" untuk detailnya.'''
+help_unknown_topic = "topik bantuan tidak dikenal {{.Topic}}"
+
+err_prefix = "Error:"
+err_hint_usage = "Jalankan '{{.Command}} --help' untuk melihat cara penggunaan."
+err_did_you_mean = "Mungkin maksud Anda?"
+err_missing_command = "tidak ada perintah yang diberikan"
+err_unknown_command = "perintah {{.Name}} tidak dikenal untuk {{.Command}}"
+err_no_args = "{{.Command}} tidak menerima argumen, diberikan: {{.Args}}"
+err_invalid_flag = "flag tidak valid: {{.Error}}"
+err_invalid_arg = "argumen {{.Value}} tidak valid (didukung: {{.Supported}})"
+err_invalid_output = "format output {{.Value}} tidak valid (didukung: {{.Supported}})"
+err_invalid_config = "konfigurasi tidak valid: {{.Error}}"
+err_unsupported_lang = "bahasa {{.Lang}} tidak didukung (didukung: {{.Languages}})"
+err_conflicting_flags = "flag {{.Flags}} tidak bisa dipakai bersamaan"
+err_interrupted = "dibatalkan: proses tidak selesai dan hasilnya tidak lengkap"
