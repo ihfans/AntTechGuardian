@@ -25,6 +25,9 @@ type DependencyGraph struct {
 	deps       map[string][]string // sorted, deduplicated
 	dependents map[string][]string // sorted, deduplicated
 	roots      []string            // sorted, deduplicated
+	// edgeScopes holds the scope of edges declared with a known scope.
+	// Edges without an entry have [ScopeUnknown]. Allocated lazily.
+	edgeScopes map[[2]string]Scope
 }
 
 // NewDependencyGraph returns an empty graph.
@@ -69,7 +72,20 @@ func (g *DependencyGraph) AddRoot(key string) error {
 
 // AddEdge records that the package from depends on the package to. Both
 // packages must already be in the graph. Self-dependencies are rejected.
+// The edge scope is [ScopeUnknown]; see [DependencyGraph.AddScopedEdge].
 func (g *DependencyGraph) AddEdge(from, to string) error {
+	return g.AddScopedEdge(from, to, ScopeUnknown)
+}
+
+// AddScopedEdge is like [DependencyGraph.AddEdge] but also records the
+// scope of the dependency relation, for example [ScopeDev] when from lists
+// to as a development dependency. If the edge already exists, the more
+// important scope is kept, with the same order as for packages: production
+// (or unknown) first, then optional, peer and dev.
+func (g *DependencyGraph) AddScopedEdge(from, to string, scope Scope) error {
+	if !scope.Valid() {
+		return fmt.Errorf("invalid scope %q", scope)
+	}
 	if _, ok := g.nodes[from]; !ok {
 		return fmt.Errorf("unknown package %q", from)
 	}
@@ -79,9 +95,31 @@ func (g *DependencyGraph) AddEdge(from, to string) error {
 	if from == to {
 		return fmt.Errorf("package %q cannot depend on itself", from)
 	}
+	_, exists := slices.BinarySearch(g.deps[from], to)
+	if exists {
+		cur := g.EdgeScope(from, to)
+		if scopeRank(scope) < scopeRank(cur) || (scopeRank(scope) == scopeRank(cur) && scope == ScopeUnknown) {
+			return nil
+		}
+	}
 	g.deps[from] = insertSorted(g.deps[from], to)
 	g.dependents[to] = insertSorted(g.dependents[to], from)
+	edge := [2]string{from, to}
+	if scope == ScopeUnknown {
+		delete(g.edgeScopes, edge)
+		return nil
+	}
+	if g.edgeScopes == nil {
+		g.edgeScopes = make(map[[2]string]Scope)
+	}
+	g.edgeScopes[edge] = scope
 	return nil
+}
+
+// EdgeScope returns the scope recorded for the edge from -> to. It returns
+// [ScopeUnknown] for edges added without a scope and for missing edges.
+func (g *DependencyGraph) EdgeScope(from, to string) Scope {
+	return g.edgeScopes[[2]string{from, to}]
 }
 
 // Len returns the number of packages in the graph.

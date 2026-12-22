@@ -161,3 +161,50 @@ func TestGraphPathsBoundedOnDenseGraph(t *testing.T) {
 		t.Errorf("got %d paths with large limit, want 1024", got)
 	}
 }
+
+func TestGraphEdgeScope(t *testing.T) {
+	g, k := buildGraph(t)
+	if s := g.EdgeScope(k["a"], k["b"]); s != ScopeUnknown {
+		t.Errorf("unscoped edge scope = %q", s)
+	}
+	if s := g.EdgeScope(k["a"], k["orphan"]); s != ScopeUnknown {
+		t.Errorf("missing edge scope = %q", s)
+	}
+	if err := g.AddScopedEdge(k["a"], k["orphan"], "bogus"); err == nil {
+		t.Error("invalid scope accepted")
+	}
+	steps := []struct {
+		add  Scope
+		want Scope
+	}{
+		{ScopeDev, ScopeDev},
+		{ScopePeer, ScopePeer},
+		{ScopeDev, ScopePeer}, // never downgraded
+		{ScopeOptional, ScopeOptional},
+		{ScopeProd, ScopeProd},
+		{ScopeUnknown, ScopeProd}, // unknown does not replace a known prod
+		{ScopeDev, ScopeProd},
+	}
+	for i, st := range steps {
+		if err := g.AddScopedEdge(k["a"], k["orphan"], st.add); err != nil {
+			t.Fatal(err)
+		}
+		if got := g.EdgeScope(k["a"], k["orphan"]); got != st.want {
+			t.Errorf("step %d: scope = %q, want %q", i, got, st.want)
+		}
+	}
+	// A dev edge merged with an unscoped declaration of the same edge
+	// becomes unknown, which counts as production.
+	if err := g.AddScopedEdge(k["c"], k["orphan"], ScopeDev); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.AddEdge(k["c"], k["orphan"]); err != nil {
+		t.Fatal(err)
+	}
+	if got := g.EdgeScope(k["c"], k["orphan"]); got != ScopeUnknown {
+		t.Errorf("dev + unscoped = %q, want unknown", got)
+	}
+	if got := g.Dependencies(k["a"]); !reflect.DeepEqual(got, []string{k["b"], k["orphan"]}) {
+		t.Errorf("edges duplicated: %v", got)
+	}
+}
