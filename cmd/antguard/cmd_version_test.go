@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/i18n"
 	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
 )
@@ -28,7 +28,7 @@ func TestVersionAttributionText(t *testing.T) {
 	for _, args := range cases {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			r := exec(t, nil, args...)
-			if r.code != exitcode.OK {
+			if r.code != domain.ExitOK {
 				t.Fatalf("exit %d, stderr: %s", r.code, r.stderr)
 			}
 			want := "\n\nby:sumberdev · https://sumberdev.com\n"
@@ -47,7 +47,7 @@ func TestVersionAttributionText(t *testing.T) {
 func TestVersionAttributionJSON(t *testing.T) {
 	for _, lang := range i18n.Supported() {
 		r := exec(t, nil, "version", "-o", "json", "--lang", lang)
-		if r.code != exitcode.OK {
+		if r.code != domain.ExitOK {
 			t.Fatalf("exit %d: %s", r.code, r.stderr)
 		}
 		var got struct {
