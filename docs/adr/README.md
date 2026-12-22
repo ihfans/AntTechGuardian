@@ -11,6 +11,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0003](0003-per-ecosystem-version-comparison.md) | Per-ecosystem version comparison strategy | Accepted |
 | [0004](0004-plugin-system-direction.md) | Plugin system direction | Proposed |
 | [0005](0005-finding-identity.md) | Finding identity | See ADR |
+| [0006](0006-local-database-storage.md) | Local vulnerability database storage | Accepted |
 
 ## Adding an ADR
 
