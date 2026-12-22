@@ -54,6 +54,7 @@ make test lint      # test (dengan -race) dan golangci-lint
 ## Dokumentasi
 
 - [Referensi command line](docs/cli.id.md): flag global, konfigurasi, exit code, dan shell completion.
+- [Pemberitahuan atribusi](docs/attribution.id.md): tempat `by:sumberdev` muncul dan cara output baru wajib menyertakannya.
 
 Dokumen teknis lainnya saat ini tersedia dalam bahasa Inggris:
 
