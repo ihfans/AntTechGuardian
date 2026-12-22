@@ -3,8 +3,8 @@
 /dist/
 *.exe
 *.test
-*.out
-coverage.*
+/*.out
+/coverage.*
 
 # Go fuzzing cache written next to packages
 testdata/fuzz/**/corpus-cache/

@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package domain
+
+import (
+	"errors"
+	"fmt"
+	"time"
+)
+
+// EvidenceKind names the conclusion an [Evidence] item supports. Reporters
+// use the kind to render a localized explanation from the item's facts.
+type EvidenceKind string
+
+// Evidence kinds. Together they form the chain that explains why a finding
+// exists.
+const (
+	// EvidencePackageIdentity: the package identity matches the advisory's
+	// ecosystem and name. Facts: "ecosystem", "name", "purl".
+	EvidencePackageIdentity EvidenceKind = "package_identity"
+	// EvidenceVersionInRange: the installed version lies in an affected
+	// range. Facts: "installed", "range", "range_type".
+	EvidenceVersionInRange EvidenceKind = "version_in_range"
+	// EvidenceAdvisorySource: which source published the advisory and when
+	// it was fetched. Facts: "source", "advisory".
+	EvidenceAdvisorySource EvidenceKind = "advisory_source"
+	// EvidenceVersionOrigin: where the installed version comes from and how
+	// certain it is. Facts: "certainty" ("exact" or "inferred").
+	EvidenceVersionOrigin EvidenceKind = "version_origin"
+	// EvidenceDependencyPath: how the package enters the project. Facts:
+	// "path" (keys joined by " > "), "depth".
+	EvidenceDependencyPath EvidenceKind = "dependency_path"
+	// EvidenceReachability: the outcome of reachability analysis. Facts:
+	// "state", "analyzer".
+	EvidenceReachability EvidenceKind = "reachability"
+	// EvidenceExploitation: exploitation signals such as KEV, EPSS or a
+	// public exploit. Facts depend on the signal, for example "kev_added".
+	EvidenceExploitation EvidenceKind = "exploitation"
+)
+
+// Valid reports whether k is a defined kind.
+func (k EvidenceKind) Valid() bool {
+	switch k {
+	case EvidencePackageIdentity, EvidenceVersionInRange, EvidenceAdvisorySource,
+		EvidenceVersionOrigin, EvidenceDependencyPath, EvidenceReachability,
+		EvidenceExploitation:
+		return true
+	}
+	return false
+}
+
+// Evidence is one verifiable item in the evidence chain of a finding. It
+// carries data, not prose, so it can be rendered in any language and checked
+// by machines.
+type Evidence struct {
+	// Kind is the conclusion this item supports.
+	Kind EvidenceKind
+	// Source names who produced the evidence: an intelligence provider (for
+	// example "osv"), an ecosystem adapter or an analyzer.
+	Source string
+	// Location is the file the evidence was read from, if any.
+	Location *Location
+	// Facts are the machine-readable details, with keys documented per
+	// kind. Values are recorded as observed and never invented.
+	Facts map[string]string
+	// ObservedAt is when the underlying data was obtained, for example the
+	// advisory fetch time; zero if not applicable.
+	ObservedAt time.Time
+}
+
+// Validate checks the kind, source, location and fact keys.
+func (e *Evidence) Validate() error {
+	var errs []error
+	if !e.Kind.Valid() {
+		errs = append(errs, fmt.Errorf("unknown evidence kind %q", e.Kind))
+	}
+	if e.Source == "" {
+		errs = append(errs, errors.New("evidence source is missing"))
+	}
+	if e.Location != nil {
+		if err := e.Location.Validate(); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	if _, ok := e.Facts[""]; ok {
+		errs = append(errs, errors.New("evidence fact with empty key"))
+	}
+	return errors.Join(errs...)
+}
