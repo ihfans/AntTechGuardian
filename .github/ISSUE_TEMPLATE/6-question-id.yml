@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Pertanyaan (Bahasa Indonesia)
+description: Ajukan pertanyaan tentang penggunaan AntTechGuardian.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sebagian besar pertanyaan lebih cepat terjawab di
+        [Discussions](https://github.com/ihfans/AntTechGuardian/discussions), dan orang lain juga
+        bisa menemukannya. Gunakan formulir ini jika menurutmu jawabannya perlu menghasilkan perubahan dokumentasi.
+  - type: textarea
+    id: question
+    attributes:
+      label: Pertanyaanmu
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Konteks
+      description: Apa yang ingin kamu lakukan, apa yang sudah dicoba, dan tautan dokumentasi yang sudah dibaca.
+  - type: input
+    id: version
+    attributes:
+      label: Versi AntTechGuardian
+      description: Keluaran dari `antguard version`, jika relevan.

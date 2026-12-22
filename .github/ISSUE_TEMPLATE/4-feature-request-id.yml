@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Permintaan fitur atau pembaruan (Bahasa Indonesia)
+description: Usulkan fitur baru, atau minta pembaruan untuk fitur yang sudah ada (misalnya dukungan ekosistem atau sumber data baru).
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah ikut membentuk AntTechGuardian. Untuk ide yang masih terbuka, pertimbangkan untuk memulai di
+        [Discussions](https://github.com/ihfans/AntTechGuardian/discussions) terlebih dahulu.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Jenis permintaan
+      options:
+        - Fitur baru
+        - Pembaruan atau perbaikan fitur yang sudah ada
+        - Ekosistem, package manager, atau sumber data baru
+        - Dokumentasi atau terjemahan
+        - Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah apa yang ingin diselesaikan?
+      description: Jelaskan situasi atau alur kerja yang membutuhkan ini.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Usulan solusi
+      description: Bagaimana AntTechGuardian sebaiknya berperilaku, termasuk contoh perintah atau keluaran jika membantu.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatif yang sudah dipertimbangkan
+      description: Tool lain, solusi sementara, atau desain lain yang sudah kamu lihat.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Kontribusi
+      options:
+        - label: Saya ingin ikut mengimplementasikan ini (lihat CONTRIBUTING.md).

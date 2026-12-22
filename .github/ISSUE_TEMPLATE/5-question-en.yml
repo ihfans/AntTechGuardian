@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Question (English)
+description: Ask a question about using AntTechGuardian.
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Most questions get faster answers in
+        [Discussions](https://github.com/ihfans/AntTechGuardian/discussions), where others can
+        find them too. Use this form if you think the answer should lead to a documentation change.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What you are trying to do, what you have tried, and links to documentation you read.
+  - type: input
+    id: version
+    attributes:
+      label: AntTechGuardian version
+      description: Output of `antguard version`, if relevant.

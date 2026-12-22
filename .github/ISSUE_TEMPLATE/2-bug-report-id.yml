@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Laporan bug (Bahasa Indonesia)
+description: Laporkan bagian AntTechGuardian yang tidak berjalan sesuai harapan.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih sudah meluangkan waktu untuk melaporkan bug.
+
+        **Jangan laporkan kerentanan keamanan di sini.** Gunakan
+        [pelaporan kerentanan privat](https://github.com/ihfans/AntTechGuardian/security/advisories/new)
+        seperti dijelaskan di [SECURITY.md](https://github.com/ihfans/AntTechGuardian/blob/main/SECURITY.md).
+
+        Hapus secret, token, dan nama paket privat dari apa pun yang kamu tempel.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Apa yang terjadi?
+      description: Penjelasan yang jelas tentang bug tersebut.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Apa yang seharusnya terjadi?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Langkah untuk mereproduksi
+      description: Perintah yang dijalankan dan, jika memungkinkan, project atau manifest minimal yang memicu bug.
+      placeholder: |
+        1. antguard ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versi AntTechGuardian
+      description: Keluaran dari `antguard version`.
+      placeholder: antguard 0.1.0 (go1.26.0, linux/amd64)
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistem operasi
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Keluaran atau log yang relevan
+      description: Tempel keluaran terminal di sini. Otomatis ditampilkan sebagai kode.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Sebelum mengirim
+      options:
+        - label: Saya sudah mencari di issue yang ada dan bug ini belum pernah dilaporkan.
+          required: true
+        - label: Ini bukan kerentanan keamanan.
+          required: true
