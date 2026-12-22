@@ -23,7 +23,8 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 
 ## What works today
 
-- `antguard version`: prints build information. That is all.
+- `antguard version` (text or `--output json`), `antguard completion` and `antguard help`. No scanning yet.
+- Layered configuration (`.antguard.yaml`, `ANTGUARD_*` environment variables, flags), stable exit codes 0/1/2/3, and an English and Bahasa Indonesia interface (`--lang`).
 - Build, test, lint and fuzz tooling (`make build test lint fuzz`).
 
 ## Roadmap (planned, not implemented)
