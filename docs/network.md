@@ -4,7 +4,7 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 
 ## Current state
 
-`antguard` makes outbound connections in exactly one situation: when you run `antguard db update`. Every other command (`version`, `db status`, `completion`, `help`) works entirely offline. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
+`antguard` makes outbound connections in exactly one situation: when you run `antguard db update` outside air-gapped mode. Every other command (`scan`, `version`, `db status`, `completion`, `help`) works entirely offline; checking the freshness of the database reads only the local file. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
 
 ### `antguard db update --source osv-direct`
 
@@ -18,6 +18,11 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 | Integrity | HTTPS with certificate verification (TLS 1.2 or later), plus the `x-goog-hash` CRC32C and MD5 checksums the storage service reports for the file. Redirects are only followed to HTTPS URLs. This mode has **no signature, rollback or freeze protection**; the output says so. The signed database distribution ([ADR-0002](adr/0002-tuf-and-db-distribution.md)) is not available yet. |
 | Timeouts | 15 s TLS handshake, 1 minute until response headers, 30 minutes for one complete download. Ctrl+C stops the download immediately. |
 | Failure | If a source cannot be reached, answers with an error or serves invalid data, the command exits with code `3` and reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
+| Concurrency | The update takes a lock on `<database>.lock` before its first request. A second update of the same database fails at once, before contacting the network. |
+
+### Air-gapped mode
+
+With `--airgapped`, `db.mode: airgapped` in the configuration or `ANTGUARD_DB_MODE=airgapped`, antguard makes **no** network connection for the vulnerability database: `antguard db update` is refused (exit code `2`) before the provider is even created, and there is no online freshness or delta check. The database is copied in as a file, and its age is enforced against the explicit `db.max_age` limit (see [cli.md](cli.md#air-gapped-mode)). An automated test runs `db update` in this mode against a local server and asserts that the server received no request.
 
 You can verify this yourself: `net/http` is only used by `internal/intelligence/osv`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
 
@@ -30,7 +35,7 @@ These apply to all future network features:
 - HTTPS only for remote intelligence sources; responses are size-limited, time-limited and validated.
 - Database downloads never include the user's project identity or package list.
 - Any feature that sends package names to a third party is **off by default** and must be enabled explicitly.
-- An `--offline` mode and a `doctor --network` check will let users confirm what the tool would contact. (Planned.)
+- Air-gapped mode (`--airgapped`) guarantees that no database network access happens (implemented, see above). A `doctor --network` check will let users confirm what the tool would contact. (Planned.)
 - Local processing, advisory database synchronisation, and optional external integrations are kept clearly separate.
 
 ## Planned connections
@@ -39,7 +44,7 @@ None of the following exists yet. They are listed so that users and reviewers kn
 
 | Purpose | Destination (planned) | Data sent | Default |
 | --- | --- | --- | --- |
-| Vulnerability database download and update verification | OCI registry hosting the signed database (for example `ghcr.io`) and its TUF metadata, see [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Standard HTTPS/OCI requests; no project or package data | On when the user runs a scan or `db update`; disabled with `--offline` |
+| Vulnerability database download and update verification | OCI registry hosting the signed database (for example `ghcr.io`) and its TUF metadata, see [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Standard HTTPS/OCI requests; no project or package data | On when the user runs a scan or `db update`; disabled with `--airgapped` |
 | Building the database locally from original sources (`antguard db build`) | OSV data exports (as above), GitHub Security Advisories, CISA KEV catalog, FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
 | Registry lookups for release age (cooldown) and provenance | Package registries (for example npm, PyPI) | Package names and versions | **Off**, explicit opt-in |
 | Container image scanning from a registry | The registry the user names | Image reference and the user's registry credentials (if configured) | Only when the user scans a remote image |

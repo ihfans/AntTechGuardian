@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func writeFile(t *testing.T, dir, name, content string) string {
@@ -82,6 +83,7 @@ func TestPrecedence(t *testing.T) {
 				t.Fatal(err)
 			}
 			tt.want.File = filepath.Join(dir, DefaultFile)
+			tt.want.DB = Defaults().DB
 			if cfg != tt.want {
 				t.Errorf("cfg = %+v\nwant  %+v", cfg, tt.want)
 			}
@@ -139,6 +141,12 @@ func TestErrors(t *testing.T) {
 		{"directory", Source{File: dir}, "not a regular file"},
 		{"invalid log level", Source{Environ: []string{"ANTGUARD_LOG_LEVEL=loud"}}, "invalid log_level"},
 		{"invalid env bool", Source{Environ: []string{"ANTGUARD_CI=perhaps"}}, "ci"},
+		{"invalid db mode", Source{Environ: []string{"ANTGUARD_DB_MODE=offline"}}, "invalid db.mode"},
+		{"invalid max age", Source{Environ: []string{"ANTGUARD_DB_MAX_AGE=soon"}}, "invalid db.max_age"},
+		{"negative max age", Source{Flags: map[string]any{KeyDBMaxAge: "-1h"}}, "invalid db.max_age"},
+		{"zero max age", Source{Flags: map[string]any{KeyDBMaxAge: "0s"}}, "greater than zero"},
+		{"huge max age", Source{Flags: map[string]any{KeyDBMaxAge: "400d"}}, "366 days"},
+		{"airgapped without max age", Source{Flags: map[string]any{KeyDBMode: DBModeAirgapped}}, "requires an explicit db.max_age"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -154,5 +162,55 @@ func TestErrors(t *testing.T) {
 				t.Errorf("error %q does not mention %q", err, tt.want)
 			}
 		})
+	}
+}
+
+func TestDBSettings(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, dir, DefaultFile, "db:\n  mode: airgapped\n  max_age: 7d\n")
+	cfg, err := Load(Source{Dir: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.DB.Airgapped() || cfg.DB.MaxAge != 7*24*time.Hour || cfg.DB.MaxAgeText != "7d" {
+		t.Errorf("file: %+v", cfg.DB)
+	}
+
+	// Environment over file, flags over environment.
+	cfg, err = Load(Source{Dir: dir, Environ: []string{"ANTGUARD_DB_MODE=online", "ANTGUARD_DB_MAX_AGE=36h"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.DB.Airgapped() || cfg.DB.MaxAge != 36*time.Hour {
+		t.Errorf("env: %+v", cfg.DB)
+	}
+	cfg, err = Load(Source{Dir: dir, Environ: []string{"ANTGUARD_DB_MODE=online"}, Flags: map[string]any{KeyDBMode: DBModeAirgapped}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.DB.Airgapped() || cfg.DB.MaxAge != 7*24*time.Hour {
+		t.Errorf("flags: %+v", cfg.DB)
+	}
+}
+
+func TestParseAge(t *testing.T) {
+	good := map[string]time.Duration{
+		"7d":      7 * 24 * time.Hour,
+		"36h":     36 * time.Hour,
+		"1d12h":   36 * time.Hour,
+		"90m":     90 * time.Minute,
+		"366d":    366 * 24 * time.Hour,
+		"0d1h":    time.Hour,
+		"2d30m0s": 48*time.Hour + 30*time.Minute,
+	}
+	for in, want := range good {
+		if got, err := ParseAge(in); err != nil || got != want {
+			t.Errorf("ParseAge(%q) = %v, %v; want %v", in, got, err, want)
+		}
+	}
+	for _, in := range []string{"", "d", "0d", "0s", "-1d", "1.5d", "7days", "1d-1h", "99999d", "367d", "x"} {
+		if got, err := ParseAge(in); err == nil {
+			t.Errorf("ParseAge(%q) = %v, want an error", in, got)
+		}
 	}
 }

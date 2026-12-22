@@ -6,8 +6,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -45,7 +47,8 @@ func update(t *testing.T, ctx context.Context, path, base string, ecos ...domain
 	return Update(ctx, Options{Path: path, Ecosystems: ecos, Provider: provider(t, base)})
 }
 
-// noTemp checks that an update left nothing but the database behind.
+// noTemp checks that an update left nothing but the database and its
+// lock file behind.
 func noTemp(t *testing.T, dir string) {
 	t.Helper()
 	entries, err := os.ReadDir(dir)
@@ -53,7 +56,7 @@ func noTemp(t *testing.T, dir string) {
 		t.Fatal(err)
 	}
 	for _, e := range entries {
-		if e.Name() != storage.FileName {
+		if e.Name() != storage.FileName && e.Name() != storage.FileName+".lock" {
 			t.Errorf("left behind: %s", e.Name())
 		}
 	}
@@ -234,5 +237,133 @@ func TestUpdateOptions(t *testing.T) {
 	}
 	if _, err := Update(ctx, Options{Path: "x", Provider: provider(t, "https://example.invalid")}); err == nil {
 		t.Error("no ecosystems accepted")
+	}
+}
+
+func TestConcurrentUpdateIsRefused(t *testing.T) {
+	b := osvtest.NewBucket(t, archives(t))
+	dir := t.TempDir()
+	path := filepath.Join(dir, storage.FileName)
+	if _, err := update(t, context.Background(), path, b.URL, "Go"); err != nil {
+		t.Fatal(err)
+	}
+	original, _ := os.ReadFile(path)
+	before := b.Requests.Load()
+
+	held, err := AcquireLock(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = update(t, context.Background(), path, b.URL, "crates.io")
+	if !errors.Is(err, storage.ErrLocked) {
+		t.Fatalf("update while locked: %v", err)
+	}
+	if r, _ := exitcode.ReasonOf(err); r != domain.ReasonDBUpdateFailed {
+		t.Errorf("reason %s", r)
+	}
+	if _, err := AcquireLock(path); !errors.Is(err, storage.ErrLocked) {
+		t.Errorf("second AcquireLock: %v", err)
+	}
+	if b.Requests.Load() != before {
+		t.Error("a refused update made network requests")
+	}
+	if now, _ := os.ReadFile(path); !bytes.Equal(now, original) {
+		t.Error("a refused update changed the database")
+	}
+
+	// The holder may pass its lock in; a lock for another file is refused.
+	if _, err := Update(context.Background(), Options{Path: path, Ecosystems: []domain.Ecosystem{"crates.io"}, Provider: provider(t, b.URL), Lock: held}); err != nil {
+		t.Fatalf("update with the caller's lock: %v", err)
+	}
+	other := filepath.Join(t.TempDir(), storage.FileName)
+	if _, err := Update(context.Background(), Options{Path: other, Ecosystems: []domain.Ecosystem{"Go"}, Provider: provider(t, b.URL), Lock: held}); err == nil {
+		t.Error("a lock for another database was accepted")
+	}
+	if err := held.Unlock(); err != nil {
+		t.Fatal(err)
+	}
+	// Released: the next update runs.
+	if _, err := update(t, context.Background(), path, b.URL, "Go"); err != nil {
+		t.Fatal(err)
+	}
+	noTemp(t, dir)
+}
+
+func TestReplaceWhileInUse(t *testing.T) {
+	b := osvtest.NewBucket(t, archives(t))
+	dir := t.TempDir()
+	path := filepath.Join(dir, storage.FileName)
+	if _, err := update(t, context.Background(), path, b.URL, "Go"); err != nil {
+		t.Fatal(err)
+	}
+
+	// Simulate Windows refusing to replace a database a scan has open.
+	failures := 0
+	oldReplace, oldDelay := replaceFile, replaceDelay
+	t.Cleanup(func() { replaceFile, replaceDelay = oldReplace, oldDelay })
+	replaceDelay = 0
+	replaceFile = func(src, dst string) error {
+		if failures > 0 {
+			failures--
+			return fmt.Errorf("replace database: %w: sharing violation", storage.ErrInUse)
+		}
+		return storage.Replace(src, dst)
+	}
+
+	// Released in time: the retry succeeds.
+	failures = replaceAttempts - 1
+	if _, err := update(t, context.Background(), path, b.URL, "crates.io"); err != nil {
+		t.Fatalf("retry: %v", err)
+	}
+	noTemp(t, dir)
+	original, _ := os.ReadFile(path)
+
+	// Never released: a clear error, the database unchanged, no leftovers.
+	failures = 1 << 30
+	_, err := update(t, context.Background(), path, b.URL, "Go")
+	if !errors.Is(err, storage.ErrInUse) {
+		t.Fatalf("in use: %v", err)
+	}
+	if r, _ := exitcode.ReasonOf(err); r != domain.ReasonDBUpdateFailed {
+		t.Errorf("reason %s", r)
+	}
+	if now, _ := os.ReadFile(path); !bytes.Equal(now, original) {
+		t.Error("database changed")
+	}
+	noTemp(t, dir)
+}
+
+func TestUpdateWhileReaderOpen(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows refuses to replace an open file; see TestReplaceWhileInUse")
+	}
+	ctx := context.Background()
+	b := osvtest.NewBucket(t, archives(t))
+	path := filepath.Join(t.TempDir(), storage.FileName)
+	if _, err := update(t, ctx, path, b.URL, "Go"); err != nil {
+		t.Fatal(err)
+	}
+	reader, err := storage.Open(ctx, path, storage.Options{ReadOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reader.Close()
+	if n, err := reader.CountAdvisories(ctx); err != nil || n != 2 {
+		t.Fatalf("before: %d, %v", n, err)
+	}
+	if _, err := update(t, ctx, path, b.URL, "crates.io"); err != nil {
+		t.Fatalf("update with an open reader: %v", err)
+	}
+	// The open reader keeps a consistent view of the file it opened.
+	if n, err := reader.CountAdvisories(ctx); err != nil || n != 2 {
+		t.Errorf("open reader after the update: %d, %v", n, err)
+	}
+	fresh, err := storage.Open(ctx, path, storage.Options{ReadOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer fresh.Close()
+	if n, err := fresh.CountAdvisories(ctx); err != nil || n != 3 {
+		t.Errorf("new reader: %d, %v", n, err)
 	}
 }

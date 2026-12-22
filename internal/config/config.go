@@ -21,7 +21,9 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/knadh/koanf/maps"
 	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/providers/env/v2"
 	"github.com/knadh/koanf/v2"
@@ -55,9 +57,23 @@ const (
 	KeyCI       = "ci"
 	KeyNoColor  = "no_color"
 	KeyLogLevel = "log_level"
+	// KeyDBMode selects how the vulnerability database is kept current:
+	// "online" (default) or "airgapped". ANTGUARD_DB_MODE and --airgapped
+	// set it too.
+	KeyDBMode = "db.mode"
+	// KeyDBMaxAge replaces the built-in freshness limits of the database
+	// with one explicit maximum age, for example "7d" or "36h". Required in
+	// air-gapped mode. ANTGUARD_DB_MAX_AGE sets it too.
+	KeyDBMaxAge = "db.max_age"
 )
 
-var knownKeys = []string{KeyLang, KeyCI, KeyNoColor, KeyLogLevel}
+// Database modes accepted by DB.Mode.
+const (
+	DBModeOnline    = "online"
+	DBModeAirgapped = "airgapped"
+)
+
+var knownKeys = []string{KeyLang, KeyCI, KeyNoColor, KeyLogLevel, KeyDBMode, KeyDBMaxAge}
 
 // Config holds resolved global settings.
 type Config struct {
@@ -70,14 +86,30 @@ type Config struct {
 	NoColor bool `koanf:"no_color"`
 	// LogLevel is one of error, warn, info, debug.
 	LogLevel string `koanf:"log_level"`
+	// DB configures the vulnerability database.
+	DB DB `koanf:"db"`
 
 	// File is the configuration file that was loaded, if any.
 	File string `koanf:"-"`
 }
 
+// DB holds the database settings.
+type DB struct {
+	// Mode is DBModeOnline or DBModeAirgapped.
+	Mode string `koanf:"mode"`
+	// MaxAgeText is max_age as written in the configuration.
+	MaxAgeText string `koanf:"max_age"`
+	// MaxAge is the parsed max_age; zero when not set.
+	MaxAge time.Duration `koanf:"-"`
+}
+
+// Airgapped reports whether the database is kept current without network
+// access.
+func (d DB) Airgapped() bool { return d.Mode == DBModeAirgapped }
+
 // Defaults returns the built-in configuration.
 func Defaults() Config {
-	return Config{LogLevel: LogWarn}
+	return Config{LogLevel: LogWarn, DB: DB{Mode: DBModeOnline}}
 }
 
 // Source describes where configuration is read from.
@@ -151,6 +183,10 @@ func Load(src Source) (Config, error) {
 		EnvironFunc: func() []string { return src.Environ },
 		TransformFunc: func(key, value string) (string, any) {
 			key = strings.ToLower(strings.TrimPrefix(key, EnvPrefix))
+			if strings.HasPrefix(key, "db_") {
+				// ANTGUARD_DB_MAX_AGE is db.max_age.
+				key = "db." + strings.TrimPrefix(key, "db_")
+			}
 			if !isKnownKey(key) {
 				return "", nil
 			}
@@ -180,7 +216,68 @@ func Load(src Source) (Config, error) {
 			Err:    fmt.Errorf("invalid log_level %q (want error, warn, info or debug)", cfg.LogLevel),
 		}
 	}
+	if err := cfg.DB.resolve(); err != nil {
+		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+	}
 	return cfg, nil
+}
+
+// resolve validates the database settings and parses max_age.
+func (d *DB) resolve() error {
+	d.Mode = strings.ToLower(strings.TrimSpace(d.Mode))
+	switch d.Mode {
+	case "":
+		d.Mode = DBModeOnline
+	case DBModeOnline, DBModeAirgapped:
+	default:
+		return fmt.Errorf("invalid db.mode %q (want %s or %s)", d.Mode, DBModeOnline, DBModeAirgapped)
+	}
+	d.MaxAgeText = strings.TrimSpace(d.MaxAgeText)
+	d.MaxAge = 0
+	if d.MaxAgeText != "" {
+		age, err := ParseAge(d.MaxAgeText)
+		if err != nil {
+			return fmt.Errorf("invalid db.max_age: %w", err)
+		}
+		d.MaxAge = age
+	}
+	if d.Airgapped() && d.MaxAge == 0 {
+		return errors.New("db.mode airgapped requires an explicit db.max_age (for example 7d, matching how often database files are imported)")
+	}
+	return nil
+}
+
+// maxAgeLimit bounds db.max_age; a larger value would disable the
+// freshness check in all but name.
+const maxAgeLimit = 366 * 24 * time.Hour
+
+// ParseAge parses a positive age such as "7d", "36h" or "1d12h". Days ("d")
+// are 24 hours; every unit [time.ParseDuration] accepts is allowed too.
+func ParseAge(s string) (time.Duration, error) {
+	var total time.Duration
+	rest := s
+	if i := strings.IndexByte(rest, 'd'); i >= 0 {
+		days, err := strconv.ParseUint(rest[:i], 10, 16)
+		if err != nil {
+			return 0, fmt.Errorf("%q is not a duration such as 7d or 36h", s)
+		}
+		total = time.Duration(days) * 24 * time.Hour // #nosec G115 -- days fits in 16 bits
+		rest = rest[i+1:]
+	}
+	if rest != "" {
+		d, err := time.ParseDuration(rest)
+		if err != nil || d < 0 || strings.ContainsAny(rest, "+-") {
+			return 0, fmt.Errorf("%q is not a duration such as 7d or 36h", s)
+		}
+		total += d
+	}
+	if total <= 0 {
+		return 0, fmt.Errorf("%q must be greater than zero", s)
+	}
+	if total > maxAgeLimit {
+		return 0, fmt.Errorf("%q is longer than 366 days", s)
+	}
+	return total, nil
 }
 
 func describe(file string) string {
@@ -256,5 +353,6 @@ func (m mapProvider) Read() (map[string]any, error) {
 	for k, v := range m {
 		out[k] = v
 	}
-	return out, nil
+	// Keys such as "db.mode" become nested maps, like the file layer.
+	return maps.Unflatten(out, "."), nil
 }

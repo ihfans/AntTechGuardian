@@ -20,13 +20,24 @@ or package names are sent.
 
 The update works on a copy of the database and replaces the file only when
 the import is complete, so a failed or interrupted update leaves the
-previous database unchanged. osv-direct data is protected by HTTPS and the
-checksums the source publishes only; it is not signed.'''
+previous database unchanged. Only one update of a database runs at a time:
+a second one fails at once. osv-direct data is protected by HTTPS and the
+checksums the source publishes only; it is not signed.
+
+In air-gapped mode (--airgapped) this command is disabled because it would
+use the network.'''
 db_status_short = "Show the state of the vulnerability database"
 db_status_long = '''
 Show the location, size, number of advisories, freshness of every source and
 the data licenses of the local vulnerability database. Does not use the
-network.'''
+network.
+
+A source is stale when it was last fetched more than 24 hours ago (sources
+that carry malicious package reports or the CISA KEV catalog) or 3 days ago
+(other advisories). db.max_age in the configuration replaces these limits.
+In CI (CI=true or --ci) and in air-gapped mode a stale database makes this
+command exit with code 3 (DB_STALE), so it can guard a pipeline; otherwise
+it prints a warning.'''
 
 db_flag_source = "where to get advisories from (supported: osv-direct)"
 db_flag_ecosystem = "OSV ecosystem to import, for example Go or crates.io (repeatable)"
@@ -37,6 +48,14 @@ db_flag_output = "output format: text or json"
 db_err_source_required = "--source is required (supported: {{.Supported}})"
 db_err_ecosystem_required = "name at least one ecosystem with --ecosystem, for example --ecosystem Go"
 db_err_unknown_ecosystem = "unknown OSV ecosystem {{.Value}} (the list is at {{.URL}})"
+db_err_airgapped = "air-gapped mode is enabled (--airgapped or db.mode: airgapped), and \"db update\" would use the network. Copy a database file updated on a connected machine to {{.Path}} instead."
+db_err_locked = "another \"antguard db update\" is updating {{.Path}} (lock file {{.Lock}}). Wait until it finishes and run the command again."
+db_err_in_use = "could not replace {{.Path}}: another process, for example a running scan, has it open. Close it and run the command again. The previous database was left unchanged."
+db_err_missing = "there is no vulnerability database at {{.Path}}. Create it with \"antguard db update --source osv-direct --ecosystem <name>\"."
+db_err_no_sources = "the vulnerability database contains no data from any source. Run \"antguard db update --source osv-direct --ecosystem <name>\"."
+db_err_stale = "the vulnerability database is older than allowed: {{.Sources}}. Run \"antguard db update\", or relax the limit explicitly with db.max_age (the relaxation is shown in every report)."
+db_err_stale_airgapped = "the vulnerability database is older than db.max_age allows: {{.Sources}}. Import a newer database file."
+db_warn_stale = "the vulnerability database is older than allowed: {{.Sources}}. Run \"antguard db update\". In CI this fails the run with exit code 3."
 db_err_update_failed = "could not update the vulnerability database: {{.Error}}. The previous database was left unchanged."
 
 db_progress_download = "{{.Ecosystem}}: downloading {{.URL}}"
@@ -54,7 +73,21 @@ db_status_label_built = "Updated"
 db_status_label_advisories = "Advisories"
 db_status_label_size = "Size"
 db_status_sources = "Sources:"
-db_status_source = "{{.Source}}: fetched {{.Fetched}} ({{.Age}} ago), upstream modified {{.Upstream}}"
+db_status_source = "{{.Source}}: fetched {{.Fetched}}, upstream modified {{.Upstream}}"
+db_status_source_age = "age {{.Age}}, limit {{.Limit}} ({{.Feed}}): {{.State}}"
+db_status_label_freshness = "Freshness"
+db_status_label_policy = "Policy"
+db_status_fresh = "fresh"
+db_status_stale = "STALE"
+db_status_missing = "no data"
+db_status_clock_skew = "STALE (fetched in the future, check the system clock)"
+db_status_override = "Note: db.max_age = {{.Value}} replaces the built-in limits (3 days for advisories, 24 hours for malicious packages and KEV)."
+db_policy_interactive = "interactive, limits {{.Main}} for advisories and {{.Fast}} for malicious packages and KEV; stale data is a warning"
+db_policy_ci = "CI, limits {{.Main}} for advisories and {{.Fast}} for malicious packages and KEV; stale data fails the run (exit 3)"
+db_policy_airgapped = "air-gapped, limit {{.Limit}} from db.max_age; stale data fails the run (exit 3); no network access"
+db_feed_advisories = "advisories"
+db_feed_malware = "malicious packages"
+db_feed_kev = "CISA KEV"
 db_status_licenses = "Data licenses:"
 db_status_none = "none"
 db_status_unknown = "unknown"

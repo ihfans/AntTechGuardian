@@ -20,12 +20,23 @@ massal yang diunduh: tidak ada data project atau nama paket yang dikirim.
 
 Pembaruan dikerjakan pada salinan database dan baru menggantikan file setelah
 impor selesai, jadi pembaruan yang gagal atau dibatalkan tidak mengubah
-database sebelumnya. Data osv-direct hanya dilindungi HTTPS dan checksum yang
-dipublikasikan sumbernya; data ini tidak ditandatangani.'''
+database sebelumnya. Hanya satu pembaruan per database yang berjalan pada satu
+waktu: pembaruan kedua langsung gagal. Data osv-direct hanya dilindungi HTTPS
+dan checksum yang dipublikasikan sumbernya; data ini tidak ditandatangani.
+
+Dalam mode air-gapped (--airgapped) perintah ini dinonaktifkan karena akan
+memakai jaringan.'''
 db_status_short = "Tampilkan keadaan database kerentanan"
 db_status_long = '''
 Tampilkan lokasi, ukuran, jumlah advisory, kesegaran setiap sumber, dan
-lisensi data dari database kerentanan lokal. Tidak memakai jaringan.'''
+lisensi data dari database kerentanan lokal. Tidak memakai jaringan.
+
+Sebuah sumber dianggap basi bila terakhir diambil lebih dari 24 jam lalu
+(sumber yang membawa laporan paket berbahaya atau katalog CISA KEV) atau
+3 hari lalu (advisory lainnya). db.max_age di konfigurasi menggantikan batas
+ini. Di CI (CI=true atau --ci) dan dalam mode air-gapped, database yang basi
+membuat perintah ini keluar dengan kode 3 (DB_STALE), sehingga bisa dipakai
+sebagai penjaga pipeline; selain itu hanya muncul peringatan.'''
 
 db_flag_source = "sumber advisory (didukung: osv-direct)"
 db_flag_ecosystem = "ekosistem OSV yang diimpor, misalnya Go atau crates.io (bisa diulang)"
@@ -36,6 +47,14 @@ db_flag_output = "format output: text atau json"
 db_err_source_required = "--source wajib diisi (didukung: {{.Supported}})"
 db_err_ecosystem_required = "sebutkan minimal satu ekosistem dengan --ecosystem, misalnya --ecosystem Go"
 db_err_unknown_ecosystem = "ekosistem OSV {{.Value}} tidak dikenal (daftarnya ada di {{.URL}})"
+db_err_airgapped = "mode air-gapped aktif (--airgapped atau db.mode: airgapped), sedangkan \"db update\" akan memakai jaringan. Salin file database yang diperbarui di mesin yang terhubung ke {{.Path}}."
+db_err_locked = "\"antguard db update\" lain sedang memperbarui {{.Path}} (file lock {{.Lock}}). Tunggu sampai selesai lalu jalankan perintah ini lagi."
+db_err_in_use = "{{.Path}} tidak bisa diganti: proses lain, misalnya scan yang sedang berjalan, sedang membukanya. Tutup proses itu lalu jalankan perintah ini lagi. Database sebelumnya tidak diubah."
+db_err_missing = "tidak ada database kerentanan di {{.Path}}. Buat dengan \"antguard db update --source osv-direct --ecosystem <nama>\"."
+db_err_no_sources = "database kerentanan tidak berisi data dari sumber mana pun. Jalankan \"antguard db update --source osv-direct --ecosystem <nama>\"."
+db_err_stale = "database kerentanan lebih tua dari batas yang diizinkan: {{.Sources}}. Jalankan \"antguard db update\", atau longgarkan batasnya secara eksplisit dengan db.max_age (pelonggaran ini tercantum di setiap laporan)."
+db_err_stale_airgapped = "database kerentanan lebih tua dari batas db.max_age: {{.Sources}}. Impor file database yang lebih baru."
+db_warn_stale = "database kerentanan lebih tua dari batas yang diizinkan: {{.Sources}}. Jalankan \"antguard db update\". Di CI kondisi ini menggagalkan proses dengan kode keluar 3."
 db_err_update_failed = "database kerentanan gagal diperbarui: {{.Error}}. Database sebelumnya tidak diubah."
 
 db_progress_download = "{{.Ecosystem}}: mengunduh {{.URL}}"
@@ -53,7 +72,21 @@ db_status_label_built = "Diperbarui"
 db_status_label_advisories = "Advisory"
 db_status_label_size = "Ukuran"
 db_status_sources = "Sumber:"
-db_status_source = "{{.Source}}: diambil {{.Fetched}} ({{.Age}} lalu), dimodifikasi di sumber {{.Upstream}}"
+db_status_source = "{{.Source}}: diambil {{.Fetched}}, dimodifikasi di sumber {{.Upstream}}"
+db_status_source_age = "umur {{.Age}}, batas {{.Limit}} ({{.Feed}}): {{.State}}"
+db_status_label_freshness = "Kesegaran"
+db_status_label_policy = "Kebijakan"
+db_status_fresh = "segar"
+db_status_stale = "BASI"
+db_status_missing = "tidak ada data"
+db_status_clock_skew = "BASI (waktu pengambilan di masa depan, periksa jam sistem)"
+db_status_override = "Catatan: db.max_age = {{.Value}} menggantikan batas bawaan (3 hari untuk advisory, 24 jam untuk paket berbahaya dan KEV)."
+db_policy_interactive = "interaktif, batas {{.Main}} untuk advisory dan {{.Fast}} untuk paket berbahaya dan KEV; data basi hanya peringatan"
+db_policy_ci = "CI, batas {{.Main}} untuk advisory dan {{.Fast}} untuk paket berbahaya dan KEV; data basi menggagalkan proses (exit 3)"
+db_policy_airgapped = "air-gapped, batas {{.Limit}} dari db.max_age; data basi menggagalkan proses (exit 3); tanpa akses jaringan"
+db_feed_advisories = "advisory"
+db_feed_malware = "paket berbahaya"
+db_feed_kev = "CISA KEV"
 db_status_licenses = "Lisensi data:"
 db_status_none = "tidak ada"
 db_status_unknown = "tidak diketahui"

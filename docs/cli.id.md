@@ -16,7 +16,7 @@
 | `antguard scan [path]` | Menemukan manifest dan lockfile project lalu melaporkan cakupannya, fail-closed. Lihat [antguard scan](#antguard-scan). |
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
-| `antguard db status` | Menampilkan lokasi, ukuran, jumlah advisory, kesegaran sumber, dan lisensi data dari database lokal. Offline. |
+| `antguard db status` | Menampilkan lokasi, ukuran, jumlah advisory, kesegaran sumber, dan lisensi data dari database lokal, lalu menerapkan [aturan kesegaran](#kesegaran). Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Mencetak skrip auto-complete shell. `--no-descriptions` menghilangkan deskripsi. |
 | `antguard help [perintah]` | Menampilkan bantuan perintah apa pun (sama dengan `--help`). |
 
@@ -131,7 +131,8 @@ nilai `--output` yang tidak valid adalah kesalahan penggunaan (exit `2`).
 | --- | --- |
 | `--config <file>` | File konfigurasi. Bawaan: `.antguard.yaml` di direktori saat ini, jika ada. |
 | `--lang en\|id` | Bahasa antarmuka. |
-| `--ci` | Mode CI: output non-interaktif tanpa warna. |
+| `--ci` | Mode CI: output non-interaktif tanpa warna; database kerentanan yang basi menggagalkan proses (lihat [kesegaran](#kesegaran)). |
+| `--airgapped` | Mode air-gapped: jangan pernah memakai jaringan untuk database kerentanan dan terapkan `db.max_age` (lihat [mode air-gapped](#mode-air-gapped)). |
 | `--no-color` | Matikan warna ANSI. |
 | `-q, --quiet` | Log hanya error. |
 | `-v, --verbose` | Log pesan informasi. |
@@ -162,9 +163,23 @@ sumber di atasnya:
 | `ci` | `ANTGUARD_CI` (dan `CI`) | `--ci` | `false` |
 | `no_color` | `ANTGUARD_NO_COLOR` (dan `NO_COLOR`) | `--no-color` | `false` |
 | `log_level` (`error`, `warn`, `info`, `debug`) | `ANTGUARD_LOG_LEVEL` | `-q`, `-v`, `--debug` | `warn` |
+| `db.mode` (`online`, `airgapped`) | `ANTGUARD_DB_MODE` | `--airgapped` | `online` |
+| `db.max_age` (misalnya `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | tidak ada | tidak diisi: batas bawaan |
 
 Contoh: jika lingkungan berisi `CI=true`, `ANTGUARD_CI=false` atau
-`--ci=false` mematikan mode CI lagi.
+`--ci=false` mematikan mode CI lagi. Dengan cara yang sama,
+`--airgapped=false` mematikan mode air-gapped yang diatur di file atau
+lingkungan.
+
+```yaml
+# .antguard.yaml
+db:
+  mode: airgapped
+  max_age: 7d
+```
+
+`db.max_age` menerima hari (`d`) serta satuan `h`, `m`, `s`; nilainya harus
+lebih dari nol dan paling lama 366 hari.
 
 Key yang tidak tercantum di atas saat ini diabaikan, sehingga file bisa
 sudah memuat pengaturan untuk fitur yang masih dibangun. File atau nilai
@@ -197,7 +212,7 @@ cakupan yang tidak lengkap. Laporan mesin mencantumkan setiap kondisi di
 | `DB_MISSING` | 3 | Database kerentanan tidak tersedia. |
 | `DB_STALE` | 3 | Database kerentanan melewati batas kesegaran. |
 | `DB_UNVERIFIED` | 3 | Database kerentanan tidak dapat diverifikasi. |
-| `DB_UPDATE_FAILED` | 3 | Database kerentanan gagal diperbarui dari sumbernya (sumber tidak terjangkau, error HTTP, atau data tidak valid). Database sebelumnya tidak diubah. |
+| `DB_UPDATE_FAILED` | 3 | Database kerentanan gagal diperbarui: sumber tidak terjangkau, error HTTP atau data tidak valid, pembaruan lain pada database yang sama sedang berjalan, atau (Windows) file sedang dibuka proses lain. Database sebelumnya tidak diubah. |
 | `POLICY_INVALID` | 3 | Policy tidak dapat dimuat atau tidak valid. |
 | `INTERRUPTED` | 3 | Proses dibatalkan (misalnya dengan Ctrl+C). |
 | `INTERNAL_ERROR` | 3 | Terjadi error internal yang tidak terduga. |
@@ -255,6 +270,22 @@ Yang dilakukan:
   setelah impor selesai dan salinan lolos pemeriksaan integritas. Pembaruan
   yang gagal atau dibatalkan tidak mengubah database sebelumnya dan keluar
   dengan kode `3` (`DB_UPDATE_FAILED` atau `INTERRUPTED`).
+- Mengambil lock eksklusif pada `<database>.lock` sebelum menghubungi
+  jaringan dan menahannya sampai file baru terpasang. `db update` kedua
+  pada database yang sama langsung gagal dengan kode `3`
+  (`DB_UPDATE_FAILED`) tanpa mengubah apa pun; jalankan lagi setelah yang
+  pertama selesai. Lock ini adalah lock file sistem operasi yang lepas
+  otomatis jika prosesnya mati, jadi crash tidak pernah meninggalkan
+  database terkunci. File `.lock` sengaja tetap ada di samping database.
+- Pembaca tidak mengambil lock. Di Linux dan macOS, scan atau `db status`
+  yang sedang membuka database tetap membaca file yang dibukanya, dan
+  proses berikutnya melihat file baru. Windows tidak mengizinkan penggantian
+  file yang sedang dibuka proses lain: pembaruan mencoba ulang selama
+  sekitar 3 detik lalu keluar dengan kode `3` (`DB_UPDATE_FAILED`) dengan
+  pesan bahwa file sedang dipakai; database sebelumnya tidak diubah. Tutup
+  scan yang sedang berjalan lalu perbarui lagi.
+- Ditolak dalam [mode air-gapped](#mode-air-gapped) (exit `2`) sebelum ada
+  request jaringan apa pun.
 
 Data yang diperoleh dengan cara ini hanya dilindungi HTTPS dan checksum yang
 dipublikasikan sumbernya; tidak ada perlindungan tanda tangan, rollback,
@@ -269,10 +300,88 @@ terbaru.
 
 Menampilkan path database, versi skema, waktu pembaruan terakhir, jumlah
 advisory, ukuran file, kesegaran setiap sumber (`osv-direct/<ekosistem>`),
-dan lisensi data setiap sumber beserta atribusinya. `-o json` mencetak isi
-yang sama sebagai objek JSON stabil dengan objek `attribution`. Database
-yang tidak ada keluar dengan kode `3` (`DB_MISSING`); database yang rusak
-dengan `3` (`DB_UNVERIFIED`).
+dan lisensi data setiap sumber beserta atribusinya. Untuk setiap sumber
+ditampilkan umurnya, batas yang berlaku, dan apakah sumber itu basi, serta
+kesegaran keseluruhan dan kebijakan yang berlaku (lihat
+[kesegaran](#kesegaran)). `-o json` mencetak isi yang sama sebagai objek
+JSON stabil dengan objek `freshness` (`state`: `fresh`, `stale`, atau
+`missing`; `mode`, `ci`, `enforced`, `max_age_override`, `relaxed`,
+`evaluated_at`), per sumber `age_seconds`, `max_age_seconds`, `limit_feed`,
+`feeds`, `stale`, dan `clock_skew`, objek `exit` dengan `code` dan
+`reasons[]`, serta objek `attribution`.
+
+Exit code: database yang tidak ada keluar dengan `3` (`DB_MISSING`),
+database yang rusak dengan `3` (`DB_UNVERIFIED`). Database yang basi keluar
+dengan `3` (`DB_STALE`) di CI dan dalam mode air-gapped, setelah laporan
+dicetak, sehingga `antguard db status --ci` bisa menjaga pipeline sebelum
+scan; dalam proses interaktif hanya muncul peringatan di stderr dan exit
+code `0`.
+
+### Kesegaran
+
+Advisory, terutama laporan paket berbahaya, cepat kehilangan nilainya,
+sehingga database punya umur maksimum. Umur sebuah sumber adalah waktu sejak
+antguard terakhir berhasil mengambilnya; ekspor yang dilaporkan sumber
+sebagai tidak berubah juga dihitung sebagai berhasil diambil. Waktu
+modifikasi di sumber ditampilkan tetapi tidak dihitung: ekspor ekosistem
+kecil bisa tidak berubah berbulan-bulan dan tetap mutakhir.
+
+| Data yang dibawa sumber | Batas |
+| --- | --- |
+| Hanya advisory | 3 hari |
+| Laporan paket berbahaya (`MAL-*`) atau katalog CISA KEV | 24 jam |
+| Jenis sumber yang tidak dikenal | 24 jam |
+
+Setiap ekspor ekosistem OSV memuat laporan paket berbahaya ekosistem itu
+bersama advisory-nya, jadi setiap sumber `osv-direct/<ekosistem>` memakai
+batas 24 jam: di CI, jalankan `antguard db update` minimal sehari sekali,
+atau di awal setiap pipeline (ekspor yang tidak berubah tidak diunduh
+ulang). Sumber yang waktu pengambilannya lebih dari 5 menit di masa depan
+dianggap basi karena umurnya tidak bisa diketahui; periksa jam sistem.
+
+| Proses | Sumber basi | Database tidak ada atau tanpa sumber |
+| --- | --- | --- |
+| Interaktif | Peringatan, proses berlanjut | Exit `3` (`DB_MISSING`) |
+| CI (`CI=true`, `ANTGUARD_CI=true`, atau `--ci`) | Exit `3` (`DB_STALE`) | Exit `3` (`DB_MISSING`) |
+| Air-gapped (`--airgapped`) | Exit `3` (`DB_STALE`) | Exit `3` (`DB_MISSING`) |
+
+Database yang tidak ada selalu gagal: tanpa data, hasil scan akan terlihat
+bersih.
+
+**Melonggarkan batas.** `db.max_age` (atau `ANTGUARD_DB_MAX_AGE`)
+menggantikan kedua batas bawaan dengan satu nilai eksplisit. Tidak ada cara
+lain untuk melonggarkannya. Pelonggaran ditampilkan di laporan teks dan
+dicatat di laporan JSON (`max_age_override`, `relaxed: true`), jadi tidak
+pernah diam-diam. Nilai yang lebih kecil memperketat batas.
+
+### Mode air-gapped
+
+Untuk mesin tanpa akses internet, aktifkan mode air-gapped dengan
+`--airgapped`, `db.mode: airgapped`, atau `ANTGUARD_DB_MODE=airgapped`. Mode
+ini mewajibkan `db.max_age` eksplisit yang sesuai dengan seberapa sering
+database baru dibawa masuk (misalnya `7d`); tanpa itu konfigurasi tidak
+valid (exit `2`, `CONFIG_INVALID`).
+
+Dalam mode ini:
+
+- Tidak ada perintah yang menghubungi jaringan untuk database kerentanan.
+  `antguard db update` ditolak dengan exit `2` sebelum ada request; tidak
+  ada pemeriksaan online dalam bentuk apa pun.
+- Database dibawa masuk sebagai file: jalankan `antguard db update` di mesin
+  yang terhubung, lalu salin `vulndb.sqlite` hasilnya ke mesin air-gapped
+  (lokasi cache bawaan atau `--db-path`). Salin saat tidak ada pembaruan
+  yang berjalan di mesin sumber, dan ganti file tujuan dalam satu langkah
+  (salin ke sampingnya, lalu rename) supaya scan tidak pernah membaca file
+  yang baru setengah tersalin.
+- Kesegaran diukur terhadap `db.max_age` dari waktu pengambilan yang
+  tercatat di mesin yang terhubung, dan diterapkan (exit `3`, `DB_STALE`)
+  di setiap proses, interaktif maupun CI. Laporan menampilkan mode dan
+  batasnya.
+
+Batas mode ini saat ini: database `osv-direct` yang disalin tidak
+ditandatangani, jadi tidak ada yang membuktikan file itu tidak diubah di
+perjalanan; lindungi sendiri proses pemindahannya. Bundel offline bertanda
+tangan (`antguard db export --offline-bundle`) direncanakan.
 
 ### Lisensi data
 

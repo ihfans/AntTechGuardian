@@ -10,11 +10,12 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0002](0002-tuf-and-db-distribution.md) | TUF library and vulnerability database distribution format | Accepted |
 | [0003](0003-per-ecosystem-version-comparison.md) | Per-ecosystem version comparison strategy | Accepted |
 | [0004](0004-plugin-system-direction.md) | Plugin system direction | Proposed |
-| [0005](0005-finding-identity.md) | Finding identity | See ADR |
+| [0005](0005-finding-identity.md) | Finding identity | Accepted |
 | [0006](0006-local-database-storage.md) | Local vulnerability database storage | Accepted |
 | [0007](0007-osv-direct-ingest.md) | Direct ingest of the OSV exports | Accepted |
 | [0008](0008-go-module-build-list.md) | Go module build list from go.mod, go.sum and executables | Accepted |
 | [0009](0009-npm-dependency-graph.md) | npm dependency graph and package origin | Accepted |
+| [0010](0010-database-freshness-and-airgapped-mode.md) | Database freshness, air-gapped mode and the update lock | Accepted |
 
 ## Adding an ADR
 

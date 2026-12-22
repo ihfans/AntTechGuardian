@@ -56,6 +56,7 @@ func newRootCmd(a *app) *cobra.Command {
 		"Languages": strings.Join(i18n.Supported(), ", "),
 	}))
 	pf.BoolVar(&a.flags.ci, "ci", false, a.loc.T("flag_ci"))
+	pf.BoolVar(&a.flags.airgapped, "airgapped", false, a.loc.T("flag_airgapped"))
 	pf.BoolVar(&a.flags.noColor, "no-color", false, a.loc.T("flag_no_color"))
 	pf.BoolVarP(&a.flags.quiet, "quiet", "q", false, a.loc.T("flag_quiet"))
 	pf.BoolVarP(&a.flags.verbose, "verbose", "v", false, a.loc.T("flag_verbose"))
@@ -173,6 +174,13 @@ func (a *app) flagOverrides(fs *pflag.FlagSet) (map[string]any, error) {
 	}
 	if fs.Changed("ci") {
 		out[config.KeyCI] = a.flags.ci
+	}
+	if fs.Changed("airgapped") {
+		mode := config.DBModeOnline
+		if a.flags.airgapped {
+			mode = config.DBModeAirgapped
+		}
+		out[config.KeyDBMode] = mode
 	}
 	if fs.Changed("no-color") {
 		out[config.KeyNoColor] = a.flags.noColor

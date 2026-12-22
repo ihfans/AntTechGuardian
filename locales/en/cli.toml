@@ -10,7 +10,8 @@ Status: pre-alpha. Only the commands listed below are available.'''
 
 flag_config = "configuration file (default: .antguard.yaml in the current directory)"
 flag_lang = "interface language: {{.Languages}} (default: from LANG)"
-flag_ci = "CI mode: non-interactive output without colors (also enabled by CI=true)"
+flag_ci = "CI mode: non-interactive output without colors; a stale vulnerability database fails the run (also enabled by CI=true)"
+flag_airgapped = "air-gapped mode: never use the network for the vulnerability database and enforce db.max_age (also db.mode: airgapped)"
 flag_no_color = "disable colored output (also enabled by NO_COLOR)"
 flag_quiet = "only print errors"
 flag_verbose = "print informational messages"
@@ -37,6 +38,7 @@ Type "{{.Command}} help [command]" for details.'''
 help_unknown_topic = "unknown help topic {{.Topic}}"
 
 err_prefix = "Error:"
+warn_prefix = "Warning:"
 err_hint_usage = "Run '{{.Command}} --help' for usage."
 err_did_you_mean = "Did you mean this?"
 err_missing_command = "no command given"

@@ -10,7 +10,8 @@ Status: pra-alfa. Hanya perintah yang tercantum di bawah yang tersedia.'''
 
 flag_config = "file konfigurasi (bawaan: .antguard.yaml di direktori saat ini)"
 flag_lang = "bahasa antarmuka: {{.Languages}} (bawaan: dari LANG)"
-flag_ci = "mode CI: output non-interaktif tanpa warna (juga aktif dengan CI=true)"
+flag_ci = "mode CI: output non-interaktif tanpa warna; database kerentanan yang basi menggagalkan proses (juga aktif dengan CI=true)"
+flag_airgapped = "mode air-gapped: jangan pernah memakai jaringan untuk database kerentanan dan terapkan db.max_age (juga db.mode: airgapped)"
 flag_no_color = "matikan output berwarna (juga aktif dengan NO_COLOR)"
 flag_quiet = "hanya tampilkan error"
 flag_verbose = "tampilkan pesan informasi"
@@ -37,6 +38,7 @@ Ketik "{{.Command}} help [perintah]" untuk detailnya.'''
 help_unknown_topic = "topik bantuan tidak dikenal {{.Topic}}"
 
 err_prefix = "Error:"
+warn_prefix = "Peringatan:"
 err_hint_usage = "Jalankan '{{.Command}} --help' untuk melihat cara penggunaan."
 err_did_you_mean = "Mungkin maksud Anda?"
 err_missing_command = "tidak ada perintah yang diberikan"

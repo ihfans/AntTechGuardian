@@ -8,6 +8,13 @@
 // copy's integrity and only then renames it over the original. If anything
 // fails or the update is interrupted, the temporary file is removed and the
 // previous database stays as it was.
+//
+// Updates of one database are serialized by an operating system lock on a
+// file next to it ([storage.TryLock]); a second concurrent update fails at
+// once with [storage.ErrLocked] instead of racing the first one to the
+// final rename. Readers need no lock: on Unix they keep reading the file
+// they opened; on Windows the rename fails while a reader has the file
+// open, Update retries briefly and then reports [storage.ErrInUse].
 package dbupdate
 
 import (
@@ -51,6 +58,36 @@ type Options struct {
 	Now func() time.Time
 	// OnEcosystem, if set, is called when an ecosystem starts.
 	OnEcosystem func(eco domain.Ecosystem, url string)
+	// Lock is the update lock of Path, already held by the caller (for
+	// example to cover network requests made before Update). When nil,
+	// Update takes the lock itself and releases it before returning.
+	Lock *storage.Lock
+}
+
+// Replacing the database is retried while another process has it open
+// (Windows only); tests shorten the delay.
+var (
+	replaceFile     = storage.Replace
+	replaceAttempts = 10
+	replaceDelay    = 300 * time.Millisecond
+)
+
+// AcquireLock takes the update lock of the database at path. A held lock
+// yields an error matching [storage.ErrLocked] with the reason
+// [domain.ReasonDBUpdateFailed].
+func AcquireLock(path string) (*storage.Lock, error) {
+	path, err := filepath.Abs(path)
+	if err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, fmt.Errorf("create database directory: %w", err)
+	}
+	l, err := storage.TryLock(path)
+	if errors.Is(err, storage.ErrLocked) {
+		return nil, exitcode.New(domain.ReasonDBUpdateFailed, err)
+	}
+	return l, err
 }
 
 // Report describes a completed update.
@@ -88,6 +125,15 @@ func Update(ctx context.Context, opts Options) (_ *Report, retErr error) {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, fmt.Errorf("create database directory: %w", err)
+	}
+	if opts.Lock == nil {
+		l, err := AcquireLock(path)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = l.Unlock() }()
+	} else if opts.Lock.Path() != path {
+		return nil, fmt.Errorf("lock for %s does not cover %s", opts.Lock.Path(), path)
 	}
 
 	tmp, err := tempName(dir)
@@ -151,7 +197,7 @@ func Update(ctx context.Context, opts Options) (_ *Report, retErr error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if err := storage.Replace(tmp, path); err != nil {
+	if err := replace(ctx, tmp, path); err != nil {
 		return nil, err
 	}
 	if fi, err := os.Stat(path); err == nil {
@@ -255,6 +301,27 @@ func importEcosystem(ctx context.Context, st *storage.Store, opts Options, eco d
 		return nil, err
 	}
 	return res, nil
+}
+
+// replace swaps the new database in, retrying while another process has
+// the old one open (Windows). The final failure carries the reason
+// [domain.ReasonDBUpdateFailed]; the old database is unchanged then.
+func replace(ctx context.Context, tmp, path string) error {
+	var err error
+	for attempt := 1; ; attempt++ {
+		err = replaceFile(tmp, path)
+		if err == nil || !errors.Is(err, storage.ErrInUse) {
+			return err
+		}
+		if attempt >= replaceAttempts {
+			return exitcode.New(domain.ReasonDBUpdateFailed, err)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(replaceDelay):
+		}
+	}
 }
 
 // tempName returns an unused file name in dir for the database copy. The

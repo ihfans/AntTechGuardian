@@ -67,6 +67,10 @@ func snapshotURI(path string, busyMillis int64) string {
 // the same file system. Stale write-ahead log files of dst are removed first
 // so SQLite never applies them to the new file. src must be closed and fully
 // checkpointed (closing the last connection of a [Store] does that).
+//
+// Processes that have dst open keep reading the file they opened on Unix.
+// Windows refuses to replace a file another process has open; the error
+// then matches [ErrInUse] and dst is unchanged.
 func Replace(src, dst string) error {
 	for _, suffix := range []string{"-wal", "-shm"} {
 		if _, err := os.Stat(src + suffix); err == nil {
@@ -79,6 +83,9 @@ func Replace(src, dst string) error {
 		}
 	}
 	if err := os.Rename(src, dst); err != nil {
+		if isInUse(err) {
+			return fmt.Errorf("replace database: %w: %w", ErrInUse, err)
+		}
 		return fmt.Errorf("replace database: %w", err)
 	}
 	return nil

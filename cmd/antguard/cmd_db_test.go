@@ -15,6 +15,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv/osvtest"
 	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
 
 // fakeOSV points the CLI at a local export bucket with synthetic records.
@@ -214,8 +215,181 @@ func TestDBFailClosed(t *testing.T) {
 	if now, _ := os.ReadFile(db); !bytes.Equal(now, original) {
 		t.Error("failed updates changed the database")
 	}
+	// Only the database and its lock file, which is never removed.
 	entries, _ := os.ReadDir(dir)
-	if len(entries) != 1 {
+	if len(entries) != 2 || entries[1].Name() != "vulndb.sqlite.lock" {
 		t.Errorf("files left in the database directory: %v", entries)
+	}
+}
+
+// setClock moves the CLI clock; nothing in these tests sleeps.
+func setClock(t *testing.T, at time.Time) {
+	t.Helper()
+	old := clock
+	clock = func() time.Time { return at }
+	t.Cleanup(func() { clock = old })
+}
+
+func TestDBStatusFreshness(t *testing.T) {
+	fakeOSV(t)
+	db := filepath.Join(t.TempDir(), "vulndb.sqlite")
+	if r := exec(t, nil, "db", "update", "--source", "osv-direct", "--ecosystem", "Go", "--db-path", db, "--quiet"); r.code != domain.ExitOK {
+		t.Fatalf("update: exit %d: %s", r.code, r.stderr)
+	}
+	updated := time.Now()
+
+	// Fresh: CI passes.
+	setClock(t, updated.Add(time.Hour))
+	r := exec(t, []string{"CI=true"}, "db", "status", "--db-path", db)
+	if r.code != domain.ExitOK || r.stderr != "" {
+		t.Fatalf("fresh in CI: exit %d: %s", r.code, r.stderr)
+	}
+	for _, want := range []string{"Freshness      : fresh", "Policy         : CI, limits 3d for advisories and 1d for malicious packages and KEV", "age 1h00m, limit 1d (malicious packages): fresh"} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("stdout lacks %q:\n%s", want, r.stdout)
+		}
+	}
+
+	// 25 hours later the export, which carries MAL-* entries, is stale.
+	setClock(t, updated.Add(25*time.Hour))
+
+	// Interactive: a warning on stderr, exit 0.
+	r = exec(t, nil, "db", "status", "--db-path", db)
+	if r.code != domain.ExitOK || !strings.Contains(r.stderr, "Warning: the vulnerability database is older than allowed: osv-direct/Go") {
+		t.Errorf("interactive: exit %d, stderr %s", r.code, r.stderr)
+	}
+	if !strings.Contains(r.stdout, "Freshness      : STALE") || !strings.Contains(r.stdout, "age 1d1h, limit 1d (malicious packages): STALE") || !attribution.InTerminal(r.stdout) {
+		t.Errorf("interactive stdout:\n%s", r.stdout)
+	}
+
+	// CI (environment or flag): fail closed with DB_STALE, report still printed.
+	for _, inv := range []struct {
+		env  []string
+		args []string
+	}{
+		{[]string{"CI=true"}, nil},
+		{nil, []string{"--ci"}},
+	} {
+		r = exec(t, inv.env, append([]string{"db", "status", "--db-path", db}, inv.args...)...)
+		if r.code != domain.ExitIncomplete || !strings.Contains(r.stderr, "older than allowed: osv-direct/Go") || !strings.Contains(r.stdout, "STALE") {
+			t.Errorf("CI %v %v: exit %d, stderr %s", inv.env, inv.args, r.code, r.stderr)
+		}
+	}
+	r = exec(t, []string{"CI=true"}, "db", "status", "--db-path", db, "-o", "json")
+	var st statusJSON
+	if err := json.Unmarshal([]byte(r.stdout), &st); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, r.stdout)
+	}
+	if r.code != domain.ExitIncomplete || st.Freshness.State != "stale" || !st.Freshness.CI || !st.Freshness.Enforced ||
+		st.Exit.Code != domain.ExitIncomplete || len(st.Exit.Reasons) != 1 || st.Exit.Reasons[0].Code != domain.ReasonDBStale ||
+		len(st.Sources) != 1 || !st.Sources[0].Stale || st.Sources[0].MaxAgeSeconds != 86400 || st.Sources[0].LimitFeed != "malware" ||
+		st.Sources[0].AgeSeconds < 25*3600 {
+		t.Errorf("CI JSON (exit %d): %+v", r.code, st)
+	}
+	r = exec(t, []string{"CI=true"}, "db", "status", "--db-path", db, "--lang", "id")
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stderr, "lebih tua dari batas") || !strings.Contains(r.stdout, "Kesegaran") {
+		t.Errorf("Indonesian: exit %d, stderr %s", r.code, r.stderr)
+	}
+
+	// An explicit relaxation passes CI and is shown in the report.
+	r = exec(t, []string{"CI=true", "ANTGUARD_DB_MAX_AGE=3d"}, "db", "status", "--db-path", db)
+	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "db.max_age = 3d replaces the built-in limits") {
+		t.Errorf("relaxed: exit %d\n%s\n%s", r.code, r.stdout, r.stderr)
+	}
+	r = exec(t, []string{"CI=true", "ANTGUARD_DB_MAX_AGE=3d"}, "db", "status", "--db-path", db, "-o", "json")
+	st = statusJSON{}
+	if err := json.Unmarshal([]byte(r.stdout), &st); err != nil || !st.Freshness.Relaxed || st.Freshness.MaxAgeOverride != "3d" || st.Freshness.State != "fresh" {
+		t.Errorf("relaxed JSON: %v %+v", err, st.Freshness)
+	}
+
+	// Air-gapped: the explicit limit is enforced, even interactively.
+	setClock(t, updated.Add(8*24*time.Hour))
+	r = exec(t, []string{"ANTGUARD_DB_MAX_AGE=7d"}, "db", "status", "--db-path", db, "--airgapped")
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stderr, "older than db.max_age allows") || !strings.Contains(r.stdout, "air-gapped, limit 7d") {
+		t.Errorf("airgapped stale: exit %d\n%s\n%s", r.code, r.stdout, r.stderr)
+	}
+	setClock(t, updated.Add(6*24*time.Hour))
+	r = exec(t, []string{"ANTGUARD_DB_MAX_AGE=7d", "ANTGUARD_DB_MODE=airgapped"}, "db", "status", "--db-path", db)
+	if r.code != domain.ExitOK {
+		t.Errorf("airgapped fresh: exit %d\n%s", r.code, r.stderr)
+	}
+	// Air-gapped without an explicit limit is a configuration error.
+	r = exec(t, nil, "db", "status", "--db-path", db, "--airgapped")
+	if r.code != domain.ExitUsage || !strings.Contains(r.stderr, "requires an explicit db.max_age") {
+		t.Errorf("airgapped without limit: exit %d\n%s", r.code, r.stderr)
+	}
+
+	// A clock behind the fetch time cannot tell the age: stale.
+	setClock(t, updated.Add(-time.Hour))
+	r = exec(t, []string{"CI=true"}, "db", "status", "--db-path", db)
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stdout, "check the system clock") {
+		t.Errorf("clock skew: exit %d\n%s", r.code, r.stdout)
+	}
+}
+
+func TestDBStatusMissing(t *testing.T) {
+	db := filepath.Join(t.TempDir(), "vulndb.sqlite")
+	for _, env := range [][]string{{"CI=true"}, nil} {
+		r := exec(t, env, "db", "status", "--db-path", db)
+		if r.code != domain.ExitIncomplete || !strings.Contains(r.stderr, "there is no vulnerability database at "+db) {
+			t.Errorf("missing database %v: exit %d, stderr %s", env, r.code, r.stderr)
+		}
+	}
+	if _, err := os.Stat(db); err == nil {
+		t.Error("db status created the database")
+	}
+}
+
+func TestDBUpdateAirgappedMakesNoRequests(t *testing.T) {
+	b := fakeOSV(t)
+	db := filepath.Join(t.TempDir(), "vulndb.sqlite")
+	for name, inv := range map[string]struct {
+		env  []string
+		args []string
+	}{
+		"flag":   {[]string{"ANTGUARD_DB_MAX_AGE=7d"}, []string{"--airgapped"}},
+		"env":    {[]string{"ANTGUARD_DB_MODE=airgapped", "ANTGUARD_DB_MAX_AGE=7d"}, nil},
+		"CI too": {[]string{"CI=true", "ANTGUARD_DB_MODE=airgapped", "ANTGUARD_DB_MAX_AGE=7d"}, []string{"--fresh"}},
+	} {
+		r := exec(t, inv.env, append([]string{"db", "update", "--source", "osv-direct", "--ecosystem", "Go", "--db-path", db}, inv.args...)...)
+		if r.code != domain.ExitUsage || !strings.Contains(r.stderr, "air-gapped mode is enabled") {
+			t.Errorf("%s: exit %d, stderr %s", name, r.code, r.stderr)
+		}
+	}
+	if n := b.Requests.Load(); n != 0 {
+		t.Errorf("air-gapped mode made %d network requests", n)
+	}
+	if _, err := os.Stat(db); err == nil {
+		t.Error("air-gapped update created the database")
+	}
+	// --airgapped=false overrides the configuration explicitly.
+	r := exec(t, []string{"ANTGUARD_DB_MODE=airgapped", "ANTGUARD_DB_MAX_AGE=7d"}, "db", "update", "--source", "osv-direct", "--ecosystem", "Go", "--db-path", db, "--airgapped=false", "--quiet")
+	if r.code != domain.ExitOK || b.Requests.Load() == 0 {
+		t.Errorf("--airgapped=false: exit %d, stderr %s", r.code, r.stderr)
+	}
+}
+
+func TestDBUpdateLocked(t *testing.T) {
+	b := fakeOSV(t)
+	db := filepath.Join(t.TempDir(), "vulndb.sqlite")
+	held, err := storage.TryLock(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := exec(t, nil, "db", "update", "--source", "osv-direct", "--ecosystem", "Go", "--db-path", db)
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stderr, `another "antguard db update" is updating `+db) {
+		t.Errorf("exit %d, stderr %s", r.code, r.stderr)
+	}
+	if n := b.Requests.Load(); n != 0 {
+		t.Errorf("a refused update made %d requests", n)
+	}
+	if _, err := os.Stat(db); err == nil {
+		t.Error("a refused update created the database")
+	}
+	if err := held.Unlock(); err != nil {
+		t.Fatal(err)
+	}
+	if r := exec(t, nil, "db", "update", "--source", "osv-direct", "--ecosystem", "Go", "--db-path", db, "--quiet"); r.code != domain.ExitOK {
+		t.Errorf("after unlock: exit %d, stderr %s", r.code, r.stderr)
 	}
 }

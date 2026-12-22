@@ -54,13 +54,14 @@ type app struct {
 
 // globalFlags are the persistent flags available on every command.
 type globalFlags struct {
-	config  string
-	lang    string
-	ci      bool
-	noColor bool
-	quiet   bool
-	verbose bool
-	debug   bool
+	config    string
+	lang      string
+	ci        bool
+	airgapped bool
+	noColor   bool
+	quiet     bool
+	verbose   bool
+	debug     bool
 }
 
 // run executes one CLI invocation and returns its exit code.

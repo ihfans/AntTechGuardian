@@ -16,7 +16,7 @@ English | [Bahasa Indonesia](cli.id.md)
 | `antguard scan [path]` | Find the manifests and lockfiles of a project and report coverage, fail-closed. See [antguard scan](#antguard-scan). |
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
-| `antguard db status` | Show the location, size, advisory count, source freshness and data licenses of the local database. Offline. |
+| `antguard db status` | Show the location, size, advisory count, source freshness and data licenses of the local database, and apply the [freshness rules](#freshness). Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Print a shell completion script. `--no-descriptions` omits descriptions. |
 | `antguard help [command]` | Show help for any command (same as `--help`). |
 
@@ -131,7 +131,8 @@ invalid `--output` value are usage errors (exit `2`).
 | --- | --- |
 | `--config <file>` | Configuration file. Default: `.antguard.yaml` in the current directory, if it exists. |
 | `--lang en\|id` | Interface language. |
-| `--ci` | CI mode: non-interactive output without colors. |
+| `--ci` | CI mode: non-interactive output without colors; a stale vulnerability database fails the run (see [freshness](#freshness)). |
+| `--airgapped` | Air-gapped mode: never use the network for the vulnerability database and enforce `db.max_age` (see [air-gapped mode](#air-gapped-mode)). |
 | `--no-color` | Disable ANSI colors. |
 | `-q, --quiet` | Log errors only. |
 | `-v, --verbose` | Log informational messages. |
@@ -161,9 +162,22 @@ ones:
 | `ci` | `ANTGUARD_CI` (and `CI`) | `--ci` | `false` |
 | `no_color` | `ANTGUARD_NO_COLOR` (and `NO_COLOR`) | `--no-color` | `false` |
 | `log_level` (`error`, `warn`, `info`, `debug`) | `ANTGUARD_LOG_LEVEL` | `-q`, `-v`, `--debug` | `warn` |
+| `db.mode` (`online`, `airgapped`) | `ANTGUARD_DB_MODE` | `--airgapped` | `online` |
+| `db.max_age` (for example `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | none | not set: built-in limits |
 
 Example: with `CI=true` in the environment, `ANTGUARD_CI=false` or
-`--ci=false` turns CI mode off again.
+`--ci=false` turns CI mode off again. In the same way `--airgapped=false`
+turns off an air-gapped mode set in the file or environment.
+
+```yaml
+# .antguard.yaml
+db:
+  mode: airgapped
+  max_age: 7d
+```
+
+`db.max_age` accepts days (`d`) and the units `h`, `m`, `s`; it must be
+greater than zero and at most 366 days.
 
 Keys that are not listed above are ignored for now, so a file can already
 hold settings for features that are still being built. An invalid file or
@@ -196,7 +210,7 @@ incomplete coverage. Machine-readable reports list every condition under
 | `DB_MISSING` | 3 | No vulnerability database is available. |
 | `DB_STALE` | 3 | The vulnerability database is older than allowed. |
 | `DB_UNVERIFIED` | 3 | The vulnerability database could not be verified. |
-| `DB_UPDATE_FAILED` | 3 | The vulnerability database could not be updated from its source (unreachable source, HTTP error or invalid data). The previous database is left unchanged. |
+| `DB_UPDATE_FAILED` | 3 | The vulnerability database could not be updated: unreachable source, HTTP error or invalid data, another update of the same database in progress, or (Windows) the file is open in another process. The previous database is left unchanged. |
 | `POLICY_INVALID` | 3 | The policy could not be loaded or is invalid. |
 | `INTERRUPTED` | 3 | The run was cancelled (for example with Ctrl+C). |
 | `INTERNAL_ERROR` | 3 | An unexpected internal error occurred. |
@@ -252,6 +266,21 @@ What it does:
   after the import finished and the copy passed an integrity check. A failed
   or interrupted update leaves the previous database unchanged and exits
   with code `3` (`DB_UPDATE_FAILED` or `INTERRUPTED`).
+- Takes an exclusive lock on `<database>.lock` before it contacts the
+  network and holds it until the new file is in place. A second
+  `db update` of the same database fails at once with code `3`
+  (`DB_UPDATE_FAILED`) and changes nothing; run it again when the first one
+  has finished. The lock is an operating system file lock, released
+  automatically if the process dies, so a crash never leaves the database
+  locked. The `.lock` file itself stays next to the database on purpose.
+- Readers do not take the lock. On Linux and macOS a scan or `db status`
+  that has the database open keeps reading the file it opened, and the next
+  run sees the new one. Windows does not allow replacing a file that another
+  process has open: the update retries for about 3 seconds and then exits
+  with code `3` (`DB_UPDATE_FAILED`), saying that the file is in use; the
+  previous database is unchanged. Close the running scan and update again.
+- Is refused in [air-gapped mode](#air-gapped-mode) (exit `2`) before any
+  network request.
 
 Data obtained this way is protected by HTTPS and the checksums the source
 publishes only; it carries no signature, rollback or freeze protection, and
@@ -265,10 +294,84 @@ them). Use `--fresh` to rebuild the database from the current exports.
 
 Prints the database path, schema version, time of the last update, number
 of advisories, file size, the freshness of every source (`osv-direct/<ecosystem>`)
-and the data license of every source with its attribution. `-o json` prints
-the same as a stable JSON object with an `attribution` object. A missing
-database exits with code `3` (`DB_MISSING`); a damaged one with `3`
-(`DB_UNVERIFIED`).
+and the data license of every source with its attribution. For every source it
+shows its age, the limit that applies and whether it is stale, plus the
+overall freshness and the policy in force (see [freshness](#freshness)).
+`-o json` prints the same as a stable JSON object with a `freshness` object
+(`state`: `fresh`, `stale` or `missing`; `mode`, `ci`, `enforced`,
+`max_age_override`, `relaxed`, `evaluated_at`), per source `age_seconds`,
+`max_age_seconds`, `limit_feed`, `feeds`, `stale` and `clock_skew`, an
+`exit` object with `code` and `reasons[]`, and an `attribution` object.
+
+Exit codes: a missing database exits with `3` (`DB_MISSING`), a damaged
+one with `3` (`DB_UNVERIFIED`). A stale database exits with `3`
+(`DB_STALE`) in CI and in air-gapped mode, after printing the report, so
+`antguard db status --ci` can guard a pipeline before a scan; in an
+interactive run it prints a warning to stderr and exits with `0`.
+
+### Freshness
+
+Advisories, and above all reports of malicious packages, lose their value
+quickly, so the database has a maximum age. The age of a source is the time
+since antguard last fetched it successfully; an export the source reports
+as unchanged also counts as fetched. The time the source itself last
+changed is shown but does not count: a small ecosystem export can stay
+unchanged for months and still be current.
+
+| Data a source carries | Limit |
+| --- | --- |
+| Advisories only | 3 days |
+| Malicious package reports (`MAL-*`) or the CISA KEV catalog | 24 hours |
+| Unknown kind of source | 24 hours |
+
+Every OSV ecosystem export contains the malicious package reports of that
+ecosystem next to its advisories, so every `osv-direct/<ecosystem>` source
+has the 24 hour limit: in CI, run `antguard db update` at least daily, or
+at the start of every pipeline (an unchanged export is not downloaded
+again). A source whose fetch time lies more than 5 minutes in the future
+counts as stale, because its age cannot be known; check the system clock.
+
+| Run | Stale source | Missing database or no source |
+| --- | --- | --- |
+| Interactive | Warning, the run continues | Exit `3` (`DB_MISSING`) |
+| CI (`CI=true`, `ANTGUARD_CI=true` or `--ci`) | Exit `3` (`DB_STALE`) | Exit `3` (`DB_MISSING`) |
+| Air-gapped (`--airgapped`) | Exit `3` (`DB_STALE`) | Exit `3` (`DB_MISSING`) |
+
+A missing database fails everywhere: without data a scan would look clean.
+
+**Relaxing the limits.** `db.max_age` (or `ANTGUARD_DB_MAX_AGE`) replaces
+both built-in limits with one explicit value. Nothing else relaxes them.
+A relaxation is shown in the text report and recorded in the JSON report
+(`max_age_override`, `relaxed: true`), so it is never silent. A smaller
+value tightens the limits.
+
+### Air-gapped mode
+
+For machines without internet access, enable air-gapped mode with
+`--airgapped`, `db.mode: airgapped` or `ANTGUARD_DB_MODE=airgapped`. It
+requires an explicit `db.max_age` matching how often you bring in a new
+database (for example `7d`); without it the configuration is invalid
+(exit `2`, `CONFIG_INVALID`).
+
+In this mode:
+
+- No command contacts the network for the vulnerability database.
+  `antguard db update` is refused with exit `2` before any request; there
+  is no online check of any kind.
+- The database is brought in as a file: run `antguard db update` on a
+  connected machine, copy the resulting `vulndb.sqlite` to the air-gapped
+  machine (default cache location or `--db-path`). Copy it while no update
+  is running on the source machine, and replace the target file in one
+  step (copy next to it, then rename) so that a scan never reads a half
+  copied file.
+- Freshness is measured against `db.max_age` from the fetch time recorded
+  on the connected machine, and is enforced (exit `3`, `DB_STALE`) in every
+  run, interactive or CI. The report shows the mode and the limit.
+
+Limits of this mode today: a copied `osv-direct` database is not signed,
+so nothing proves that the file was not changed on the way; protect the
+transfer yourself. A signed offline bundle (`antguard db export
+--offline-bundle`) is planned.
 
 ### Data licenses
 

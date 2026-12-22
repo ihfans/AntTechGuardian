@@ -19,9 +19,11 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/buildinfo"
 	"github.com/ihfans/AntTechGuardian/internal/config"
+	"github.com/ihfans/AntTechGuardian/internal/console"
 	"github.com/ihfans/AntTechGuardian/internal/dbupdate"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/freshness"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv"
 	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
@@ -31,11 +33,13 @@ import (
 // official OSV exports, fetched directly.
 const sourceOSVDirect = "osv-direct"
 
-// Test hooks: tests point the OSV provider at a local server and shorten
-// the retry backoff. They are never set by the binary itself.
+// Test hooks: tests point the OSV provider at a local server, shorten the
+// retry backoff and move the clock. They are never set by the binary
+// itself.
 var (
 	osvBaseURL      = osv.DefaultBaseURL
 	osvRetryBackoff time.Duration
+	clock           = time.Now
 )
 
 func registerDBCmd(a *app, root *cobra.Command) {
@@ -149,9 +153,23 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+	if a.cfg.DB.Airgapped() {
+		// Checked before anything else: air-gapped mode never makes a
+		// network request.
+		return newUsageError(path, a.loc.T("db_err_airgapped", map[string]any{"Path": file}))
+	}
+	// The lock covers the whole update, network requests included, so a
+	// second update waits for nothing and changes nothing.
+	lock, err := dbupdate.AcquireLock(file)
+	if err != nil {
+		if errors.Is(err, storage.ErrLocked) {
+			return exitcode.New(domain.ReasonDBUpdateFailed, errors.New(a.loc.T("db_err_locked", map[string]any{
+				"Path": file, "Lock": storage.LockPath(file),
+			})))
+		}
 		return err
 	}
+	defer func() { _ = lock.Unlock() }()
 
 	provider, err := osv.New(osv.Options{
 		BaseURL:   osvBaseURL,
@@ -186,11 +204,15 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 		Fresh:      f.fresh,
 		Provider:   provider,
 		Logger:     a.logger,
+		Lock:       lock,
 		OnEcosystem: func(eco domain.Ecosystem, url string) {
 			fmt.Fprintln(progress, a.loc.T("db_progress_download", map[string]any{"Ecosystem": eco, "URL": url}))
 		},
 	})
 	if err != nil {
+		if errors.Is(err, storage.ErrInUse) {
+			return exitcode.New(domain.ReasonDBUpdateFailed, errors.New(a.loc.T("db_err_in_use", map[string]any{"Path": file})))
+		}
 		if r, ok := exitcode.ReasonOf(err); ok && r == domain.ReasonDBUpdateFailed {
 			return a.updateFailed(err)
 		}
@@ -332,6 +354,34 @@ type sourceJSON struct {
 	FetchedAt        time.Time  `json:"fetched_at"`
 	UpstreamModified *time.Time `json:"upstream_modified,omitempty"`
 	Origin           string     `json:"origin"`
+	// AgeSeconds is the time since FetchedAt at evaluated_at.
+	AgeSeconds int64 `json:"age_seconds"`
+	// MaxAgeSeconds is the limit that applies to the source.
+	MaxAgeSeconds int64 `json:"max_age_seconds"`
+	// LimitFeed is the feed whose limit applies.
+	LimitFeed string   `json:"limit_feed"`
+	Feeds     []string `json:"feeds"`
+	Stale     bool     `json:"stale"`
+	// ClockSkew is set when fetched_at lies in the future.
+	ClockSkew bool `json:"clock_skew"`
+}
+
+// freshnessJSON describes the freshness verdict and the policy behind it.
+type freshnessJSON struct {
+	// State is "fresh", "stale" or "missing".
+	State       string    `json:"state"`
+	EvaluatedAt time.Time `json:"evaluated_at"`
+	// Mode is "online" or "airgapped".
+	Mode string `json:"mode"`
+	CI   bool   `json:"ci"`
+	// Enforced is set when a stale database fails the run.
+	Enforced bool `json:"enforced"`
+	// MaxAgeOverride is db.max_age when set; it replaces every built-in
+	// limit.
+	MaxAgeOverride string `json:"max_age_override,omitempty"`
+	// Relaxed is set when db.max_age allows data older than a built-in
+	// limit.
+	Relaxed bool `json:"relaxed"`
 }
 
 type licenseJSON struct {
@@ -347,9 +397,16 @@ type statusJSON struct {
 	BuiltAt       *time.Time           `json:"built_at,omitempty"`
 	Advisories    int64                `json:"advisories"`
 	SizeBytes     int64                `json:"size_bytes"`
+	Freshness     freshnessJSON        `json:"freshness"`
 	Sources       []sourceJSON         `json:"sources"`
 	DataLicenses  []licenseJSON        `json:"data_licenses"`
+	Exit          exitcode.Summary     `json:"exit"`
 	Attribution   attribution.Metadata `json:"attribution"`
+}
+
+// freshnessPolicy returns the freshness policy of this run.
+func (a *app) freshnessPolicy() freshness.Policy {
+	return freshness.Policy{CI: a.cfg.CI, Airgapped: a.cfg.DB.Airgapped(), MaxAge: a.cfg.DB.MaxAge}
 }
 
 func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output string) error {
@@ -361,6 +418,9 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 		return err
 	}
 	st, err := storage.Open(ctx, file, storage.Options{ReadOnly: true})
+	if errors.Is(err, storage.ErrMissing) {
+		return exitcode.New(domain.ReasonDBMissing, errors.New(a.loc.T("db_err_missing", map[string]any{"Path": file})))
+	}
 	if err != nil {
 		return err
 	}
@@ -377,33 +437,166 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 	if fi, err := os.Stat(file); err == nil {
 		size = fi.Size()
 	}
+	policy := a.freshnessPolicy()
+	fr := freshness.Evaluate(meta.Sources, policy, clock())
+	var exit exitcode.Result
+	exit.AddExitReasons(fr.Failing())
+
 	s := statusJSON{
 		Path:          file,
 		SchemaVersion: meta.SchemaVersion,
 		BuiltAt:       optTime(meta.BuiltAt),
 		Advisories:    count,
 		SizeBytes:     size,
-		Sources:       []sourceJSON{},
-		DataLicenses:  []licenseJSON{},
-		Attribution:   attribution.Meta(),
+		Freshness: freshnessJSON{
+			State:          freshnessState(fr),
+			EvaluatedAt:    fr.Now.UTC(),
+			Mode:           a.cfg.DB.Mode,
+			CI:             policy.CI,
+			Enforced:       policy.Enforced(),
+			MaxAgeOverride: a.cfg.DB.MaxAgeText,
+			Relaxed:        policy.Relaxed(),
+		},
+		Sources:      []sourceJSON{},
+		DataLicenses: []licenseJSON{},
+		Exit:         exit.Summary(),
+		Attribution:  attribution.Meta(),
 	}
+	byName := map[string]storage.SourceFreshness{}
 	for _, f := range meta.Sources {
-		s.Sources = append(s.Sources, sourceJSON{Source: f.Source, FetchedAt: f.FetchedAt.UTC(), UpstreamModified: optTime(f.UpstreamModified), Origin: f.Origin})
+		byName[f.Source] = f
+	}
+	for _, v := range fr.Sources {
+		f := byName[v.Source]
+		feeds := make([]string, 0, len(v.Feeds))
+		for _, fd := range v.Feeds {
+			feeds = append(feeds, string(fd))
+		}
+		s.Sources = append(s.Sources, sourceJSON{
+			Source:           f.Source,
+			FetchedAt:        f.FetchedAt.UTC(),
+			UpstreamModified: optTime(f.UpstreamModified),
+			Origin:           f.Origin,
+			AgeSeconds:       int64(v.Age / time.Second),
+			MaxAgeSeconds:    int64(v.MaxAge / time.Second),
+			LimitFeed:        string(v.LimitFeed),
+			Feeds:            feeds,
+			Stale:            v.Stale,
+			ClockSkew:        v.Future,
+		})
 	}
 	for _, l := range meta.Licenses {
 		s.DataLicenses = append(s.DataLicenses, licenseJSON(l))
 	}
 	if output == outputJSON {
-		return writeJSON(cmd.OutOrStdout(), s)
+		err = writeJSON(cmd.OutOrStdout(), s)
+	} else {
+		err = a.printStatus(cmd.OutOrStdout(), s, fr)
 	}
-	return a.printStatus(cmd.OutOrStdout(), s)
+	if err != nil {
+		return err
+	}
+	return a.freshnessVerdict(cmd.ErrOrStderr(), fr)
 }
 
-func (a *app) printStatus(w io.Writer, s statusJSON) error {
-	now := time.Now()
+func freshnessState(r freshness.Report) string {
+	switch {
+	case r.Missing:
+		return "missing"
+	case r.Stale():
+		return "stale"
+	}
+	return "fresh"
+}
+
+// freshnessVerdict turns a freshness report into the run's outcome: nil
+// for a fresh database, a warning on w and nil when the policy only warns,
+// and an error with the exit reason otherwise. Scans will use it too.
+func (a *app) freshnessVerdict(w io.Writer, r freshness.Report) error {
+	if r.OK() {
+		return nil
+	}
+	if r.Missing {
+		return exitcode.New(domain.ReasonDBMissing, errors.New(a.loc.T("db_err_no_sources")))
+	}
+	var stale []string
+	for _, s := range r.Sources {
+		if s.Stale {
+			stale = append(stale, s.Source)
+		}
+	}
+	names := strings.Join(stale, ", ")
+	if r.Err() != nil {
+		key := "db_err_stale"
+		if r.Policy.Airgapped {
+			key = "db_err_stale_airgapped"
+		}
+		return exitcode.New(domain.ReasonDBStale, errors.New(a.loc.T(key, map[string]any{"Sources": names})))
+	}
+	prefix := a.loc.T("warn_prefix")
+	if a.colorErr {
+		prefix = console.Yellow(prefix)
+	}
+	fmt.Fprintln(w, prefix, a.loc.T("db_warn_stale", map[string]any{"Sources": names}))
+	return nil
+}
+
+// formatAge formats a duration in days, hours and minutes.
+func formatAge(d time.Duration) string {
+	d = d.Round(time.Minute)
+	days := d / (24 * time.Hour)
+	hours := (d % (24 * time.Hour)) / time.Hour
+	mins := (d % time.Hour) / time.Minute
+	switch {
+	case days > 0 && hours > 0:
+		return fmt.Sprintf("%dd%dh", days, hours)
+	case days > 0:
+		return fmt.Sprintf("%dd", days)
+	case hours > 0:
+		return fmt.Sprintf("%dh%02dm", hours, mins)
+	}
+	return fmt.Sprintf("%dm", mins)
+}
+
+func (a *app) feedName(f freshness.Feed) string {
+	switch f {
+	case freshness.FeedAdvisories:
+		return a.loc.T("db_feed_advisories")
+	case freshness.FeedMalware:
+		return a.loc.T("db_feed_malware")
+	case freshness.FeedKEV:
+		return a.loc.T("db_feed_kev")
+	}
+	return string(f)
+}
+
+// policyText describes the freshness policy in one line.
+func (a *app) policyText(p freshness.Policy) string {
+	data := map[string]any{
+		"Main":  formatAge(p.Limit(freshness.FeedAdvisories)),
+		"Fast":  formatAge(p.Limit(freshness.FeedMalware)),
+		"Limit": formatAge(p.MaxAge),
+	}
+	switch {
+	case p.Airgapped:
+		return a.loc.T("db_policy_airgapped", data)
+	case p.CI:
+		return a.loc.T("db_policy_ci", data)
+	}
+	return a.loc.T("db_policy_interactive", data)
+}
+
+func (a *app) printStatus(w io.Writer, s statusJSON, fr freshness.Report) error {
 	built := a.loc.T("db_status_unknown")
 	if s.BuiltAt != nil {
 		built = s.BuiltAt.Format(time.RFC3339)
+	}
+	state := a.loc.T("db_status_fresh")
+	switch {
+	case fr.Missing:
+		state = a.loc.T("db_status_missing")
+	case fr.Stale():
+		state = a.loc.T("db_status_stale")
 	}
 	type field struct{ label, value string }
 	fields := []field{
@@ -412,6 +605,8 @@ func (a *app) printStatus(w io.Writer, s statusJSON) error {
 		{a.loc.T("db_status_label_built"), built},
 		{a.loc.T("db_status_label_advisories"), fmt.Sprint(s.Advisories)},
 		{a.loc.T("db_status_label_size"), humanBytes(s.SizeBytes)},
+		{a.loc.T("db_status_label_freshness"), state},
+		{a.loc.T("db_status_label_policy"), a.policyText(fr.Policy)},
 	}
 	width := 0
 	for _, f := range fields {
@@ -422,13 +617,17 @@ func (a *app) printStatus(w io.Writer, s statusJSON) error {
 		pad := width - utf8.RuneCountInString(f.label)
 		fmt.Fprintf(&b, "%s%s : %s\n", f.label, strings.Repeat(" ", pad), f.value)
 	}
+	if fr.Policy.MaxAge > 0 && !fr.Policy.Airgapped {
+		b.WriteString(a.loc.T("db_status_override", map[string]any{"Value": s.Freshness.MaxAgeOverride}) + "\n")
+	}
 
 	b.WriteString("\n" + a.loc.T("db_status_sources") + "\n")
 	if len(s.Sources) == 0 {
 		b.WriteString("  " + a.loc.T("db_status_none") + "\n")
 	}
 	osvDirect := false
-	for _, f := range s.Sources {
+	for i, f := range s.Sources {
+		v := fr.Sources[i]
 		if strings.HasPrefix(f.Source, dbupdate.SourcePrefix) {
 			osvDirect = true
 		}
@@ -439,8 +638,20 @@ func (a *app) printStatus(w io.Writer, s statusJSON) error {
 		b.WriteString("  " + a.loc.T("db_status_source", map[string]any{
 			"Source":   f.Source,
 			"Fetched":  f.FetchedAt.Format(time.RFC3339),
-			"Age":      now.Sub(f.FetchedAt).Round(time.Minute).String(),
 			"Upstream": upstream,
+		}) + "\n")
+		srcState := a.loc.T("db_status_fresh")
+		switch {
+		case v.Future:
+			srcState = a.loc.T("db_status_clock_skew")
+		case v.Stale:
+			srcState = a.loc.T("db_status_stale")
+		}
+		b.WriteString("    " + a.loc.T("db_status_source_age", map[string]any{
+			"Age":   formatAge(v.Age),
+			"Limit": formatAge(v.MaxAge),
+			"Feed":  a.feedName(v.LimitFeed),
+			"State": srcState,
 		}) + "\n")
 		if f.Origin != "" {
 			b.WriteString("    " + f.Origin + "\n")
