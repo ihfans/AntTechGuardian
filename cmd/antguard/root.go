@@ -12,6 +12,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/console"
+	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
 	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
@@ -100,7 +101,7 @@ func (a *app) noSubcommandArgs(cmd *cobra.Command, args []string) error {
 	if s := cmd.SuggestionsFor(args[0]); len(s) > 0 {
 		err.suggestion = s[0]
 	}
-	return exitcode.New(exitcode.ReasonUsage, err)
+	return exitcode.New(domain.ReasonUsageError, err)
 }
 
 // noArgs rejects any positional argument.
@@ -128,7 +129,7 @@ func (a *app) setup(cmd *cobra.Command, _ []string) error {
 		Flags:   flags,
 	})
 	if err != nil {
-		return exitcode.New(exitcode.ReasonConfigInvalid, fmt.Errorf("%s", a.loc.T("err_invalid_config", map[string]any{"Error": err.Error()})))
+		return exitcode.New(domain.ReasonConfigInvalid, fmt.Errorf("%s", a.loc.T("err_invalid_config", map[string]any{"Error": err.Error()})))
 	}
 	if cfg.Lang != "" && !i18n.IsSupported(i18n.Normalize(cfg.Lang)) {
 		return newUsageError(cmd.CommandPath(), a.loc.T("err_unsupported_lang", map[string]any{

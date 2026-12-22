@@ -70,18 +70,27 @@ Exit codes are stable and safe to use in scripts and CI:
 | `0` | Success: the run completed and no policy failed. |
 | `1` | A policy failed. |
 | `2` | Usage error: invalid flag, argument, command or configuration. |
-| `3` | Incomplete: scan error, unsupported coverage, stale or unverified database, invalid policy, or an interrupted run. |
+| `3` | Incomplete: scan error, unsupported coverage, missing, stale or unverified database, invalid policy, an interrupted run, or an internal error. |
 
 When several conditions occur in one run, the code with the highest
 priority wins: `2` > `3` > `1` > `0`. A policy failure never hides
 incomplete coverage. Machine-readable reports list every condition under
 `exit.reasons[]`, each with a stable `code`:
 
-| Reason | Exit code |
-| --- | --- |
-| `POLICY_FAIL` | 1 |
-| `USAGE_ERROR`, `CONFIG_INVALID` | 2 |
-| `COVERAGE_UNSUPPORTED`, `PARSE_ERROR`, `DB_STALE`, `DB_UNVERIFIED`, `POLICY_INVALID`, `INTERRUPTED`, `INTERNAL_ERROR` | 3 |
+| Reason | Exit code | Meaning |
+| --- | --- | --- |
+| `POLICY_FAIL` | 1 | A policy rule failed. |
+| `USAGE_ERROR` | 2 | Invalid flag, argument or command. |
+| `CONFIG_INVALID` | 2 | Invalid configuration file or value. |
+| `COVERAGE_UNSUPPORTED` | 3 | A file or ecosystem in scope is not supported and was not acknowledged. |
+| `PARSE_ERROR` | 3 | A supported file failed to parse. |
+| `SCAN_ERROR` | 3 | The scan failed for another reason. |
+| `DB_MISSING` | 3 | No vulnerability database is available. |
+| `DB_STALE` | 3 | The vulnerability database is older than allowed. |
+| `DB_UNVERIFIED` | 3 | The vulnerability database could not be verified. |
+| `POLICY_INVALID` | 3 | The policy could not be loaded or is invalid. |
+| `INTERRUPTED` | 3 | The run was cancelled (for example with Ctrl+C). |
+| `INTERNAL_ERROR` | 3 | An unexpected internal error occurred. |
 
 Unknown reasons are treated as `3`, so an unexpected condition never turns
 into a success.

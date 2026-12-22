@@ -172,3 +172,72 @@ func TestPolicyResult(t *testing.T) {
 		t.Error("ignore decision failed the policy")
 	}
 }
+
+func TestReasonCodeTable(t *testing.T) {
+	// The mapping is a public contract: changing an entry is a breaking
+	// change and must be reflected in docs/cli.md and docs/cli.id.md.
+	want := map[ReasonCode]ExitCode{
+		"POLICY_FAIL":          ExitPolicyFail,
+		"USAGE_ERROR":          ExitUsage,
+		"CONFIG_INVALID":       ExitUsage,
+		"COVERAGE_UNSUPPORTED": ExitIncomplete,
+		"PARSE_ERROR":          ExitIncomplete,
+		"SCAN_ERROR":           ExitIncomplete,
+		"DB_MISSING":           ExitIncomplete,
+		"DB_STALE":             ExitIncomplete,
+		"DB_UNVERIFIED":        ExitIncomplete,
+		"POLICY_INVALID":       ExitIncomplete,
+		"INTERRUPTED":          ExitIncomplete,
+		"INTERNAL_ERROR":       ExitIncomplete,
+	}
+	if got := ReasonCodes(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("ReasonCodes() = %v, want %v", got, want)
+	}
+	for r, c := range want {
+		if !r.Known() {
+			t.Errorf("%s not known", r)
+		}
+		if got := r.ExitCode(); got != c {
+			t.Errorf("%s.ExitCode() = %d, want %d", r, got, c)
+		}
+	}
+	if ReasonCode("SOMETHING_NEW").Known() {
+		t.Error("unknown reason reported as known")
+	}
+	ReasonCodes()[ReasonPolicyFail] = ExitOK
+	if ReasonPolicyFail.ExitCode() != ExitPolicyFail {
+		t.Error("ReasonCodes returned the internal map")
+	}
+}
+
+func TestStableExitCodeValues(t *testing.T) {
+	want := map[ExitCode]int{ExitOK: 0, ExitPolicyFail: 1, ExitUsage: 2, ExitIncomplete: 3}
+	for c, n := range want {
+		if int(c) != n {
+			t.Errorf("exit code %d, want %d", int(c), n)
+		}
+	}
+}
+
+func TestMaxExitCode(t *testing.T) {
+	tests := []struct {
+		in   []ExitCode
+		want ExitCode
+	}{
+		{nil, ExitOK},
+		{[]ExitCode{ExitOK}, ExitOK},
+		{[]ExitCode{ExitOK, ExitPolicyFail}, ExitPolicyFail},
+		{[]ExitCode{ExitPolicyFail, ExitIncomplete}, ExitIncomplete},
+		{[]ExitCode{ExitIncomplete, ExitPolicyFail}, ExitIncomplete},
+		{[]ExitCode{ExitIncomplete, ExitUsage}, ExitUsage},
+		{[]ExitCode{ExitUsage, ExitIncomplete, ExitPolicyFail, ExitOK}, ExitUsage},
+		{[]ExitCode{ExitOK, ExitCode(42)}, ExitCode(42)},           // unknown never yields success
+		{[]ExitCode{ExitCode(42), ExitUsage}, ExitUsage},           // but still loses to usage
+		{[]ExitCode{ExitIncomplete, ExitCode(42)}, ExitIncomplete}, // ties keep the first
+	}
+	for _, tt := range tests {
+		if got := MaxExitCode(tt.in...); got != tt.want {
+			t.Errorf("MaxExitCode(%v) = %d, want %d", tt.in, got, tt.want)
+		}
+	}
+}

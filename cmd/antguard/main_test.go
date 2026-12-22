@@ -16,12 +16,12 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/buildinfo"
 	"github.com/ihfans/AntTechGuardian/internal/config"
-	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
 
 type result struct {
-	code           exitcode.Code
+	code           domain.ExitCode
 	stdout, stderr string
 }
 
@@ -55,7 +55,7 @@ func TestVersionText(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r := exec(t, tt.environ, tt.args...)
-			if r.code != exitcode.OK {
+			if r.code != domain.ExitOK {
 				t.Fatalf("exit %d, stderr: %s", r.code, r.stderr)
 			}
 			for _, w := range tt.want {
@@ -76,7 +76,7 @@ func TestVersionText(t *testing.T) {
 func TestVersionJSON(t *testing.T) {
 	for _, lang := range i18n.Supported() {
 		r := exec(t, nil, "version", "--output", "json", "--lang", lang)
-		if r.code != exitcode.OK {
+		if r.code != domain.ExitOK {
 			t.Fatalf("exit %d: %s", r.code, r.stderr)
 		}
 		var got map[string]any
@@ -102,27 +102,27 @@ func TestExitCodes(t *testing.T) {
 		name    string
 		environ []string
 		args    []string
-		want    exitcode.Code
+		want    domain.ExitCode
 		stderr  string
 	}{
-		{"version", nil, []string{"version"}, exitcode.OK, ""},
-		{"help", nil, []string{"--help"}, exitcode.OK, ""},
-		{"help command", nil, []string{"help", "version"}, exitcode.OK, ""},
-		{"no command", nil, nil, exitcode.Usage, "no command given"},
-		{"unknown command", nil, []string{"scna"}, exitcode.Usage, `unknown command "scna"`},
-		{"suggestion", nil, []string{"versio"}, exitcode.Usage, "Did you mean this?\n  version"},
-		{"unknown flag", nil, []string{"version", "--bogus"}, exitcode.Usage, "invalid flag"},
-		{"extra argument", nil, []string{"version", "extra"}, exitcode.Usage, "does not accept arguments"},
-		{"bad output", nil, []string{"version", "-o", "xml"}, exitcode.Usage, `invalid output format "xml"`},
-		{"unsupported lang flag", nil, []string{"version", "--lang", "fr"}, exitcode.Usage, `unsupported language "fr"`},
-		{"unsupported lang env", []string{"ANTGUARD_LANG=xx"}, []string{"version"}, exitcode.Usage, "unsupported language"},
-		{"conflicting log flags", nil, []string{"version", "-q", "--debug"}, exitcode.Usage, "--quiet, --debug"},
-		{"missing config", nil, []string{"version", "--config", filepath.Join(dir, "none.yaml")}, exitcode.Usage, "invalid configuration"},
-		{"invalid config", nil, []string{"version", "--config", badConfig}, exitcode.Usage, "bad.yaml"},
-		{"invalid env value", []string{"ANTGUARD_LOG_LEVEL=loud"}, []string{"version"}, exitcode.Usage, "log_level"},
-		{"unknown help topic", nil, []string{"help", "nope"}, exitcode.Usage, "unknown help topic"},
-		{"completion without shell", nil, []string{"completion"}, exitcode.Usage, "exactly one shell"},
-		{"completion bad shell", nil, []string{"completion", "tcsh"}, exitcode.Usage, `invalid argument "tcsh"`},
+		{"version", nil, []string{"version"}, domain.ExitOK, ""},
+		{"help", nil, []string{"--help"}, domain.ExitOK, ""},
+		{"help command", nil, []string{"help", "version"}, domain.ExitOK, ""},
+		{"no command", nil, nil, domain.ExitUsage, "no command given"},
+		{"unknown command", nil, []string{"scna"}, domain.ExitUsage, `unknown command "scna"`},
+		{"suggestion", nil, []string{"versio"}, domain.ExitUsage, "Did you mean this?\n  version"},
+		{"unknown flag", nil, []string{"version", "--bogus"}, domain.ExitUsage, "invalid flag"},
+		{"extra argument", nil, []string{"version", "extra"}, domain.ExitUsage, "does not accept arguments"},
+		{"bad output", nil, []string{"version", "-o", "xml"}, domain.ExitUsage, `invalid output format "xml"`},
+		{"unsupported lang flag", nil, []string{"version", "--lang", "fr"}, domain.ExitUsage, `unsupported language "fr"`},
+		{"unsupported lang env", []string{"ANTGUARD_LANG=xx"}, []string{"version"}, domain.ExitUsage, "unsupported language"},
+		{"conflicting log flags", nil, []string{"version", "-q", "--debug"}, domain.ExitUsage, "--quiet, --debug"},
+		{"missing config", nil, []string{"version", "--config", filepath.Join(dir, "none.yaml")}, domain.ExitUsage, "invalid configuration"},
+		{"invalid config", nil, []string{"version", "--config", badConfig}, domain.ExitUsage, "bad.yaml"},
+		{"invalid env value", []string{"ANTGUARD_LOG_LEVEL=loud"}, []string{"version"}, domain.ExitUsage, "log_level"},
+		{"unknown help topic", nil, []string{"help", "nope"}, domain.ExitUsage, "unknown help topic"},
+		{"completion without shell", nil, []string{"completion"}, domain.ExitUsage, "exactly one shell"},
+		{"completion bad shell", nil, []string{"completion", "tcsh"}, domain.ExitUsage, `invalid argument "tcsh"`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -134,7 +134,7 @@ func TestExitCodes(t *testing.T) {
 				t.Errorf("stderr missing %q:\n%s", tt.stderr, r.stderr)
 			}
 			// Configuration errors are reported without the --help hint.
-			if tt.want == exitcode.Usage && !strings.Contains(r.stderr, "invalid configuration") &&
+			if tt.want == domain.ExitUsage && !strings.Contains(r.stderr, "invalid configuration") &&
 				!strings.Contains(r.stderr, "--help' for usage") {
 				t.Errorf("usage error without hint:\n%s", r.stderr)
 			}
@@ -149,8 +149,8 @@ func TestInterruptedRunIsIncomplete(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	r := execIn(t, ctx, t.TempDir(), nil, "version")
-	if r.code != exitcode.Incomplete {
-		t.Fatalf("exit %d, want %d", r.code, exitcode.Incomplete)
+	if r.code != domain.ExitIncomplete {
+		t.Fatalf("exit %d, want %d", r.code, domain.ExitIncomplete)
 	}
 	if !strings.Contains(r.stderr, "interrupted") {
 		t.Errorf("stderr = %q", r.stderr)
@@ -192,7 +192,7 @@ func TestLanguageSelection(t *testing.T) {
 				d = t.TempDir()
 			}
 			r := execIn(t, context.Background(), d, tt.environ, append(tt.args, "--help")...)
-			if r.code != exitcode.OK {
+			if r.code != domain.ExitOK {
 				t.Fatalf("exit %d: %s", r.code, r.stderr)
 			}
 			if !strings.HasPrefix(stripDescription(r.stdout), tt.want) {
@@ -217,7 +217,7 @@ func TestCompletionScripts(t *testing.T) {
 	for _, shell := range completionShells {
 		for _, extra := range [][]string{nil, {"--no-descriptions"}} {
 			r := exec(t, nil, append([]string{"completion", shell}, extra...)...)
-			if r.code != exitcode.OK {
+			if r.code != domain.ExitOK {
 				t.Fatalf("%s: exit %d: %s", shell, r.code, r.stderr)
 			}
 			if !strings.Contains(r.stdout, "antguard") || len(r.stdout) < 500 {
@@ -228,7 +228,7 @@ func TestCompletionScripts(t *testing.T) {
 	// Dynamic completion goes through cobra's hidden __complete command and
 	// returns localized descriptions.
 	r := exec(t, []string{"LANG=id_ID.UTF-8"}, "__complete", "ver")
-	if r.code != exitcode.OK || !strings.Contains(r.stdout, "version\tTampilkan informasi versi") {
+	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "version\tTampilkan informasi versi") {
 		t.Errorf("__complete: exit %d, stdout %q, stderr %q", r.code, r.stdout, r.stderr)
 	}
 	r = exec(t, nil, "__complete", "version", "--output", "")
@@ -239,11 +239,11 @@ func TestCompletionScripts(t *testing.T) {
 
 func TestLogging(t *testing.T) {
 	r := exec(t, nil, "version", "--debug")
-	if r.code != exitcode.OK || !strings.Contains(r.stderr, "configuration resolved") {
+	if r.code != domain.ExitOK || !strings.Contains(r.stderr, "configuration resolved") {
 		t.Errorf("--debug did not log: exit %d stderr %q", r.code, r.stderr)
 	}
 	r = exec(t, []string{"ANTGUARD_LOG_LEVEL=debug"}, "version", "-q")
-	if r.code != exitcode.OK || r.stderr != "" {
+	if r.code != domain.ExitOK || r.stderr != "" {
 		t.Errorf("-q should override ANTGUARD_LOG_LEVEL: exit %d stderr %q", r.code, r.stderr)
 	}
 	r = exec(t, []string{"CI=true"}, "version", "--debug")

@@ -71,18 +71,27 @@ Exit code stabil dan aman dipakai di skrip maupun CI:
 | `0` | Berhasil: proses selesai dan tidak ada policy yang gagal. |
 | `1` | Policy gagal. |
 | `2` | Error penggunaan: flag, argumen, perintah, atau konfigurasi tidak valid. |
-| `3` | Tidak lengkap: error scan, cakupan tidak didukung, database basi atau tidak terverifikasi, policy tidak valid, atau proses dibatalkan. |
+| `3` | Tidak lengkap: error scan, cakupan tidak didukung, database tidak ada, basi, atau tidak terverifikasi, policy tidak valid, proses dibatalkan, atau error internal. |
 
 Jika beberapa kondisi terjadi bersamaan, kode berprioritas tertinggi yang
 dipakai: `2` > `3` > `1` > `0`. Kegagalan policy tidak pernah menyembunyikan
 cakupan yang tidak lengkap. Laporan mesin mencantumkan setiap kondisi di
 `exit.reasons[]`, masing-masing dengan `code` yang stabil:
 
-| Alasan | Exit code |
-| --- | --- |
-| `POLICY_FAIL` | 1 |
-| `USAGE_ERROR`, `CONFIG_INVALID` | 2 |
-| `COVERAGE_UNSUPPORTED`, `PARSE_ERROR`, `DB_STALE`, `DB_UNVERIFIED`, `POLICY_INVALID`, `INTERRUPTED`, `INTERNAL_ERROR` | 3 |
+| Alasan | Exit code | Arti |
+| --- | --- | --- |
+| `POLICY_FAIL` | 1 | Sebuah aturan policy gagal. |
+| `USAGE_ERROR` | 2 | Flag, argumen, atau perintah tidak valid. |
+| `CONFIG_INVALID` | 2 | File atau nilai konfigurasi tidak valid. |
+| `COVERAGE_UNSUPPORTED` | 3 | File atau ekosistem dalam cakupan tidak didukung dan tidak diakui. |
+| `PARSE_ERROR` | 3 | File yang didukung gagal di-parse. |
+| `SCAN_ERROR` | 3 | Scan gagal karena sebab lain. |
+| `DB_MISSING` | 3 | Database kerentanan tidak tersedia. |
+| `DB_STALE` | 3 | Database kerentanan melewati batas kesegaran. |
+| `DB_UNVERIFIED` | 3 | Database kerentanan tidak dapat diverifikasi. |
+| `POLICY_INVALID` | 3 | Policy tidak dapat dimuat atau tidak valid. |
+| `INTERRUPTED` | 3 | Proses dibatalkan (misalnya dengan Ctrl+C). |
+| `INTERNAL_ERROR` | 3 | Terjadi error internal yang tidak terduga. |
 
 Alasan yang tidak dikenal diperlakukan sebagai `3`, sehingga kondisi tak
 terduga tidak pernah berubah menjadi sukses.

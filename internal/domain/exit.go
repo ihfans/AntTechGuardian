@@ -2,23 +2,30 @@
 
 package domain
 
-import "slices"
+import (
+	"maps"
+	"slices"
+)
 
 // ExitCode is a process exit code of antguard. The values are part of the
 // public interface and never change.
+//
+// This file is the single source of truth for exit codes and reason codes.
+// The CLI layer (internal/exitcode) only aggregates and transports them.
 type ExitCode int
 
 // Exit codes.
 const (
-	// ExitOK: the scan completed and the policy passed.
+	// ExitOK: the run completed and no policy failed.
 	ExitOK ExitCode = 0
 	// ExitPolicyFail: the scan completed and the policy failed.
 	ExitPolicyFail ExitCode = 1
-	// ExitUsage: invalid flags or arguments.
+	// ExitUsage: invalid flags, arguments, command or configuration.
 	ExitUsage ExitCode = 2
 	// ExitIncomplete: the result cannot be trusted as complete, for example
 	// because files were unsupported or failed to parse, the scan errored,
-	// the database is stale or unverified, or the policy is invalid.
+	// the database is missing, stale or unverified, the policy is invalid,
+	// or the run was interrupted.
 	ExitIncomplete ExitCode = 3
 )
 
@@ -38,34 +45,92 @@ func (c ExitCode) priority() int {
 	return 2
 }
 
+// MaxExitCode returns the code with the highest priority (2 > 3 > 1 > 0).
+// Unknown codes rank like [ExitIncomplete], so they never yield success;
+// on equal priority the first code wins. No codes means [ExitOK].
+func MaxExitCode(codes ...ExitCode) ExitCode {
+	out := ExitOK
+	for _, c := range codes {
+		if c.priority() > out.priority() {
+			out = c
+		}
+	}
+	return out
+}
+
 // ReasonCode is a stable, machine-readable reason for a non-zero exit code,
 // reported in JSON output as exit.reasons[].code.
 type ReasonCode string
 
-// Reason codes. New codes may be added; existing codes never change meaning.
+// Reason codes. New codes may be added; existing codes never change meaning
+// or exit code. Each code's exit code is listed in [ReasonCodes].
 const (
-	ReasonPolicyFail          ReasonCode = "POLICY_FAIL"
-	ReasonUsageError          ReasonCode = "USAGE_ERROR"
+	// ReasonPolicyFail (exit 1): a policy rule failed.
+	ReasonPolicyFail ReasonCode = "POLICY_FAIL"
+	// ReasonUsageError (exit 2): invalid flag, argument or command.
+	ReasonUsageError ReasonCode = "USAGE_ERROR"
+	// ReasonConfigInvalid (exit 2): the configuration file or a
+	// configuration value is invalid.
+	ReasonConfigInvalid ReasonCode = "CONFIG_INVALID"
+	// ReasonCoverageUnsupported (exit 3): a file or ecosystem in scope is
+	// not supported and was not acknowledged.
 	ReasonCoverageUnsupported ReasonCode = "COVERAGE_UNSUPPORTED"
-	ReasonParseError          ReasonCode = "PARSE_ERROR"
-	ReasonScanError           ReasonCode = "SCAN_ERROR"
-	ReasonDBMissing           ReasonCode = "DB_MISSING"
-	ReasonDBStale             ReasonCode = "DB_STALE"
-	ReasonDBUnverified        ReasonCode = "DB_UNVERIFIED"
-	ReasonPolicyInvalid       ReasonCode = "POLICY_INVALID"
+	// ReasonParseError (exit 3): a supported file failed to parse.
+	ReasonParseError ReasonCode = "PARSE_ERROR"
+	// ReasonScanError (exit 3): the scan failed for another reason.
+	ReasonScanError ReasonCode = "SCAN_ERROR"
+	// ReasonDBMissing (exit 3): no vulnerability database is available.
+	ReasonDBMissing ReasonCode = "DB_MISSING"
+	// ReasonDBStale (exit 3): the database is older than allowed.
+	ReasonDBStale ReasonCode = "DB_STALE"
+	// ReasonDBUnverified (exit 3): the database signature could not be
+	// verified.
+	ReasonDBUnverified ReasonCode = "DB_UNVERIFIED"
+	// ReasonPolicyInvalid (exit 3): the policy could not be loaded or is
+	// invalid.
+	ReasonPolicyInvalid ReasonCode = "POLICY_INVALID"
+	// ReasonInterrupted (exit 3): the run was cancelled, for example by
+	// Ctrl+C.
+	ReasonInterrupted ReasonCode = "INTERRUPTED"
+	// ReasonInternalError (exit 3): an unexpected internal error.
+	ReasonInternalError ReasonCode = "INTERNAL_ERROR"
 )
+
+// reasonExitCodes maps every known reason code to its exit code.
+var reasonExitCodes = map[ReasonCode]ExitCode{
+	ReasonPolicyFail:          ExitPolicyFail,
+	ReasonUsageError:          ExitUsage,
+	ReasonConfigInvalid:       ExitUsage,
+	ReasonCoverageUnsupported: ExitIncomplete,
+	ReasonParseError:          ExitIncomplete,
+	ReasonScanError:           ExitIncomplete,
+	ReasonDBMissing:           ExitIncomplete,
+	ReasonDBStale:             ExitIncomplete,
+	ReasonDBUnverified:        ExitIncomplete,
+	ReasonPolicyInvalid:       ExitIncomplete,
+	ReasonInterrupted:         ExitIncomplete,
+	ReasonInternalError:       ExitIncomplete,
+}
+
+// ReasonCodes returns every known reason code mapped to its exit code. The
+// returned map is a copy.
+func ReasonCodes() map[ReasonCode]ExitCode {
+	return maps.Clone(reasonExitCodes)
+}
+
+// Known reports whether r is one of the documented reason codes.
+func (r ReasonCode) Known() bool {
+	_, ok := reasonExitCodes[r]
+	return ok
+}
 
 // ExitCode returns the exit code the reason implies. Unknown reason codes map
 // to [ExitIncomplete], so that an unrecognized problem fails closed.
 func (r ReasonCode) ExitCode() ExitCode {
-	switch r {
-	case ReasonPolicyFail:
-		return ExitPolicyFail
-	case ReasonUsageError:
-		return ExitUsage
-	default:
-		return ExitIncomplete
+	if c, ok := reasonExitCodes[r]; ok {
+		return c
 	}
+	return ExitIncomplete
 }
 
 // ExitReason is one cause of a non-zero exit code.
@@ -82,9 +147,7 @@ type ExitReason struct {
 func ResolveExitCode(reasons []ExitReason) ExitCode {
 	code := ExitOK
 	for _, r := range reasons {
-		if c := r.Code.ExitCode(); c.priority() > code.priority() {
-			code = c
-		}
+		code = MaxExitCode(code, r.Code.ExitCode())
 	}
 	return code
 }

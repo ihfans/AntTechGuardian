@@ -14,6 +14,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/console"
+	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
 	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
@@ -63,13 +64,13 @@ type globalFlags struct {
 }
 
 // run executes one CLI invocation and returns its exit code.
-func run(ctx context.Context, inv invocation) exitcode.Code {
+func run(ctx context.Context, inv invocation) domain.ExitCode {
 	lang := resolveLang(inv)
 	loc, err := i18n.New(lang)
 	if err != nil {
 		// The catalogs are embedded; failing to load them is a build defect.
 		fmt.Fprintln(inv.stderr, "antguard: internal error:", err)
-		return exitcode.Incomplete
+		return domain.ExitIncomplete
 	}
 	a := &app{
 		inv:    inv,
@@ -93,11 +94,11 @@ func run(ctx context.Context, inv invocation) exitcode.Code {
 		err = ctx.Err()
 	}
 	if err == nil {
-		return exitcode.OK
+		return domain.ExitOK
 	}
 	reason, _ := exitcode.ReasonOf(err)
 	a.printError(reason, err)
-	return reason.Code()
+	return reason.ExitCode()
 }
 
 // resolveLang determines the interface language before the command tree
@@ -135,9 +136,9 @@ func resolveLang(inv invocation) string {
 }
 
 // printError writes a localized error message to stderr.
-func (a *app) printError(reason exitcode.ReasonCode, err error) {
+func (a *app) printError(reason domain.ReasonCode, err error) {
 	msg := err.Error()
-	if reason == exitcode.ReasonInterrupted {
+	if reason == domain.ReasonInterrupted {
 		msg = a.loc.T("err_interrupted")
 	}
 	prefix := a.loc.T("err_prefix")
@@ -168,5 +169,5 @@ func (e *usageError) Error() string { return e.msg }
 // newUsageError returns an exit-code-carrying usage error for command path
 // cmdPath.
 func newUsageError(cmdPath, msg string) error {
-	return exitcode.New(exitcode.ReasonUsage, &usageError{msg: msg, command: cmdPath})
+	return exitcode.New(domain.ReasonUsageError, &usageError{msg: msg, command: cmdPath})
 }

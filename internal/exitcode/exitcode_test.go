@@ -9,90 +9,63 @@ import (
 	"fmt"
 	"sync"
 	"testing"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
 )
-
-func TestStableValues(t *testing.T) {
-	// These numbers are a public contract and must never change.
-	want := map[Code]int{OK: 0, PolicyFail: 1, Usage: 2, Incomplete: 3}
-	for c, n := range want {
-		if int(c) != n {
-			t.Errorf("code %v = %d, want %d", c, int(c), n)
-		}
-	}
-}
-
-func TestMaxPriority(t *testing.T) {
-	tests := []struct {
-		in   []Code
-		want Code
-	}{
-		{nil, OK},
-		{[]Code{OK}, OK},
-		{[]Code{OK, PolicyFail}, PolicyFail},
-		{[]Code{PolicyFail, Incomplete}, Incomplete},
-		{[]Code{Incomplete, PolicyFail}, Incomplete},
-		{[]Code{Incomplete, Usage}, Usage},
-		{[]Code{Usage, Incomplete, PolicyFail, OK}, Usage},
-		{[]Code{PolicyFail, OK, PolicyFail}, PolicyFail},
-		{[]Code{OK, Code(42)}, Code(42)},           // unknown never yields success
-		{[]Code{Code(42), Usage}, Usage},           // but still loses to usage
-		{[]Code{Incomplete, Code(42)}, Incomplete}, // ties keep the first
-	}
-	for _, tt := range tests {
-		t.Run(fmt.Sprint(tt.in), func(t *testing.T) {
-			if got := Max(tt.in...); got != tt.want {
-				t.Errorf("Max(%v) = %d, want %d", tt.in, got, tt.want)
-			}
-		})
-	}
-}
-
-func TestReasonCodeMapping(t *testing.T) {
-	want := map[ReasonCode]Code{
-		ReasonPolicyFail:            PolicyFail,
-		ReasonCoverageUnsupported:   Incomplete,
-		ReasonParseError:            Incomplete,
-		ReasonDBStale:               Incomplete,
-		ReasonDBUnverified:          Incomplete,
-		ReasonPolicyInvalid:         Incomplete,
-		ReasonUsage:                 Usage,
-		ReasonConfigInvalid:         Usage,
-		ReasonInterrupted:           Incomplete,
-		ReasonInternal:              Incomplete,
-		ReasonCode("SOMETHING_NEW"): Incomplete,
-	}
-	for r, c := range want {
-		if got := r.Code(); got != c {
-			t.Errorf("%s.Code() = %d, want %d", r, got, c)
-		}
-	}
-}
 
 func TestResultAggregation(t *testing.T) {
 	var r Result
-	if r.Code() != OK {
+	if r.Code() != domain.ExitOK {
 		t.Fatalf("empty result code = %d, want 0", r.Code())
 	}
-	r.Add(ReasonPolicyFail, "kev-block")
-	if r.Code() != PolicyFail {
+	r.Add(domain.ReasonPolicyFail, "kev-block")
+	if r.Code() != domain.ExitPolicyFail {
 		t.Fatalf("code = %d, want 1", r.Code())
 	}
-	r.Add(ReasonParseError, "package-lock.json")
-	r.Add(ReasonPolicyFail, "kev-block") // duplicate
-	if r.Code() != Incomplete {
+	r.Add(domain.ReasonParseError, "package-lock.json")
+	r.Add(domain.ReasonPolicyFail, "kev-block") // duplicate
+	if r.Code() != domain.ExitIncomplete {
 		t.Fatalf("code = %d, want 3: policy failure must not hide incomplete coverage", r.Code())
 	}
 	if n := len(r.Reasons()); n != 2 {
 		t.Fatalf("reasons = %d, want 2 (duplicates collapsed)", n)
 	}
-	r.Add(ReasonUsage, "")
-	if r.Code() != Usage {
+	r.Add(domain.ReasonUsageError, "")
+	if r.Code() != domain.ExitUsage {
 		t.Fatalf("code = %d, want 2", r.Code())
 	}
 	// Every reason stays visible even though only one exit code wins.
 	got := r.Reasons()
-	if got[0].Code != ReasonPolicyFail || got[1].Code != ReasonParseError || got[2].Code != ReasonUsage {
+	if got[0].Code != domain.ReasonPolicyFail || got[1].Code != domain.ReasonParseError || got[2].Code != domain.ReasonUsageError {
 		t.Fatalf("reasons out of order: %+v", got)
+	}
+}
+
+func TestResultUnknownReasonFailsClosed(t *testing.T) {
+	var r Result
+	r.Add(domain.ReasonPolicyFail, "")
+	r.Add("SOMETHING_NEW", "")
+	if r.Code() != domain.ExitIncomplete {
+		t.Fatalf("code = %d, want 3", r.Code())
+	}
+}
+
+func TestAddExitReasons(t *testing.T) {
+	var r Result
+	r.AddExitReasons([]domain.ExitReason{
+		{Code: domain.ReasonDBMissing},
+		{Code: domain.ReasonPolicyFail, Subject: "kev-block"},
+	})
+	want := []Reason{
+		{Code: domain.ReasonDBMissing, Exit: domain.ExitIncomplete},
+		{Code: domain.ReasonPolicyFail, Exit: domain.ExitPolicyFail, Message: "kev-block"},
+	}
+	got := r.Reasons()
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("reasons = %+v, want %+v", got, want)
+	}
+	if r.Code() != domain.ResolveExitCode([]domain.ExitReason{{Code: domain.ReasonDBMissing}, {Code: domain.ReasonPolicyFail}}) {
+		t.Fatal("Result.Code disagrees with domain.ResolveExitCode")
 	}
 }
 
@@ -107,8 +80,8 @@ func TestSummaryJSON(t *testing.T) {
 	}
 
 	var r Result
-	r.Add(ReasonDBStale, "database is 5 days old")
-	r.Add(ReasonPolicyFail, "")
+	r.Add(domain.ReasonDBStale, "database is 5 days old")
+	r.Add(domain.ReasonPolicyFail, "")
 	b, err = json.Marshal(r.Summary())
 	if err != nil {
 		t.Fatal(err)
@@ -124,7 +97,7 @@ func TestResultConcurrent(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 50 {
 		wg.Go(func() {
-			r.Add(ReasonParseError, fmt.Sprint("file ", i))
+			r.Add(domain.ReasonParseError, fmt.Sprint("file ", i))
 			_ = r.Code()
 		})
 	}
@@ -138,15 +111,16 @@ func TestFromError(t *testing.T) {
 	tests := []struct {
 		name string
 		err  error
-		want Code
-		why  ReasonCode
+		want domain.ExitCode
+		why  domain.ReasonCode
 	}{
-		{"nil", nil, OK, ""},
-		{"usage", New(ReasonUsage, errors.New("bad flag")), Usage, ReasonUsage},
-		{"wrapped usage", fmt.Errorf("ctx: %w", New(ReasonConfigInvalid, errors.New("x"))), Usage, ReasonConfigInvalid},
-		{"policy", New(ReasonPolicyFail, nil), PolicyFail, ReasonPolicyFail},
-		{"canceled", fmt.Errorf("scan: %w", context.Canceled), Incomplete, ReasonInterrupted},
-		{"plain", errors.New("boom"), Incomplete, ReasonInternal},
+		{"nil", nil, domain.ExitOK, ""},
+		{"usage", New(domain.ReasonUsageError, errors.New("bad flag")), domain.ExitUsage, domain.ReasonUsageError},
+		{"wrapped usage", fmt.Errorf("ctx: %w", New(domain.ReasonConfigInvalid, errors.New("x"))), domain.ExitUsage, domain.ReasonConfigInvalid},
+		{"policy", New(domain.ReasonPolicyFail, nil), domain.ExitPolicyFail, domain.ReasonPolicyFail},
+		{"db missing", New(domain.ReasonDBMissing, nil), domain.ExitIncomplete, domain.ReasonDBMissing},
+		{"canceled", fmt.Errorf("scan: %w", context.Canceled), domain.ExitIncomplete, domain.ReasonInterrupted},
+		{"plain", errors.New("boom"), domain.ExitIncomplete, domain.ReasonInternalError},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -159,7 +133,7 @@ func TestFromError(t *testing.T) {
 			}
 		})
 	}
-	if New(ReasonPolicyFail, nil).Error() != "POLICY_FAIL" {
+	if New(domain.ReasonPolicyFail, nil).Error() != "POLICY_FAIL" {
 		t.Error("Error() without cause should return the reason code")
 	}
 }

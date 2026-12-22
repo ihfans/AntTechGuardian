@@ -1,19 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package exitcode defines the stable process exit codes of antguard and
-// the aggregation rules used when several conditions happen in one run.
+// Package exitcode is the CLI-side layer over the exit codes and reason
+// codes defined in internal/domain, which is their single source of truth.
 //
-// The codes are part of the public CLI contract:
+// It adds what only a running command needs: a concurrency-safe [Result]
+// that collects reasons during a run and renders the "exit" object of
+// machine-readable reports, and an [Error] type that lets a command return
+// an error carrying its reason code, so the process exit code can be
+// derived from the error with [FromError].
 //
-//	0  success: the run completed and no policy failed
-//	1  policy failed
-//	2  usage error: invalid flags, arguments or configuration
-//	3  incomplete: scan error, unsupported coverage, stale or unverified
-//	   database, invalid policy, or an interrupted run
-//
-// When several conditions apply, the reported code follows the priority
-// 2 > 3 > 1 > 0. Every condition is still recorded as a [Reason] so that
-// machine-readable reports can list all of them under exit.reasons[].
+// The exit codes, their priority (2 > 3 > 1 > 0) and the reason code table
+// are documented on [domain.ExitCode] and [domain.ReasonCode].
 package exitcode
 
 import (
@@ -21,93 +18,16 @@ import (
 	"errors"
 	"slices"
 	"sync"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
 )
 
-// Code is a process exit code.
-type Code int
-
-// Stable exit codes.
-const (
-	OK         Code = 0
-	PolicyFail Code = 1
-	Usage      Code = 2
-	Incomplete Code = 3
-)
-
-// rank orders codes by priority. Unknown codes rank like Incomplete so a
-// stray value can never be mistaken for success.
-func (c Code) rank() int {
-	switch c {
-	case Usage:
-		return 3
-	case Incomplete:
-		return 2
-	case PolicyFail:
-		return 1
-	case OK:
-		return 0
-	default:
-		return 2
-	}
-}
-
-// Max returns the code with the highest priority (2 > 3 > 1 > 0).
-// It returns OK when no code is given.
-func Max(codes ...Code) Code {
-	out := OK
-	for _, c := range codes {
-		if c.rank() > out.rank() {
-			out = c
-		}
-	}
-	return out
-}
-
-// ReasonCode is a stable, machine-readable cause of a non-zero exit.
-type ReasonCode string
-
-// Stable reason codes. New codes may be added; existing ones never change
-// meaning or exit code.
-const (
-	ReasonPolicyFail          ReasonCode = "POLICY_FAIL"
-	ReasonCoverageUnsupported ReasonCode = "COVERAGE_UNSUPPORTED"
-	ReasonParseError          ReasonCode = "PARSE_ERROR"
-	ReasonDBStale             ReasonCode = "DB_STALE"
-	ReasonDBUnverified        ReasonCode = "DB_UNVERIFIED"
-	ReasonPolicyInvalid       ReasonCode = "POLICY_INVALID"
-	ReasonUsage               ReasonCode = "USAGE_ERROR"
-	ReasonConfigInvalid       ReasonCode = "CONFIG_INVALID"
-	ReasonInterrupted         ReasonCode = "INTERRUPTED"
-	ReasonInternal            ReasonCode = "INTERNAL_ERROR"
-)
-
-var reasonCodes = map[ReasonCode]Code{
-	ReasonPolicyFail:          PolicyFail,
-	ReasonCoverageUnsupported: Incomplete,
-	ReasonParseError:          Incomplete,
-	ReasonDBStale:             Incomplete,
-	ReasonDBUnverified:        Incomplete,
-	ReasonPolicyInvalid:       Incomplete,
-	ReasonUsage:               Usage,
-	ReasonConfigInvalid:       Usage,
-	ReasonInterrupted:         Incomplete,
-	ReasonInternal:            Incomplete,
-}
-
-// Code returns the exit code a reason maps to. Unknown reasons map to
-// Incomplete (fail closed).
-func (r ReasonCode) Code() Code {
-	if c, ok := reasonCodes[r]; ok {
-		return c
-	}
-	return Incomplete
-}
-
-// Reason is one recorded cause of a non-zero exit.
+// Reason is one recorded cause of a non-zero exit, as rendered in
+// exit.reasons[] of machine-readable reports.
 type Reason struct {
-	Code    ReasonCode `json:"code"`
-	Exit    Code       `json:"exit_code"`
-	Message string     `json:"message,omitempty"`
+	Code    domain.ReasonCode `json:"code"`
+	Exit    domain.ExitCode   `json:"exit_code"`
+	Message string            `json:"message,omitempty"`
 }
 
 // Result aggregates reasons collected during a run. The zero value is ready
@@ -119,8 +39,8 @@ type Result struct {
 
 // Add records a reason. Exact duplicates (same code and message) are
 // recorded once.
-func (r *Result) Add(code ReasonCode, message string) {
-	reason := Reason{Code: code, Exit: code.Code(), Message: message}
+func (r *Result) Add(code domain.ReasonCode, message string) {
+	reason := Reason{Code: code, Exit: code.ExitCode(), Message: message}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if slices.Contains(r.reasons, reason) {
@@ -129,13 +49,21 @@ func (r *Result) Add(code ReasonCode, message string) {
 	r.reasons = append(r.reasons, reason)
 }
 
+// AddExitReasons records domain exit reasons, using each subject as the
+// message.
+func (r *Result) AddExitReasons(reasons []domain.ExitReason) {
+	for _, er := range reasons {
+		r.Add(er.Code, er.Subject)
+	}
+}
+
 // Code returns the aggregated exit code following the priority rules.
-func (r *Result) Code() Code {
+func (r *Result) Code() domain.ExitCode {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	out := OK
+	out := domain.ExitOK
 	for _, reason := range r.reasons {
-		out = Max(out, reason.Exit)
+		out = domain.MaxExitCode(out, reason.Exit)
 	}
 	return out
 }
@@ -150,8 +78,8 @@ func (r *Result) Reasons() []Reason {
 // Summary is the JSON shape of the "exit" object in machine-readable
 // reports.
 type Summary struct {
-	Code    Code     `json:"code"`
-	Reasons []Reason `json:"reasons"`
+	Code    domain.ExitCode `json:"code"`
+	Reasons []Reason        `json:"reasons"`
 }
 
 // Summary returns a snapshot suitable for JSON encoding. Reasons is never
@@ -166,12 +94,12 @@ func (r *Result) Summary() Summary {
 
 // Error is an error that carries a reason code and therefore an exit code.
 type Error struct {
-	Reason ReasonCode
+	Reason domain.ReasonCode
 	Err    error
 }
 
 // New wraps err with a reason code.
-func New(reason ReasonCode, err error) *Error {
+func New(reason domain.ReasonCode, err error) *Error {
 	return &Error{Reason: reason, Err: err}
 }
 
@@ -186,8 +114,8 @@ func (e *Error) Unwrap() error { return e.Err }
 
 // ReasonOf classifies err. It returns false for a nil error. Errors without
 // an explicit reason are classified as interrupted (context cancellation)
-// or internal errors, both of which map to Incomplete.
-func ReasonOf(err error) (ReasonCode, bool) {
+// or internal errors, both of which map to [domain.ExitIncomplete].
+func ReasonOf(err error) (domain.ReasonCode, bool) {
 	if err == nil {
 		return "", false
 	}
@@ -196,16 +124,16 @@ func ReasonOf(err error) (ReasonCode, bool) {
 		return e.Reason, true
 	}
 	if errors.Is(err, context.Canceled) {
-		return ReasonInterrupted, true
+		return domain.ReasonInterrupted, true
 	}
-	return ReasonInternal, true
+	return domain.ReasonInternalError, true
 }
 
-// FromError returns the exit code for err; nil maps to OK.
-func FromError(err error) Code {
+// FromError returns the exit code for err; nil maps to [domain.ExitOK].
+func FromError(err error) domain.ExitCode {
 	reason, ok := ReasonOf(err)
 	if !ok {
-		return OK
+		return domain.ExitOK
 	}
-	return reason.Code()
+	return reason.ExitCode()
 }
