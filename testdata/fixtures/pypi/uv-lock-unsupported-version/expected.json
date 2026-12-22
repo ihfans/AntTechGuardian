@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic uv lockfile with a schema version newer than the supported one. It must fail to parse rather than be read with possibly different semantics.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "uv.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "uv.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "uv",
+    "fail-closed"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

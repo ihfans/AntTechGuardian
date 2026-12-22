@@ -1,0 +1,76 @@
+{
+  "coverage": [
+    {
+      "path": "Pipfile",
+      "status": "scanned"
+    },
+    {
+      "path": "Pipfile.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-core@1.2.0",
+      "name": "antguard-fixture-core",
+      "version": "1.2.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 0,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-docs@7.0.0",
+      "name": "antguard-fixture-docs",
+      "version": "7.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-test@8.0.0",
+      "name": "antguard-fixture-test",
+      "version": "8.0.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-web@1.0.0",
+      "name": "antguard-fixture-web",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-local",
+      "kind": "path",
+      "source": "./libs/local",
+      "editable": true,
+      "scope": "prod",
+      "location": "Pipfile.lock"
+    },
+    {
+      "name": "antguard-fixture-vcs",
+      "kind": "vcs",
+      "source": "https://git.example.invalid/org/antguard-fixture-vcs.git@0123456789abcdef0123456789abcdef01234567",
+      "scope": "prod",
+      "location": "Pipfile.lock"
+    }
+  ]
+}

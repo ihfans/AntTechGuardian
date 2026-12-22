@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Poetry 2.x lockfile with git, URL, directory and secondary index sources, an optional package of the main group used by an extra, and a non-main group. The directory package is first-party: its dependencies are direct.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "poetry.lock",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-extra",
+      "version": "2.1.0",
+      "direct": true,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "antguard-fixture-git",
+      "version": "0.3.0",
+      "direct": true,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "antguard-fixture-mirror",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "version": "8.0.0",
+      "direct": true,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "antguard-fixture-url",
+      "version": "1.1",
+      "direct": true,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "antguard-fixture-web",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "poetry.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "poetry.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "poetry",
+    "sources",
+    "groups"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

@@ -1,0 +1,139 @@
+{
+  "coverage": [
+    {
+      "path": "requirements.txt",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/click@7.1.2",
+      "name": "click",
+      "version": "7.1.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:1"
+      ]
+    },
+    {
+      "key": "pkg:pypi/flask@1.1.2",
+      "name": "Flask",
+      "version": "1.1.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:2"
+      ]
+    },
+    {
+      "key": "pkg:pypi/gunicorn@20.0.4",
+      "name": "gunicorn",
+      "version": "20.0.4",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:3"
+      ]
+    },
+    {
+      "key": "pkg:pypi/itsdangerous@1.1.0",
+      "name": "itsdangerous",
+      "version": "1.1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:4"
+      ]
+    },
+    {
+      "key": "pkg:pypi/jinja2@2.11.3",
+      "name": "Jinja2",
+      "version": "2.11.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:5"
+      ]
+    },
+    {
+      "key": "pkg:pypi/markupsafe@1.1.1",
+      "name": "MarkupSafe",
+      "version": "1.1.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:6"
+      ]
+    },
+    {
+      "key": "pkg:pypi/werkzeug@1.0.1",
+      "name": "Werkzeug",
+      "version": "1.0.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:7"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "click",
+      "specifier": "==7.1.2",
+      "kind": "registry",
+      "location": "requirements.txt:1",
+      "package": "pkg:pypi/click@7.1.2"
+    },
+    {
+      "name": "Flask",
+      "specifier": "==1.1.2",
+      "kind": "registry",
+      "location": "requirements.txt:2",
+      "package": "pkg:pypi/flask@1.1.2"
+    },
+    {
+      "name": "gunicorn",
+      "specifier": "==20.0.4",
+      "kind": "registry",
+      "location": "requirements.txt:3",
+      "package": "pkg:pypi/gunicorn@20.0.4"
+    },
+    {
+      "name": "itsdangerous",
+      "specifier": "==1.1.0",
+      "kind": "registry",
+      "location": "requirements.txt:4",
+      "package": "pkg:pypi/itsdangerous@1.1.0"
+    },
+    {
+      "name": "Jinja2",
+      "specifier": "==2.11.3",
+      "kind": "registry",
+      "location": "requirements.txt:5",
+      "package": "pkg:pypi/jinja2@2.11.3"
+    },
+    {
+      "name": "MarkupSafe",
+      "specifier": "==1.1.1",
+      "kind": "registry",
+      "location": "requirements.txt:6",
+      "package": "pkg:pypi/markupsafe@1.1.1"
+    },
+    {
+      "name": "Werkzeug",
+      "specifier": "==1.0.1",
+      "kind": "registry",
+      "location": "requirements.txt:7",
+      "package": "pkg:pypi/werkzeug@1.0.1"
+    }
+  ]
+}

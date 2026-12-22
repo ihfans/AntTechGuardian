@@ -1,0 +1,136 @@
+{
+  "coverage": [
+    {
+      "path": "uv.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-cli@3.0.0?repository_url=https:%2F%2Fpypi.example.invalid%2Fsimple",
+      "name": "antguard-fixture-cli",
+      "version": "3.0.0",
+      "scope": "optional",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:33"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-git@0.3.0?vcs_url=git%2Bhttps:%2F%2Fgit.example.invalid%2Forg%2Fantguard-fixture-git%400123456789abcdef0123456789abcdef01234567",
+      "name": "antguard-fixture-git",
+      "version": "0.3.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:38"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-legacy@0.1",
+      "name": "antguard-fixture-legacy",
+      "version": "0.1",
+      "scope": "optional",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:51"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-shared@1.0.0",
+      "name": "antguard-fixture-shared",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:64"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-shared@2.0.0",
+      "name": "antguard-fixture-shared",
+      "version": "2.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:72"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-speedups@0.9.0",
+      "name": "antguard-fixture-speedups",
+      "version": "0.9.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:80"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-test@8.0.0",
+      "name": "antguard-fixture-test",
+      "version": "8.0.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:85"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-url@1.1?download_url=https:%2F%2Ffiles.example.invalid%2Fantguard_fixture_url-1.1.tar.gz",
+      "name": "antguard-fixture-url",
+      "version": "1.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:93"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-web@1.0.0",
+      "name": "antguard-fixture-web",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:98"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/antguard-fixture-test@8.0.0",
+      "to": "pkg:pypi/antguard-fixture-shared@2.0.0"
+    },
+    {
+      "from": "pkg:pypi/antguard-fixture-web@1.0.0",
+      "to": "pkg:pypi/antguard-fixture-legacy@0.1",
+      "scope": "optional"
+    },
+    {
+      "from": "pkg:pypi/antguard-fixture-web@1.0.0",
+      "to": "pkg:pypi/antguard-fixture-shared@2.0.0"
+    },
+    {
+      "from": "pkg:pypi/antguard-fixture-web@1.0.0",
+      "to": "pkg:pypi/antguard-fixture-speedups@0.9.0"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "antguard-fixture-helper",
+      "kind": "path",
+      "source": "libs/helper",
+      "location": "uv.lock:43"
+    }
+  ]
+}

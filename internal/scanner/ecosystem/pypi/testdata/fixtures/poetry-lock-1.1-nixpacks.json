@@ -1,0 +1,249 @@
+{
+  "coverage": [
+    {
+      "path": "poetry.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/atomicwrites@1.4.0",
+      "name": "atomicwrites",
+      "version": "1.4.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:1"
+      ]
+    },
+    {
+      "key": "pkg:pypi/attrs@21.4.0",
+      "name": "attrs",
+      "version": "21.4.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:9"
+      ]
+    },
+    {
+      "key": "pkg:pypi/click@8.1.3",
+      "name": "click",
+      "version": "8.1.3",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:23"
+      ]
+    },
+    {
+      "key": "pkg:pypi/colorama@0.4.4",
+      "name": "colorama",
+      "version": "0.4.4",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:34"
+      ]
+    },
+    {
+      "key": "pkg:pypi/flask@2.1.2",
+      "name": "flask",
+      "version": "2.1.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "poetry.lock:42"
+      ]
+    },
+    {
+      "key": "pkg:pypi/itsdangerous@2.1.2",
+      "name": "itsdangerous",
+      "version": "2.1.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:60"
+      ]
+    },
+    {
+      "key": "pkg:pypi/jinja2@3.1.2",
+      "name": "jinja2",
+      "version": "3.1.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:68"
+      ]
+    },
+    {
+      "key": "pkg:pypi/markupsafe@2.1.1",
+      "name": "markupsafe",
+      "version": "2.1.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "poetry.lock:82"
+      ]
+    },
+    {
+      "key": "pkg:pypi/more-itertools@8.13.0",
+      "name": "more-itertools",
+      "version": "8.13.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:90"
+      ]
+    },
+    {
+      "key": "pkg:pypi/packaging@21.3",
+      "name": "packaging",
+      "version": "21.3",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:98"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pluggy@0.13.1",
+      "name": "pluggy",
+      "version": "0.13.1",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:109"
+      ]
+    },
+    {
+      "key": "pkg:pypi/py@1.11.0",
+      "name": "py",
+      "version": "1.11.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:120"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pyparsing@3.0.9",
+      "name": "pyparsing",
+      "version": "3.0.9",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "poetry.lock:128"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pytest@5.4.3",
+      "name": "pytest",
+      "version": "5.4.3",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "poetry.lock:139"
+      ]
+    },
+    {
+      "key": "pkg:pypi/wcwidth@0.2.5",
+      "name": "wcwidth",
+      "version": "0.2.5",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:161"
+      ]
+    },
+    {
+      "key": "pkg:pypi/werkzeug@2.1.2",
+      "name": "werkzeug",
+      "version": "2.1.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:169"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/click@8.1.3",
+      "to": "pkg:pypi/colorama@0.4.4"
+    },
+    {
+      "from": "pkg:pypi/flask@2.1.2",
+      "to": "pkg:pypi/click@8.1.3"
+    },
+    {
+      "from": "pkg:pypi/flask@2.1.2",
+      "to": "pkg:pypi/itsdangerous@2.1.2"
+    },
+    {
+      "from": "pkg:pypi/flask@2.1.2",
+      "to": "pkg:pypi/jinja2@3.1.2"
+    },
+    {
+      "from": "pkg:pypi/flask@2.1.2",
+      "to": "pkg:pypi/werkzeug@2.1.2"
+    },
+    {
+      "from": "pkg:pypi/jinja2@3.1.2",
+      "to": "pkg:pypi/markupsafe@2.1.1"
+    },
+    {
+      "from": "pkg:pypi/packaging@21.3",
+      "to": "pkg:pypi/pyparsing@3.0.9"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/atomicwrites@1.4.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/attrs@21.4.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/colorama@0.4.4"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/more-itertools@8.13.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/packaging@21.3"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/pluggy@0.13.1"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/py@1.11.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/wcwidth@0.2.5"
+    }
+  ],
+  "requirements": []
+}

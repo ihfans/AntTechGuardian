@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "description": "Real pip requirements file with exact pins only (nixpacks example). Every pinned line is a direct dependency.",
+  "ecosystem": "pypi",
+  "inputs": [
+    "requirements.txt"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "click",
+      "version": "7.1.2",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "flask",
+      "version": "1.1.2",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "gunicorn",
+      "version": "20.0.4",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "itsdangerous",
+      "version": "1.1.0",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "jinja2",
+      "version": "2.11.3",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "markupsafe",
+      "version": "1.1.1",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "werkzeug",
+      "version": "1.0.1",
+      "direct": true,
+      "source": "requirements.txt"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "requirements.txt"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "requirements",
+    "pinned"
+  ],
+  "references": [
+    "https://github.com/railwayapp/nixpacks/tree/144b4f9ab1c3943af4dfe76d3c79d91263f5b465/examples/python"
+  ],
+  "notes": "Package names are PEP 503 normalized. Expected packages were computed independently from the input files; see README.md for provenance and license."
+}

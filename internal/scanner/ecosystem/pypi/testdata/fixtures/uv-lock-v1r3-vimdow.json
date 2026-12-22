@@ -1,0 +1,45 @@
+{
+  "coverage": [
+    {
+      "path": "uv.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/commented-configparser@3.0.0",
+      "name": "commented-configparser",
+      "version": "3.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:5"
+      ]
+    },
+    {
+      "key": "pkg:pypi/invoke@3.0.3",
+      "name": "invoke",
+      "version": "3.0.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:14"
+      ]
+    },
+    {
+      "key": "pkg:pypi/python-dotenv@1.2.2",
+      "name": "python-dotenv",
+      "version": "1.2.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:23"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": []
+}

@@ -1,0 +1,90 @@
+{
+  "coverage": [
+    {
+      "path": "Pipfile",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-pinned@1.2.0",
+      "name": "antguard-fixture-pinned",
+      "version": "1.2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-table@2.0.0",
+      "name": "antguard-fixture-table",
+      "version": "2.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-any",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "Pipfile"
+    },
+    {
+      "name": "antguard-fixture-devtool",
+      "specifier": "~=3.1",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "Pipfile"
+    },
+    {
+      "name": "antguard-fixture-local",
+      "kind": "path",
+      "source": "./libs/local",
+      "editable": true,
+      "scope": "dev",
+      "location": "Pipfile"
+    },
+    {
+      "name": "antguard-fixture-pinned",
+      "specifier": "==1.2.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "Pipfile",
+      "package": "pkg:pypi/antguard-fixture-pinned@1.2.0"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": ">=1.0,<2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "Pipfile"
+    },
+    {
+      "name": "antguard-fixture-table",
+      "specifier": "==2.0.0",
+      "extras": [
+        "socks"
+      ],
+      "marker": "python_version >= '3.8'",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "Pipfile",
+      "package": "pkg:pypi/antguard-fixture-table@2.0.0"
+    },
+    {
+      "name": "antguard-fixture-vcs",
+      "kind": "vcs",
+      "source": "https://git.example.invalid/org/antguard-fixture-vcs.git@v1.0",
+      "scope": "prod",
+      "location": "Pipfile"
+    }
+  ]
+}

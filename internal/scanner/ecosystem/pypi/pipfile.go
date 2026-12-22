@@ -1,0 +1,294 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package pypi
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"strings"
+
+	"github.com/BurntSushi/toml"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+)
+
+// pipfileLockEntry is one package of a Pipfile.lock section.
+type pipfileLockEntry struct {
+	Version  string   `json:"version"`
+	Hashes   []string `json:"hashes"`
+	Markers  string   `json:"markers"`
+	Extras   []string `json:"extras"`
+	Index    string   `json:"index"`
+	Git      string   `json:"git"`
+	Ref      string   `json:"ref"`
+	Path     string   `json:"path"`
+	File     string   `json:"file"`
+	Editable bool     `json:"editable"`
+}
+
+type pipfileLockMeta struct {
+	PipfileSpec *int `json:"pipfile-spec"`
+}
+
+// pipfileSectionScope maps the Pipfile.lock sections to scopes. Other
+// sections are Pipenv package categories, whose scope is not known.
+var pipfileSectionScope = map[string]domain.Scope{
+	"default": domain.ScopeProd,
+	"develop": domain.ScopeDev,
+}
+
+// pipfileCategory maps Pipfile tables to the corresponding lockfile
+// sections.
+var pipfileCategory = map[string]string{
+	"packages":     "default",
+	"dev-packages": "develop",
+}
+
+// parsePipfileLock parses a Pipenv lockfile. The lockfile lists every
+// package flat, without dependency relations, so direct dependencies come
+// from the Pipfile next to it; packages not listed there are transitive.
+func parsePipfileLock(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
+	data, err := readFile(fsys, p)
+	if err != nil {
+		return nil, err
+	}
+	var raw map[string]json.RawMessage
+	if err := decodeJSONStrict(data, &raw); err != nil {
+		return nil, fmt.Errorf("%s: %w", p, err)
+	}
+	metaRaw, ok := raw["_meta"]
+	if !ok {
+		return nil, fmt.Errorf("%s: missing _meta, not a Pipfile.lock", p)
+	}
+	var meta pipfileLockMeta
+	if err := json.Unmarshal(metaRaw, &meta); err != nil {
+		return nil, fmt.Errorf("%s: _meta: %w", p, err)
+	}
+	if meta.PipfileSpec == nil || *meta.PipfileSpec != 6 {
+		return nil, fmt.Errorf("%s: unsupported pipfile-spec (supported: 6)", p)
+	}
+	direct, found, err := readPipfileDirect(fsys, sibling(p, pipfile))
+	if err != nil {
+		return nil, err
+	}
+	b := newBuilder(ctx)
+	for _, section := range sortedKeys(raw) {
+		if section == "_meta" {
+			continue
+		}
+		var entries map[string]pipfileLockEntry
+		if err := json.Unmarshal(raw[section], &entries); err != nil {
+			return nil, fmt.Errorf("%s: section %q: %w", p, section, err)
+		}
+		scope := pipfileSectionScope[section]
+		for _, name := range sortedKeys(entries) {
+			e := entries[name]
+			if !validName(name) {
+				return nil, fmt.Errorf("%s: invalid package name %q", p, name)
+			}
+			loc := domain.Location{Path: p}
+			isDirect := direct[section][normalizeName(name)]
+			req := domain.Requirement{
+				Name: name, Extras: e.Extras, Marker: e.Markers, Hashes: e.Hashes,
+				Editable: e.Editable, Scope: scope, Location: loc,
+			}
+			switch {
+			case e.Git != "":
+				// A VCS checkout: the lockfile pins a commit, not a
+				// release version.
+				req.Kind = domain.RequirementVCS
+				req.Source = stripCredentials(e.Git)
+				if e.Ref != "" {
+					req.Source += "@" + e.Ref
+				}
+				b.requirement(req)
+				continue
+			case e.Path != "" || e.File != "":
+				src := e.Path
+				if src == "" {
+					src = e.File
+				}
+				req.Kind = sourceKind(src)
+				req.Source = stripCredentials(src)
+				b.requirement(req)
+				continue
+			}
+			version, ok := strings.CutPrefix(e.Version, "==")
+			if !ok || strings.TrimSpace(version) == "" || strings.HasSuffix(version, ".*") {
+				return nil, fmt.Errorf("%s: package %s has no pinned version (%q)", p, name, e.Version)
+			}
+			rel := domain.RelationshipUnknown
+			if found {
+				rel = domain.RelationshipTransitive
+			}
+			key, err := b.add(name, normalizeVersion(version), nil, scope, rel, loc)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", p, err)
+			}
+			if isDirect {
+				if err := b.root(key); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	return b.result()
+}
+
+// decodeJSONStrict decodes exactly one JSON value.
+func decodeJSONStrict(data []byte, v any) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return errors.New("trailing data after the JSON document")
+	}
+	return nil
+}
+
+// readPipfileDirect reads the package names a Pipfile declares, per
+// lockfile section. found is false when there is no Pipfile.
+func readPipfileDirect(fsys fs.FS, p string) (map[string]map[string]bool, bool, error) {
+	data, err := readOptional(fsys, p)
+	if err != nil || data == nil {
+		return nil, false, err
+	}
+	tables, err := decodePipfile(p, data)
+	if err != nil {
+		return nil, false, err
+	}
+	out := map[string]map[string]bool{}
+	for table, pkgs := range tables {
+		m := map[string]bool{}
+		for name := range pkgs {
+			m[normalizeName(name)] = true
+		}
+		out[table] = m
+	}
+	return out, true, nil
+}
+
+// pipfileNonPackageTables are the Pipfile tables that do not list packages.
+var pipfileNonPackageTables = map[string]bool{
+	"source": true, "requires": true, "scripts": true, "pipenv": true,
+}
+
+// decodePipfile returns the package tables of a Pipfile keyed by their
+// lockfile section name ("default", "develop" or the category name).
+func decodePipfile(p string, data []byte) (map[string]map[string]any, error) {
+	var raw map[string]any
+	if _, err := toml.Decode(string(data), &raw); err != nil {
+		return nil, fmt.Errorf("%s: %w", p, err)
+	}
+	out := map[string]map[string]any{}
+	for table, v := range raw {
+		if pipfileNonPackageTables[table] {
+			continue
+		}
+		pkgs, ok := v.(map[string]any)
+		if !ok {
+			continue
+		}
+		section := table
+		if s, ok := pipfileCategory[table]; ok {
+			section = s
+		}
+		for name := range pkgs {
+			if !validName(name) {
+				return nil, fmt.Errorf("%s: invalid package name %q in [%s]", p, name, table)
+			}
+		}
+		out[section] = pkgs
+	}
+	return out, nil
+}
+
+// parsePipfile parses a Pipenv manifest. When a Pipfile.lock is next to
+// it, the lockfile is the source of truth and the Pipfile contributes
+// nothing (the lockfile parser reads it for the direct dependencies).
+// Otherwise every declaration is reported as a requirement: pinned ones
+// ("==1.2.3") resolve to a package, the rest stay unresolved.
+func parsePipfile(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
+	data, err := readFile(fsys, p)
+	if err != nil {
+		return nil, err
+	}
+	tables, err := decodePipfile(p, data)
+	if err != nil {
+		return nil, err
+	}
+	b := newBuilder(ctx)
+	if exists(fsys, sibling(p, pipfileLock)) {
+		return b.result()
+	}
+	for _, section := range sortedKeys(tables) {
+		scope := pipfileSectionScope[section]
+		pkgs := tables[section]
+		for _, name := range sortedKeys(pkgs) {
+			req := domain.Requirement{Name: name, Kind: domain.RequirementRegistry, Scope: scope, Location: domain.Location{Path: p}}
+			spec := ""
+			switch v := pkgs[name].(type) {
+			case string:
+				spec = v
+			case map[string]any:
+				s, _ := v["version"].(string)
+				spec = s
+				req.Marker, _ = v["markers"].(string)
+				req.Editable, _ = v["editable"].(bool)
+				if ex, ok := v["extras"].([]any); ok {
+					for _, e := range ex {
+						if s, ok := e.(string); ok {
+							req.Extras = append(req.Extras, s)
+						}
+					}
+				}
+				for _, k := range []string{"git", "hg", "svn", "bzr"} {
+					if u, ok := v[k].(string); ok && u != "" {
+						req.Kind = domain.RequirementVCS
+						req.Source = stripCredentials(u)
+						if ref, ok := v["ref"].(string); ok && ref != "" {
+							req.Source += "@" + ref
+						}
+					}
+				}
+				for _, k := range []string{"path", "file"} {
+					if u, ok := v[k].(string); ok && u != "" {
+						req.Kind = sourceKind(u)
+						req.Source = stripCredentials(u)
+					}
+				}
+			default:
+				return nil, fmt.Errorf("%s: package %s has a value of type %T", p, name, v)
+			}
+			spec = strings.TrimSpace(spec)
+			if spec == "*" {
+				spec = ""
+			}
+			if req.Kind == domain.RequirementRegistry && spec != "" {
+				r, err := parsePEP508(name + spec)
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", p, err)
+				}
+				req.Specifier = r.Specifier
+				if v, err := pinnedVersion(r.Set); err == nil {
+					key, err := b.add(name, v, nil, scope, domain.RelationshipDirect, req.Location)
+					if err != nil {
+						return nil, fmt.Errorf("%s: %w", p, err)
+					}
+					if err := b.root(key); err != nil {
+						return nil, err
+					}
+					req.Package = key
+				}
+			}
+			b.requirement(req)
+		}
+	}
+	return b.result()
+}

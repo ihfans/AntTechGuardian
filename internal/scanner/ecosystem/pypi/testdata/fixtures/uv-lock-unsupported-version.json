@@ -1,0 +1,12 @@
+{
+  "coverage": [
+    {
+      "path": "uv.lock",
+      "status": "parse_error",
+      "detail": "uv.lock: unsupported lockfile version 2 (supported: 1)"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

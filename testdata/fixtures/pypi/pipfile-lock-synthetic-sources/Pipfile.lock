@@ -1,0 +1,53 @@
+{
+    "_meta": {
+        "hash": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "pipfile-spec": 6,
+        "requires": {},
+        "sources": [
+            {
+                "name": "pypi",
+                "url": "https://pypi.org/simple",
+                "verify_ssl": true
+            }
+        ]
+    },
+    "default": {
+        "antguard-fixture-core": {
+            "hashes": [
+                "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            ],
+            "markers": "python_version >= '3.8'",
+            "version": "==1.2.0"
+        },
+        "antguard-fixture-local": {
+            "editable": true,
+            "path": "./libs/local"
+        },
+        "antguard-fixture-vcs": {
+            "git": "https://deploy:token@git.example.invalid/org/antguard-fixture-vcs.git",
+            "ref": "0123456789abcdef0123456789abcdef01234567"
+        },
+        "antguard-fixture-web": {
+            "hashes": [
+                "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+            ],
+            "index": "pypi",
+            "version": "==1.0.0"
+        }
+    },
+    "develop": {
+        "antguard-fixture-core": {
+            "version": "==1.2.0"
+        },
+        "antguard-fixture-test": {
+            "version": "==8.0.0"
+        }
+    },
+    "docs": {
+        "antguard-fixture-docs": {
+            "version": "==7.0.0"
+        }
+    }
+}

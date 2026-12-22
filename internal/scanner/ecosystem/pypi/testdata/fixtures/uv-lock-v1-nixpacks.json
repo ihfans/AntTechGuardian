@@ -1,0 +1,193 @@
+{
+  "coverage": [
+    {
+      "path": "uv.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/blinker@1.9.0",
+      "name": "blinker",
+      "version": "1.9.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:4"
+      ]
+    },
+    {
+      "key": "pkg:pypi/click@8.1.7",
+      "name": "click",
+      "version": "8.1.7",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:13"
+      ]
+    },
+    {
+      "key": "pkg:pypi/colorama@0.4.6",
+      "name": "colorama",
+      "version": "0.4.6",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:25"
+      ]
+    },
+    {
+      "key": "pkg:pypi/flask@3.0.3",
+      "name": "flask",
+      "version": "3.0.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:34"
+      ]
+    },
+    {
+      "key": "pkg:pypi/iniconfig@2.0.0",
+      "name": "iniconfig",
+      "version": "2.0.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:50"
+      ]
+    },
+    {
+      "key": "pkg:pypi/itsdangerous@2.2.0",
+      "name": "itsdangerous",
+      "version": "2.2.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:59"
+      ]
+    },
+    {
+      "key": "pkg:pypi/jinja2@3.1.4",
+      "name": "jinja2",
+      "version": "3.1.4",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:68"
+      ]
+    },
+    {
+      "key": "pkg:pypi/markupsafe@3.0.2",
+      "name": "markupsafe",
+      "version": "3.0.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "uv.lock:80"
+      ]
+    },
+    {
+      "key": "pkg:pypi/packaging@24.2",
+      "name": "packaging",
+      "version": "24.2",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:118"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pluggy@1.5.0",
+      "name": "pluggy",
+      "version": "1.5.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:127"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pytest@8.3.3",
+      "name": "pytest",
+      "version": "8.3.3",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:136"
+      ]
+    },
+    {
+      "key": "pkg:pypi/werkzeug@3.1.3",
+      "name": "werkzeug",
+      "version": "3.1.3",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "uv.lock:170"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/click@8.1.7",
+      "to": "pkg:pypi/colorama@0.4.6"
+    },
+    {
+      "from": "pkg:pypi/flask@3.0.3",
+      "to": "pkg:pypi/blinker@1.9.0"
+    },
+    {
+      "from": "pkg:pypi/flask@3.0.3",
+      "to": "pkg:pypi/click@8.1.7"
+    },
+    {
+      "from": "pkg:pypi/flask@3.0.3",
+      "to": "pkg:pypi/itsdangerous@2.2.0"
+    },
+    {
+      "from": "pkg:pypi/flask@3.0.3",
+      "to": "pkg:pypi/jinja2@3.1.4"
+    },
+    {
+      "from": "pkg:pypi/flask@3.0.3",
+      "to": "pkg:pypi/werkzeug@3.1.3"
+    },
+    {
+      "from": "pkg:pypi/jinja2@3.1.4",
+      "to": "pkg:pypi/markupsafe@3.0.2"
+    },
+    {
+      "from": "pkg:pypi/pytest@8.3.3",
+      "to": "pkg:pypi/colorama@0.4.6"
+    },
+    {
+      "from": "pkg:pypi/pytest@8.3.3",
+      "to": "pkg:pypi/iniconfig@2.0.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@8.3.3",
+      "to": "pkg:pypi/packaging@24.2"
+    },
+    {
+      "from": "pkg:pypi/pytest@8.3.3",
+      "to": "pkg:pypi/pluggy@1.5.0"
+    },
+    {
+      "from": "pkg:pypi/werkzeug@3.1.3",
+      "to": "pkg:pypi/markupsafe@3.0.2"
+    }
+  ],
+  "requirements": []
+}

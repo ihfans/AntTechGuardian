@@ -1,0 +1,80 @@
+# Synthetic lockfile in the PDM 4.5 format. Package names are fictitious.
+
+[metadata]
+groups = ["default", "dev", "docs"]
+strategy = ["inherit_metadata"]
+lock_version = "4.5.0"
+content_hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+[[metadata.targets]]
+requires_python = ">=3.9"
+
+[[package]]
+name = "antguard-fixture-core"
+version = "1.2.0"
+requires_python = ">=3.8"
+summary = "Core library"
+groups = ["default", "dev"]
+files = []
+
+[[package]]
+name = "antguard-fixture-docs"
+version = "7.0.0"
+summary = "Documentation tool"
+groups = ["docs"]
+files = []
+
+[[package]]
+name = "antguard-fixture-git"
+version = "0.3.0"
+git = "https://git.example.invalid/org/antguard-fixture-git.git"
+revision = "0123456789abcdef0123456789abcdef01234567"
+summary = "Installed from git"
+groups = ["default"]
+
+[[package]]
+name = "antguard-fixture-local"
+version = "0.0.1"
+path = "./libs/local"
+editable = true
+summary = "A local editable package"
+groups = ["dev"]
+dependencies = [
+    "antguard-fixture-core>=1.0",
+]
+
+[[package]]
+name = "antguard-fixture-speedups"
+version = "0.9.0"
+summary = "Optional speedups"
+groups = ["default"]
+files = []
+
+[[package]]
+name = "antguard-fixture-test"
+version = "8.0.0"
+summary = "Test runner"
+groups = ["dev"]
+files = []
+
+[[package]]
+name = "antguard-fixture-web"
+version = "1.0.0"
+summary = "Web framework"
+groups = ["default"]
+dependencies = [
+    "antguard-fixture-core>=1.0",
+]
+files = []
+
+[[package]]
+name = "antguard-fixture-web"
+version = "1.0.0"
+extras = ["fast"]
+summary = "Web framework"
+groups = ["default"]
+dependencies = [
+    "antguard-fixture-speedups>=0.9; platform_python_implementation == \"CPython\"",
+    "antguard-fixture-web==1.0.0",
+]
+files = []

@@ -1,0 +1,304 @@
+{
+  "coverage": [
+    {
+      "path": "poetry.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/cachetools@5.5.2",
+      "name": "cachetools",
+      "version": "5.5.2",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:3"
+      ]
+    },
+    {
+      "key": "pkg:pypi/chardet@5.2.0",
+      "name": "chardet",
+      "version": "5.2.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:15"
+      ]
+    },
+    {
+      "key": "pkg:pypi/colorama@0.4.6",
+      "name": "colorama",
+      "version": "0.4.6",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:27"
+      ]
+    },
+    {
+      "key": "pkg:pypi/distlib@0.4.0",
+      "name": "distlib",
+      "version": "0.4.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "poetry.lock:39"
+      ]
+    },
+    {
+      "key": "pkg:pypi/exceptiongroup@1.3.1",
+      "name": "exceptiongroup",
+      "version": "1.3.1",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:51"
+      ]
+    },
+    {
+      "key": "pkg:pypi/filelock@3.16.1",
+      "name": "filelock",
+      "version": "3.16.1",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:70"
+      ]
+    },
+    {
+      "key": "pkg:pypi/filelock@3.20.3",
+      "name": "filelock",
+      "version": "3.20.3",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:88"
+      ]
+    },
+    {
+      "key": "pkg:pypi/iniconfig@2.1.0",
+      "name": "iniconfig",
+      "version": "2.1.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:101"
+      ]
+    },
+    {
+      "key": "pkg:pypi/packaging@25.0",
+      "name": "packaging",
+      "version": "25.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:113"
+      ]
+    },
+    {
+      "key": "pkg:pypi/platformdirs@4.3.6",
+      "name": "platformdirs",
+      "version": "4.3.6",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:125"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pluggy@1.5.0",
+      "name": "pluggy",
+      "version": "1.5.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:142"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pyproject-api@1.8.0",
+      "name": "pyproject-api",
+      "version": "1.8.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:158"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pytest@7.4.4",
+      "name": "pytest",
+      "version": "7.4.4",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "poetry.lock:178"
+      ]
+    },
+    {
+      "key": "pkg:pypi/tomli@2.3.0",
+      "name": "tomli",
+      "version": "2.3.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:201"
+      ]
+    },
+    {
+      "key": "pkg:pypi/tox@4.25.0",
+      "name": "tox",
+      "version": "4.25.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "poetry.lock:254"
+      ]
+    },
+    {
+      "key": "pkg:pypi/typing-extensions@4.13.2",
+      "name": "typing-extensions",
+      "version": "4.13.2",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:282"
+      ]
+    },
+    {
+      "key": "pkg:pypi/virtualenv@20.36.1",
+      "name": "virtualenv",
+      "version": "20.36.1",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:295"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/exceptiongroup@1.3.1",
+      "to": "pkg:pypi/typing-extensions@4.13.2"
+    },
+    {
+      "from": "pkg:pypi/pyproject-api@1.8.0",
+      "to": "pkg:pypi/packaging@25.0"
+    },
+    {
+      "from": "pkg:pypi/pyproject-api@1.8.0",
+      "to": "pkg:pypi/tomli@2.3.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.4",
+      "to": "pkg:pypi/colorama@0.4.6"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.4",
+      "to": "pkg:pypi/exceptiongroup@1.3.1"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.4",
+      "to": "pkg:pypi/iniconfig@2.1.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.4",
+      "to": "pkg:pypi/packaging@25.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.4",
+      "to": "pkg:pypi/pluggy@1.5.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.4",
+      "to": "pkg:pypi/tomli@2.3.0"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/cachetools@5.5.2"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/chardet@5.2.0"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/colorama@0.4.6"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/filelock@3.16.1"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/filelock@3.20.3"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/packaging@25.0"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/platformdirs@4.3.6"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/pluggy@1.5.0"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/pyproject-api@1.8.0"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/tomli@2.3.0"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/typing-extensions@4.13.2"
+    },
+    {
+      "from": "pkg:pypi/tox@4.25.0",
+      "to": "pkg:pypi/virtualenv@20.36.1"
+    },
+    {
+      "from": "pkg:pypi/virtualenv@20.36.1",
+      "to": "pkg:pypi/distlib@0.4.0"
+    },
+    {
+      "from": "pkg:pypi/virtualenv@20.36.1",
+      "to": "pkg:pypi/filelock@3.16.1"
+    },
+    {
+      "from": "pkg:pypi/virtualenv@20.36.1",
+      "to": "pkg:pypi/filelock@3.20.3"
+    },
+    {
+      "from": "pkg:pypi/virtualenv@20.36.1",
+      "to": "pkg:pypi/platformdirs@4.3.6"
+    },
+    {
+      "from": "pkg:pypi/virtualenv@20.36.1",
+      "to": "pkg:pypi/typing-extensions@4.13.2"
+    }
+  ],
+  "requirements": []
+}

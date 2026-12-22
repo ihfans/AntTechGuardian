@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package pypi is the ecosystem adapter for Python packages (OSV ecosystem
+// "PyPI"). It parses files only: no package manager, interpreter or
+// network access is ever used.
+//
+// # Formats
+//
+//   - requirements*.txt (pip requirements files). A requirement pinned with
+//     "==" (without a wildcard) or "===" resolves to one package version
+//     and is a direct dependency. Ranges, unpinned names, VCS and URL
+//     requirements, local paths and editable installs are reported as
+//     unresolved requirements (low confidence): their installed version is
+//     not known and none is invented. Extras, environment markers and
+//     --hash values are kept as metadata; markers are not evaluated.
+//     "-r" and "-c" includes are followed inside the scan root only, with
+//     cycle protection; a URL, an absolute path, an environment variable
+//     or a path leaving the root is a parse error, so the result is never
+//     silently partial. A constraints file pins the version of a
+//     requirement that does not pin it itself, as pip does. "# via"
+//     annotations written by pip-compile and uv pip compile give the
+//     dependency edges and tell direct from transitive packages;
+//     without them every pinned line is direct.
+//   - poetry.lock (lock-version 1.x and 2.x). Scope comes from "groups"
+//     (2.1) or "category" (older); "optional = true" packages of the main
+//     group are optional. Direct dependencies come from the pyproject.toml
+//     next to the lockfile ([tool.poetry.*dependencies],
+//     [tool.poetry.group.*], PEP 621 [project]).
+//   - uv.lock (schema version 1, any revision). Direct dependencies and
+//     their scope come from the workspace members recorded in the
+//     lockfile (dependencies, optional-dependencies, dev-dependencies),
+//     and from [manifest] requirements of a virtual workspace root.
+//   - Pipfile.lock (pipfile-spec 6). "default" is production and "develop"
+//     is development; other sections are Pipenv categories with an
+//     unknown scope. The lockfile has no dependency relations; direct
+//     dependencies come from the Pipfile next to it.
+//   - Pipfile, only when there is no Pipfile.lock next to it: its entries
+//     are reported like requirements (pinned or unresolved).
+//   - pdm.lock (lock_version 3.x and 4.x). Scope comes from the package
+//     groups together with the pyproject.toml groups; direct dependencies
+//     come from the pyproject.toml ([project], [dependency-groups],
+//     [tool.pdm.dev-dependencies]).
+//
+// When a lockfile needs a pyproject.toml or Pipfile for its direct
+// dependencies and there is none, the relationship of every package is
+// left unknown instead of guessed.
+//
+// Packages installed from a local file or directory (workspace members,
+// path dependencies) are first-party code, not registry packages: they get
+// no PyPI Package URL, are reported as unresolved path requirements, and
+// their own dependencies count as direct dependencies of the project.
+// Packages from VCS or URL sources keep their locked version and carry a
+// vcs_url or download_url qualifier; packages from a registry other than
+// PyPI carry repository_url. Credentials and query strings are removed
+// from every URL that is stored.
+//
+// # Package URLs
+//
+// Names are normalized as in PEP 503 (lower case, runs of "-", "_" and
+// "." replaced by "-") and versions to their canonical PEP 440 form, so
+// pkg:pypi/zope-interface@5.4 is the same package in every file.
+package pypi

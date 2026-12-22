@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "description": "Real Poetry 1.8 lockfile in lock-version 2.0, which records neither category nor groups; the scope stays unknown and the direct dependency comes from the pyproject.toml.",
+  "ecosystem": "pypi",
+  "inputs": [
+    "poetry.lock",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "atomicwrites",
+      "version": "1.4.1",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "attrs",
+      "version": "23.2.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "more-itertools",
+      "version": "10.2.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "packaging",
+      "version": "24.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "pluggy",
+      "version": "0.13.1",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "py",
+      "version": "1.11.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "pytest",
+      "version": "5.4.3",
+      "direct": true,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "wcwidth",
+      "version": "0.2.13",
+      "direct": false,
+      "source": "poetry.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "poetry.lock"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "poetry",
+    "lock-2.0"
+  ],
+  "references": [
+    "https://github.com/railwayapp/nixpacks/tree/144b4f9ab1c3943af4dfe76d3c79d91263f5b465/examples/python-asdf-poetry"
+  ],
+  "notes": "Package names are PEP 503 normalized. Expected packages were computed independently from the input files; see README.md for provenance and license."
+}

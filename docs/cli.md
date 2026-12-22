@@ -41,13 +41,23 @@ manifests and lockfiles and hands them to the ecosystem adapters.
 
 - Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
 - npm: `package-lock.json`, `npm-shrinkwrap.json` (lockfile versions 1, 2 and 3), `package.json`. Workspaces and linked local packages are first-party; their dependencies are direct. Dev, optional and peer scopes, aliases (`npm:`), git, tarball and bundled dependencies are handled, and each package keeps its `resolved` and `integrity` values. A `package.json` next to a lockfile (of any package manager) or inside a workspace adds nothing. Without a lockfile, its direct dependencies are reported with the declared range as version and marked unresolved (low confidence); versions are never guessed. Lockfile version 1 reads the `package.json` next to it for the direct dependencies.
+- PyPI: `requirements*.txt` (pip), `poetry.lock`, `uv.lock` (schema version 1), `Pipfile.lock` (with `Pipfile`), `pdm.lock`. A `pyproject.toml` or `Pipfile` next to a lockfile provides the direct dependencies where the lockfile does not record them; without it they are reported as unknown, not guessed.
+
+**Unpinned dependencies.** A dependency declared without one exact version
+(a range such as `requests>=2`, no version at all, a VCS or URL reference,
+a local path, an editable install) has no known installed version. It is
+never given an invented one: it is listed under `unresolved` with
+confidence `low` and is not counted as a package. It is not a coverage
+gap. pip `-r`/`-c` includes are followed only inside the target; an
+include that is a URL, an absolute path, uses an environment variable or
+leaves the target makes the file fail to parse.
 
 **Coverage.** Every candidate file gets one status:
 
 | Status | Meaning | Exit reason |
 | --- | --- | --- |
 | `scanned` | An adapter parsed the file. | none |
-| `unsupported` | The file is a well-known manifest or lockfile (for example `yarn.lock`, `go.work`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | The file is a well-known manifest or lockfile (for example `yarn.lock`, `go.work`, `Gemfile.lock`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | An adapter failed on the file, timed out, panicked, or the file is larger than 64 MiB. | `PARSE_ERROR` |
 
 A walk limit that was hit (more than 64 directory levels, more than one
@@ -105,7 +115,7 @@ with `0` and the summary says that nothing was scanned.
 - File names are printed quoted when they contain control characters.
 
 **Output.** The text summary lists the number of files and packages, the
-coverage and every gap (the first 20; all with `--verbose`), and ends with
+coverage, the unresolved dependencies and every gap (the first 20; all with `--verbose`), and ends with
 the attribution line unless `--quiet` is given. `--output json` prints a
 JSON object:
 
@@ -113,9 +123,10 @@ JSON object:
 | --- | --- |
 | `tool` | `name` and `version` of antguard. |
 | `target` | The path as given on the command line. |
-| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`. |
+| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`. |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`), sorted by path. |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
+| `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
 | `exit` | `code` and `reasons[]` (`code`, `exit_code`, `message` naming the file). |
 | `attribution` | `organization`, `url`, `text`; always present. |
 

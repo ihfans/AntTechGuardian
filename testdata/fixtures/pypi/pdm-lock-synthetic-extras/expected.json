@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic PDM 4.5 lockfile with a separate entry for a package with extras (merged into one node), a git package, an optional dependency group, and an editable local package declared in [tool.pdm.dev-dependencies] whose dependencies become direct.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pdm.lock",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-web",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "antguard-fixture-core",
+      "version": "1.2.0",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "antguard-fixture-speedups",
+      "version": "0.9.0",
+      "direct": false,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "antguard-fixture-git",
+      "version": "0.3.0",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "antguard-fixture-docs",
+      "version": "7.0.0",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "version": "8.0.0",
+      "direct": true,
+      "source": "pdm.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pdm.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "pdm",
+    "extras",
+    "groups"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

@@ -1,0 +1,67 @@
+{
+  "coverage": [
+    {
+      "path": "pdm.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/certifi@2023.11.17",
+      "name": "certifi",
+      "version": "2023.11.17",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:13"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pytz@2023.3.post1",
+      "name": "pytz",
+      "version": "2023.3.post1",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:25"
+      ]
+    },
+    {
+      "key": "pkg:pypi/setuptools@69.0.3",
+      "name": "setuptools",
+      "version": "69.0.3",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:36"
+      ]
+    },
+    {
+      "key": "pkg:pypi/six@1.16.0",
+      "name": "six",
+      "version": "1.16.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:48"
+      ]
+    },
+    {
+      "key": "pkg:pypi/urllib3@2.1.0",
+      "name": "urllib3",
+      "version": "2.1.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:60"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": []
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "description": "Real uv lockfile, schema version 1 revision 3 (upload-time fields), with a virtual root project.",
+  "ecosystem": "pypi",
+  "inputs": [
+    "uv.lock",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "commented-configparser",
+      "version": "3.0.0",
+      "direct": true,
+      "source": "uv.lock"
+    },
+    {
+      "name": "invoke",
+      "version": "3.0.3",
+      "direct": true,
+      "source": "uv.lock"
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.2",
+      "direct": true,
+      "source": "uv.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "uv.lock"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "uv",
+    "revision-3"
+  ],
+  "references": [
+    "https://github.com/migmoog/vimdow/tree/19d412c10612a714c35fb1e5de55973c6073c41d"
+  ],
+  "notes": "Package names are PEP 503 normalized. Expected packages were computed independently from the input files; see README.md for provenance and license."
+}

@@ -231,3 +231,30 @@ func TestScanNPMLockfile(t *testing.T) {
 		t.Errorf("summary = %+v", s)
 	}
 }
+
+// TestScanPythonUnresolvedRequirements checks a Python project end to end:
+// a pinned requirement is a package, an unpinned one is reported with low
+// confidence instead of being given a version, and neither is a gap.
+func TestScanPythonUnresolvedRequirements(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{
+		"requirements.txt": "flask==3.0.0\nrequests>=2.31\n",
+	}, temprepo.Options{})
+	r := scanIn(t, dir, "scan", "--output", "json")
+	if r.code != domain.ExitOK {
+		t.Fatalf("exit %d; stderr: %s", r.code, r.stderr)
+	}
+	rep := decodeScan(t, r)
+	if rep.Summary.Packages != 1 || rep.Summary.Direct != 1 || rep.Summary.Unresolved != 1 || !rep.Coverage.Complete {
+		t.Errorf("summary = %+v coverage = %+v", rep.Summary, rep.Coverage)
+	}
+	if len(rep.Unresolved) != 1 || rep.Unresolved[0].Name != "requests" || rep.Unresolved[0].Specifier != ">=2.31" ||
+		rep.Unresolved[0].Confidence != "low" || rep.Unresolved[0].Path != "requirements.txt" || rep.Unresolved[0].Line != 2 {
+		t.Errorf("unresolved = %+v", rep.Unresolved)
+	}
+
+	r = scanIn(t, dir, "scan")
+	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "1 declared dependencies without a pinned version (low confidence)") ||
+		!strings.Contains(r.stdout, "requests >=2.31 (requirements.txt:2)") {
+		t.Errorf("text: exit %d\n%s", r.code, r.stdout)
+	}
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Pipfile without a Pipfile.lock: exact pins resolve to packages, everything else (any version, ranges, a compatible-release clause, a VCS and an editable path dependency) is reported as unresolved with low confidence.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "Pipfile"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-pinned",
+      "version": "1.2.0",
+      "direct": true,
+      "source": "Pipfile"
+    },
+    {
+      "name": "antguard-fixture-table",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "Pipfile"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Pipfile"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "pipenv",
+    "manifest",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

@@ -1,0 +1,96 @@
+{
+  "coverage": [
+    {
+      "path": "pdm.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-core@1.2.0",
+      "name": "antguard-fixture-core",
+      "version": "1.2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:12"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-docs@7.0.0",
+      "name": "antguard-fixture-docs",
+      "version": "7.0.0",
+      "scope": "optional",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:20"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-git@0.3.0?vcs_url=git%2Bhttps:%2F%2Fgit.example.invalid%2Forg%2Fantguard-fixture-git.git%400123456789abcdef0123456789abcdef01234567",
+      "name": "antguard-fixture-git",
+      "version": "0.3.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:27"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-speedups@0.9.0",
+      "name": "antguard-fixture-speedups",
+      "version": "0.9.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "pdm.lock:46"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-test@8.0.0",
+      "name": "antguard-fixture-test",
+      "version": "8.0.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:53"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-web@1.0.0",
+      "name": "antguard-fixture-web",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:60"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/antguard-fixture-web@1.0.0",
+      "to": "pkg:pypi/antguard-fixture-core@1.2.0"
+    },
+    {
+      "from": "pkg:pypi/antguard-fixture-web@1.0.0",
+      "to": "pkg:pypi/antguard-fixture-speedups@0.9.0"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "antguard-fixture-local",
+      "kind": "path",
+      "source": "./libs/local",
+      "editable": true,
+      "scope": "dev",
+      "location": "pdm.lock:35"
+    }
+  ]
+}

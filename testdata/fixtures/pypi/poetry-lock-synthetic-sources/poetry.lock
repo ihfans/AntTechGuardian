@@ -1,0 +1,103 @@
+# Synthetic lockfile in the Poetry 2.x format. Package names are fictitious.
+
+[[package]]
+name = "antguard-fixture-extra"
+version = "2.1.0"
+description = "Only needed for the fancy extra"
+optional = true
+python-versions = ">=3.8"
+groups = ["main"]
+markers = "extra == \"fancy\""
+files = []
+
+[[package]]
+name = "antguard-fixture-git"
+version = "0.3.0"
+description = "Installed from git"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = []
+
+[package.source]
+type = "git"
+url = "https://deploy:token@git.example.invalid/org/antguard-fixture-git.git"
+reference = "HEAD"
+resolved_reference = "0123456789abcdef0123456789abcdef01234567"
+
+[[package]]
+name = "antguard-fixture-local"
+version = "0.0.1"
+description = "A local path dependency"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = []
+develop = true
+
+[package.dependencies]
+antguard-fixture-url = "*"
+
+[package.source]
+type = "directory"
+url = "libs/local"
+
+[[package]]
+name = "antguard-fixture-mirror"
+version = "4.0.0"
+description = "From a secondary index"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = []
+
+[package.source]
+type = "legacy"
+url = "https://pypi.example.invalid/simple"
+reference = "example"
+
+[[package]]
+name = "antguard-fixture-test"
+version = "8.0.0"
+description = "Test runner"
+optional = false
+python-versions = ">=3.8"
+groups = ["test"]
+files = []
+
+[package.dependencies]
+antguard-fixture-web = ">=1.0"
+
+[[package]]
+name = "antguard-fixture-url"
+version = "1.1"
+description = "Installed from an archive URL"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+files = []
+
+[package.source]
+type = "url"
+url = "https://files.example.invalid/antguard_fixture_url-1.1.tar.gz"
+
+[[package]]
+name = "antguard-fixture-web"
+version = "1.0.0"
+description = "Web framework"
+optional = false
+python-versions = ">=3.8"
+groups = ["main", "test"]
+files = []
+
+[package.dependencies]
+antguard-fixture-mirror = {version = ">=4.0", source = "example"}
+antguard-fixture-extra = {version = ">=2.0", optional = true}
+
+[package.extras]
+fancy = ["antguard-fixture-extra (>=2.0)"]
+
+[metadata]
+lock-version = "2.1"
+python-versions = "^3.10"
+content-hash = "0000000000000000000000000000000000000000000000000000000000000000"

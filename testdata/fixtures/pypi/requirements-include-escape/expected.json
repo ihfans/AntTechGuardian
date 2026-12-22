@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic requirements file whose -r include leaves the scanned directory. The include is never followed and the file fails to parse, so the scan is incomplete instead of silently partial.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "requirements.txt"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "requirements.txt"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "requirements",
+    "include",
+    "fail-closed"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

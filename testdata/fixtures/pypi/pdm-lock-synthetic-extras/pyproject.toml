@@ -1,0 +1,17 @@
+[project]
+name = "antguard-fixture-app"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = [
+    "antguard-fixture-web[fast]>=1.0",
+    "antguard-fixture-git @ git+https://git.example.invalid/org/antguard-fixture-git.git",
+]
+
+[project.optional-dependencies]
+docs = ["antguard-fixture-docs>=7"]
+
+[tool.pdm.dev-dependencies]
+dev = [
+    "antguard-fixture-test>=8",
+    "-e file:///${PROJECT_ROOT}/libs/local#egg=antguard-fixture-local",
+]

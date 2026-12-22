@@ -25,6 +25,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 
 - `antguard version` (text or `--output json`), `antguard completion` and `antguard help`.
 - `antguard scan` for npm: `package-lock.json` and `npm-shrinkwrap.json` (lockfile versions 1-3, workspaces) and, without a lockfile, the direct dependencies of `package.json` (unresolved, low confidence). Builds the dependency graph only; no vulnerability matching yet.
+- Python: `requirements*.txt`, `poetry.lock`, `uv.lock`, `Pipfile.lock` and `pdm.lock`, with direct/transitive and dev/prod information; unpinned requirements are reported with low confidence, never given a guessed version.
 - Layered configuration (`.antguard.yaml`, `ANTGUARD_*` environment variables, flags), stable exit codes 0/1/2/3, and an English and Bahasa Indonesia interface (`--lang`).
 - `antguard scan` parses Go modules (`go.mod`, `go.sum`); vulnerability matching is not available yet.
 - Build, test, lint and fuzz tooling (`make build test lint fuzz`).

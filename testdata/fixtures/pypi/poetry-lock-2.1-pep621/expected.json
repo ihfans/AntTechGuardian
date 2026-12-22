@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "description": "Real Poetry 2.3 lockfile whose direct dependencies are declared in the PEP 621 [project] table.",
+  "ecosystem": "pypi",
+  "inputs": [
+    "poetry.lock",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "py-sonic",
+      "version": "1.1.2",
+      "direct": true,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.1",
+      "direct": true,
+      "source": "poetry.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "poetry.lock"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "poetry",
+    "lock-2.1",
+    "pep621"
+  ],
+  "references": [
+    "https://github.com/GioF71/subsonic-connector/tree/625bb04505baa8543821347d88748f3dae07b018"
+  ],
+  "notes": "Package names are PEP 503 normalized. Expected packages were computed independently from the input files; see README.md for provenance and license."
+}

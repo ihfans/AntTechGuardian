@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-# ADR 0007: Declared dependencies without a resolved version
+# ADR-0011: Declared dependencies without a resolved version
 
 - Status: Accepted
 - Date: 2026-12-23

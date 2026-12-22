@@ -1,0 +1,18 @@
+[tool.poetry]
+name = "antguard-fixture-app"
+version = "0.1.0"
+description = "Synthetic project"
+authors = ["AntTechGuardian fixtures"]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+antguard-fixture-web = "^1.0"
+antguard-fixture-git = { git = "https://git.example.invalid/org/antguard-fixture-git.git" }
+antguard-fixture-local = { path = "libs/local", develop = true }
+antguard-fixture-extra = { version = "^2.0", optional = true }
+
+[tool.poetry.extras]
+fancy = ["antguard-fixture-extra"]
+
+[tool.poetry.group.test.dependencies]
+antguard-fixture-test = "^8.0"

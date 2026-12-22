@@ -1,0 +1,112 @@
+version = 1
+revision = 3
+requires-python = ">=3.12"
+
+[manifest]
+members = [
+    "antguard-fixture-app",
+    "antguard-fixture-member",
+]
+
+[[package]]
+name = "antguard-fixture-app"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "antguard-fixture-helper" },
+    { name = "antguard-fixture-member" },
+    { name = "antguard-fixture-shared", version = "1.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
+    { name = "antguard-fixture-shared", version = "2.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "antguard-fixture-web", extra = ["fast"] },
+]
+
+[package.optional-dependencies]
+cli = [
+    { name = "antguard-fixture-cli" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "antguard-fixture-test" },
+]
+
+[[package]]
+name = "antguard-fixture-cli"
+version = "3.0.0"
+source = { registry = "https://pypi.example.invalid/simple" }
+
+[[package]]
+name = "antguard-fixture-git"
+version = "0.3.0"
+source = { git = "https://git.example.invalid/org/antguard-fixture-git?rev=main#0123456789abcdef0123456789abcdef01234567" }
+
+[[package]]
+name = "antguard-fixture-helper"
+version = "0.0.1"
+source = { directory = "libs/helper" }
+dependencies = [
+    { name = "antguard-fixture-url" },
+]
+
+[[package]]
+name = "antguard-fixture-legacy"
+version = "0.1"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "antguard-fixture-member"
+version = "0.2.0"
+source = { editable = "packages/member" }
+dependencies = [
+    { name = "antguard-fixture-git" },
+]
+
+[[package]]
+name = "antguard-fixture-shared"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version < '3.13'",
+]
+
+[[package]]
+name = "antguard-fixture-shared"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.13'",
+]
+
+[[package]]
+name = "antguard-fixture-speedups"
+version = "0.9.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "antguard-fixture-test"
+version = "8.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "antguard-fixture-shared", version = "2.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+]
+
+[[package]]
+name = "antguard-fixture-url"
+version = "1.1"
+source = { url = "https://files.example.invalid/antguard_fixture_url-1.1.tar.gz" }
+
+[[package]]
+name = "antguard-fixture-web"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "antguard-fixture-shared", version = "2.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+]
+
+[package.optional-dependencies]
+fast = [
+    { name = "antguard-fixture-speedups" },
+]
+slow = [
+    { name = "antguard-fixture-legacy" },
+]

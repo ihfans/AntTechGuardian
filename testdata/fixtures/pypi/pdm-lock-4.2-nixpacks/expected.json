@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "description": "Real PDM lockfile in lock_version 4.2 with a [metadata.files] table and marker-qualified dependency strings.",
+  "ecosystem": "pypi",
+  "inputs": [
+    "pdm.lock",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "astunparse",
+      "version": "1.6.3",
+      "direct": false,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "graphql-core",
+      "version": "3.2.3",
+      "direct": false,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.8.2",
+      "direct": false,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "six",
+      "version": "1.16.0",
+      "direct": false,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "strawberry-graphql",
+      "version": "0.192.0",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.7.0",
+      "direct": false,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "wheel",
+      "version": "0.40.0",
+      "direct": false,
+      "source": "pdm.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pdm.lock"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "pdm",
+    "lock-4.2"
+  ],
+  "references": [
+    "https://github.com/railwayapp/nixpacks/tree/144b4f9ab1c3943af4dfe76d3c79d91263f5b465/examples/python-pdm"
+  ],
+  "notes": "Package names are PEP 503 normalized. Expected packages were computed independently from the input files; see README.md for provenance and license."
+}

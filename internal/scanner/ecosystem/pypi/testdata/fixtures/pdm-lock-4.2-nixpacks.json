@@ -1,0 +1,118 @@
+{
+  "coverage": [
+    {
+      "path": "pdm.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/astunparse@1.6.3",
+      "name": "astunparse",
+      "version": "1.6.3",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "pdm.lock:4"
+      ]
+    },
+    {
+      "key": "pkg:pypi/graphql-core@3.2.3",
+      "name": "graphql-core",
+      "version": "3.2.3",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "pdm.lock:13"
+      ]
+    },
+    {
+      "key": "pkg:pypi/python-dateutil@2.8.2",
+      "name": "python-dateutil",
+      "version": "2.8.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "pdm.lock:19"
+      ]
+    },
+    {
+      "key": "pkg:pypi/six@1.16.0",
+      "name": "six",
+      "version": "1.16.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "pdm.lock:28"
+      ]
+    },
+    {
+      "key": "pkg:pypi/strawberry-graphql@0.192.0",
+      "name": "strawberry-graphql",
+      "version": "0.192.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pdm.lock:34"
+      ]
+    },
+    {
+      "key": "pkg:pypi/typing-extensions@4.7.0",
+      "name": "typing-extensions",
+      "version": "4.7.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "pdm.lock:46"
+      ]
+    },
+    {
+      "key": "pkg:pypi/wheel@0.40.0",
+      "name": "wheel",
+      "version": "0.40.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "pdm.lock:52"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/astunparse@1.6.3",
+      "to": "pkg:pypi/six@1.16.0"
+    },
+    {
+      "from": "pkg:pypi/astunparse@1.6.3",
+      "to": "pkg:pypi/wheel@0.40.0"
+    },
+    {
+      "from": "pkg:pypi/python-dateutil@2.8.2",
+      "to": "pkg:pypi/six@1.16.0"
+    },
+    {
+      "from": "pkg:pypi/strawberry-graphql@0.192.0",
+      "to": "pkg:pypi/astunparse@1.6.3"
+    },
+    {
+      "from": "pkg:pypi/strawberry-graphql@0.192.0",
+      "to": "pkg:pypi/graphql-core@3.2.3"
+    },
+    {
+      "from": "pkg:pypi/strawberry-graphql@0.192.0",
+      "to": "pkg:pypi/python-dateutil@2.8.2"
+    },
+    {
+      "from": "pkg:pypi/strawberry-graphql@0.192.0",
+      "to": "pkg:pypi/typing-extensions@4.7.0"
+    }
+  ],
+  "requirements": []
+}

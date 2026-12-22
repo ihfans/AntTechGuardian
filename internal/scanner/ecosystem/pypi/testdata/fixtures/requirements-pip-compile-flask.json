@@ -1,0 +1,1328 @@
+{
+  "coverage": [
+    {
+      "path": "requirements-dev.txt",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/alabaster@0.7.13",
+      "name": "alabaster",
+      "version": "0.7.13",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:8"
+      ]
+    },
+    {
+      "key": "pkg:pypi/asgiref@3.7.2",
+      "name": "asgiref",
+      "version": "3.7.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "tests.txt:8"
+      ]
+    },
+    {
+      "key": "pkg:pypi/babel@2.12.1",
+      "name": "babel",
+      "version": "2.12.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:10"
+      ]
+    },
+    {
+      "key": "pkg:pypi/build@0.10.0",
+      "name": "build",
+      "version": "0.10.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "requirements-dev.txt:11"
+      ]
+    },
+    {
+      "key": "pkg:pypi/cachetools@5.3.1",
+      "name": "cachetools",
+      "version": "5.3.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:13"
+      ]
+    },
+    {
+      "key": "pkg:pypi/certifi@2023.7.22",
+      "name": "certifi",
+      "version": "2023.7.22",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "docs.txt:12"
+      ]
+    },
+    {
+      "key": "pkg:pypi/cffi@1.15.1",
+      "name": "cffi",
+      "version": "1.15.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "typing.txt:8"
+      ]
+    },
+    {
+      "key": "pkg:pypi/cfgv@3.4.0",
+      "name": "cfgv",
+      "version": "3.4.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:15"
+      ]
+    },
+    {
+      "key": "pkg:pypi/chardet@5.2.0",
+      "name": "chardet",
+      "version": "5.2.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:17"
+      ]
+    },
+    {
+      "key": "pkg:pypi/charset-normalizer@3.2.0",
+      "name": "charset-normalizer",
+      "version": "3.2.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "docs.txt:14"
+      ]
+    },
+    {
+      "key": "pkg:pypi/click@8.1.6",
+      "name": "click",
+      "version": "8.1.6",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:19"
+      ]
+    },
+    {
+      "key": "pkg:pypi/colorama@0.4.6",
+      "name": "colorama",
+      "version": "0.4.6",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:23"
+      ]
+    },
+    {
+      "key": "pkg:pypi/cryptography@41.0.3",
+      "name": "cryptography",
+      "version": "41.0.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "typing.txt:10"
+      ]
+    },
+    {
+      "key": "pkg:pypi/distlib@0.3.7",
+      "name": "distlib",
+      "version": "0.3.7",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "requirements-dev.txt:25"
+      ]
+    },
+    {
+      "key": "pkg:pypi/docutils@0.18.1",
+      "name": "docutils",
+      "version": "0.18.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:16"
+      ]
+    },
+    {
+      "key": "pkg:pypi/filelock@3.12.2",
+      "name": "filelock",
+      "version": "3.12.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:27"
+      ]
+    },
+    {
+      "key": "pkg:pypi/identify@2.5.26",
+      "name": "identify",
+      "version": "2.5.26",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:31"
+      ]
+    },
+    {
+      "key": "pkg:pypi/idna@3.4",
+      "name": "idna",
+      "version": "3.4",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "docs.txt:20"
+      ]
+    },
+    {
+      "key": "pkg:pypi/imagesize@1.4.1",
+      "name": "imagesize",
+      "version": "1.4.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:22"
+      ]
+    },
+    {
+      "key": "pkg:pypi/iniconfig@2.0.0",
+      "name": "iniconfig",
+      "version": "2.0.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "tests.txt:10"
+      ]
+    },
+    {
+      "key": "pkg:pypi/jinja2@3.1.2",
+      "name": "jinja2",
+      "version": "3.1.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:24"
+      ]
+    },
+    {
+      "key": "pkg:pypi/markupsafe@2.1.3",
+      "name": "markupsafe",
+      "version": "2.1.3",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "docs.txt:26"
+      ]
+    },
+    {
+      "key": "pkg:pypi/mypy-extensions@1.0.0",
+      "name": "mypy-extensions",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "typing.txt:14"
+      ]
+    },
+    {
+      "key": "pkg:pypi/mypy@1.5.1",
+      "name": "mypy",
+      "version": "1.5.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "typing.txt:12"
+      ]
+    },
+    {
+      "key": "pkg:pypi/nodeenv@1.8.0",
+      "name": "nodeenv",
+      "version": "1.8.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:33"
+      ]
+    },
+    {
+      "key": "pkg:pypi/packaging@23.1",
+      "name": "packaging",
+      "version": "23.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:28",
+        "tests.txt:12"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pallets-sphinx-themes@2.1.1",
+      "name": "pallets-sphinx-themes",
+      "version": "2.1.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "docs.txt:32"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pip-compile-multi@2.6.3",
+      "name": "pip-compile-multi",
+      "version": "2.6.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements-dev.txt:35"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pip-tools@7.3.0",
+      "name": "pip-tools",
+      "version": "7.3.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:37"
+      ]
+    },
+    {
+      "key": "pkg:pypi/platformdirs@3.10.0",
+      "name": "platformdirs",
+      "version": "3.10.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:39"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pluggy@1.2.0",
+      "name": "pluggy",
+      "version": "1.2.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "tests.txt:14"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pre-commit@3.3.3",
+      "name": "pre-commit",
+      "version": "3.3.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements-dev.txt:43"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pycparser@2.21",
+      "name": "pycparser",
+      "version": "2.21",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "typing.txt:16"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pygments@2.16.1",
+      "name": "pygments",
+      "version": "2.16.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:34"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pyproject-api@1.5.3",
+      "name": "pyproject-api",
+      "version": "1.5.3",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:45"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pyproject-hooks@1.0.0",
+      "name": "pyproject-hooks",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 4,
+      "locations": [
+        "requirements-dev.txt:47"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pytest@7.4.0",
+      "name": "pytest",
+      "version": "7.4.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "tests.txt:16"
+      ]
+    },
+    {
+      "key": "pkg:pypi/python-dotenv@1.0.0",
+      "name": "python-dotenv",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "tests.txt:18"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pyyaml@6.0.1",
+      "name": "pyyaml",
+      "version": "6.0.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:49"
+      ]
+    },
+    {
+      "key": "pkg:pypi/requests@2.31.0",
+      "name": "requests",
+      "version": "2.31.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:38"
+      ]
+    },
+    {
+      "key": "pkg:pypi/snowballstemmer@2.2.0",
+      "name": "snowballstemmer",
+      "version": "2.2.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:40"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinx-issues@3.0.1",
+      "name": "sphinx-issues",
+      "version": "3.0.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "docs.txt:54"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinx-tabs@3.4.1",
+      "name": "sphinx-tabs",
+      "version": "3.4.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "docs.txt:56"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinx@7.1.2",
+      "name": "sphinx",
+      "version": "7.1.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "docs.txt:42"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinxcontrib-applehelp@1.0.7",
+      "name": "sphinxcontrib-applehelp",
+      "version": "1.0.7",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:58"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinxcontrib-devhelp@1.0.5",
+      "name": "sphinxcontrib-devhelp",
+      "version": "1.0.5",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:60"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinxcontrib-htmlhelp@2.0.4",
+      "name": "sphinxcontrib-htmlhelp",
+      "version": "2.0.4",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:62"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinxcontrib-jsmath@1.0.1",
+      "name": "sphinxcontrib-jsmath",
+      "version": "1.0.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:64"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinxcontrib-log-cabinet@1.0.1",
+      "name": "sphinxcontrib-log-cabinet",
+      "version": "1.0.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "docs.txt:66"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinxcontrib-qthelp@1.0.6",
+      "name": "sphinxcontrib-qthelp",
+      "version": "1.0.6",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:68"
+      ]
+    },
+    {
+      "key": "pkg:pypi/sphinxcontrib-serializinghtml@1.1.8",
+      "name": "sphinxcontrib-serializinghtml",
+      "version": "1.1.8",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "docs.txt:70"
+      ]
+    },
+    {
+      "key": "pkg:pypi/toposort@1.10",
+      "name": "toposort",
+      "version": "1.10",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:51"
+      ]
+    },
+    {
+      "key": "pkg:pypi/tox@4.9.0",
+      "name": "tox",
+      "version": "4.9.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements-dev.txt:53"
+      ]
+    },
+    {
+      "key": "pkg:pypi/types-contextvars@2.4.7.3",
+      "name": "types-contextvars",
+      "version": "2.4.7.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "typing.txt:18"
+      ]
+    },
+    {
+      "key": "pkg:pypi/types-dataclasses@0.6.6",
+      "name": "types-dataclasses",
+      "version": "0.6.6",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "typing.txt:20"
+      ]
+    },
+    {
+      "key": "pkg:pypi/typing-extensions@4.7.1",
+      "name": "typing-extensions",
+      "version": "4.7.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "typing.txt:22"
+      ]
+    },
+    {
+      "key": "pkg:pypi/urllib3@2.0.4",
+      "name": "urllib3",
+      "version": "2.0.4",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "docs.txt:72"
+      ]
+    },
+    {
+      "key": "pkg:pypi/virtualenv@20.24.3",
+      "name": "virtualenv",
+      "version": "20.24.3",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.txt:55"
+      ]
+    },
+    {
+      "key": "pkg:pypi/wheel@0.41.1",
+      "name": "wheel",
+      "version": "0.41.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        "requirements-dev.txt:59"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/build@0.10.0",
+      "to": "pkg:pypi/pyproject-hooks@1.0.0"
+    },
+    {
+      "from": "pkg:pypi/cffi@1.15.1",
+      "to": "pkg:pypi/pycparser@2.21"
+    },
+    {
+      "from": "pkg:pypi/cryptography@41.0.3",
+      "to": "pkg:pypi/cffi@1.15.1"
+    },
+    {
+      "from": "pkg:pypi/jinja2@3.1.2",
+      "to": "pkg:pypi/markupsafe@2.1.3"
+    },
+    {
+      "from": "pkg:pypi/mypy@1.5.1",
+      "to": "pkg:pypi/mypy-extensions@1.0.0"
+    },
+    {
+      "from": "pkg:pypi/mypy@1.5.1",
+      "to": "pkg:pypi/typing-extensions@4.7.1"
+    },
+    {
+      "from": "pkg:pypi/pallets-sphinx-themes@2.1.1",
+      "to": "pkg:pypi/packaging@23.1"
+    },
+    {
+      "from": "pkg:pypi/pallets-sphinx-themes@2.1.1",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/pip-compile-multi@2.6.3",
+      "to": "pkg:pypi/click@8.1.6"
+    },
+    {
+      "from": "pkg:pypi/pip-compile-multi@2.6.3",
+      "to": "pkg:pypi/pip-tools@7.3.0"
+    },
+    {
+      "from": "pkg:pypi/pip-compile-multi@2.6.3",
+      "to": "pkg:pypi/toposort@1.10"
+    },
+    {
+      "from": "pkg:pypi/pip-tools@7.3.0",
+      "to": "pkg:pypi/build@0.10.0"
+    },
+    {
+      "from": "pkg:pypi/pip-tools@7.3.0",
+      "to": "pkg:pypi/click@8.1.6"
+    },
+    {
+      "from": "pkg:pypi/pip-tools@7.3.0",
+      "to": "pkg:pypi/wheel@0.41.1"
+    },
+    {
+      "from": "pkg:pypi/pre-commit@3.3.3",
+      "to": "pkg:pypi/cfgv@3.4.0"
+    },
+    {
+      "from": "pkg:pypi/pre-commit@3.3.3",
+      "to": "pkg:pypi/identify@2.5.26"
+    },
+    {
+      "from": "pkg:pypi/pre-commit@3.3.3",
+      "to": "pkg:pypi/nodeenv@1.8.0"
+    },
+    {
+      "from": "pkg:pypi/pre-commit@3.3.3",
+      "to": "pkg:pypi/pyyaml@6.0.1"
+    },
+    {
+      "from": "pkg:pypi/pre-commit@3.3.3",
+      "to": "pkg:pypi/virtualenv@20.24.3"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.0",
+      "to": "pkg:pypi/iniconfig@2.0.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.0",
+      "to": "pkg:pypi/packaging@23.1"
+    },
+    {
+      "from": "pkg:pypi/pytest@7.4.0",
+      "to": "pkg:pypi/pluggy@1.2.0"
+    },
+    {
+      "from": "pkg:pypi/requests@2.31.0",
+      "to": "pkg:pypi/certifi@2023.7.22"
+    },
+    {
+      "from": "pkg:pypi/requests@2.31.0",
+      "to": "pkg:pypi/charset-normalizer@3.2.0"
+    },
+    {
+      "from": "pkg:pypi/requests@2.31.0",
+      "to": "pkg:pypi/idna@3.4"
+    },
+    {
+      "from": "pkg:pypi/requests@2.31.0",
+      "to": "pkg:pypi/urllib3@2.0.4"
+    },
+    {
+      "from": "pkg:pypi/sphinx-issues@3.0.1",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/sphinx-tabs@3.4.1",
+      "to": "pkg:pypi/docutils@0.18.1"
+    },
+    {
+      "from": "pkg:pypi/sphinx-tabs@3.4.1",
+      "to": "pkg:pypi/pygments@2.16.1"
+    },
+    {
+      "from": "pkg:pypi/sphinx-tabs@3.4.1",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/alabaster@0.7.13"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/babel@2.12.1"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/docutils@0.18.1"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/imagesize@1.4.1"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/jinja2@3.1.2"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/packaging@23.1"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/pygments@2.16.1"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/requests@2.31.0"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/snowballstemmer@2.2.0"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/sphinxcontrib-applehelp@1.0.7"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/sphinxcontrib-devhelp@1.0.5"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/sphinxcontrib-htmlhelp@2.0.4"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/sphinxcontrib-jsmath@1.0.1"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/sphinxcontrib-qthelp@1.0.6"
+    },
+    {
+      "from": "pkg:pypi/sphinx@7.1.2",
+      "to": "pkg:pypi/sphinxcontrib-serializinghtml@1.1.8"
+    },
+    {
+      "from": "pkg:pypi/sphinxcontrib-applehelp@1.0.7",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/sphinxcontrib-devhelp@1.0.5",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/sphinxcontrib-htmlhelp@2.0.4",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/sphinxcontrib-log-cabinet@1.0.1",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/sphinxcontrib-qthelp@1.0.6",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/sphinxcontrib-serializinghtml@1.1.8",
+      "to": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "from": "pkg:pypi/tox@4.9.0",
+      "to": "pkg:pypi/cachetools@5.3.1"
+    },
+    {
+      "from": "pkg:pypi/tox@4.9.0",
+      "to": "pkg:pypi/chardet@5.2.0"
+    },
+    {
+      "from": "pkg:pypi/tox@4.9.0",
+      "to": "pkg:pypi/colorama@0.4.6"
+    },
+    {
+      "from": "pkg:pypi/tox@4.9.0",
+      "to": "pkg:pypi/filelock@3.12.2"
+    },
+    {
+      "from": "pkg:pypi/tox@4.9.0",
+      "to": "pkg:pypi/platformdirs@3.10.0"
+    },
+    {
+      "from": "pkg:pypi/tox@4.9.0",
+      "to": "pkg:pypi/pyproject-api@1.5.3"
+    },
+    {
+      "from": "pkg:pypi/tox@4.9.0",
+      "to": "pkg:pypi/virtualenv@20.24.3"
+    },
+    {
+      "from": "pkg:pypi/virtualenv@20.24.3",
+      "to": "pkg:pypi/distlib@0.3.7"
+    },
+    {
+      "from": "pkg:pypi/virtualenv@20.24.3",
+      "to": "pkg:pypi/filelock@3.12.2"
+    },
+    {
+      "from": "pkg:pypi/virtualenv@20.24.3",
+      "to": "pkg:pypi/platformdirs@3.10.0"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "alabaster",
+      "specifier": "==0.7.13",
+      "kind": "registry",
+      "location": "docs.txt:8",
+      "package": "pkg:pypi/alabaster@0.7.13"
+    },
+    {
+      "name": "babel",
+      "specifier": "==2.12.1",
+      "kind": "registry",
+      "location": "docs.txt:10",
+      "package": "pkg:pypi/babel@2.12.1"
+    },
+    {
+      "name": "certifi",
+      "specifier": "==2023.7.22",
+      "kind": "registry",
+      "location": "docs.txt:12",
+      "package": "pkg:pypi/certifi@2023.7.22"
+    },
+    {
+      "name": "charset-normalizer",
+      "specifier": "==3.2.0",
+      "kind": "registry",
+      "location": "docs.txt:14",
+      "package": "pkg:pypi/charset-normalizer@3.2.0"
+    },
+    {
+      "name": "docutils",
+      "specifier": "==0.18.1",
+      "kind": "registry",
+      "location": "docs.txt:16",
+      "package": "pkg:pypi/docutils@0.18.1"
+    },
+    {
+      "name": "idna",
+      "specifier": "==3.4",
+      "kind": "registry",
+      "location": "docs.txt:20",
+      "package": "pkg:pypi/idna@3.4"
+    },
+    {
+      "name": "imagesize",
+      "specifier": "==1.4.1",
+      "kind": "registry",
+      "location": "docs.txt:22",
+      "package": "pkg:pypi/imagesize@1.4.1"
+    },
+    {
+      "name": "jinja2",
+      "specifier": "==3.1.2",
+      "kind": "registry",
+      "location": "docs.txt:24",
+      "package": "pkg:pypi/jinja2@3.1.2"
+    },
+    {
+      "name": "markupsafe",
+      "specifier": "==2.1.3",
+      "kind": "registry",
+      "location": "docs.txt:26",
+      "package": "pkg:pypi/markupsafe@2.1.3"
+    },
+    {
+      "name": "packaging",
+      "specifier": "==23.1",
+      "kind": "registry",
+      "location": "docs.txt:28",
+      "package": "pkg:pypi/packaging@23.1"
+    },
+    {
+      "name": "pallets-sphinx-themes",
+      "specifier": "==2.1.1",
+      "kind": "registry",
+      "location": "docs.txt:32",
+      "package": "pkg:pypi/pallets-sphinx-themes@2.1.1"
+    },
+    {
+      "name": "pygments",
+      "specifier": "==2.16.1",
+      "kind": "registry",
+      "location": "docs.txt:34",
+      "package": "pkg:pypi/pygments@2.16.1"
+    },
+    {
+      "name": "requests",
+      "specifier": "==2.31.0",
+      "kind": "registry",
+      "location": "docs.txt:38",
+      "package": "pkg:pypi/requests@2.31.0"
+    },
+    {
+      "name": "snowballstemmer",
+      "specifier": "==2.2.0",
+      "kind": "registry",
+      "location": "docs.txt:40",
+      "package": "pkg:pypi/snowballstemmer@2.2.0"
+    },
+    {
+      "name": "sphinx",
+      "specifier": "==7.1.2",
+      "kind": "registry",
+      "location": "docs.txt:42",
+      "package": "pkg:pypi/sphinx@7.1.2"
+    },
+    {
+      "name": "sphinx-issues",
+      "specifier": "==3.0.1",
+      "kind": "registry",
+      "location": "docs.txt:54",
+      "package": "pkg:pypi/sphinx-issues@3.0.1"
+    },
+    {
+      "name": "sphinx-tabs",
+      "specifier": "==3.4.1",
+      "kind": "registry",
+      "location": "docs.txt:56",
+      "package": "pkg:pypi/sphinx-tabs@3.4.1"
+    },
+    {
+      "name": "sphinxcontrib-applehelp",
+      "specifier": "==1.0.7",
+      "kind": "registry",
+      "location": "docs.txt:58",
+      "package": "pkg:pypi/sphinxcontrib-applehelp@1.0.7"
+    },
+    {
+      "name": "sphinxcontrib-devhelp",
+      "specifier": "==1.0.5",
+      "kind": "registry",
+      "location": "docs.txt:60",
+      "package": "pkg:pypi/sphinxcontrib-devhelp@1.0.5"
+    },
+    {
+      "name": "sphinxcontrib-htmlhelp",
+      "specifier": "==2.0.4",
+      "kind": "registry",
+      "location": "docs.txt:62",
+      "package": "pkg:pypi/sphinxcontrib-htmlhelp@2.0.4"
+    },
+    {
+      "name": "sphinxcontrib-jsmath",
+      "specifier": "==1.0.1",
+      "kind": "registry",
+      "location": "docs.txt:64",
+      "package": "pkg:pypi/sphinxcontrib-jsmath@1.0.1"
+    },
+    {
+      "name": "sphinxcontrib-log-cabinet",
+      "specifier": "==1.0.1",
+      "kind": "registry",
+      "location": "docs.txt:66",
+      "package": "pkg:pypi/sphinxcontrib-log-cabinet@1.0.1"
+    },
+    {
+      "name": "sphinxcontrib-qthelp",
+      "specifier": "==1.0.6",
+      "kind": "registry",
+      "location": "docs.txt:68",
+      "package": "pkg:pypi/sphinxcontrib-qthelp@1.0.6"
+    },
+    {
+      "name": "sphinxcontrib-serializinghtml",
+      "specifier": "==1.1.8",
+      "kind": "registry",
+      "location": "docs.txt:70",
+      "package": "pkg:pypi/sphinxcontrib-serializinghtml@1.1.8"
+    },
+    {
+      "name": "urllib3",
+      "specifier": "==2.0.4",
+      "kind": "registry",
+      "location": "docs.txt:72",
+      "package": "pkg:pypi/urllib3@2.0.4"
+    },
+    {
+      "name": "build",
+      "specifier": "==0.10.0",
+      "kind": "registry",
+      "location": "requirements-dev.txt:11",
+      "package": "pkg:pypi/build@0.10.0"
+    },
+    {
+      "name": "cachetools",
+      "specifier": "==5.3.1",
+      "kind": "registry",
+      "location": "requirements-dev.txt:13",
+      "package": "pkg:pypi/cachetools@5.3.1"
+    },
+    {
+      "name": "cfgv",
+      "specifier": "==3.4.0",
+      "kind": "registry",
+      "location": "requirements-dev.txt:15",
+      "package": "pkg:pypi/cfgv@3.4.0"
+    },
+    {
+      "name": "chardet",
+      "specifier": "==5.2.0",
+      "kind": "registry",
+      "location": "requirements-dev.txt:17",
+      "package": "pkg:pypi/chardet@5.2.0"
+    },
+    {
+      "name": "click",
+      "specifier": "==8.1.6",
+      "kind": "registry",
+      "location": "requirements-dev.txt:19",
+      "package": "pkg:pypi/click@8.1.6"
+    },
+    {
+      "name": "colorama",
+      "specifier": "==0.4.6",
+      "kind": "registry",
+      "location": "requirements-dev.txt:23",
+      "package": "pkg:pypi/colorama@0.4.6"
+    },
+    {
+      "name": "distlib",
+      "specifier": "==0.3.7",
+      "kind": "registry",
+      "location": "requirements-dev.txt:25",
+      "package": "pkg:pypi/distlib@0.3.7"
+    },
+    {
+      "name": "filelock",
+      "specifier": "==3.12.2",
+      "kind": "registry",
+      "location": "requirements-dev.txt:27",
+      "package": "pkg:pypi/filelock@3.12.2"
+    },
+    {
+      "name": "identify",
+      "specifier": "==2.5.26",
+      "kind": "registry",
+      "location": "requirements-dev.txt:31",
+      "package": "pkg:pypi/identify@2.5.26"
+    },
+    {
+      "name": "nodeenv",
+      "specifier": "==1.8.0",
+      "kind": "registry",
+      "location": "requirements-dev.txt:33",
+      "package": "pkg:pypi/nodeenv@1.8.0"
+    },
+    {
+      "name": "pip-compile-multi",
+      "specifier": "==2.6.3",
+      "kind": "registry",
+      "location": "requirements-dev.txt:35",
+      "package": "pkg:pypi/pip-compile-multi@2.6.3"
+    },
+    {
+      "name": "pip-tools",
+      "specifier": "==7.3.0",
+      "kind": "registry",
+      "location": "requirements-dev.txt:37",
+      "package": "pkg:pypi/pip-tools@7.3.0"
+    },
+    {
+      "name": "platformdirs",
+      "specifier": "==3.10.0",
+      "kind": "registry",
+      "location": "requirements-dev.txt:39",
+      "package": "pkg:pypi/platformdirs@3.10.0"
+    },
+    {
+      "name": "pre-commit",
+      "specifier": "==3.3.3",
+      "kind": "registry",
+      "location": "requirements-dev.txt:43",
+      "package": "pkg:pypi/pre-commit@3.3.3"
+    },
+    {
+      "name": "pyproject-api",
+      "specifier": "==1.5.3",
+      "kind": "registry",
+      "location": "requirements-dev.txt:45",
+      "package": "pkg:pypi/pyproject-api@1.5.3"
+    },
+    {
+      "name": "pyproject-hooks",
+      "specifier": "==1.0.0",
+      "kind": "registry",
+      "location": "requirements-dev.txt:47",
+      "package": "pkg:pypi/pyproject-hooks@1.0.0"
+    },
+    {
+      "name": "pyyaml",
+      "specifier": "==6.0.1",
+      "kind": "registry",
+      "location": "requirements-dev.txt:49",
+      "package": "pkg:pypi/pyyaml@6.0.1"
+    },
+    {
+      "name": "toposort",
+      "specifier": "==1.10",
+      "kind": "registry",
+      "location": "requirements-dev.txt:51",
+      "package": "pkg:pypi/toposort@1.10"
+    },
+    {
+      "name": "tox",
+      "specifier": "==4.9.0",
+      "kind": "registry",
+      "location": "requirements-dev.txt:53",
+      "package": "pkg:pypi/tox@4.9.0"
+    },
+    {
+      "name": "virtualenv",
+      "specifier": "==20.24.3",
+      "kind": "registry",
+      "location": "requirements-dev.txt:55",
+      "package": "pkg:pypi/virtualenv@20.24.3"
+    },
+    {
+      "name": "wheel",
+      "specifier": "==0.41.1",
+      "kind": "registry",
+      "location": "requirements-dev.txt:59",
+      "package": "pkg:pypi/wheel@0.41.1"
+    },
+    {
+      "name": "asgiref",
+      "specifier": "==3.7.2",
+      "kind": "registry",
+      "location": "tests.txt:8",
+      "package": "pkg:pypi/asgiref@3.7.2"
+    },
+    {
+      "name": "iniconfig",
+      "specifier": "==2.0.0",
+      "kind": "registry",
+      "location": "tests.txt:10",
+      "package": "pkg:pypi/iniconfig@2.0.0"
+    },
+    {
+      "name": "packaging",
+      "specifier": "==23.1",
+      "kind": "registry",
+      "location": "tests.txt:12",
+      "package": "pkg:pypi/packaging@23.1"
+    },
+    {
+      "name": "pluggy",
+      "specifier": "==1.2.0",
+      "kind": "registry",
+      "location": "tests.txt:14",
+      "package": "pkg:pypi/pluggy@1.2.0"
+    },
+    {
+      "name": "pytest",
+      "specifier": "==7.4.0",
+      "kind": "registry",
+      "location": "tests.txt:16",
+      "package": "pkg:pypi/pytest@7.4.0"
+    },
+    {
+      "name": "python-dotenv",
+      "specifier": "==1.0.0",
+      "kind": "registry",
+      "location": "tests.txt:18",
+      "package": "pkg:pypi/python-dotenv@1.0.0"
+    },
+    {
+      "name": "cffi",
+      "specifier": "==1.15.1",
+      "kind": "registry",
+      "location": "typing.txt:8",
+      "package": "pkg:pypi/cffi@1.15.1"
+    },
+    {
+      "name": "cryptography",
+      "specifier": "==41.0.3",
+      "kind": "registry",
+      "location": "typing.txt:10",
+      "package": "pkg:pypi/cryptography@41.0.3"
+    },
+    {
+      "name": "mypy",
+      "specifier": "==1.5.1",
+      "kind": "registry",
+      "location": "typing.txt:12",
+      "package": "pkg:pypi/mypy@1.5.1"
+    },
+    {
+      "name": "mypy-extensions",
+      "specifier": "==1.0.0",
+      "kind": "registry",
+      "location": "typing.txt:14",
+      "package": "pkg:pypi/mypy-extensions@1.0.0"
+    },
+    {
+      "name": "pycparser",
+      "specifier": "==2.21",
+      "kind": "registry",
+      "location": "typing.txt:16",
+      "package": "pkg:pypi/pycparser@2.21"
+    },
+    {
+      "name": "types-contextvars",
+      "specifier": "==2.4.7.3",
+      "kind": "registry",
+      "location": "typing.txt:18",
+      "package": "pkg:pypi/types-contextvars@2.4.7.3"
+    },
+    {
+      "name": "types-dataclasses",
+      "specifier": "==0.6.6",
+      "kind": "registry",
+      "location": "typing.txt:20",
+      "package": "pkg:pypi/types-dataclasses@0.6.6"
+    },
+    {
+      "name": "typing-extensions",
+      "specifier": "==4.7.1",
+      "kind": "registry",
+      "location": "typing.txt:22",
+      "package": "pkg:pypi/typing-extensions@4.7.1"
+    }
+  ]
+}

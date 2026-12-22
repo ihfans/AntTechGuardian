@@ -42,13 +42,23 @@ manifest dan lockfile-nya, lalu menyerahkannya ke adapter ekosistem.
 
 - Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
 - npm: `package-lock.json`, `npm-shrinkwrap.json` (lockfile versi 1, 2, dan 3), `package.json`. Workspace dan paket lokal yang di-link dianggap kode sendiri (first-party); dependency-nya menjadi dependency langsung. Scope dev, optional, dan peer, alias (`npm:`), dependency git, tarball, dan bundled ditangani, dan setiap paket menyimpan nilai `resolved` dan `integrity`-nya. `package.json` yang bersebelahan dengan lockfile (package manager apa pun) atau berada di dalam workspace tidak menambah apa-apa. Tanpa lockfile, dependency langsungnya dilaporkan dengan range yang dideklarasikan sebagai versi dan ditandai belum ter-resolve (confidence rendah); versi tidak pernah ditebak. Lockfile versi 1 membaca `package.json` di sebelahnya untuk dependency langsung.
+- PyPI: `requirements*.txt` (pip), `poetry.lock`, `uv.lock` (schema versi 1), `Pipfile.lock` (beserta `Pipfile`), `pdm.lock`. `pyproject.toml` atau `Pipfile` di sebelah lockfile memberi daftar dependency langsung jika lockfile tidak mencatatnya; tanpa file itu statusnya dilaporkan tidak diketahui, bukan ditebak.
+
+**Dependency yang tidak di-pin.** Dependency yang dideklarasikan tanpa satu
+versi pasti (rentang seperti `requests>=2`, tanpa versi, referensi VCS atau
+URL, path lokal, instalasi editable) tidak punya versi terpasang yang
+diketahui. Versinya tidak pernah dikarang: dependency itu dicantumkan di
+`unresolved` dengan confidence `low` dan tidak dihitung sebagai paket. Ini
+bukan celah cakupan. Include `-r`/`-c` pip hanya diikuti di dalam target;
+include berupa URL, path absolut, variabel lingkungan, atau yang keluar dari
+target membuat file gagal di-parse.
 
 **Cakupan.** Setiap file kandidat mendapat satu status:
 
 | Status | Arti | Alasan exit |
 | --- | --- | --- |
 | `scanned` | Adapter berhasil mem-parse file. | tidak ada |
-| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `yarn.lock`, `go.work`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `yarn.lock`, `go.work`, `Gemfile.lock`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | Adapter gagal, melewati batas waktu, panic, atau file lebih besar dari 64 MiB. | `PARSE_ERROR` |
 
 Batas penjelajahan yang tercapai (lebih dari 64 tingkat direktori, lebih
@@ -105,17 +115,18 @@ kode `0` dan ringkasannya menyatakan bahwa tidak ada yang di-scan.
 - Kode project dan package manager tidak pernah dijalankan.
 - Nama file dicetak dalam tanda kutip jika berisi karakter kontrol.
 
-**Output.** Ringkasan teks memuat jumlah file dan paket, cakupan, dan
-setiap celah (20 pertama; semuanya dengan `--verbose`), lalu diakhiri baris
+**Output.** Ringkasan teks memuat jumlah file dan paket, cakupan,
+dependency yang belum pasti, dan setiap celah (20 pertama; semuanya dengan `--verbose`), lalu diakhiri baris
 atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
 
 | Field | Isi |
 | --- | --- |
 | `tool` | `name` dan `version` antguard. |
 | `target` | Path seperti yang diberikan di baris perintah. |
-| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`. |
+| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`. |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`), urut menurut path. |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
+| `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
 | `exit` | `code` dan `reasons[]` (`code`, `exit_code`, `message` berisi nama file). |
 | `attribution` | `organization`, `url`, `text`; selalu ada. |
 

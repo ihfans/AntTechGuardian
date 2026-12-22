@@ -1,0 +1,34 @@
+{
+  "coverage": [
+    {
+      "path": "poetry.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/py-sonic@1.1.2",
+      "name": "py-sonic",
+      "version": "1.1.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "poetry.lock:3"
+      ]
+    },
+    {
+      "key": "pkg:pypi/python-dotenv@1.2.1",
+      "name": "python-dotenv",
+      "version": "1.2.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "poetry.lock:14"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": []
+}

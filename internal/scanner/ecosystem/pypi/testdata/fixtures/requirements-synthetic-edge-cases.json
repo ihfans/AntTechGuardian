@@ -1,0 +1,163 @@
+{
+  "coverage": [
+    {
+      "path": "requirements.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "sub/requirements-extra.txt",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-arbitrary@2024.custom",
+      "name": "antguard-fixture-arbitrary",
+      "version": "2024.custom",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:14"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-constrained@3.1.0",
+      "name": "antguard-fixture-constrained",
+      "version": "3.1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "constraints.txt:2",
+        "requirements.txt:17"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-extras@2.0.0",
+      "name": "Antguard_Fixture.Extras",
+      "version": "2.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:13"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-included@0.5.0",
+      "name": "antguard-fixture-included",
+      "version": "0.5.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "sub/requirements-extra.txt:3"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-pinned@1.2.0",
+      "name": "antguard-fixture-pinned",
+      "version": "1.2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.txt:10"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-pinned",
+      "specifier": "==1.2.0",
+      "hashes": [
+        "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+      ],
+      "kind": "registry",
+      "location": "requirements.txt:10",
+      "package": "pkg:pypi/antguard-fixture-pinned@1.2.0"
+    },
+    {
+      "name": "Antguard_Fixture.Extras",
+      "specifier": "==2.0.0",
+      "extras": [
+        "socks",
+        "http2"
+      ],
+      "marker": "python_version >= \"3.8\"",
+      "kind": "registry",
+      "location": "requirements.txt:13",
+      "package": "pkg:pypi/antguard-fixture-extras@2.0.0"
+    },
+    {
+      "name": "antguard-fixture-arbitrary",
+      "specifier": "===2024.custom",
+      "kind": "registry",
+      "location": "requirements.txt:14",
+      "package": "pkg:pypi/antguard-fixture-arbitrary@2024.custom"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": ">=1.0,<2",
+      "kind": "registry",
+      "location": "requirements.txt:15"
+    },
+    {
+      "name": "antguard-fixture-unpinned",
+      "kind": "registry",
+      "location": "requirements.txt:16"
+    },
+    {
+      "name": "antguard-fixture-constrained",
+      "specifier": ">=3.0",
+      "kind": "registry",
+      "location": "requirements.txt:17",
+      "package": "pkg:pypi/antguard-fixture-constrained@3.1.0"
+    },
+    {
+      "name": "antguard-fixture-wildcard",
+      "specifier": "==1.4.*",
+      "kind": "registry",
+      "location": "requirements.txt:18"
+    },
+    {
+      "name": "antguard-fixture-env",
+      "specifier": "==${FIXTURE_VERSION}",
+      "kind": "registry",
+      "location": "requirements.txt:19"
+    },
+    {
+      "name": "antguard-fixture-direct",
+      "kind": "url",
+      "source": "https://files.example.invalid/antguard_fixture_direct-1.0.tar.gz",
+      "location": "requirements.txt:20"
+    },
+    {
+      "name": "antguard-fixture-vcs",
+      "kind": "vcs",
+      "source": "git+https://git.example.invalid/org/antguard-fixture-vcs.git@0123abcd#egg=antguard-fixture-vcs",
+      "location": "requirements.txt:21"
+    },
+    {
+      "kind": "path",
+      "source": "./local/antguard-fixture-editable",
+      "editable": true,
+      "location": "requirements.txt:22"
+    },
+    {
+      "kind": "path",
+      "source": "./wheels/antguard_fixture_wheel-1.0-py3-none-any.whl",
+      "location": "requirements.txt:23"
+    },
+    {
+      "name": "antguard-fixture-included",
+      "specifier": "==0.5.0",
+      "kind": "registry",
+      "location": "sub/requirements-extra.txt:3",
+      "package": "pkg:pypi/antguard-fixture-included@0.5.0"
+    }
+  ]
+}

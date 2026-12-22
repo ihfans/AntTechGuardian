@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "description": "Real Pipenv lockfile (pipfile-spec 6) with its Pipfile, which gives the direct dependency; the other locked packages are transitive.",
+  "ecosystem": "pypi",
+  "inputs": [
+    "Pipfile",
+    "Pipfile.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "certifi",
+      "version": "2024.2.2",
+      "direct": false,
+      "source": "Pipfile.lock"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.3.2",
+      "direct": false,
+      "source": "Pipfile.lock"
+    },
+    {
+      "name": "idna",
+      "version": "3.7",
+      "direct": false,
+      "source": "Pipfile.lock"
+    },
+    {
+      "name": "requests",
+      "version": "2.32.2",
+      "direct": true,
+      "source": "Pipfile.lock"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.2.1",
+      "direct": false,
+      "source": "Pipfile.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Pipfile",
+      "Pipfile.lock"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "pipenv"
+  ],
+  "references": [
+    "https://github.com/railwayapp/nixpacks/tree/144b4f9ab1c3943af4dfe76d3c79d91263f5b465/examples/python-pipfile"
+  ],
+  "notes": "Package names are PEP 503 normalized. Expected packages were computed independently from the input files; see README.md for provenance and license."
+}

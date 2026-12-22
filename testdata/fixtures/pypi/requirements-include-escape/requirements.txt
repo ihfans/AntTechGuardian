@@ -1,0 +1,3 @@
+# The include points outside the scanned directory and must not be followed.
+-r ../outside.txt
+antguard-fixture-pinned==1.0.0

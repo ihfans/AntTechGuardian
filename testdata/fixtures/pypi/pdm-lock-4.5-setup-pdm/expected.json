@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "description": "Real PDM lockfile in lock_version 4.5 whose packages all belong to the dev group declared in [tool.pdm.dev-dependencies].",
+  "ecosystem": "pypi",
+  "inputs": [
+    "pdm.lock",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "certifi",
+      "version": "2023.11.17",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "pytz",
+      "version": "2023.3.post1",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "setuptools",
+      "version": "69.0.3",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "six",
+      "version": "1.16.0",
+      "direct": true,
+      "source": "pdm.lock"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.1.0",
+      "direct": true,
+      "source": "pdm.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pdm.lock"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "pdm",
+    "lock-4.5",
+    "dev-group"
+  ],
+  "references": [
+    "https://github.com/pdm-project/setup-pdm/tree/544d7237314ee09c256785bd360f6b30add38b37"
+  ],
+  "notes": "Package names are PEP 503 normalized. Expected packages were computed independently from the input files; see README.md for provenance and license."
+}

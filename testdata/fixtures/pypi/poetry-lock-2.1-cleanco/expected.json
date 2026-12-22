@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "description": "Real Poetry 2.2 lockfile in lock-version 2.1 with groups, a dev group in the pyproject.toml and two versions of the same package (filelock) selected by markers.",
+  "ecosystem": "pypi",
+  "inputs": [
+    "poetry.lock",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "cachetools",
+      "version": "5.5.2",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "chardet",
+      "version": "5.2.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "distlib",
+      "version": "0.4.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "exceptiongroup",
+      "version": "1.3.1",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "filelock",
+      "version": "3.16.1",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "filelock",
+      "version": "3.20.3",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "packaging",
+      "version": "25.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.3.6",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.5.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "pyproject-api",
+      "version": "1.8.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "pytest",
+      "version": "7.4.4",
+      "direct": true,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "tomli",
+      "version": "2.3.0",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "tox",
+      "version": "4.25.0",
+      "direct": true,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.13.2",
+      "direct": false,
+      "source": "poetry.lock"
+    },
+    {
+      "name": "virtualenv",
+      "version": "20.36.1",
+      "direct": false,
+      "source": "poetry.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "poetry.lock"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "poetry",
+    "lock-2.1",
+    "groups",
+    "multiple-versions"
+  ],
+  "references": [
+    "https://github.com/psolin/cleanco/tree/0c10684c62cff9b51472ba30153f27e17415a654"
+  ],
+  "notes": "Package names are PEP 503 normalized. Expected packages were computed independently from the input files; see README.md for provenance and license."
+}

@@ -1,0 +1,15 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+antguard-fixture-web = "*"
+antguard-fixture-vcs = {git = "https://git.example.invalid/org/antguard-fixture-vcs.git", ref = "v1.0"}
+antguard-fixture-local = {path = "./libs/local", editable = true}
+
+[dev-packages]
+antguard-fixture-test = "*"
+
+[docs]
+antguard-fixture-docs = "*"

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Pipfile.lock with default, develop and a custom category, a package in two sections, a VCS entry with credentials and an editable path entry, which stay unresolved because the lockfile pins no release version for them. The Pipfile contributes only the direct dependencies.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "Pipfile",
+    "Pipfile.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-core",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "Pipfile.lock"
+    },
+    {
+      "name": "antguard-fixture-web",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "Pipfile.lock"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "version": "8.0.0",
+      "direct": true,
+      "source": "Pipfile.lock"
+    },
+    {
+      "name": "antguard-fixture-docs",
+      "version": "7.0.0",
+      "direct": true,
+      "source": "Pipfile.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Pipfile",
+      "Pipfile.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "pipenv",
+    "sources",
+    "categories"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

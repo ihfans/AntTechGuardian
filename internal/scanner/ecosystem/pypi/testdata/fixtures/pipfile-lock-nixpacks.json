@@ -1,0 +1,71 @@
+{
+  "coverage": [
+    {
+      "path": "Pipfile",
+      "status": "scanned"
+    },
+    {
+      "path": "Pipfile.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/certifi@2024.2.2",
+      "name": "certifi",
+      "version": "2024.2.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 0,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    },
+    {
+      "key": "pkg:pypi/charset-normalizer@3.3.2",
+      "name": "charset-normalizer",
+      "version": "3.3.2",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 0,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    },
+    {
+      "key": "pkg:pypi/idna@3.7",
+      "name": "idna",
+      "version": "3.7",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 0,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    },
+    {
+      "key": "pkg:pypi/requests@2.32.2",
+      "name": "requests",
+      "version": "2.32.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    },
+    {
+      "key": "pkg:pypi/urllib3@2.2.1",
+      "name": "urllib3",
+      "version": "2.2.1",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 0,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": []
+}

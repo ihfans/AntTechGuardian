@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic requirements file covering the pip format: line continuations, comments, global options, --hash, extras with a non-normalized name, an environment marker, ===, -c constraints that pin an unpinned requirement, a -r include that includes its parent again (cycle), and requirements that stay unresolved with low confidence (ranges, no version, a wildcard, an environment variable, a direct URL, a VCS URL with credentials, an editable path and a local wheel).",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "requirements.txt",
+    "constraints.txt",
+    "sub/requirements-extra.txt"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-pinned",
+      "version": "1.2.0",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "antguard-fixture-extras",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "antguard-fixture-arbitrary",
+      "version": "2024.custom",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "antguard-fixture-constrained",
+      "version": "3.1.0",
+      "direct": true,
+      "source": "requirements.txt"
+    },
+    {
+      "name": "antguard-fixture-included",
+      "version": "0.5.0",
+      "direct": true,
+      "source": "sub/requirements-extra.txt"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "requirements.txt",
+      "sub/requirements-extra.txt"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "requirements",
+    "include",
+    "constraints",
+    "unresolved",
+    "credentials"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

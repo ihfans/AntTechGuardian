@@ -1,0 +1,144 @@
+{
+  "coverage": [
+    {
+      "path": "poetry.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/atomicwrites@1.4.1",
+      "name": "atomicwrites",
+      "version": "1.4.1",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:3"
+      ]
+    },
+    {
+      "key": "pkg:pypi/attrs@23.2.0",
+      "name": "attrs",
+      "version": "23.2.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:13"
+      ]
+    },
+    {
+      "key": "pkg:pypi/colorama@0.4.6",
+      "name": "colorama",
+      "version": "0.4.6",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:32"
+      ]
+    },
+    {
+      "key": "pkg:pypi/more-itertools@10.2.0",
+      "name": "more-itertools",
+      "version": "10.2.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:43"
+      ]
+    },
+    {
+      "key": "pkg:pypi/packaging@24.0",
+      "name": "packaging",
+      "version": "24.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:54"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pluggy@0.13.1",
+      "name": "pluggy",
+      "version": "0.13.1",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:65"
+      ]
+    },
+    {
+      "key": "pkg:pypi/py@1.11.0",
+      "name": "py",
+      "version": "1.11.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:79"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pytest@5.4.3",
+      "name": "pytest",
+      "version": "5.4.3",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "poetry.lock:90"
+      ]
+    },
+    {
+      "key": "pkg:pypi/wcwidth@0.2.13",
+      "name": "wcwidth",
+      "version": "0.2.13",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "poetry.lock:115"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/atomicwrites@1.4.1"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/attrs@23.2.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/colorama@0.4.6"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/more-itertools@10.2.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/packaging@24.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/pluggy@0.13.1"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/py@1.11.0"
+    },
+    {
+      "from": "pkg:pypi/pytest@5.4.3",
+      "to": "pkg:pypi/wcwidth@0.2.13"
+    }
+  ],
+  "requirements": []
+}

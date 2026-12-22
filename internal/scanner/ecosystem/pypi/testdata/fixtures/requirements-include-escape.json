@@ -1,0 +1,12 @@
+{
+  "coverage": [
+    {
+      "path": "requirements.txt",
+      "status": "parse_error",
+      "detail": "requirements.txt:2: include \"../outside.txt\" leaves the scan root"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

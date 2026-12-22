@@ -1,0 +1,23 @@
+# Synthetic requirements file exercising the pip requirements file format.
+# Package names are fictitious.
+--index-url https://user:secret@pypi.example.invalid/simple
+--extra-index-url=https://pypi.example.invalid/extra
+--require-hashes
+
+-c constraints.txt
+-r sub/requirements-extra.txt
+
+antguard-fixture-pinned==1.2.0 \
+    --hash=sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+    --hash=sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+Antguard_Fixture.Extras[socks, http2]==2.0.0 ; python_version >= "3.8"  # inline comment
+antguard-fixture-arbitrary===2024.custom
+antguard-fixture-range>=1.0,<2
+antguard-fixture-unpinned
+antguard-fixture-constrained>=3.0
+antguard-fixture-wildcard==1.4.*
+antguard-fixture-env==${FIXTURE_VERSION}
+antguard-fixture-direct @ https://token@files.example.invalid/antguard_fixture_direct-1.0.tar.gz?sig=abc
+git+https://deploy:token@git.example.invalid/org/antguard-fixture-vcs.git@0123abcd#egg=antguard-fixture-vcs
+-e ./local/antguard-fixture-editable
+./wheels/antguard_fixture_wheel-1.0-py3-none-any.whl
