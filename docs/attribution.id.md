@@ -16,10 +16,10 @@ diterjemahkan, dipendekkan, diubah gayanya, atau disembunyikan.
 | `antguard version` (teks) | Baris terakhir: `by:sumberdev · https://sumberdev.com`, di semua bahasa, juga dengan `--quiet` | Tersedia |
 | `antguard --version` | Sama dengan bentuk teks di atas | Tersedia |
 | `antguard version --output json` | Objek `attribution`: `{"organization": "sumberdev", "url": "https://sumberdev.com", "text": "by:sumberdev"}` | Tersedia |
-| Ringkasan scan di terminal | Baris yang sama di akhir ringkasan (boleh disembunyikan dengan `--quiet`) | Belum ada (perintah scan belum tersedia) |
+| Ringkasan scan di terminal (`antguard scan`) | Baris yang sama di akhir ringkasan (disembunyikan dengan `--quiet`) | Tersedia |
 | Laporan HTML, dashboard web | Badge yang bisa diklik, lihat di bawah | Belum ada |
 | Markdown, komentar pull request | `<sub>Dipindai oleh AntTechGuardian · [by:sumberdev](https://sumberdev.com)</sub>` (awalan diterjemahkan, dalam bahasa Inggris `Scanned by AntTechGuardian`) | Helper tersedia, laporan Markdown belum ada |
-| JSON, SARIF, SBOM, API | Metadata alat dengan organisasi `sumberdev` dan URL-nya | Helper tersedia, dipakai oleh `antguard version` |
+| JSON, SARIF, SBOM, API | Metadata alat dengan organisasi `sumberdev` dan URL-nya | Tersedia di `antguard version --output json` dan `antguard scan --output json`; SARIF, SBOM, dan API belum ada |
 
 Contoh:
 

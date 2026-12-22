@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages of the "scan" command.
+
+scan_short = "Find the manifests and lockfiles of a project and report coverage"
+scan_long = '''
+Scan walks a project directory (default: the current directory), finds its
+manifests and lockfiles and parses them with the ecosystem adapters.
+
+The scan is fail-closed: a file that no adapter supports yet, a file that
+fails to parse, or a walk limit that was hit makes the scan incomplete and
+exits with code 3. --allow-partial accepts such gaps for emergencies; the
+report then says so prominently.
+
+The scanned directory is treated as untrusted: symbolic links are never
+followed, special files are never opened, files larger than 64 MiB are not
+parsed and no project code is ever run.
+
+Vulnerability matching is not available yet: a complete scan is not a
+clean security result.'''
+scan_flag_output = "output format: text or json"
+scan_flag_allow_partial = "accept incomplete coverage (exit 0); the gaps stay visible in the report"
+
+scan_title = "AntTechGuardian: scan"
+scan_label_target = "Target"
+scan_label_files = "Files"
+scan_label_packages = "Packages"
+scan_label_coverage = "Coverage"
+scan_files_value = "{{.Files}} found ({{.Scanned}} scanned, {{.Unsupported}} unsupported, {{.ParseErrors}} failed to parse)"
+scan_packages_value = "{{.Packages}} (direct {{.Direct}}, transitive {{.Transitive}})"
+scan_coverage_complete = "complete"
+scan_coverage_incomplete = "incomplete (coverage gaps: {{.Gaps}})"
+scan_gaps_heading = "Coverage gaps:"
+scan_gaps_more = "... and {{.Count}} more (use --verbose or --output json for the full list)"
+scan_status_unsupported = "unsupported"
+scan_status_parse_error = "parse error"
+scan_status_skipped = "not walked"
+
+scan_result_nothing = "Scan completed: no manifests or lockfiles were found, so nothing was scanned."
+scan_result_complete = "Scan completed: every file found was parsed."
+scan_result_incomplete = "Scan incomplete (exit code {{.Code}}): the result cannot be trusted as complete."
+scan_result_partial = "WARNING: --allow-partial accepted the coverage gaps ({{.Gaps}}). This result is incomplete."
+scan_no_matching = "Vulnerability matching is not available yet: this is not a security verdict."
+
+scan_err_not_found = "scan target {{.Path}} does not exist"
+scan_err_not_directory = "scan target {{.Path}} is not a directory"
+scan_err_failed = "scan of {{.Path}} failed: {{.Error}}"
+scan_err_incomplete = "scan incomplete (coverage gaps: {{.Count}}, exit code {{.Code}}); fix or remove the files listed, or pass --allow-partial to accept them"

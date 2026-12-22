@@ -2,7 +2,7 @@
 
 This document describes what AntTechGuardian defends against, the assumptions it makes, and the controls it requires. It covers the whole planned product; each control is marked with its current state.
 
-> **Project status: pre-alpha.** Today the `antguard` binary only prints build information. Most controls below are design requirements that new code must meet, not features that already exist. "Implemented" is only used for things that are in the repository now.
+> **Project status: pre-alpha.** Today the `antguard` binary prints build information and inventories the manifests and lockfiles of a project (`antguard scan`); it has no ecosystem parser and no vulnerability matching yet. Most controls below are design requirements that new code must meet, not features that already exist. "Implemented" is only used for things that are in the repository now.
 
 ## 1. Core assumption
 
@@ -25,11 +25,13 @@ This document describes what AntTechGuardian defends against, the assumptions it
 
 | Threat | Required control | State |
 | --- | --- | --- |
-| Malicious manifests or lockfiles crafted to crash or exhaust the parser | Size limits per file, depth and count limits, context timeouts, fuzzing of every parser | Planned (fuzz harness exists in the build: `make fuzz`) |
-| Path traversal and symlink attacks (reading outside the project, writing outside the workspace) | Resolve and confine paths to the scan root, do not follow symlinks out of it, never write outside allowed directories | Planned |
+| Malicious manifests or lockfiles crafted to crash or exhaust the parser | Size limits per file, depth and count limits, context timeouts, fuzzing of every parser | Implemented for the scan walk and the file system handed to parsers: 64 MiB per file (also enforced while reading), 64 directory levels, one million entries, a timeout per parsed file, panics in a parser contained as a parse error, bounded parallelism. Fuzzing of every parser: planned with the parsers (path classification is fuzzed; harness: `make fuzz`) |
+| Path traversal and symlink attacks (reading outside the project, writing outside the workspace) | Resolve and confine paths to the scan root, do not follow symlinks out of it, never write outside allowed directories | Implemented for `antguard scan`: every read goes through an `os.Root` handle on the target, so `../` and absolute links cannot escape; symbolic links are never followed (not even inside the target) and a link named like a lockfile is reported as an unsupported file; named pipes and devices are never opened; parsers only receive a read-only file system with these checks; the scan writes nothing. Archive extraction: planned |
+| Hiding dependencies from the scanner to get a false "clean" result (unsupported or malformed files, a lockfile behind a symbolic link, very deep nesting) | Fail-closed coverage: every well-known manifest or lockfile is reported as scanned, unsupported or failed; unsupported files, parse errors and walk limits exit with code `3` unless `--allow-partial` is given, which the report shows prominently | Implemented (`antguard scan`) |
+| Terminal escape sequences in file names or parser errors | Print untrusted names quoted, strip control characters from diagnostics | Implemented (`antguard scan`) |
 | Archive bombs and huge files (zip/tar/gzip, container layers) | Limit extracted size, file count and compression ratio | Planned |
-| Code execution through the project | Never run project code or package manager install scripts during a normal scan | Planned (design rule) |
-| Command injection | Avoid running external processes; where unavoidable (for example an explicit `fix` mode), pass arguments as a list, never through a shell | Planned |
+| Code execution through the project | Never run project code or package manager install scripts during a normal scan | Implemented for `antguard scan`: it starts no processes. Remains a design rule for every parser |
+| Command injection | Avoid running external processes; where unavoidable (for example an explicit `fix` mode), pass arguments as a list, never through a shell | Planned (no command runs external processes today) |
 | Untrusted container images | Read layers as data only, with the same limits as archives | Planned |
 | Malicious plugins | Signed plugins, sandbox preferred (see [ADR-0004](adr/0004-plugin-system-direction.md)) | Planned |
 | Malicious IDE extensions, MCP server configs, ML model files | Static analysis only; model files are parsed as opcodes and never loaded or deserialised | Planned |

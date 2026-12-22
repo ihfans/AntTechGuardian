@@ -4,18 +4,90 @@
 
 > AntTechGuardian masih pra-alfa. Halaman ini menjelaskan perilaku yang
 > sudah tersedia: flag global, konfigurasi, exit code, bahasa,
-> warna, dan auto-complete shell. Perintah scan belum tersedia.
+> warna, auto-complete shell, dan penemuan file project dengan
+> `antguard scan`. Adapter ekosistem dan pencocokan kerentanan belum
+> tersedia.
 
 ## Perintah
 
 | Perintah | Fungsi |
 | --- | --- |
+| `antguard scan [path]` | Menemukan manifest dan lockfile project lalu melaporkan cakupannya, fail-closed. Lihat [antguard scan](#antguard-scan). |
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard completion bash\|zsh\|fish\|powershell` | Mencetak skrip auto-complete shell. `--no-descriptions` menghilangkan deskripsi. |
 | `antguard help [perintah]` | Menampilkan bantuan perintah apa pun (sama dengan `--help`). |
 
 Menjalankan `antguard` tanpa perintah mencetak cara penggunaan ke stderr
 dan keluar dengan kode `2`.
+
+## antguard scan
+
+```bash
+antguard scan [path] [--output text|json] [--allow-partial]
+```
+
+Menjelajahi direktori project (default: direktori saat ini), menemukan
+manifest dan lockfile-nya, lalu menyerahkannya ke adapter ekosistem.
+
+> Belum ada adapter ekosistem dan pencocokan kerentanan belum
+> diimplementasikan. Saat ini `scan` mendata manifest dan lockfile yang
+> dikenalinya dan melaporkan semuanya sebagai `unsupported`, sehingga
+> project yang punya file dependency keluar dengan kode `3`. Scan yang
+> selesai tidak pernah berarti hasil keamanan bersih.
+
+**Cakupan.** Setiap file kandidat mendapat satu status:
+
+| Status | Arti | Alasan exit |
+| --- | --- | --- |
+| `scanned` | Adapter berhasil mem-parse file. | tidak ada |
+| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `package-lock.json`, `go.mod`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
+| `parse_error` | Adapter gagal, melewati batas waktu, panic, atau file lebih besar dari 64 MiB. | `PARSE_ERROR` |
+
+Batas penjelajahan yang tercapai (lebih dari 64 tingkat direktori, lebih
+dari satu juta entri, direktori yang tidak bisa dibaca) juga dihitung
+sebagai celah, dengan alasan `SCAN_ERROR`. File yang tidak ditangani
+adapter dan bukan manifest yang dikenal diabaikan.
+
+**Fail-closed.** Setiap celah menghasilkan exit code `3`. `--allow-partial`
+menerima celah itu untuk keadaan darurat: exit code menjadi `0`, tetapi
+celahnya tetap dicantumkan, ringkasan teks menampilkan peringatan, dan
+laporan JSON memuat `"allow_partial": true` dan `"complete": false`.
+
+**Direktori kosong** (atau tanpa manifest maupun lockfile) keluar dengan
+kode `0` dan ringkasannya menyatakan bahwa tidak ada yang di-scan.
+
+**Keamanan.** Direktori yang di-scan dianggap tidak tepercaya:
+
+- Semua pembacaan lewat handle yang terkurung di direktori target,
+  sehingga path `../` dan symbolic link absolut tidak bisa mencapai file
+  lain.
+- Symbolic link tidak pernah diikuti, juga jika menunjuk ke dalam target.
+  Link dicantumkan di `skipped` dengan alasan `symlink`.
+- Named pipe, socket, dan device tidak pernah dibuka (`not_regular`).
+- `.git`, `.hg`, `.svn`, dan `node_modules` tidak dijelajahi
+  (`ignored_dir`): lockfile, bukan salinan terpasang, yang menjadi acuan.
+- Kode project dan package manager tidak pernah dijalankan.
+- Nama file dicetak dalam tanda kutip jika berisi karakter kontrol.
+
+**Output.** Ringkasan teks memuat jumlah file dan paket, cakupan, dan
+setiap celah (20 pertama; semuanya dengan `--verbose`), lalu diakhiri baris
+atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
+
+| Field | Isi |
+| --- | --- |
+| `tool` | `name` dan `version` antguard. |
+| `target` | Path seperti yang diberikan di baris perintah. |
+| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`. |
+| `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`), urut menurut path. |
+| `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
+| `exit` | `code` dan `reasons[]` (`code`, `exit_code`, `message` berisi nama file). |
+| `attribution` | `organization`, `url`, `text`; selalu ada. |
+
+Laporan JSON masih pra-alfa: field masih bisa bertambah sebelum skema
+dipublikasikan. Path selalu relatif terhadap target.
+
+Target yang tidak ada, target berupa file, lebih dari satu path, atau
+nilai `--output` yang tidak valid adalah kesalahan penggunaan (exit `2`).
 
 ## Flag global
 

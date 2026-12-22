@@ -16,10 +16,10 @@ hidden.
 | `antguard version` (text) | Last line: `by:sumberdev · https://sumberdev.com`, in every language, also with `--quiet` | Available |
 | `antguard --version` | Same as the text form above | Available |
 | `antguard version --output json` | `attribution` object: `{"organization": "sumberdev", "url": "https://sumberdev.com", "text": "by:sumberdev"}` | Available |
-| Terminal scan summary | Same line at the end of the summary (may be hidden with `--quiet`) | Not yet implemented (no scan command yet) |
+| Terminal scan summary (`antguard scan`) | Same line at the end of the summary (hidden with `--quiet`) | Available |
 | HTML report, web dashboard | Clickable badge, see below | Not yet implemented |
 | Markdown, pull request comments | `<sub>Scanned by AntTechGuardian · [by:sumberdev](https://sumberdev.com)</sub>` (prefix translated, for example `Dipindai oleh AntTechGuardian`) | Helper available, no Markdown report yet |
-| JSON, SARIF, SBOM, API | Tool metadata with organization `sumberdev` and its URL | Helper available, used by `antguard version` |
+| JSON, SARIF, SBOM, API | Tool metadata with organization `sumberdev` and its URL | Available in `antguard version --output json` and `antguard scan --output json`; SARIF, SBOM and API not yet implemented |
 
 Example:
 

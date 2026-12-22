@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan untuk perintah "scan".
+
+scan_short = "Temukan manifest dan lockfile project lalu laporkan cakupannya"
+scan_long = '''
+Scan menjelajahi direktori project (default: direktori saat ini), menemukan
+manifest dan lockfile-nya, lalu mem-parse-nya dengan adapter ekosistem.
+
+Scan bersifat fail-closed: file yang belum didukung adapter mana pun, file
+yang gagal di-parse, atau batas penjelajahan yang tercapai membuat scan
+tidak lengkap dan keluar dengan kode 3. --allow-partial menerima celah itu
+untuk keadaan darurat; laporan lalu menampilkannya dengan mencolok.
+
+Direktori yang di-scan dianggap tidak tepercaya: symbolic link tidak pernah
+diikuti, file khusus tidak pernah dibuka, file lebih dari 64 MiB tidak
+di-parse, dan kode project tidak pernah dijalankan.
+
+Pencocokan kerentanan belum tersedia: scan yang lengkap bukan berarti hasil
+keamanan bersih.'''
+scan_flag_output = "format output: text atau json"
+scan_flag_allow_partial = "terima cakupan tidak lengkap (exit 0); celahnya tetap terlihat di laporan"
+
+scan_title = "AntTechGuardian: scan"
+scan_label_target = "Target"
+scan_label_files = "File"
+scan_label_packages = "Paket"
+scan_label_coverage = "Cakupan"
+scan_files_value = "{{.Files}} ditemukan ({{.Scanned}} di-scan, {{.Unsupported}} tidak didukung, {{.ParseErrors}} gagal di-parse)"
+scan_packages_value = "{{.Packages}} (direct {{.Direct}}, transitive {{.Transitive}})"
+scan_coverage_complete = "lengkap"
+scan_coverage_incomplete = "tidak lengkap (celah cakupan: {{.Gaps}})"
+scan_gaps_heading = "Celah cakupan:"
+scan_gaps_more = "... dan {{.Count}} lainnya (pakai --verbose atau --output json untuk daftar lengkap)"
+scan_status_unsupported = "tak didukung"
+scan_status_parse_error = "gagal parse"
+scan_status_skipped = "tak dijelajah"
+
+scan_result_nothing = "Scan selesai: tidak ada manifest atau lockfile yang ditemukan, jadi tidak ada yang di-scan."
+scan_result_complete = "Scan selesai: semua file yang ditemukan berhasil di-parse."
+scan_result_incomplete = "Scan tidak lengkap (kode exit {{.Code}}): hasilnya tidak bisa dianggap lengkap."
+scan_result_partial = "PERINGATAN: --allow-partial menerima celah cakupan ({{.Gaps}}). Hasil ini tidak lengkap."
+scan_no_matching = "Pencocokan kerentanan belum tersedia: ini bukan putusan keamanan."
+
+scan_err_not_found = "target scan {{.Path}} tidak ada"
+scan_err_not_directory = "target scan {{.Path}} bukan direktori"
+scan_err_failed = "scan {{.Path}} gagal: {{.Error}}"
+scan_err_incomplete = "scan tidak lengkap (celah cakupan: {{.Count}}, kode exit {{.Code}}); perbaiki atau hapus file yang tercantum, atau pakai --allow-partial untuk menerimanya"

@@ -49,4 +49,7 @@ func TestColorEnabled(t *testing.T) {
 	if got := Red("x"); got != "\x1b[31mx\x1b[0m" {
 		t.Errorf("Red = %q", got)
 	}
+	if got := Yellow("x"); got != "\x1b[33mx\x1b[0m" {
+		t.Errorf("Yellow = %q", got)
+	}
 }

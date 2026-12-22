@@ -20,6 +20,7 @@ import (
 // subcommands registers every subcommand. Each lives in its own
 // cmd_<name>.go file and exposes one register function.
 var subcommands = []func(a *app, root *cobra.Command){
+	registerScanCmd,
 	registerVersionCmd,
 	registerCompletionCmd,
 	registerHelpCmd,

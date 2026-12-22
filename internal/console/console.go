@@ -34,9 +34,13 @@ func ColorEnabled(w io.Writer, noColor bool, getenv func(string) string) bool {
 }
 
 const (
-	ansiRed   = "\x1b[31m"
-	ansiReset = "\x1b[0m"
+	ansiRed    = "\x1b[31m"
+	ansiYellow = "\x1b[33m"
+	ansiReset  = "\x1b[0m"
 )
 
 // Red wraps s in the ANSI red color.
 func Red(s string) string { return ansiRed + s + ansiReset }
+
+// Yellow wraps s in the ANSI yellow color.
+func Yellow(s string) string { return ansiYellow + s + ansiReset }

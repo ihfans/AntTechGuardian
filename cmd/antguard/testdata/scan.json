@@ -1,0 +1,105 @@
+{
+  "tool": {
+    "name": "AntTechGuardian",
+    "version": "VERSION"
+  },
+  "target": ".",
+  "summary": {
+    "files": 6,
+    "scanned": 0,
+    "unsupported": 6,
+    "parse_errors": 0,
+    "gaps": 6,
+    "packages": 0,
+    "direct": 0,
+    "transitive": 0
+  },
+  "coverage": {
+    "complete": false,
+    "allow_partial": false,
+    "files": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "ecosystem": "GitHub Actions",
+        "status": "unsupported",
+        "detail": "GitHub Actions workflow: no adapter supports this format yet"
+      },
+      {
+        "path": "Dockerfile",
+        "status": "unsupported",
+        "detail": "Dockerfile: no adapter supports this format yet"
+      },
+      {
+        "path": "go.mod",
+        "ecosystem": "Go",
+        "status": "unsupported",
+        "detail": "Go module manifest: no adapter supports this format yet"
+      },
+      {
+        "path": "go.sum",
+        "ecosystem": "Go",
+        "status": "unsupported",
+        "detail": "Go module checksums: no adapter supports this format yet"
+      },
+      {
+        "path": "web/package-lock.json",
+        "ecosystem": "npm",
+        "status": "unsupported",
+        "detail": "npm lockfile: no adapter supports this format yet"
+      },
+      {
+        "path": "web/package.json",
+        "ecosystem": "npm",
+        "status": "unsupported",
+        "detail": "npm manifest: no adapter supports this format yet"
+      }
+    ]
+  },
+  "skipped": [
+    {
+      "path": "web/node_modules",
+      "reason": "ignored_dir",
+      "incomplete": false
+    }
+  ],
+  "exit": {
+    "code": 3,
+    "reasons": [
+      {
+        "code": "COVERAGE_UNSUPPORTED",
+        "exit_code": 3,
+        "message": ".github/workflows/ci.yml"
+      },
+      {
+        "code": "COVERAGE_UNSUPPORTED",
+        "exit_code": 3,
+        "message": "Dockerfile"
+      },
+      {
+        "code": "COVERAGE_UNSUPPORTED",
+        "exit_code": 3,
+        "message": "go.mod"
+      },
+      {
+        "code": "COVERAGE_UNSUPPORTED",
+        "exit_code": 3,
+        "message": "go.sum"
+      },
+      {
+        "code": "COVERAGE_UNSUPPORTED",
+        "exit_code": 3,
+        "message": "web/package-lock.json"
+      },
+      {
+        "code": "COVERAGE_UNSUPPORTED",
+        "exit_code": 3,
+        "message": "web/package.json"
+      }
+    ]
+  },
+  "attribution": {
+    "organization": "sumberdev",
+    "url": "https://sumberdev.com",
+    "text": "by:sumberdev"
+  }
+}

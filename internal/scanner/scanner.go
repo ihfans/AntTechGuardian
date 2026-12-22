@@ -306,7 +306,7 @@ func process(ctx context.Context, fsys fs.FS, c candidate, opts Options) (domain
 	}
 	if c.adapter == nil {
 		fc.Status = domain.FileUnsupported
-		fc.Detail = "no adapter supports this " + c.format.Label + " yet"
+		fc.Detail = c.format.Label + ": no adapter supports this format yet"
 		return fc, nil
 	}
 	fc.Ecosystem = c.adapter.Ecosystem()

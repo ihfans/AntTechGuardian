@@ -1,0 +1,213 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+
+	"github.com/ihfans/AntTechGuardian/internal/buildinfo"
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
+	"github.com/ihfans/AntTechGuardian/internal/testutil/golden"
+	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
+)
+
+// scanIn runs "antguard <args>" with dir as the working directory.
+func scanIn(t *testing.T, dir string, args ...string) result {
+	t.Helper()
+	return execIn(t, context.Background(), dir, nil, args...)
+}
+
+func decodeScan(t *testing.T, r result) scanReport {
+	t.Helper()
+	var rep scanReport
+	if err := json.Unmarshal([]byte(r.stdout), &rep); err != nil {
+		t.Fatalf("invalid JSON (%v):\n%s", err, r.stdout)
+	}
+	return rep
+}
+
+func TestScanLockfileWithoutAdapterFailsClosed(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"package-lock.json": `{"lockfileVersion": 3}`}, temprepo.Options{})
+
+	r := scanIn(t, dir, "scan", "--output", "json")
+	if r.code != domain.ExitIncomplete {
+		t.Fatalf("exit %d, want 3; stderr: %s", r.code, r.stderr)
+	}
+	rep := decodeScan(t, r)
+	if len(rep.Exit.Reasons) != 1 || rep.Exit.Reasons[0].Code != domain.ReasonCoverageUnsupported ||
+		rep.Exit.Reasons[0].Message != "package-lock.json" || rep.Exit.Code != domain.ExitIncomplete {
+		t.Errorf("exit = %+v, want one COVERAGE_UNSUPPORTED for package-lock.json", rep.Exit)
+	}
+	if rep.Coverage.Complete || len(rep.Coverage.Files) != 1 || rep.Coverage.Files[0].Status != "unsupported" ||
+		rep.Coverage.Files[0].Ecosystem != "npm" {
+		t.Errorf("coverage = %+v", rep.Coverage)
+	}
+	if !rep.Attribution.Valid() {
+		t.Errorf("attribution = %+v", rep.Attribution)
+	}
+	if !strings.Contains(r.stderr, "exit code 3") {
+		t.Errorf("stderr does not explain the exit code: %q", r.stderr)
+	}
+
+	// The text form fails the same way and names the file.
+	r = scanIn(t, dir, "scan", dir)
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stdout, "package-lock.json") ||
+		!strings.Contains(r.stdout, "unsupported") || !attribution.InTerminal(r.stdout) {
+		t.Errorf("text: exit %d\n%s", r.code, r.stdout)
+	}
+}
+
+func TestScanAllowPartialIsRecorded(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"package-lock.json": "{}", "go.mod": "module x\n"}, temprepo.Options{})
+
+	r := scanIn(t, dir, "scan", "--allow-partial", "--output", "json")
+	if r.code != domain.ExitOK {
+		t.Fatalf("exit %d, want 0; stderr: %s", r.code, r.stderr)
+	}
+	rep := decodeScan(t, r)
+	if !rep.Coverage.AllowPartial || rep.Coverage.Complete || rep.Summary.Gaps != 2 || len(rep.Exit.Reasons) != 0 {
+		t.Errorf("allow partial not recorded: coverage %+v summary %+v exit %+v", rep.Coverage, rep.Summary, rep.Exit)
+	}
+
+	r = scanIn(t, dir, "scan", "--allow-partial")
+	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "WARNING: --allow-partial") {
+		t.Errorf("text: exit %d, no prominent warning:\n%s", r.code, r.stdout)
+	}
+}
+
+// TestScanEmptyDirectory: nothing to scan is a successful scan (exit 0),
+// and the summary says plainly that nothing was scanned instead of
+// presenting it as a clean result.
+func TestScanEmptyDirectory(t *testing.T) {
+	dir := t.TempDir()
+	r := scanIn(t, dir, "scan")
+	if r.code != domain.ExitOK {
+		t.Fatalf("exit %d; stderr: %s", r.code, r.stderr)
+	}
+	for _, want := range []string{"0 found", "nothing was scanned", "not a security verdict"} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("stdout lacks %q:\n%s", want, r.stdout)
+		}
+	}
+	if !attribution.InTerminal(r.stdout) || r.stderr != "" {
+		t.Errorf("attribution missing or unexpected stderr %q:\n%s", r.stderr, r.stdout)
+	}
+	rep := decodeScan(t, scanIn(t, dir, "scan", "-o", "json"))
+	if !rep.Coverage.Complete || rep.Summary.Files != 0 || rep.Exit.Code != domain.ExitOK || rep.Exit.Reasons == nil {
+		t.Errorf("JSON = %+v", rep)
+	}
+}
+
+func TestScanQuietHidesAttribution(t *testing.T) {
+	r := scanIn(t, t.TempDir(), "scan", "--quiet")
+	if r.code != domain.ExitOK || attribution.InTerminal(r.stdout) || !strings.Contains(r.stdout, "nothing was scanned") {
+		t.Errorf("exit %d:\n%s", r.code, r.stdout)
+	}
+	// JSON always carries the attribution metadata.
+	rep := decodeScan(t, scanIn(t, t.TempDir(), "scan", "--quiet", "-o", "json"))
+	if !rep.Attribution.Valid() {
+		t.Error("JSON lost its attribution with --quiet")
+	}
+}
+
+func TestScanUsageErrors(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"file.txt": "x"}, temprepo.Options{})
+	for name, args := range map[string][]string{
+		"missing path":   {"scan", "does-not-exist"},
+		"file target":    {"scan", "file.txt"},
+		"two paths":      {"scan", ".", "."},
+		"bad output":     {"scan", "--output", "xml"},
+		"unknown flag":   {"scan", "--deep-magic"},
+		"partial typo":   {"scan", "--allow-partial=maybe"},
+		"output no args": {"scan", "-o"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := scanIn(t, dir, args...)
+			if r.code != domain.ExitUsage {
+				t.Errorf("exit %d, want 2; stderr: %s", r.code, r.stderr)
+			}
+			if r.stdout != "" {
+				t.Errorf("unexpected stdout: %s", r.stdout)
+			}
+		})
+	}
+}
+
+func TestScanInterrupted(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"go.mod": "module x\n"}, temprepo.Options{})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	r := execIn(t, ctx, dir, nil, "scan")
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stderr, "interrupted") {
+		t.Errorf("exit %d, stderr %q; want 3 and an interrupted message", r.code, r.stderr)
+	}
+}
+
+func TestScanIndonesian(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"package-lock.json": "{}"}, temprepo.Options{})
+	r := scanIn(t, dir, "scan", "--lang", "id")
+	if r.code != domain.ExitIncomplete {
+		t.Fatalf("exit %d", r.code)
+	}
+	for _, want := range []string{"Cakupan", "tak didukung", "Scan tidak lengkap", "bukan putusan keamanan"} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("stdout lacks %q:\n%s", want, r.stdout)
+		}
+	}
+	if !attribution.InTerminal(r.stdout) {
+		t.Error("attribution missing")
+	}
+}
+
+// TestScanQuotesHostileFileNames checks that a file name holding terminal
+// escape sequences is printed quoted, never raw.
+func TestScanQuotesHostileFileNames(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("control characters are not allowed in Windows file names")
+	}
+	dir := t.TempDir()
+	evil := filepath.Join(dir, "x\x1b[2Jy")
+	if err := os.Mkdir(evil, 0o750); err != nil {
+		t.Skipf("file system rejects the name: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(evil, "go.mod"), []byte("module x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := scanIn(t, dir, "scan")
+	if strings.Contains(r.stdout, "\x1b") {
+		t.Errorf("raw escape sequence in output:\n%q", r.stdout)
+	}
+	if !strings.Contains(r.stdout, `"x\x1b[2Jy/go.mod"`) {
+		t.Errorf("file name not quoted:\n%s", r.stdout)
+	}
+}
+
+// TestScanGoldenJSON locks the JSON report of a small repository with
+// several well-known files, an ignored dependency tree and unrelated
+// files.
+func TestScanGoldenJSON(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{
+		"go.mod":                          "module example.com/app\n",
+		"go.sum":                          "",
+		"web/package.json":                "{}",
+		"web/package-lock.json":           "{}",
+		"web/node_modules/a/package.json": "{}",
+		".github/workflows/ci.yml":        "on: push\n",
+		"Dockerfile":                      "FROM scratch\n",
+		"README.md":                       "# app\n",
+		"main.go":                         "package main\n",
+	}, temprepo.Options{})
+	r := scanIn(t, dir, "scan", "--output", "json")
+	if r.code != domain.ExitIncomplete {
+		t.Fatalf("exit %d; stderr: %s", r.code, r.stderr)
+	}
+	out := strings.Replace(r.stdout, `"version": "`+buildinfo.Get().Version+`"`, `"version": "VERSION"`, 1)
+	golden.AssertString(t, "scan.json", out)
+}
