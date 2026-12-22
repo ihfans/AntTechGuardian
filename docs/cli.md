@@ -5,8 +5,9 @@ English | [Bahasa Indonesia](cli.id.md)
 > AntTechGuardian is pre-alpha. This page documents the behaviour that is
 > already implemented: global flags, configuration, exit codes, language,
 > colors, shell completion, project discovery with `antguard scan` and the
-> local vulnerability database (`antguard db`). Ecosystem adapters and
-> vulnerability matching are not available yet.
+> local vulnerability database (`antguard db`). Vulnerability matching is
+> not available yet, and only the ecosystems listed under
+> [supported formats](#supported-formats) are parsed.
 
 ## Commands
 
@@ -31,24 +32,55 @@ antguard scan [path] [--output text|json] [--allow-partial]
 Walks a project directory (default: the current directory), finds its
 manifests and lockfiles and hands them to the ecosystem adapters.
 
-> No ecosystem adapter is available yet and vulnerability matching is not
-> implemented. Today `scan` inventories the manifests and lockfiles it
-> recognizes and reports every one of them as `unsupported`, so a project
-> with dependency files exits with code `3`. A completed scan is never a
-> clean security result.
+> Vulnerability matching is not implemented yet. `scan` parses the
+> [supported formats](#supported-formats) and reports every other manifest
+> or lockfile it recognizes as `unsupported`, so such a project exits with
+> code `3`. A completed scan is never a clean security result.
+
+### Supported formats
+
+- Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
 
 **Coverage.** Every candidate file gets one status:
 
 | Status | Meaning | Exit reason |
 | --- | --- | --- |
 | `scanned` | An adapter parsed the file. | none |
-| `unsupported` | The file is a well-known manifest or lockfile (for example `package-lock.json`, `go.mod`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | The file is a well-known manifest or lockfile (for example `package-lock.json`, `go.work`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | An adapter failed on the file, timed out, panicked, or the file is larger than 64 MiB. | `PARSE_ERROR` |
 
 A walk limit that was hit (more than 64 directory levels, more than one
 million entries, a directory that cannot be read) is also a gap, with
 reason `SCAN_ERROR`. Files that are neither handled by an adapter nor
 well-known manifests are ignored.
+
+### Go modules
+
+`go.mod` is the build list. Every `require` is one package; a requirement
+without an `// indirect` comment is direct, one with it is transitive.
+go.mod records no edges between modules, so transitive Go packages have no
+dependency path.
+
+- `replace` directives are applied: a module replaced by another module
+  version is reported as the replacement, because that is the code that is
+  built. A module replaced by a local directory is first-party code
+  without a version and is not reported; its own `go.mod` is scanned if it
+  is inside the scan target.
+- A requirement on an excluded version, a version that is not a canonical
+  module version (`v1.2` is a query for the go command), and conflicting
+  replacements are parse errors (exit `3`): resolving them needs the
+  network.
+- Since go 1.17, go.mod lists every module of the build. For a go.mod that
+  declares an older go version, or none, the modules that only
+  dependencies need are taken from `go.sum`: every module with a content
+  hash that go.mod does not require is reported as transitive, at its
+  highest hashed version. This can include modules that are only needed by
+  tests of dependencies. Such a go.mod with requirements but without a
+  go.sum next to it is a parse error.
+- `go.sum` otherwise contributes no packages, because it also lists module
+  versions that are not built. It is still validated, and a `go.sum`
+  without a `go.mod` next to it is a parse error.
+- `go.work` is not supported yet.
 
 **Fail-closed.** Any gap exits with code `3`. `--allow-partial` accepts the
 gaps for emergencies: the exit code is then `0`, but the gaps stay listed,

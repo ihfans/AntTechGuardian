@@ -25,6 +25,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 
 - `antguard version` (teks atau `--output json`), `antguard completion`, dan `antguard help`. Belum ada fitur scan.
 - Konfigurasi berlapis (`.antguard.yaml`, variabel lingkungan `ANTGUARD_*`, flag), exit code stabil 0/1/2/3, dan antarmuka bahasa Inggris serta Bahasa Indonesia (`--lang`).
+- `antguard scan` mem-parse Go modules (`go.mod`, `go.sum`); pencocokan kerentanan belum tersedia.
 - Tooling build, test, lint, dan fuzz (`make build test lint fuzz`).
 
 ## Roadmap (direncanakan, belum tersedia)

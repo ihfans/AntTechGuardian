@@ -5,8 +5,9 @@
 > AntTechGuardian masih pra-alfa. Halaman ini menjelaskan perilaku yang
 > sudah tersedia: flag global, konfigurasi, exit code, bahasa,
 > warna, auto-complete shell, penemuan file project dengan `antguard scan`,
-> dan database kerentanan lokal (`antguard db`). Adapter ekosistem dan
-> pencocokan kerentanan belum tersedia.
+> dan database kerentanan lokal (`antguard db`). Pencocokan kerentanan
+> belum tersedia, dan hanya ekosistem di
+> [format yang didukung](#format-yang-didukung) yang di-parse.
 
 ## Perintah
 
@@ -31,24 +32,56 @@ antguard scan [path] [--output text|json] [--allow-partial]
 Menjelajahi direktori project (default: direktori saat ini), menemukan
 manifest dan lockfile-nya, lalu menyerahkannya ke adapter ekosistem.
 
-> Belum ada adapter ekosistem dan pencocokan kerentanan belum
-> diimplementasikan. Saat ini `scan` mendata manifest dan lockfile yang
-> dikenalinya dan melaporkan semuanya sebagai `unsupported`, sehingga
-> project yang punya file dependency keluar dengan kode `3`. Scan yang
-> selesai tidak pernah berarti hasil keamanan bersih.
+> Pencocokan kerentanan belum diimplementasikan. `scan` mem-parse
+> [format yang didukung](#format-yang-didukung) dan melaporkan manifest
+> atau lockfile lain yang dikenalinya sebagai `unsupported`, sehingga
+> project seperti itu keluar dengan kode `3`. Scan yang selesai tidak
+> pernah berarti hasil keamanan bersih.
+
+### Format yang didukung
+
+- Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
 
 **Cakupan.** Setiap file kandidat mendapat satu status:
 
 | Status | Arti | Alasan exit |
 | --- | --- | --- |
 | `scanned` | Adapter berhasil mem-parse file. | tidak ada |
-| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `package-lock.json`, `go.mod`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `package-lock.json`, `go.work`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | Adapter gagal, melewati batas waktu, panic, atau file lebih besar dari 64 MiB. | `PARSE_ERROR` |
 
 Batas penjelajahan yang tercapai (lebih dari 64 tingkat direktori, lebih
 dari satu juta entri, direktori yang tidak bisa dibaca) juga dihitung
 sebagai celah, dengan alasan `SCAN_ERROR`. File yang tidak ditangani
 adapter dan bukan manifest yang dikenal diabaikan.
+
+### Go modules
+
+`go.mod` adalah daftar build. Setiap `require` adalah satu paket;
+requirement tanpa komentar `// indirect` adalah dependency langsung (direct),
+yang memakai komentar itu adalah transitive. go.mod tidak mencatat relasi
+antar-modul, jadi paket Go transitive tidak punya jalur dependency.
+
+- Direktif `replace` diterapkan: modul yang diganti dengan versi modul lain
+  dilaporkan sebagai penggantinya, karena kode itulah yang di-build. Modul
+  yang diganti dengan direktori lokal adalah kode milik project sendiri
+  tanpa versi dan tidak dilaporkan; `go.mod` miliknya ikut dipindai jika
+  berada di dalam target scan.
+- Requirement pada versi yang di-`exclude`, versi yang bukan versi modul
+  kanonis (`v1.2` adalah query bagi perintah go), dan replace yang saling
+  bertentangan adalah parse error (exit `3`): menyelesaikannya butuh
+  jaringan.
+- Sejak go 1.17, go.mod mencantumkan setiap modul yang di-build. Untuk
+  go.mod yang mendeklarasikan versi go lebih lama, atau tidak sama sekali,
+  modul yang hanya dibutuhkan oleh dependency diambil dari `go.sum`: setiap
+  modul dengan hash isi yang tidak di-require go.mod dilaporkan sebagai
+  transitive, pada versi tertinggi yang punya hash. Ini bisa mencakup modul
+  yang hanya dibutuhkan oleh test milik dependency. go.mod seperti itu yang
+  punya requirement tetapi tanpa go.sum di sebelahnya adalah parse error.
+- Selain itu `go.sum` tidak menyumbang paket, karena juga memuat versi modul
+  yang tidak di-build. File ini tetap divalidasi, dan `go.sum` tanpa
+  `go.mod` di sebelahnya adalah parse error.
+- `go.work` belum didukung.
 
 **Fail-closed.** Setiap celah menghasilkan exit code `3`. `--allow-partial`
 menerima celah itu untuk keadaan darurat: exit code menjadi `0`, tetapi

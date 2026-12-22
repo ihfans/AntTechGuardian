@@ -25,6 +25,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 
 - `antguard version` (text or `--output json`), `antguard completion` and `antguard help`. No scanning yet.
 - Layered configuration (`.antguard.yaml`, `ANTGUARD_*` environment variables, flags), stable exit codes 0/1/2/3, and an English and Bahasa Indonesia interface (`--lang`).
+- `antguard scan` parses Go modules (`go.mod`, `go.sum`); vulnerability matching is not available yet.
 - Build, test, lint and fuzz tooling (`make build test lint fuzz`).
 
 ## Roadmap (planned, not implemented)
