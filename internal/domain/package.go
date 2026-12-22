@@ -119,6 +119,24 @@ type Package struct {
 	// License is the declared license as an SPDX expression, or empty when
 	// unknown.
 	License string
+	// Resolved is where the lockfile says the package was obtained from,
+	// exactly as recorded: a registry tarball URL, a git locator, a local
+	// path or another tarball URL. Empty when the file records none.
+	Resolved string
+	// Integrity is the integrity value recorded by the lockfile exactly as
+	// written (for npm a Subresource Integrity string such as
+	// "sha512-..."), or empty when the file records none.
+	Integrity string
+	// Bundled reports that the package ships inside the tarball of the
+	// package that depends on it, so it has no Resolved or Integrity of its
+	// own.
+	Bundled bool
+	// Unresolved reports that Version is not an exact resolved version:
+	// for example a range or tag declared by a manifest without a
+	// lockfile, or a git or tarball URL a lockfile recorded in place of a
+	// version. The package identity is then uncertain and conclusions
+	// drawn from it must carry low confidence.
+	Unresolved bool
 }
 
 // ParsePURL parses and normalizes a Package URL. Input longer than 4096 bytes
@@ -224,4 +242,13 @@ func (p *Package) merge(other *Package) {
 	if p.License == "" {
 		p.License = other.License
 	}
+	// The first recorded origin wins, like the license; the resolved
+	// location and the integrity stay paired.
+	if p.Resolved == "" && p.Integrity == "" {
+		p.Resolved, p.Integrity = other.Resolved, other.Integrity
+	}
+	// One copy fetched on its own is enough to make the package not bundled,
+	// and one resolved version is enough to make it resolved.
+	p.Bundled = p.Bundled && other.Bundled
+	p.Unresolved = p.Unresolved && other.Unresolved
 }

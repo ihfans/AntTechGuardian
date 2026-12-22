@@ -129,6 +129,36 @@ func TestGraphMergesDuplicates(t *testing.T) {
 	}
 }
 
+func TestGraphMergesOrigin(t *testing.T) {
+	g := NewDependencyGraph()
+	bundled, _ := NewPackage("pkg:npm/z@1.0.0", "z", ScopeProd, RelationshipTransitive)
+	bundled.Bundled = true
+	fetched, _ := NewPackage("pkg:npm/z@1.0.0", "z", ScopeProd, RelationshipTransitive)
+	fetched.Resolved = "https://registry.npmjs.org/z/-/z-1.0.0.tgz"
+	fetched.Integrity = "sha512-AAAA"
+	other, _ := NewPackage("pkg:npm/z@1.0.0", "z", ScopeProd, RelationshipTransitive)
+	other.Resolved = "https://example.invalid/z.tgz"
+	k, _ := g.AddPackage(bundled)
+	_, _ = g.AddPackage(fetched)
+	_, _ = g.AddPackage(other)
+	p, _ := g.Package(k)
+	if p.Bundled || p.Resolved != fetched.Resolved || p.Integrity != fetched.Integrity {
+		t.Errorf("origin merge = %+v", p)
+	}
+
+	declared, _ := NewPackage("pkg:npm/r@1.0.0", "r", ScopeProd, RelationshipDirect)
+	declared.Unresolved = true
+	locked, _ := NewPackage("pkg:npm/r@1.0.0", "r", ScopeProd, RelationshipDirect)
+	kr, _ := g.AddPackage(declared)
+	if p, _ := g.Package(kr); !p.Unresolved {
+		t.Error("unresolved flag lost")
+	}
+	_, _ = g.AddPackage(locked)
+	if p, _ := g.Package(kr); p.Unresolved {
+		t.Error("a resolved copy must clear the unresolved flag")
+	}
+}
+
 func TestGraphPathsBoundedOnDenseGraph(t *testing.T) {
 	// A layered graph with 2^10 distinct paths to the sink.
 	g := NewDependencyGraph()
