@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "description": "The go.mod and go.sum of AntTechGuardian itself (go 1.26.0): with module graph pruning go.mod lists the complete build list, requirements without an indirect comment are direct, and go.sum contributes no packages.",
+  "ecosystem": "go",
+  "inputs": [
+    "go.mod",
+    "go.sum"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "github.com/BurntSushi/toml",
+      "version": "v1.6.0",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/google/go-cmp",
+      "version": "v0.7.0",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/knadh/koanf/parsers/yaml",
+      "version": "v1.1.1",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/knadh/koanf/providers/env/v2",
+      "version": "v2.0.2",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/knadh/koanf/v2",
+      "version": "v2.4.1",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/nicksnyder/go-i18n/v2",
+      "version": "v2.7.0",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/package-url/packageurl-go",
+      "version": "v0.1.7",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/pressly/goose/v3",
+      "version": "v3.30.2",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/spf13/cobra",
+      "version": "v1.10.2",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/spf13/pflag",
+      "version": "v1.1.0",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "golang.org/x/mod",
+      "version": "v0.44.0",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "golang.org/x/text",
+      "version": "v0.45.0",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "modernc.org/sqlite",
+      "version": "v1.64.0",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/dustin/go-humanize",
+      "version": "v1.1.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/go-viper/mapstructure/v2",
+      "version": "v2.4.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/google/uuid",
+      "version": "v1.6.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/inconshreveable/mousetrap",
+      "version": "v1.1.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/knadh/koanf/maps",
+      "version": "v0.1.2",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/mattn/go-isatty",
+      "version": "v0.0.24",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/mfridman/interpolate",
+      "version": "v0.2.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/mitchellh/copystructure",
+      "version": "v1.2.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/mitchellh/reflectwalk",
+      "version": "v1.0.2",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/ncruces/go-strftime",
+      "version": "v1.1.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "github.com/remyoudompheng/bigfft",
+      "version": "v0.0.0-20230129092748-24d4a6f8daec",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "go.uber.org/multierr",
+      "version": "v1.11.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "go.yaml.in/yaml/v3",
+      "version": "v3.0.6",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "golang.org/x/sync",
+      "version": "v0.25.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "golang.org/x/sys",
+      "version": "v0.50.0",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "modernc.org/libc",
+      "version": "v1.80.2",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "modernc.org/mathutil",
+      "version": "v1.7.1",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "modernc.org/memory",
+      "version": "v1.12.1",
+      "direct": false,
+      "source": "go.mod"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "go.mod",
+      "go.sum"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "go-mod",
+    "pruned",
+    "self"
+  ]
+}

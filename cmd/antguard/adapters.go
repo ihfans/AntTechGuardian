@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package main
+
+// The ecosystem adapters register themselves with the default scanner
+// registry when imported. Keep one line per adapter, sorted by path.
+import (
+	_ "github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/golang"
+)

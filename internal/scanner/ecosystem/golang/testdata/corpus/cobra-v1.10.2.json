@@ -1,0 +1,76 @@
+{
+  "packages": [
+    {
+      "purl": "pkg:golang/github.com/cpuguy83/go-md2man/v2@v2.0.6",
+      "name": "github.com/cpuguy83/go-md2man/v2",
+      "version": "v2.0.6",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:6"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+      "name": "github.com/inconshreveable/mousetrap",
+      "version": "v1.1.0",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:7"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/russross/blackfriday/v2@v2.1.0",
+      "name": "github.com/russross/blackfriday/v2",
+      "version": "v2.1.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.sum:5"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/spf13/pflag@v1.0.9",
+      "name": "github.com/spf13/pflag",
+      "version": "v1.0.9",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:8"
+      ]
+    },
+    {
+      "purl": "pkg:golang/go.yaml.in/yaml/v3@v3.0.4",
+      "name": "go.yaml.in/yaml/v3",
+      "version": "v3.0.4",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:9"
+      ]
+    },
+    {
+      "purl": "pkg:golang/gopkg.in/check.v1@v0.0.0-20161208181325-20d25e280405",
+      "name": "gopkg.in/check.v1",
+      "version": "v0.0.0-20161208181325-20d25e280405",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.sum:11"
+      ]
+    }
+  ],
+  "roots": [
+    "pkg:golang/github.com/cpuguy83/go-md2man/v2@v2.0.6",
+    "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+    "pkg:golang/github.com/spf13/pflag@v1.0.9",
+    "pkg:golang/go.yaml.in/yaml/v3@v3.0.4"
+  ]
+}

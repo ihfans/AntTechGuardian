@@ -1,0 +1,7 @@
+example.com/antguard-fixture/direct v1.4.1/go.mod h1:ehlTrjfoANN+itYZHdOZykY9a84d4C2J4LMseffR56o=
+example.com/antguard-fixture/direct v1.4.2 h1:/RTnCogg2J2KnHZBFxwH3UDdYyo9coxglPVq7Yw0gkE=
+example.com/antguard-fixture/direct v1.4.2/go.mod h1:a/xhO++LMQUWCYvwfrXA3u8Az/mCfUgu5BfIlAXQZZk=
+example.com/antguard-fixture/pinned v1.1.1 h1:88YvZ6Qy3mamwUYR2ha5Av0az+zEhSCQDzLVW3TYcFI=
+example.com/antguard-fixture/pinned v1.1.1/go.mod h1:FXtY3sclCgxktymRANJ1aHnN8liv+tGqYdKLdrxS6Uc=
+example.com/antguard-fixture/test-only v0.1.0 h1:nkrLScAMYqPbhESdNkGAnrY4iBDrSLm4Lh/EbPpkHeI=
+example.com/antguard-fixture/test-only v0.1.0/go.mod h1:yvyb5/n7QKJxruF7jc54splM+9/aivKBj89SqvnOzdw=

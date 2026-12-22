@@ -6,10 +6,10 @@
   "target": ".",
   "summary": {
     "files": 6,
-    "scanned": 0,
-    "unsupported": 6,
+    "scanned": 2,
+    "unsupported": 4,
     "parse_errors": 0,
-    "gaps": 6,
+    "gaps": 4,
     "packages": 0,
     "direct": 0,
     "transitive": 0
@@ -32,14 +32,12 @@
       {
         "path": "go.mod",
         "ecosystem": "Go",
-        "status": "unsupported",
-        "detail": "Go module manifest: no adapter supports this format yet"
+        "status": "scanned"
       },
       {
         "path": "go.sum",
         "ecosystem": "Go",
-        "status": "unsupported",
-        "detail": "Go module checksums: no adapter supports this format yet"
+        "status": "scanned"
       },
       {
         "path": "web/package-lock.json",
@@ -74,16 +72,6 @@
         "code": "COVERAGE_UNSUPPORTED",
         "exit_code": 3,
         "message": "Dockerfile"
-      },
-      {
-        "code": "COVERAGE_UNSUPPORTED",
-        "exit_code": 3,
-        "message": "go.mod"
-      },
-      {
-        "code": "COVERAGE_UNSUPPORTED",
-        "exit_code": 3,
-        "message": "go.sum"
       },
       {
         "code": "COVERAGE_UNSUPPORTED",

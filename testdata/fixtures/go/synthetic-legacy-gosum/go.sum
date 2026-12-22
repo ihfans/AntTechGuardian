@@ -1,0 +1,16 @@
+example.com/antguard-fixture/direct v1.4.2 h1:/RTnCogg2J2KnHZBFxwH3UDdYyo9coxglPVq7Yw0gkE=
+example.com/antguard-fixture/direct v1.4.2/go.mod h1:a/xhO++LMQUWCYvwfrXA3u8Az/mCfUgu5BfIlAXQZZk=
+example.com/antguard-fixture/gomod-only v1.0.0/go.mod h1:QxL3Sj+CMy7XKo5cZUleCff/fk7b6ZSGZ1lDMUoccO8=
+example.com/antguard-fixture/renamed v1.0.0/go.mod h1:n2/2mw6rxEXaf08DpKQYvuH3qYymD5gisGRctsQPoqw=
+example.com/antguard-fixture/renamed-fork v1.0.5 h1:FohqlIZZ4b8P2gGsROm1OzMFJ9BQ674rygA+USclpoA=
+example.com/antguard-fixture/renamed-fork v1.0.5/go.mod h1:NA7UfaO47Gc2dEXrMZ3Sz1Nx6VTTbpzwoOUPjPi9gLE=
+example.com/antguard-fixture/transitive-a v1.2.0 h1:Mzye3r/BZeFlgCA1O310WbtQNu+CTz1qwHzaSuVxPDA=
+example.com/antguard-fixture/transitive-a v1.2.0/go.mod h1:pEs5c5/PkEmU8z9Ql07Mig+RE7fv7htdOJkhP8lBFrs=
+example.com/antguard-fixture/transitive-a v1.3.0 h1:phcTUYc/a/7QM2Avk3zfyQ5jDXuJzhpFFsqHcDIKq18=
+example.com/antguard-fixture/transitive-a v1.3.0/go.mod h1:BCR7aKThfG3oxyFr0NQy8P7ENg3TBmEyIHEiIvtIBp0=
+example.com/antguard-fixture/transitive-b v0.5.0 h1:Px07+oP8pN5D6ci5a8yIIVbqB9DGK7rW0ofKZTofQiM=
+example.com/antguard-fixture/transitive-b v0.5.0/go.mod h1:plwWe11S0nUlf94I6gN09pFvHJwgZUjmu25qdirKxus=
+example.com/antguard-fixture/transitive-b v0.6.0 h1:6fxAffbT8uqRKDz5o8uw7yKlFzn7LrpsL5egzsGy64c=
+example.com/antguard-fixture/transitive-b v0.6.0/go.mod h1:iQqFOtGt8KTQHHTSIo2QzRx5lZYUzI3INqC7NI8kE1s=
+example.com/antguard-fixture/vendored-local v0.1.0 h1:B/FEQQZu+R/Z6bTYnsmQKwhOfXmCLFW9IS72ZXHu5TA=
+example.com/antguard-fixture/vendored-local v0.1.0/go.mod h1:bIxRSA61EIDIBc2sfOPGmk6t9tA+KfF/5e2ukGHgi0g=

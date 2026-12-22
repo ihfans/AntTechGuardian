@@ -65,7 +65,7 @@ func TestScanLockfileWithoutAdapterFailsClosed(t *testing.T) {
 }
 
 func TestScanAllowPartialIsRecorded(t *testing.T) {
-	dir := temprepo.New(t, map[string]string{"package-lock.json": "{}", "go.mod": "module x\n"}, temprepo.Options{})
+	dir := temprepo.New(t, map[string]string{"package-lock.json": "{}", "Gemfile.lock": ""}, temprepo.Options{})
 
 	r := scanIn(t, dir, "scan", "--allow-partial", "--output", "json")
 	if r.code != domain.ExitOK {
@@ -177,14 +177,14 @@ func TestScanQuotesHostileFileNames(t *testing.T) {
 	if err := os.Mkdir(evil, 0o750); err != nil {
 		t.Skipf("file system rejects the name: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(evil, "go.mod"), []byte("module x\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(evil, "Gemfile.lock"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	r := scanIn(t, dir, "scan")
 	if strings.Contains(r.stdout, "\x1b") {
 		t.Errorf("raw escape sequence in output:\n%q", r.stdout)
 	}
-	if !strings.Contains(r.stdout, `"x\x1b[2Jy/go.mod"`) {
+	if !strings.Contains(r.stdout, `"x\x1b[2Jy/Gemfile.lock"`) {
 		t.Errorf("file name not quoted:\n%s", r.stdout)
 	}
 }

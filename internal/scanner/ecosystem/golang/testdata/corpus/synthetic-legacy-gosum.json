@@ -1,0 +1,52 @@
+{
+  "packages": [
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/direct@v1.4.2",
+      "name": "example.com/antguard-fixture/direct",
+      "version": "v1.4.2",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:6"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/renamed-fork@v1.0.5",
+      "name": "example.com/antguard-fixture/renamed-fork",
+      "version": "v1.0.5",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:7"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/transitive-a@v1.2.0",
+      "name": "example.com/antguard-fixture/transitive-a",
+      "version": "v1.2.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.sum:7"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/transitive-b@v0.6.0",
+      "name": "example.com/antguard-fixture/transitive-b",
+      "version": "v0.6.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.sum:13"
+      ]
+    }
+  ],
+  "roots": [
+    "pkg:golang/example.com/antguard-fixture/direct@v1.4.2",
+    "pkg:golang/example.com/antguard-fixture/renamed-fork@v1.0.5"
+  ]
+}

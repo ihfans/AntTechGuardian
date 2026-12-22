@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic go.mod declaring go 1.16, before module graph pruning: go.mod lists only part of the build list, so modules with a content hash in go.sum that go.mod does not require are reported as transitive, at the highest hashed version, honouring exclude and replace. go.mod-only hash lines never become packages.",
+  "ecosystem": "go",
+  "synthetic": true,
+  "inputs": [
+    "go.mod",
+    "go.sum"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "example.com/antguard-fixture/direct",
+      "version": "v1.4.2",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/renamed-fork",
+      "version": "v1.0.5",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/transitive-a",
+      "version": "v1.2.0",
+      "direct": false,
+      "source": "go.sum"
+    },
+    {
+      "name": "example.com/antguard-fixture/transitive-b",
+      "version": "v0.6.0",
+      "direct": false,
+      "source": "go.sum"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "go.mod",
+      "go.sum"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "go-sum",
+    "legacy",
+    "replace",
+    "exclude"
+  ],
+  "notes": "transitive-a v1.3.0 is excluded, renamed-fork is already reported as the replacement of renamed, vendored-local is replaced by a local directory and gomod-only has only a go.mod hash. The go.sum hashes are SHA-256 sums of the line text, not of real module content."
+}

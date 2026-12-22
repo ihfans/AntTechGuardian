@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic go.mod (go 1.22.0) with toolchain and godebug directives, several require blocks, a duplicate requirement, pseudo-versions, an +incompatible version, an exclude of a version that is not required, replacements by another module, version-specific and wildcard replacements of the same module, a local directory replacement, retract and tool directives. go.sum lists a module that is not in the build list and must not be reported.",
+  "ecosystem": "go",
+  "synthetic": true,
+  "inputs": [
+    "go.mod",
+    "go.sum"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "example.com/antguard-fixture/direct",
+      "version": "v1.4.2",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fork/forked",
+      "version": "v1.0.1-fork.1",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/legacy",
+      "version": "v2.3.0+incompatible",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/pinned",
+      "version": "v1.1.1",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/pseudo",
+      "version": "v0.0.0-20240102150405-0123456789ab",
+      "direct": true,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/indirect-a",
+      "version": "v0.9.1",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/indirect-b/v3",
+      "version": "v3.0.0-rc.1",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/indirect-c",
+      "version": "v1.2.4-0.20230101000000-abcdefabcdef",
+      "direct": false,
+      "source": "go.mod"
+    },
+    {
+      "name": "example.com/antguard-fixture/pinned-indirect",
+      "version": "v1.2.1",
+      "direct": false,
+      "source": "go.mod"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "go.mod",
+      "go.sum"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "go-mod",
+    "replace",
+    "exclude",
+    "pseudo-version",
+    "incompatible",
+    "toolchain"
+  ],
+  "notes": "The module replaced by ./local is first-party code without a version and is not reported. The go.sum hashes are SHA-256 sums of the line text, not of real module content."
+}

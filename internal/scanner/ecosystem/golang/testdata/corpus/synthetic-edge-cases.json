@@ -1,0 +1,110 @@
+{
+  "packages": [
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/direct@v1.4.2",
+      "name": "example.com/antguard-fixture/direct",
+      "version": "v1.4.2",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:10"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/indirect-a@v0.9.1",
+      "name": "example.com/antguard-fixture/indirect-a",
+      "version": "v0.9.1",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:19"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/indirect-b/v3@v3.0.0-rc.1",
+      "name": "example.com/antguard-fixture/indirect-b/v3",
+      "version": "v3.0.0-rc.1",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:20"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/indirect-c@v1.2.4-0.20230101000000-abcdefabcdef",
+      "name": "example.com/antguard-fixture/indirect-c",
+      "version": "v1.2.4-0.20230101000000-abcdefabcdef",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:25"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/legacy@v2.3.0%2Bincompatible",
+      "name": "example.com/antguard-fixture/legacy",
+      "version": "v2.3.0+incompatible",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:12"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/pinned-indirect@v1.2.1",
+      "name": "example.com/antguard-fixture/pinned-indirect",
+      "version": "v1.2.1",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:21"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/pinned@v1.1.1",
+      "name": "example.com/antguard-fixture/pinned",
+      "version": "v1.1.1",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:14"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fixture/pseudo@v0.0.0-20240102150405-0123456789ab",
+      "name": "example.com/antguard-fixture/pseudo",
+      "version": "v0.0.0-20240102150405-0123456789ab",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:15"
+      ]
+    },
+    {
+      "purl": "pkg:golang/example.com/antguard-fork/forked@v1.0.1-fork.1",
+      "name": "example.com/antguard-fork/forked",
+      "version": "v1.0.1-fork.1",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:11"
+      ]
+    }
+  ],
+  "roots": [
+    "pkg:golang/example.com/antguard-fixture/direct@v1.4.2",
+    "pkg:golang/example.com/antguard-fixture/legacy@v2.3.0%2Bincompatible",
+    "pkg:golang/example.com/antguard-fixture/pinned@v1.1.1",
+    "pkg:golang/example.com/antguard-fixture/pseudo@v0.0.0-20240102150405-0123456789ab",
+    "pkg:golang/example.com/antguard-fork/forked@v1.0.1-fork.1"
+  ]
+}

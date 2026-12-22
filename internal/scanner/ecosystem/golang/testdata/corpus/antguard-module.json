@@ -1,0 +1,360 @@
+{
+  "packages": [
+    {
+      "purl": "pkg:golang/github.com/burntsushi/toml@v1.6.0",
+      "name": "github.com/BurntSushi/toml",
+      "version": "v1.6.0",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:6"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/dustin/go-humanize@v1.1.0",
+      "name": "github.com/dustin/go-humanize",
+      "version": "v1.1.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:22"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/go-viper/mapstructure/v2@v2.4.0",
+      "name": "github.com/go-viper/mapstructure/v2",
+      "version": "v2.4.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:23"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/google/go-cmp@v0.7.0",
+      "name": "github.com/google/go-cmp",
+      "version": "v0.7.0",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:7"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/google/uuid@v1.6.0",
+      "name": "github.com/google/uuid",
+      "version": "v1.6.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:24"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/inconshreveable/mousetrap@v1.1.0",
+      "name": "github.com/inconshreveable/mousetrap",
+      "version": "v1.1.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:25"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/knadh/koanf/maps@v0.1.2",
+      "name": "github.com/knadh/koanf/maps",
+      "version": "v0.1.2",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:26"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/knadh/koanf/parsers/yaml@v1.1.1",
+      "name": "github.com/knadh/koanf/parsers/yaml",
+      "version": "v1.1.1",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:8"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/knadh/koanf/providers/env/v2@v2.0.2",
+      "name": "github.com/knadh/koanf/providers/env/v2",
+      "version": "v2.0.2",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:9"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/knadh/koanf/v2@v2.4.1",
+      "name": "github.com/knadh/koanf/v2",
+      "version": "v2.4.1",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:10"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/mattn/go-isatty@v0.0.24",
+      "name": "github.com/mattn/go-isatty",
+      "version": "v0.0.24",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:27"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/mfridman/interpolate@v0.2.0",
+      "name": "github.com/mfridman/interpolate",
+      "version": "v0.2.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:28"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/mitchellh/copystructure@v1.2.0",
+      "name": "github.com/mitchellh/copystructure",
+      "version": "v1.2.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:29"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/mitchellh/reflectwalk@v1.0.2",
+      "name": "github.com/mitchellh/reflectwalk",
+      "version": "v1.0.2",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:30"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/ncruces/go-strftime@v1.1.0",
+      "name": "github.com/ncruces/go-strftime",
+      "version": "v1.1.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:31"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/nicksnyder/go-i18n/v2@v2.7.0",
+      "name": "github.com/nicksnyder/go-i18n/v2",
+      "version": "v2.7.0",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:11"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/package-url/packageurl-go@v0.1.7",
+      "name": "github.com/package-url/packageurl-go",
+      "version": "v0.1.7",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:12"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/pressly/goose/v3@v3.30.2",
+      "name": "github.com/pressly/goose/v3",
+      "version": "v3.30.2",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:13"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+      "name": "github.com/remyoudompheng/bigfft",
+      "version": "v0.0.0-20230129092748-24d4a6f8daec",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:32"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/spf13/cobra@v1.10.2",
+      "name": "github.com/spf13/cobra",
+      "version": "v1.10.2",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:14"
+      ]
+    },
+    {
+      "purl": "pkg:golang/github.com/spf13/pflag@v1.1.0",
+      "name": "github.com/spf13/pflag",
+      "version": "v1.1.0",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:15"
+      ]
+    },
+    {
+      "purl": "pkg:golang/go.uber.org/multierr@v1.11.0",
+      "name": "go.uber.org/multierr",
+      "version": "v1.11.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:33"
+      ]
+    },
+    {
+      "purl": "pkg:golang/go.yaml.in/yaml/v3@v3.0.6",
+      "name": "go.yaml.in/yaml/v3",
+      "version": "v3.0.6",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:34"
+      ]
+    },
+    {
+      "purl": "pkg:golang/golang.org/x/mod@v0.44.0",
+      "name": "golang.org/x/mod",
+      "version": "v0.44.0",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:16"
+      ]
+    },
+    {
+      "purl": "pkg:golang/golang.org/x/sync@v0.25.0",
+      "name": "golang.org/x/sync",
+      "version": "v0.25.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:35"
+      ]
+    },
+    {
+      "purl": "pkg:golang/golang.org/x/sys@v0.50.0",
+      "name": "golang.org/x/sys",
+      "version": "v0.50.0",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:36"
+      ]
+    },
+    {
+      "purl": "pkg:golang/golang.org/x/text@v0.45.0",
+      "name": "golang.org/x/text",
+      "version": "v0.45.0",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:17"
+      ]
+    },
+    {
+      "purl": "pkg:golang/modernc.org/libc@v1.80.2",
+      "name": "modernc.org/libc",
+      "version": "v1.80.2",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:37"
+      ]
+    },
+    {
+      "purl": "pkg:golang/modernc.org/mathutil@v1.7.1",
+      "name": "modernc.org/mathutil",
+      "version": "v1.7.1",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:38"
+      ]
+    },
+    {
+      "purl": "pkg:golang/modernc.org/memory@v1.12.1",
+      "name": "modernc.org/memory",
+      "version": "v1.12.1",
+      "relationship": "transitive",
+      "scope": "",
+      "depth": 0,
+      "locations": [
+        "go.mod:39"
+      ]
+    },
+    {
+      "purl": "pkg:golang/modernc.org/sqlite@v1.64.0",
+      "name": "modernc.org/sqlite",
+      "version": "v1.64.0",
+      "relationship": "direct",
+      "scope": "prod",
+      "depth": 1,
+      "locations": [
+        "go.mod:18"
+      ]
+    }
+  ],
+  "roots": [
+    "pkg:golang/github.com/burntsushi/toml@v1.6.0",
+    "pkg:golang/github.com/google/go-cmp@v0.7.0",
+    "pkg:golang/github.com/knadh/koanf/parsers/yaml@v1.1.1",
+    "pkg:golang/github.com/knadh/koanf/providers/env/v2@v2.0.2",
+    "pkg:golang/github.com/knadh/koanf/v2@v2.4.1",
+    "pkg:golang/github.com/nicksnyder/go-i18n/v2@v2.7.0",
+    "pkg:golang/github.com/package-url/packageurl-go@v0.1.7",
+    "pkg:golang/github.com/pressly/goose/v3@v3.30.2",
+    "pkg:golang/github.com/spf13/cobra@v1.10.2",
+    "pkg:golang/github.com/spf13/pflag@v1.1.0",
+    "pkg:golang/golang.org/x/mod@v0.44.0",
+    "pkg:golang/golang.org/x/text@v0.45.0",
+    "pkg:golang/modernc.org/sqlite@v1.64.0"
+  ]
+}
