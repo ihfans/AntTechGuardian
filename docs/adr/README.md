@@ -1,0 +1,19 @@
+# Architecture Decision Records
+
+This directory records significant design decisions for AntTechGuardian, with the context and alternatives that led to them.
+
+Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequences, Alternatives considered (and Sources where research was involved). Status is one of `Proposed`, `Accepted`, `Superseded by ADR-NNNN` or `Rejected`. Accepted ADRs are not rewritten; a later decision gets a new ADR that supersedes the old one.
+
+| No. | Title | Status |
+| --- | --- | --- |
+| [0001](0001-package-extraction-osv-scalibr.md) | Package extraction with osv-scalibr vs own ecosystem adapters | Accepted |
+| [0002](0002-tuf-and-db-distribution.md) | TUF library and vulnerability database distribution format | Accepted |
+| [0003](0003-per-ecosystem-version-comparison.md) | Per-ecosystem version comparison strategy | Accepted |
+| [0004](0004-plugin-system-direction.md) | Plugin system direction | Proposed |
+| [0005](0005-finding-identity.md) | Finding identity | See ADR |
+
+## Adding an ADR
+
+1. Copy the structure of an existing ADR and take the next free number.
+2. Open a pull request; the ADR is discussed there and merged with status `Proposed` or `Accepted`.
+3. Add it to the table above.
