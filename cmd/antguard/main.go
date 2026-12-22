@@ -1,34 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Command antguard is the AntTechGuardian command-line interface.
-//
-// The full command tree is still being built; this entry point currently
-// reports build information only.
 package main
 
 import (
-	"fmt"
-	"io"
+	"context"
 	"os"
-
-	"github.com/ihfans/AntTechGuardian/internal/buildinfo"
-)
-
-// Exit codes shared by every antguard command.
-const (
-	exitOK    = 0
-	exitUsage = 2
+	"os/signal"
+	"syscall"
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
-}
-
-func run(args []string, stdout, stderr io.Writer) int {
-	if len(args) == 1 && (args[0] == "version" || args[0] == "--version") {
-		fmt.Fprintln(stdout, buildinfo.Get().String())
-		return exitOK
-	}
-	fmt.Fprintln(stderr, "usage: antguard version")
-	return exitUsage
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	go func() {
+		// After the first signal, restore default handling so a second
+		// Ctrl+C terminates immediately even if a command is slow to stop.
+		<-ctx.Done()
+		stop()
+	}()
+	wd, _ := os.Getwd()
+	code := run(ctx, invocation{
+		args:    os.Args[1:],
+		environ: os.Environ(),
+		workdir: wd,
+		stdout:  os.Stdout,
+		stderr:  os.Stderr,
+	})
+	stop()
+	os.Exit(int(code))
 }

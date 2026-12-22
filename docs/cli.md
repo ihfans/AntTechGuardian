@@ -1,0 +1,136 @@
+# antguard command-line reference
+
+English | [Bahasa Indonesia](cli.id.md)
+
+> AntTechGuardian is pre-alpha. This page documents the behaviour that is
+> already implemented: global flags, configuration, exit codes, language,
+> colors and shell completion. Scanning commands are not available yet.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `antguard version` | Print version, commit, build date, Go version and platform. `--output json` prints a stable JSON object. `antguard --version` is equivalent to the text form. |
+| `antguard completion bash\|zsh\|fish\|powershell` | Print a shell completion script. `--no-descriptions` omits descriptions. |
+| `antguard help [command]` | Show help for any command (same as `--help`). |
+
+Running `antguard` without a command prints the usage to stderr and exits
+with code `2`.
+
+## Global flags
+
+| Flag | Meaning |
+| --- | --- |
+| `--config <file>` | Configuration file. Default: `.antguard.yaml` in the current directory, if it exists. |
+| `--lang en\|id` | Interface language. |
+| `--ci` | CI mode: non-interactive output without colors. |
+| `--no-color` | Disable ANSI colors. |
+| `-q, --quiet` | Log errors only. |
+| `-v, --verbose` | Log informational messages. |
+| `--debug` | Log debug messages. |
+
+`--quiet`, `--verbose` and `--debug` are mutually exclusive. Logs are written
+to stderr in `key=value` form and are meant for diagnostics; they are not
+translated.
+
+## Configuration
+
+Settings are resolved from these sources. Later sources override earlier
+ones:
+
+1. Built-in defaults.
+2. The configuration file: `--config`, else `ANTGUARD_CONFIG`, else
+   `.antguard.yaml` in the current directory when it exists. A file named
+   explicitly must exist. Files larger than 1 MiB are rejected.
+3. Conventional environment variables: `CI` (`true`/`1` enables CI mode)
+   and `NO_COLOR` (any non-empty value disables colors).
+4. `ANTGUARD_*` environment variables.
+5. Command-line flags that were given explicitly.
+
+| Key in `.antguard.yaml` | Environment variable | Flag | Default |
+| --- | --- | --- | --- |
+| `lang` | `ANTGUARD_LANG` | `--lang` | from the system locale |
+| `ci` | `ANTGUARD_CI` (and `CI`) | `--ci` | `false` |
+| `no_color` | `ANTGUARD_NO_COLOR` (and `NO_COLOR`) | `--no-color` | `false` |
+| `log_level` (`error`, `warn`, `info`, `debug`) | `ANTGUARD_LOG_LEVEL` | `-q`, `-v`, `--debug` | `warn` |
+
+Example: with `CI=true` in the environment, `ANTGUARD_CI=false` or
+`--ci=false` turns CI mode off again.
+
+Keys that are not listed above are ignored for now, so a file can already
+hold settings for features that are still being built. An invalid file or
+value exits with code `2` and reason `CONFIG_INVALID`.
+
+## Exit codes
+
+Exit codes are stable and safe to use in scripts and CI:
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Success: the run completed and no policy failed. |
+| `1` | A policy failed. |
+| `2` | Usage error: invalid flag, argument, command or configuration. |
+| `3` | Incomplete: scan error, unsupported coverage, stale or unverified database, invalid policy, or an interrupted run. |
+
+When several conditions occur in one run, the code with the highest
+priority wins: `2` > `3` > `1` > `0`. A policy failure never hides
+incomplete coverage. Machine-readable reports list every condition under
+`exit.reasons[]`, each with a stable `code`:
+
+| Reason | Exit code |
+| --- | --- |
+| `POLICY_FAIL` | 1 |
+| `USAGE_ERROR`, `CONFIG_INVALID` | 2 |
+| `COVERAGE_UNSUPPORTED`, `PARSE_ERROR`, `DB_STALE`, `DB_UNVERIFIED`, `POLICY_INVALID`, `INTERRUPTED`, `INTERNAL_ERROR` | 3 |
+
+Unknown reasons are treated as `3`, so an unexpected condition never turns
+into a success.
+
+### Interrupting a run (Ctrl+C)
+
+The first Ctrl+C (SIGINT) or SIGTERM cancels the running command, which
+stops cleanly and exits with code `3` (reason `INTERRUPTED`): an interrupted
+run is incomplete and never reports success. A second Ctrl+C terminates the
+process immediately with the operating system's default behaviour (on
+Unix shells usually status `130`).
+
+## Language
+
+The interface is available in English (`en`) and Indonesian (`id`). The
+language is chosen in this order:
+
+1. `--lang`
+2. `ANTGUARD_LANG`
+3. `lang` in the configuration file
+4. the system locale: the first non-empty value of `LC_ALL`,
+   `LC_MESSAGES`, `LANG` (for example `id_ID.UTF-8` selects Indonesian)
+5. English
+
+An unsupported value given explicitly (`--lang fr`) is a usage error; an
+unsupported system locale silently falls back to English. On Windows, set
+`--lang` or `ANTGUARD_LANG`, since the Windows display language is not read.
+
+JSON output never changes with the language: field names and reason codes
+are always the same.
+
+## Colors and terminals
+
+Colors are only used when the output is a terminal. They are disabled when
+output is piped or redirected, when `NO_COLOR` is set, when `TERM=dumb`, with
+`--no-color`, and in CI mode.
+
+## Shell completion
+
+```bash
+# bash
+source <(antguard completion bash)
+# zsh
+source <(antguard completion zsh)
+# fish
+antguard completion fish | source
+# PowerShell
+antguard completion powershell | Out-String | Invoke-Expression
+```
+
+Add the line to your shell profile to load completions in every session.
+Completion descriptions follow the interface language.

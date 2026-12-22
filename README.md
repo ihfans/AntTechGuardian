@@ -52,6 +52,7 @@ make test lint      # tests (with -race) and golangci-lint
 
 ## Documentation
 
+- [Command-line reference](docs/cli.md) ([Bahasa Indonesia](docs/cli.id.md)): global flags, configuration, exit codes and shell completion.
 - [Threat model](docs/threat-model.md)
 - [Network behaviour](docs/network.md): the current binary makes no network connections.
 - [Risk model (draft)](docs/risk-model.md)
