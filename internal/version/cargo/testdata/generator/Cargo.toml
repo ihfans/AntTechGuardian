@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[package]
+name = "semver-corpus"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+semver = { version = "=1.0.28", default-features = false, features = ["std"] }
+
+[workspace]
