@@ -1,0 +1,36 @@
+digraph "dependencies" {
+  graph [rankdir="LR"];
+  node [shape="box"];
+  "pkg:npm/app-a@1.0.0" [label="app-a@1.0.0", ecosystem="npm", scope="prod", relationship="direct", depth=1, style="solid,bold"];
+  "pkg:npm/app-b@1.0.0" [label="app-b@1.0.0", ecosystem="npm", scope="prod", relationship="direct", depth=1, style="solid,bold"];
+  "pkg:npm/cyc1@1.0.0" [label="cyc1@1.0.0", ecosystem="npm", scope="prod", relationship="transitive", depth=4, style="solid"];
+  "pkg:npm/cyc2@1.0.0" [label="cyc2@1.0.0", ecosystem="npm", scope="prod", relationship="transitive", depth=5, style="solid"];
+  "pkg:npm/devhelper@1.0.0" [label="devhelper@1.0.0", ecosystem="npm", scope="dev", relationship="transitive", depth=3, style="dashed"];
+  "pkg:npm/devleaf@1.0.0" [label="devleaf@1.0.0", ecosystem="npm", scope="dev", relationship="transitive", depth=3, style="dashed"];
+  "pkg:npm/devonly@1.0.0" [label="devonly@1.0.0", ecosystem="npm", scope="dev", relationship="transitive", depth=2, style="dashed"];
+  "pkg:npm/devtool@1.0.0" [label="devtool@1.0.0", ecosystem="npm", scope="dev", relationship="direct", depth=1, style="dashed,bold"];
+  "pkg:npm/evil%22name%5C%3Cx%3E%26%0A%27%7D@1.0.0" [label="evil\"name\\<x>&\n'}@1.0.0", ecosystem="npm", scope="prod", relationship="direct", depth=1, style="solid,bold"];
+  "pkg:npm/extra@1.0.0" [label="extra@1.0.0", ecosystem="npm", scope="dev", relationship="direct", depth=1, style="dashed,bold"];
+  "pkg:npm/left@1.0.0" [label="left@1.0.0", ecosystem="npm", scope="prod", relationship="transitive", depth=2, style="solid"];
+  "pkg:npm/opt@1.0.0" [label="opt@1.0.0", ecosystem="npm", scope="optional", relationship="transitive", depth=2, style="dotted"];
+  "pkg:npm/optchild@1.0.0" [label="optchild@1.0.0", ecosystem="npm", scope="optional", relationship="transitive", depth=3, style="dotted"];
+  "pkg:npm/orphan@1.0.0" [label="orphan@1.0.0", ecosystem="npm", scope="prod", relationship="transitive", depth=0, style="solid"];
+  "pkg:npm/peerdep@1.0.0" [label="peerdep@1.0.0", ecosystem="npm", scope="peer", relationship="transitive", depth=2, style="dotted"];
+  "pkg:npm/right@1.0.0" [label="right@1.0.0", ecosystem="npm", scope="prod", relationship="transitive", depth=2, style="solid"];
+  "pkg:npm/shared@1.0.0" [label="shared@1.0.0", ecosystem="npm", scope="prod", relationship="transitive", depth=3, style="solid"];
+  "pkg:npm/app-a@1.0.0" -> "pkg:npm/left@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/app-a@1.0.0" -> "pkg:npm/right@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/app-b@1.0.0" -> "pkg:npm/opt@1.0.0" [scope="optional", style="dotted"];
+  "pkg:npm/app-b@1.0.0" -> "pkg:npm/peerdep@1.0.0" [scope="peer", style="dotted"];
+  "pkg:npm/cyc1@1.0.0" -> "pkg:npm/cyc2@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/cyc2@1.0.0" -> "pkg:npm/cyc1@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/devonly@1.0.0" -> "pkg:npm/devleaf@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/devonly@1.0.0" -> "pkg:npm/shared@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/devtool@1.0.0" -> "pkg:npm/devonly@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/extra@1.0.0" -> "pkg:npm/opt@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/left@1.0.0" -> "pkg:npm/devhelper@1.0.0" [scope="dev", style="dashed"];
+  "pkg:npm/left@1.0.0" -> "pkg:npm/shared@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/opt@1.0.0" -> "pkg:npm/optchild@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/right@1.0.0" -> "pkg:npm/shared@1.0.0" [scope="unknown", style="solid"];
+  "pkg:npm/shared@1.0.0" -> "pkg:npm/cyc1@1.0.0" [scope="unknown", style="solid"];
+}

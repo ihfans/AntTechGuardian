@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "roots": [
+    "pkg:npm/app-a@1.0.0",
+    "pkg:npm/app-b@1.0.0",
+    "pkg:npm/devtool@1.0.0",
+    "pkg:npm/evil%22name%5C%3Cx%3E%26%0A%27%7D@1.0.0",
+    "pkg:npm/extra@1.0.0"
+  ],
+  "nodes": [
+    {
+      "id": "pkg:npm/app-a@1.0.0",
+      "name": "app-a",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/app-b@1.0.0",
+      "name": "app-b",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        },
+        {
+          "path": "web/package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/cyc1@1.0.0",
+      "name": "cyc1",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 4,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/cyc2@1.0.0",
+      "name": "cyc2",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 5,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/devhelper@1.0.0",
+      "name": "devhelper",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/devleaf@1.0.0",
+      "name": "devleaf",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/devonly@1.0.0",
+      "name": "devonly",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/devtool@1.0.0",
+      "name": "devtool",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/evil%22name%5C%3Cx%3E%26%0A%27%7D@1.0.0",
+      "name": "evil\"name\\\u003cx\u003e\u0026\n'}",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        {
+          "path": "web/package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/extra@1.0.0",
+      "name": "extra",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        {
+          "path": "web/package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/left@1.0.0",
+      "name": "left",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        },
+        {
+          "path": "web/package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/opt@1.0.0",
+      "name": "opt",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "optional",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        },
+        {
+          "path": "web/package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/optchild@1.0.0",
+      "name": "optchild",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "optional",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/orphan@1.0.0",
+      "name": "orphan",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 0,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/peerdep@1.0.0",
+      "name": "peerdep",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "peer",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/right@1.0.0",
+      "name": "right",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "id": "pkg:npm/shared@1.0.0",
+      "name": "shared",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 3,
+      "locations": [
+        {
+          "path": "package-lock.json"
+        },
+        {
+          "path": "web/package-lock.json"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:npm/app-a@1.0.0",
+      "to": "pkg:npm/left@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/app-a@1.0.0",
+      "to": "pkg:npm/right@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/app-b@1.0.0",
+      "to": "pkg:npm/opt@1.0.0",
+      "scope": "optional"
+    },
+    {
+      "from": "pkg:npm/app-b@1.0.0",
+      "to": "pkg:npm/peerdep@1.0.0",
+      "scope": "peer"
+    },
+    {
+      "from": "pkg:npm/cyc1@1.0.0",
+      "to": "pkg:npm/cyc2@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/cyc2@1.0.0",
+      "to": "pkg:npm/cyc1@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/devonly@1.0.0",
+      "to": "pkg:npm/devleaf@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/devonly@1.0.0",
+      "to": "pkg:npm/shared@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/devtool@1.0.0",
+      "to": "pkg:npm/devonly@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/extra@1.0.0",
+      "to": "pkg:npm/opt@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/left@1.0.0",
+      "to": "pkg:npm/devhelper@1.0.0",
+      "scope": "dev"
+    },
+    {
+      "from": "pkg:npm/left@1.0.0",
+      "to": "pkg:npm/shared@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/opt@1.0.0",
+      "to": "pkg:npm/optchild@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/right@1.0.0",
+      "to": "pkg:npm/shared@1.0.0",
+      "scope": "unknown"
+    },
+    {
+      "from": "pkg:npm/shared@1.0.0",
+      "to": "pkg:npm/cyc1@1.0.0",
+      "scope": "unknown"
+    }
+  ]
+}

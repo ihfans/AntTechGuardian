@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="purl" for="node" attr.name="purl" attr.type="string"/>
+  <key id="name" for="node" attr.name="name" attr.type="string"/>
+  <key id="version" for="node" attr.name="version" attr.type="string"/>
+  <key id="ecosystem" for="node" attr.name="ecosystem" attr.type="string"/>
+  <key id="scope" for="node" attr.name="scope" attr.type="string"/>
+  <key id="relationship" for="node" attr.name="relationship" attr.type="string"/>
+  <key id="depth" for="node" attr.name="depth" attr.type="int"/>
+  <key id="locations" for="node" attr.name="locations" attr.type="string"/>
+  <key id="license" for="node" attr.name="license" attr.type="string"/>
+  <key id="edge_scope" for="edge" attr.name="scope" attr.type="string"/>
+  <graph id="dependencies" edgedefault="directed">
+    <node id="n0">
+      <data key="purl">pkg:npm/app-a@1.0.0</data>
+      <data key="name">app-a</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">direct</data>
+      <data key="depth">1</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n1">
+      <data key="purl">pkg:npm/app-b@1.0.0</data>
+      <data key="name">app-b</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">direct</data>
+      <data key="depth">1</data>
+      <data key="locations">[&#34;package-lock.json&#34;,&#34;web/package-lock.json&#34;]</data>
+    </node>
+    <node id="n2">
+      <data key="purl">pkg:npm/cyc1@1.0.0</data>
+      <data key="name">cyc1</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">4</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n3">
+      <data key="purl">pkg:npm/cyc2@1.0.0</data>
+      <data key="name">cyc2</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">5</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n4">
+      <data key="purl">pkg:npm/devhelper@1.0.0</data>
+      <data key="name">devhelper</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">dev</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">3</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n5">
+      <data key="purl">pkg:npm/devleaf@1.0.0</data>
+      <data key="name">devleaf</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">dev</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">3</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n6">
+      <data key="purl">pkg:npm/devonly@1.0.0</data>
+      <data key="name">devonly</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">dev</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">2</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n7">
+      <data key="purl">pkg:npm/devtool@1.0.0</data>
+      <data key="name">devtool</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">dev</data>
+      <data key="relationship">direct</data>
+      <data key="depth">1</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n8">
+      <data key="purl">pkg:npm/evil%22name%5C%3Cx%3E%26%0A%27%7D@1.0.0</data>
+      <data key="name">evil&#34;name\&lt;x&gt;&amp;&#xA;&#39;}</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">direct</data>
+      <data key="depth">1</data>
+      <data key="locations">[&#34;web/package-lock.json&#34;]</data>
+    </node>
+    <node id="n9">
+      <data key="purl">pkg:npm/extra@1.0.0</data>
+      <data key="name">extra</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">dev</data>
+      <data key="relationship">direct</data>
+      <data key="depth">1</data>
+      <data key="locations">[&#34;web/package-lock.json&#34;]</data>
+    </node>
+    <node id="n10">
+      <data key="purl">pkg:npm/left@1.0.0</data>
+      <data key="name">left</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">2</data>
+      <data key="locations">[&#34;package-lock.json&#34;,&#34;web/package-lock.json&#34;]</data>
+    </node>
+    <node id="n11">
+      <data key="purl">pkg:npm/opt@1.0.0</data>
+      <data key="name">opt</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">optional</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">2</data>
+      <data key="locations">[&#34;package-lock.json&#34;,&#34;web/package-lock.json&#34;]</data>
+    </node>
+    <node id="n12">
+      <data key="purl">pkg:npm/optchild@1.0.0</data>
+      <data key="name">optchild</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">optional</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">3</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n13">
+      <data key="purl">pkg:npm/orphan@1.0.0</data>
+      <data key="name">orphan</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">0</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n14">
+      <data key="purl">pkg:npm/peerdep@1.0.0</data>
+      <data key="name">peerdep</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">peer</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">2</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n15">
+      <data key="purl">pkg:npm/right@1.0.0</data>
+      <data key="name">right</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">2</data>
+      <data key="locations">[&#34;package-lock.json&#34;]</data>
+    </node>
+    <node id="n16">
+      <data key="purl">pkg:npm/shared@1.0.0</data>
+      <data key="name">shared</data>
+      <data key="version">1.0.0</data>
+      <data key="ecosystem">npm</data>
+      <data key="scope">prod</data>
+      <data key="relationship">transitive</data>
+      <data key="depth">3</data>
+      <data key="locations">[&#34;package-lock.json&#34;,&#34;web/package-lock.json&#34;]</data>
+    </node>
+    <edge id="e0" source="n0" target="n10">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e1" source="n0" target="n15">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e2" source="n1" target="n11">
+      <data key="edge_scope">optional</data>
+    </edge>
+    <edge id="e3" source="n1" target="n14">
+      <data key="edge_scope">peer</data>
+    </edge>
+    <edge id="e4" source="n2" target="n3">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e5" source="n3" target="n2">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e6" source="n6" target="n5">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e7" source="n6" target="n16">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e8" source="n7" target="n6">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e9" source="n9" target="n11">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e10" source="n10" target="n4">
+      <data key="edge_scope">dev</data>
+    </edge>
+    <edge id="e11" source="n10" target="n16">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e12" source="n11" target="n12">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e13" source="n15" target="n16">
+      <data key="edge_scope">unknown</data>
+    </edge>
+    <edge id="e14" source="n16" target="n2">
+      <data key="edge_scope">unknown</data>
+    </edge>
+  </graph>
+</graphml>
