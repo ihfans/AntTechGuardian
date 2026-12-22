@@ -10,7 +10,7 @@ English | [Bahasa Indonesia](cli.id.md)
 
 | Command | Purpose |
 | --- | --- |
-| `antguard version` | Print version, commit, build date, Go version and platform. `--output json` prints a stable JSON object. `antguard --version` is equivalent to the text form. |
+| `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard completion bash\|zsh\|fish\|powershell` | Print a shell completion script. `--no-descriptions` omits descriptions. |
 | `antguard help [command]` | Show help for any command (same as `--help`). |
 

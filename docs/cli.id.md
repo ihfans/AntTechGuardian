@@ -10,7 +10,7 @@
 
 | Perintah | Fungsi |
 | --- | --- |
-| `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. `--output json` mencetak objek JSON yang stabil. `antguard --version` sama dengan bentuk teks. |
+| `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard completion bash\|zsh\|fish\|powershell` | Mencetak skrip auto-complete shell. `--no-descriptions` menghilangkan deskripsi. |
 | `antguard help [perintah]` | Menampilkan bantuan perintah apa pun (sama dengan `--help`). |
 
