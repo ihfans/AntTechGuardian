@@ -15,7 +15,8 @@
 // Problems that make the database untrustworthy (a missing or corrupt file,
 // an unsupported schema version) fail closed: the returned errors match
 // [ErrMissing], [ErrCorrupt] or [ErrSchemaVersion] with [errors.Is] and
-// carry the exit code reason [exitcode.ReasonDBUnverified], which maps to
+// carry the exit code reason [domain.ReasonDBUnverified] ([domain.ReasonDBMissing]
+// for a missing file), which maps to
 // exit code 3.
 package storage
 
@@ -35,6 +36,7 @@ import (
 	sqlite "modernc.org/sqlite"
 	sqlite3 "modernc.org/sqlite/lib"
 
+	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
 	"github.com/ihfans/AntTechGuardian/internal/storage/migrations"
 	"github.com/ihfans/AntTechGuardian/internal/storage/queries"
@@ -143,7 +145,7 @@ func Open(ctx context.Context, path string, opts Options) (_ *Store, retErr erro
 
 	if opts.ReadOnly {
 		if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
-			return nil, unverified(fmt.Errorf("%w: %s", ErrMissing, path))
+			return nil, exitcode.New(domain.ReasonDBMissing, fmt.Errorf("%w: %s", ErrMissing, path))
 		} else if err != nil {
 			return nil, err
 		}
@@ -389,7 +391,7 @@ func (s *Store) Check(ctx context.Context) error {
 
 // unverified marks err as a reason for an untrustworthy database.
 func unverified(err error) error {
-	return exitcode.New(exitcode.ReasonDBUnverified, err)
+	return exitcode.New(domain.ReasonDBUnverified, err)
 }
 
 // classify turns SQLite corruption errors into [ErrCorrupt]; other errors

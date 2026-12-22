@@ -116,9 +116,13 @@ func assertUnverified(t *testing.T, err, target error) {
 	if !errors.Is(err, target) {
 		t.Fatalf("error = %v, want %v", err, target)
 	}
+	want := domain.ReasonDBUnverified
+	if errors.Is(target, ErrMissing) {
+		want = domain.ReasonDBMissing
+	}
 	reason, ok := exitcode.ReasonOf(err)
-	if !ok || reason != exitcode.ReasonDBUnverified || reason.Code() != exitcode.Incomplete {
-		t.Fatalf("ReasonOf(%v) = %q, %v; want %q (exit 3)", err, reason, ok, exitcode.ReasonDBUnverified)
+	if !ok || reason != want || reason.ExitCode() != domain.ExitIncomplete {
+		t.Fatalf("ReasonOf(%v) = %q, %v; want %q (exit 3)", err, reason, ok, want)
 	}
 }
 
