@@ -1,0 +1,46 @@
+{
+  "Advisory": {
+    "ID": "GHSA-2222-3333-4444",
+    "Aliases": [
+      "MAL-0000-0004"
+    ],
+    "Summary": "",
+    "Details": "",
+    "Affected": [
+      {
+        "Ecosystem": "crates.io",
+        "Name": "example-test-crate",
+        "PURL": "",
+        "Ranges": [
+          {
+            "Type": "SEMVER",
+            "Repo": "",
+            "Events": [
+              {
+                "Introduced": "0.1.0",
+                "Fixed": "",
+                "LastAffected": "",
+                "Limit": ""
+              }
+            ]
+          }
+        ],
+        "Versions": null
+      }
+    ],
+    "Severity": null,
+    "CWEs": null,
+    "References": null,
+    "Published": "0001-01-01T00:00:00Z",
+    "Modified": "2026-04-01T00:00:00Z",
+    "Withdrawn": "0001-01-01T00:00:00Z",
+    "DataLicense": "CC-BY-4.0",
+    "Provenance": {
+      "Source": "osv",
+      "URL": "https://osv.example.invalid/npm/all.zip",
+      "FetchedAt": "2026-05-06T07:08:09Z",
+      "UpstreamModified": "2026-04-01T00:00:00Z"
+    }
+  },
+  "Notes": null
+}

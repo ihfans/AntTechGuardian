@@ -1,0 +1,50 @@
+{
+  "Advisory": {
+    "ID": "TEST-0002",
+    "Aliases": null,
+    "Summary": "Synthetic withdrawn advisory",
+    "Details": "",
+    "Affected": [
+      {
+        "Ecosystem": "Go",
+        "Name": "example.invalid/mod",
+        "PURL": "",
+        "Ranges": [
+          {
+            "Type": "SEMVER",
+            "Repo": "",
+            "Events": [
+              {
+                "Introduced": "0",
+                "Fixed": "",
+                "LastAffected": "",
+                "Limit": ""
+              },
+              {
+                "Introduced": "",
+                "Fixed": "1.0.1",
+                "LastAffected": "",
+                "Limit": ""
+              }
+            ]
+          }
+        ],
+        "Versions": null
+      }
+    ],
+    "Severity": null,
+    "CWEs": null,
+    "References": null,
+    "Published": "0001-01-01T00:00:00Z",
+    "Modified": "2026-02-01T00:00:00Z",
+    "Withdrawn": "2026-02-01T00:00:00Z",
+    "DataLicense": "NOASSERTION",
+    "Provenance": {
+      "Source": "osv",
+      "URL": "https://osv.example.invalid/npm/all.zip",
+      "FetchedAt": "2026-05-06T07:08:09Z",
+      "UpstreamModified": "2026-02-01T00:00:00Z"
+    }
+  },
+  "Notes": null
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.7.0",
+  "id": "TEST-0001",
+  "modified": "2026-01-02T03:04:05.123456Z",
+  "published": "2026-01-01T00:00:00Z",
+  "aliases": ["CVE-0000-00001", "TEST-ALIAS-0001", "TEST-0001", "CVE-0000-00001", "not an id"],
+  "related": ["TEST-RELATED-0001"],
+  "summary": "Synthetic advisory for tests",
+  "details": "This record is synthetic test data and describes no real vulnerability.",
+  "severity": [
+    {"type": "CVSS_V3", "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"},
+    {"type": "CVSS_V4", "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"},
+    {"type": "Ubuntu", "score": "high"}
+  ],
+  "affected": [
+    {
+      "package": {"ecosystem": "npm", "name": "example-test-package", "purl": "pkg:npm/example-test-package"},
+      "severity": [{"type": "CVSS_V3", "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"}],
+      "ranges": [
+        {"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "1.2.3"}, {"introduced": "2.0.0"}, {"last_affected": "2.0.5"}]}
+      ],
+      "versions": ["1.0.0", "1.2.2"],
+      "ecosystem_specific": {"imports": [{"path": "example"}]},
+      "database_specific": {"source": "synthetic"}
+    },
+    {
+      "package": {"ecosystem": "PyPI", "name": "example-test-dist", "purl": "not a purl"},
+      "ranges": [
+        {"type": "ECOSYSTEM", "events": [{"introduced": "1.0"}, {"limit": "3.0"}]}
+      ]
+    },
+    {
+      "ranges": [
+        {"type": "GIT", "repo": "https://example.invalid/repo.git", "events": [{"introduced": "0"}, {"fixed": "abc123"}]}
+      ]
+    }
+  ],
+  "references": [
+    {"type": "ADVISORY", "url": "https://example.invalid/advisories/TEST-0001"},
+    {"type": "WEB", "url": ""}
+  ],
+  "credits": [{"name": "Test Credit"}],
+  "database_specific": {"cwe_ids": ["CWE-79", "CWE-79", "CWE-bad"], "license": "CC0-1.0"}
+}

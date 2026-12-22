@@ -1,0 +1,11 @@
+{
+  "id": "MAL-0000-0003",
+  "modified": "2026-03-01T12:00:00+07:00",
+  "published": "2026-03-01T05:00:00Z",
+  "summary": "Synthetic malicious package record",
+  "details": "Synthetic test data.",
+  "affected": [
+    {"package": {"ecosystem": "npm", "name": "example-test-malware"}, "versions": ["0.0.1", "0.0.2"]}
+  ],
+  "database_specific": {"malicious-packages-origins": [{"source": "synthetic"}]}
+}

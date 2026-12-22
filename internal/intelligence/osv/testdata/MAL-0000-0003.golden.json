@@ -1,0 +1,34 @@
+{
+  "Advisory": {
+    "ID": "MAL-0000-0003",
+    "Aliases": null,
+    "Summary": "Synthetic malicious package record",
+    "Details": "Synthetic test data.",
+    "Affected": [
+      {
+        "Ecosystem": "npm",
+        "Name": "example-test-malware",
+        "PURL": "",
+        "Ranges": null,
+        "Versions": [
+          "0.0.1",
+          "0.0.2"
+        ]
+      }
+    ],
+    "Severity": null,
+    "CWEs": null,
+    "References": null,
+    "Published": "2026-03-01T05:00:00Z",
+    "Modified": "2026-03-01T05:00:00Z",
+    "Withdrawn": "0001-01-01T00:00:00Z",
+    "DataLicense": "Apache-2.0",
+    "Provenance": {
+      "Source": "osv",
+      "URL": "https://osv.example.invalid/npm/all.zip",
+      "FetchedAt": "2026-05-06T07:08:09Z",
+      "UpstreamModified": "2026-03-01T05:00:00Z"
+    }
+  },
+  "Notes": null
+}

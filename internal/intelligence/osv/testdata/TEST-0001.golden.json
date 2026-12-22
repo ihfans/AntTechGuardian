@@ -1,0 +1,120 @@
+{
+  "Advisory": {
+    "ID": "TEST-0001",
+    "Aliases": [
+      "CVE-0000-00001",
+      "TEST-ALIAS-0001"
+    ],
+    "Summary": "Synthetic advisory for tests",
+    "Details": "This record is synthetic test data and describes no real vulnerability.",
+    "Affected": [
+      {
+        "Ecosystem": "npm",
+        "Name": "example-test-package",
+        "PURL": "pkg:npm/example-test-package",
+        "Ranges": [
+          {
+            "Type": "SEMVER",
+            "Repo": "",
+            "Events": [
+              {
+                "Introduced": "0",
+                "Fixed": "",
+                "LastAffected": "",
+                "Limit": ""
+              },
+              {
+                "Introduced": "",
+                "Fixed": "1.2.3",
+                "LastAffected": "",
+                "Limit": ""
+              },
+              {
+                "Introduced": "2.0.0",
+                "Fixed": "",
+                "LastAffected": "",
+                "Limit": ""
+              },
+              {
+                "Introduced": "",
+                "Fixed": "",
+                "LastAffected": "2.0.5",
+                "Limit": ""
+              }
+            ]
+          }
+        ],
+        "Versions": [
+          "1.0.0",
+          "1.2.2"
+        ]
+      },
+      {
+        "Ecosystem": "PyPI",
+        "Name": "example-test-dist",
+        "PURL": "",
+        "Ranges": [
+          {
+            "Type": "ECOSYSTEM",
+            "Repo": "",
+            "Events": [
+              {
+                "Introduced": "1.0",
+                "Fixed": "",
+                "LastAffected": "",
+                "Limit": ""
+              },
+              {
+                "Introduced": "",
+                "Fixed": "",
+                "LastAffected": "",
+                "Limit": "3.0"
+              }
+            ]
+          }
+        ],
+        "Versions": null
+      }
+    ],
+    "Severity": [
+      {
+        "Type": "CVSS_V3",
+        "Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "Score": null,
+        "Source": "osv"
+      },
+      {
+        "Type": "CVSS_V4",
+        "Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "Score": null,
+        "Source": "osv"
+      }
+    ],
+    "CWEs": [
+      "CWE-79"
+    ],
+    "References": [
+      {
+        "Type": "ADVISORY",
+        "URL": "https://example.invalid/advisories/TEST-0001"
+      }
+    ],
+    "Published": "2026-01-01T00:00:00Z",
+    "Modified": "2026-01-02T03:04:05.123456Z",
+    "Withdrawn": "0001-01-01T00:00:00Z",
+    "DataLicense": "CC0-1.0",
+    "Provenance": {
+      "Source": "osv",
+      "URL": "https://osv.example.invalid/npm/all.zip",
+      "FetchedAt": "2026-05-06T07:08:09Z",
+      "UpstreamModified": "2026-01-02T03:04:05.123456Z"
+    }
+  },
+  "Notes": [
+    "aliases[4]: advisory id \"not an id\" is malformed",
+    "references[1]: empty url",
+    "severity[2]: unknown severity type \"Ubuntu\"",
+    "affected[1].package.purl: invalid purl: purl scheme is not \"pkg\": \"not a purl\"",
+    "affected[2]: no package ecosystem and name"
+  ]
+}

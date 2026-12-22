@@ -1,0 +1,8 @@
+{
+  "id": "GHSA-2222-3333-4444",
+  "modified": "2026-04-01T00:00:00Z",
+  "aliases": ["MAL-0000-0004"],
+  "affected": [
+    {"package": {"ecosystem": "crates.io", "name": "example-test-crate"}, "ranges": [{"type": "SEMVER", "events": [{"introduced": "0.1.0"}]}]}
+  ]
+}

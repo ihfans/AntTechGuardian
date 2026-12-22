@@ -1,0 +1,9 @@
+{
+  "id": "TEST-0002",
+  "modified": "2026-02-01T00:00:00Z",
+  "withdrawn": "2026-02-01T00:00:00Z",
+  "summary": "Synthetic withdrawn advisory",
+  "affected": [
+    {"package": {"ecosystem": "Go", "name": "example.invalid/mod"}, "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "1.0.1"}]}]}
+  ]
+}
