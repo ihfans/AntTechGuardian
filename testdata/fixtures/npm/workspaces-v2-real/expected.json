@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "description": "npm workspace monorepo lockfile version 2: the root depends on react 17 and the workspace member packages/package-a on react 18, installed in a nested node_modules. The member is first-party and not a package. Taken from the lockfile test fixtures of nrwl/nx at commit 651444c66dac55638dd3d6616023ec4f716a2bfa (MIT).",
+  "ecosystem": "npm",
+  "inputs": [
+    "package-lock.json",
+    "package.json",
+    "packages/package-a/package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "loose-envify",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "object-assign",
+      "version": "4.1.1",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "react",
+      "version": "17.0.2",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "react",
+      "version": "18.2.0",
+      "direct": true,
+      "source": "package-lock.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package-lock.json",
+      "package.json",
+      "packages/package-a/package.json"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "lockfile-v2",
+    "workspaces"
+  ],
+  "references": [
+    "https://github.com/nrwl/nx/tree/651444c66dac55638dd3d6616023ec4f716a2bfa/packages/nx/src/plugins/js/lock-file/__fixtures__/workspaces"
+  ]
+}

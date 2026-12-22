@@ -1,0 +1,40 @@
+== local/package.json
+packages:
+edges:
+== package-lock.json
+packages:
+  pkg:npm/%40antguard-fixture/a@1.0.0 name="@antguard-fixture/a" scope=prod root resolved=https://registry.npmjs.org/@antguard-fixture/a/-/a-1.0.0.tgz integrity=sha512-AAAAAAAAA... at=package-lock.json:35
+  pkg:npm/%40antguard-fixture/b@1.0.0 name="@antguard-fixture/b" scope=prod resolved=https://registry.npmjs.org/@antguard-fixture/b/-/b-1.0.0.tgz integrity=sha512-CCCCCCCCC... at=package-lock.json:56
+  pkg:npm/%40antguard-fixture/bundled@1.0.0 name="@antguard-fixture/bundled" scope=prod bundled at=package-lock.json:124
+  pkg:npm/%40antguard-fixture/dev-tool@3.0.0 name="@antguard-fixture/dev-tool" scope=dev root resolved=https://registry.npmjs.org/@antguard-fixture/dev-tool/-/dev-tool-3.0.0.tgz integrity=sha512-EEEEEEEEE... at=package-lock.json:69
+  pkg:npm/%40antguard-fixture/from-git@1.2.3 name="@antguard-fixture/from-git" scope=prod root resolved=git+ssh://git@github.com/antguard-fixture/from-git.git#0123456789abcdef0123456789abcdef01234567 at=package-lock.json:78
+  pkg:npm/%40antguard-fixture/helper@1.0.0 name="@antguard-fixture/helper" scope=optional resolved=https://registry.npmjs.org/@antguard-fixture/helper/-/helper-1.0.0.tgz integrity=sha512-FFFFFFFFF... at=package-lock.json:82
+  pkg:npm/%40antguard-fixture/opt@1.0.0 name="@antguard-fixture/opt" scope=optional root resolved=https://registry.npmjs.org/@antguard-fixture/opt/-/opt-1.0.0.tgz integrity=sha512-GGGGGGGGG... at=package-lock.json:88
+  pkg:npm/%40antguard-fixture/peer-host@1.4.0 name="@antguard-fixture/peer-host" scope=peer root resolved=https://registry.npmjs.org/@antguard-fixture/peer-host/-/peer-host-1.4.0.tgz integrity=sha512-HHHHHHHHH... at=package-lock.json:97
+  pkg:npm/%40antguard-fixture/real@2.1.0 name="@antguard-fixture/real" scope=prod root resolved=https://registry.npmjs.org/@antguard-fixture/real/-/real-2.1.0.tgz integrity=sha512-BBBBBBBBB... at=package-lock.json:50
+  pkg:npm/%40antguard-fixture/shared@1.0.0 name="@antguard-fixture/shared" scope=prod root resolved=https://registry.npmjs.org/@antguard-fixture/shared/-/shared-1.0.0.tgz integrity=sha512-IIIIIIIII... at=package-lock.json:103
+  pkg:npm/%40antguard-fixture/shared@2.0.0 name="@antguard-fixture/shared" scope=prod resolved=https://registry.npmjs.org/@antguard-fixture/shared/-/shared-2.0.0.tgz integrity=sha512-DDDDDDDDD... at=package-lock.json:64
+  pkg:npm/%40antguard-fixture/tarball@1.0.0 name="@antguard-fixture/tarball" scope=prod root resolved=https://packages.example.invalid/tarball-1.0.0.tgz integrity=sha512-JJJJJJJJJ... at=package-lock.json:108
+  pkg:npm/%40antguard-fixture/with-bundle@1.0.0 name="@antguard-fixture/with-bundle" scope=prod root resolved=https://registry.npmjs.org/@antguard-fixture/with-bundle/-/with-bundle-1.0.0.tgz integrity=sha512-KKKKKKKKK... at=package-lock.json:113
+edges:
+  pkg:npm/%40antguard-fixture/a@1.0.0 -> pkg:npm/%40antguard-fixture/b@1.0.0 [prod]
+  pkg:npm/%40antguard-fixture/a@1.0.0 -> pkg:npm/%40antguard-fixture/peer-host@1.4.0 [peer]
+  pkg:npm/%40antguard-fixture/a@1.0.0 -> pkg:npm/%40antguard-fixture/shared@1.0.0 [prod]
+  pkg:npm/%40antguard-fixture/b@1.0.0 -> pkg:npm/%40antguard-fixture/shared@2.0.0 [prod]
+  pkg:npm/%40antguard-fixture/dev-tool@3.0.0 -> pkg:npm/%40antguard-fixture/helper@1.0.0 [prod]
+  pkg:npm/%40antguard-fixture/opt@1.0.0 -> pkg:npm/%40antguard-fixture/helper@1.0.0 [prod]
+  pkg:npm/%40antguard-fixture/with-bundle@1.0.0 -> pkg:npm/%40antguard-fixture/bundled@1.0.0 [prod]
+== classified graph
+  pkg:npm/%40antguard-fixture/a@1.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/b@1.0.0 transitive prod depth=2
+  pkg:npm/%40antguard-fixture/bundled@1.0.0 transitive prod depth=2
+  pkg:npm/%40antguard-fixture/dev-tool@3.0.0 direct dev depth=1
+  pkg:npm/%40antguard-fixture/from-git@1.2.3 direct prod depth=1
+  pkg:npm/%40antguard-fixture/helper@1.0.0 transitive optional depth=2
+  pkg:npm/%40antguard-fixture/opt@1.0.0 direct optional depth=1
+  pkg:npm/%40antguard-fixture/peer-host@1.4.0 direct peer depth=1
+  pkg:npm/%40antguard-fixture/real@2.1.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/shared@1.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/shared@2.0.0 transitive prod depth=3
+  pkg:npm/%40antguard-fixture/tarball@1.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/with-bundle@1.0.0 direct prod depth=1

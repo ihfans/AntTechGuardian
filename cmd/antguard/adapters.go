@@ -6,4 +6,5 @@ package main
 // registry when imported. Keep one line per adapter, sorted by path.
 import (
 	_ "github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/golang"
+	_ "github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm"
 )

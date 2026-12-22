@@ -1,0 +1,9 @@
+== npm-shrinkwrap.json
+packages:
+  pkg:npm/%40antguard-fixture/synthetic-a@1.0.0 name="@antguard-fixture/synthetic-a" scope=prod root resolved=https://registry.npmjs.org/@antguard-fixture/synthetic-a/-/synthetic-a-1.0.0.tgz integrity=sha512-AAAAAAAAA... at=npm-shrinkwrap.json:14
+edges:
+== package.json
+packages:
+edges:
+== classified graph
+  pkg:npm/%40antguard-fixture/synthetic-a@1.0.0 direct prod depth=1

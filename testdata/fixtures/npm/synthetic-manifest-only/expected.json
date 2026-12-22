@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic package.json without any lockfile. Its direct dependencies are reported with the declared requirement as version, marked unresolved (low confidence); local file: dependencies are first-party and skipped. Package names are fictitious.",
+  "ecosystem": "npm",
+  "synthetic": true,
+  "inputs": [
+    "package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/dev-tool",
+      "version": "latest",
+      "direct": true,
+      "source": "package.json"
+    },
+    {
+      "name": "@antguard-fixture/exact",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "package.json"
+    },
+    {
+      "name": "@antguard-fixture/from-git",
+      "version": "github:antguard-fixture/from-git#v1.0.0",
+      "direct": true,
+      "source": "package.json"
+    },
+    {
+      "name": "@antguard-fixture/opt",
+      "version": "*",
+      "direct": true,
+      "source": "package.json"
+    },
+    {
+      "name": "@antguard-fixture/peer-host",
+      "version": ">=1.0.0 <3.0.0",
+      "direct": true,
+      "source": "package.json"
+    },
+    {
+      "name": "@antguard-fixture/range",
+      "version": "^1.2.0",
+      "direct": true,
+      "source": "package.json"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "~3.1.0",
+      "direct": true,
+      "source": "package.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package.json"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "manifest-only",
+    "low-confidence"
+  ]
+}

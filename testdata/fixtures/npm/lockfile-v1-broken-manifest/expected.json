@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "description": "Real npm lockfile version 1 with local tarball dependencies, next to a package.json that is not valid JSON, from actions/hello-world-javascript-action at commit e8dfde448f9fb539555114a94d674478c0a0ac71 (MIT). Version 1 needs package.json for the direct dependencies, so both files fail to parse and the scan fails closed.",
+  "ecosystem": "npm",
+  "inputs": [
+    "package-lock.json",
+    "package.json"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "package-lock.json",
+      "package.json"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "lockfile-v1",
+    "malformed",
+    "fail-closed"
+  ],
+  "references": [
+    "https://github.com/actions/hello-world-javascript-action/tree/e8dfde448f9fb539555114a94d674478c0a0ac71"
+  ]
+}

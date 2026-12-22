@@ -23,7 +23,8 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 
 ## Yang sudah berfungsi
 
-- `antguard version` (teks atau `--output json`), `antguard completion`, dan `antguard help`. Belum ada fitur scan.
+- `antguard version` (teks atau `--output json`), `antguard completion`, dan `antguard help`.
+- `antguard scan` untuk npm: `package-lock.json` dan `npm-shrinkwrap.json` (lockfile versi 1-3, workspace) serta, tanpa lockfile, dependency langsung di `package.json` (belum ter-resolve, confidence rendah). Baru menyusun graf dependency; belum ada pencocokan kerentanan.
 - Konfigurasi berlapis (`.antguard.yaml`, variabel lingkungan `ANTGUARD_*`, flag), exit code stabil 0/1/2/3, dan antarmuka bahasa Inggris serta Bahasa Indonesia (`--lang`).
 - `antguard scan` mem-parse Go modules (`go.mod`, `go.sum`); pencocokan kerentanan belum tersedia.
 - Tooling build, test, lint, dan fuzz (`make build test lint fuzz`).

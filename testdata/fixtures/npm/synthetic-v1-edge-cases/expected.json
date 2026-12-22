@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic npm lockfile version 1 with package.json covering nested duplicates, dev and optional flags, an alias, a git dependency, a bundled dependency and a file: directory whose requirement becomes direct. Package names are fictitious.",
+  "ecosystem": "npm",
+  "synthetic": true,
+  "inputs": [
+    "local/package.json",
+    "package-lock.json",
+    "package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/a",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/b",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/bundled",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/dev-tool",
+      "version": "3.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/from-git",
+      "version": "git+ssh://git@github.com/antguard-fixture/from-git.git#0123456789abcdef0123456789abcdef01234567",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/helper",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/opt",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "2.1.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/shared",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/shared",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/with-bundle",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "local/package.json",
+      "package-lock.json",
+      "package.json"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "lockfile-v1",
+    "alias",
+    "git",
+    "link",
+    "bundled",
+    "optional",
+    "dev"
+  ]
+}

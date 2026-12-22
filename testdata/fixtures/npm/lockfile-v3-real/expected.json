@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "description": "Real npm lockfile version 3 from mafintosh/pump at commit 714c0a70a8199104bf65a57582009d42f81d8d94 (MIT): two direct dependencies and one transitive one.",
+  "ecosystem": "npm",
+  "inputs": [
+    "package-lock.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "end-of-stream",
+      "version": "1.4.4",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "once",
+      "version": "1.4.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "wrappy",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "package-lock.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package-lock.json"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "lockfile-v3"
+  ],
+  "references": [
+    "https://github.com/mafintosh/pump/tree/714c0a70a8199104bf65a57582009d42f81d8d94"
+  ]
+}

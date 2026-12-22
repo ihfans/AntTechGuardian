@@ -1,0 +1,20 @@
+{
+  "name": "antguard-fixture-manifest-only",
+  "version": "0.0.0",
+  "dependencies": {
+    "@antguard-fixture/range": "^1.2.0",
+    "@antguard-fixture/exact": "2.0.0",
+    "@antguard-fixture/alias-name": "npm:@antguard-fixture/real@~3.1.0",
+    "@antguard-fixture/from-git": "github:antguard-fixture/from-git#v1.0.0",
+    "local-pkg": "file:./local"
+  },
+  "devDependencies": {
+    "@antguard-fixture/dev-tool": "latest"
+  },
+  "peerDependencies": {
+    "@antguard-fixture/peer-host": ">=1.0.0 <3.0.0"
+  },
+  "optionalDependencies": {
+    "@antguard-fixture/opt": "*"
+  }
+}

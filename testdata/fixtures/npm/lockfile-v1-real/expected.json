@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "description": "Real npm lockfile version 1 with its package.json, from actions/hello-world-javascript-action at commit eb62a644ef35d9335d22bb625da7ce94314f3ae4 (MIT). Direct dependencies come from package.json; nested duplicates of different versions are resolved through the nesting.",
+  "ecosystem": "npm",
+  "inputs": [
+    "package-lock.json",
+    "package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@actions/core",
+      "version": "1.2.6",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@actions/github",
+      "version": "1.1.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/endpoint",
+      "version": "5.3.5",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/graphql",
+      "version": "2.1.3",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/request",
+      "version": "5.1.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/request-error",
+      "version": "1.0.4",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/rest",
+      "version": "16.28.9",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "atob-lite",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "before-after-hook",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "btoa-lite",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "cross-spawn",
+      "version": "6.0.5",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "deprecation",
+      "version": "2.3.1",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "end-of-stream",
+      "version": "1.4.1",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "execa",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "get-stream",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "is-plain-object",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "is-stream",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "isexe",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "isobject",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "lodash.get",
+      "version": "4.4.2",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "lodash.set",
+      "version": "4.3.2",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "lodash.uniq",
+      "version": "4.5.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "macos-release",
+      "version": "2.3.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "nice-try",
+      "version": "1.0.5",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "node-fetch",
+      "version": "2.6.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "npm-run-path",
+      "version": "2.0.2",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "octokit-pagination-methods",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "once",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "os-name",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "p-finally",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "path-key",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "pump",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "semver",
+      "version": "5.7.1",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "shebang-command",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "shebang-regex",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "signal-exit",
+      "version": "3.0.2",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "strip-eof",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "universal-user-agent",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "universal-user-agent",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "which",
+      "version": "1.3.1",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "windows-release",
+      "version": "3.2.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "wrappy",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "package-lock.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package-lock.json",
+      "package.json"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "lockfile-v1"
+  ],
+  "references": [
+    "https://github.com/actions/hello-world-javascript-action/tree/eb62a644ef35d9335d22bb625da7ce94314f3ae4"
+  ]
+}

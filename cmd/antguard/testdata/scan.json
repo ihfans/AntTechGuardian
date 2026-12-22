@@ -6,10 +6,10 @@
   "target": ".",
   "summary": {
     "files": 6,
-    "scanned": 2,
-    "unsupported": 4,
-    "parse_errors": 0,
-    "gaps": 4,
+    "scanned": 3,
+    "unsupported": 2,
+    "parse_errors": 1,
+    "gaps": 3,
     "packages": 0,
     "direct": 0,
     "transitive": 0
@@ -42,14 +42,13 @@
       {
         "path": "web/package-lock.json",
         "ecosystem": "npm",
-        "status": "unsupported",
-        "detail": "npm lockfile: no adapter supports this format yet"
+        "status": "parse_error",
+        "detail": "lockfile has no lockfileVersion"
       },
       {
         "path": "web/package.json",
         "ecosystem": "npm",
-        "status": "unsupported",
-        "detail": "npm manifest: no adapter supports this format yet"
+        "status": "scanned"
       }
     ]
   },
@@ -74,14 +73,9 @@
         "message": "Dockerfile"
       },
       {
-        "code": "COVERAGE_UNSUPPORTED",
+        "code": "PARSE_ERROR",
         "exit_code": 3,
         "message": "web/package-lock.json"
-      },
-      {
-        "code": "COVERAGE_UNSUPPORTED",
-        "exit_code": 3,
-        "message": "web/package.json"
       }
     ]
   },

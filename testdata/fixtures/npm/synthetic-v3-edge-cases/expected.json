@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic npm lockfile version 3 covering nested duplicates of different versions, dev, optional, devOptional and peer flags and declarations, an alias, a git dependency, a tarball URL, a bundled dependency, a missing optional dependency and a linked local directory whose dependency becomes direct. Package names are fictitious.",
+  "ecosystem": "npm",
+  "synthetic": true,
+  "inputs": [
+    "local/package.json",
+    "package-lock.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/a",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/b",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/bundled",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/dev-tool",
+      "version": "3.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/from-git",
+      "version": "1.2.3",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/helper",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/opt",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/peer-host",
+      "version": "1.4.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "2.1.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/shared",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/shared",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/tarball",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@antguard-fixture/with-bundle",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "package-lock.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "local/package.json",
+      "package-lock.json"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "lockfile-v3",
+    "alias",
+    "git",
+    "link",
+    "bundled",
+    "peer",
+    "optional",
+    "dev"
+  ]
+}

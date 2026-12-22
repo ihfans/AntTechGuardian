@@ -1,0 +1,31 @@
+== package-lock.json
+packages:
+  pkg:npm/asn1@0.2.6 name="asn1" scope=prod resolved=https://registry.npmjs.org/asn1/-/asn1-0.2.6.tgz integrity=sha512-ix/FxPn0M... at=package-lock.json:15
+  pkg:npm/bcrypt-pbkdf@1.0.2 name="bcrypt-pbkdf" scope=prod resolved=https://registry.npmjs.org/bcrypt-pbkdf/-/bcrypt-pbkdf-1.0.2.tgz integrity=sha512-qeFIXtP4M... at=package-lock.json:23
+  pkg:npm/buildcheck@0.0.3 name="buildcheck" scope=optional resolved=https://registry.npmjs.org/buildcheck/-/buildcheck-0.0.3.tgz integrity=sha512-pziaA+p/w... at=package-lock.json:31
+  pkg:npm/cpu-features@0.0.4 name="cpu-features" scope=optional resolved=https://registry.npmjs.org/cpu-features/-/cpu-features-0.0.4.tgz integrity=sha512-fKiZ/zp1m... at=package-lock.json:40
+  pkg:npm/nan@2.17.0 name="nan" scope=optional resolved=https://registry.npmjs.org/nan/-/nan-2.17.0.tgz integrity=sha512-2ZTgtl0nJ... at=package-lock.json:54
+  pkg:npm/safer-buffer@2.1.2 name="safer-buffer" scope=prod resolved=https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz integrity=sha512-YZo3K82SD... at=package-lock.json:60
+  pkg:npm/ssh2@1.11.0 name="ssh2" scope=prod root resolved=https://registry.npmjs.org/ssh2/-/ssh2-1.11.0.tgz integrity=sha512-nfg0wZWGS... at=package-lock.json:65
+  pkg:npm/tweetnacl@0.14.5 name="tweetnacl" scope=prod resolved=https://registry.npmjs.org/tweetnacl/-/tweetnacl-0.14.5.tgz integrity=sha512-KXXFFdAbF... at=package-lock.json:82
+edges:
+  pkg:npm/asn1@0.2.6 -> pkg:npm/safer-buffer@2.1.2 [prod]
+  pkg:npm/bcrypt-pbkdf@1.0.2 -> pkg:npm/tweetnacl@0.14.5 [prod]
+  pkg:npm/cpu-features@0.0.4 -> pkg:npm/buildcheck@0.0.3 [prod]
+  pkg:npm/cpu-features@0.0.4 -> pkg:npm/nan@2.17.0 [prod]
+  pkg:npm/ssh2@1.11.0 -> pkg:npm/asn1@0.2.6 [prod]
+  pkg:npm/ssh2@1.11.0 -> pkg:npm/bcrypt-pbkdf@1.0.2 [prod]
+  pkg:npm/ssh2@1.11.0 -> pkg:npm/cpu-features@0.0.4 [optional]
+  pkg:npm/ssh2@1.11.0 -> pkg:npm/nan@2.17.0 [optional]
+== package.json
+packages:
+edges:
+== classified graph
+  pkg:npm/asn1@0.2.6 transitive prod depth=2
+  pkg:npm/bcrypt-pbkdf@1.0.2 transitive prod depth=2
+  pkg:npm/buildcheck@0.0.3 transitive optional depth=3
+  pkg:npm/cpu-features@0.0.4 transitive optional depth=2
+  pkg:npm/nan@2.17.0 transitive optional depth=2
+  pkg:npm/safer-buffer@2.1.2 transitive prod depth=3
+  pkg:npm/ssh2@1.11.0 direct prod depth=1
+  pkg:npm/tweetnacl@0.14.5 transitive prod depth=3

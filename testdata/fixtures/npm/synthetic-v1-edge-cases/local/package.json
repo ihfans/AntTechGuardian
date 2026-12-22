@@ -1,0 +1,7 @@
+{
+  "name": "local-pkg",
+  "version": "0.1.0",
+  "dependencies": {
+    "@antguard-fixture/shared": "^1.0.0"
+  }
+}

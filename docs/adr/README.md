@@ -14,6 +14,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0006](0006-local-database-storage.md) | Local vulnerability database storage | Accepted |
 | [0007](0007-osv-direct-ingest.md) | Direct ingest of the OSV exports | Accepted |
 | [0008](0008-go-module-build-list.md) | Go module build list from go.mod, go.sum and executables | Accepted |
+| [0009](0009-npm-dependency-graph.md) | npm dependency graph and package origin | Accepted |
 
 ## Adding an ADR
 

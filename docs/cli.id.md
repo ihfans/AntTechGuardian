@@ -41,13 +41,14 @@ manifest dan lockfile-nya, lalu menyerahkannya ke adapter ekosistem.
 ### Format yang didukung
 
 - Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
+- npm: `package-lock.json`, `npm-shrinkwrap.json` (lockfile versi 1, 2, dan 3), `package.json`. Workspace dan paket lokal yang di-link dianggap kode sendiri (first-party); dependency-nya menjadi dependency langsung. Scope dev, optional, dan peer, alias (`npm:`), dependency git, tarball, dan bundled ditangani, dan setiap paket menyimpan nilai `resolved` dan `integrity`-nya. `package.json` yang bersebelahan dengan lockfile (package manager apa pun) atau berada di dalam workspace tidak menambah apa-apa. Tanpa lockfile, dependency langsungnya dilaporkan dengan range yang dideklarasikan sebagai versi dan ditandai belum ter-resolve (confidence rendah); versi tidak pernah ditebak. Lockfile versi 1 membaca `package.json` di sebelahnya untuk dependency langsung.
 
 **Cakupan.** Setiap file kandidat mendapat satu status:
 
 | Status | Arti | Alasan exit |
 | --- | --- | --- |
 | `scanned` | Adapter berhasil mem-parse file. | tidak ada |
-| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `package-lock.json`, `go.work`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `yarn.lock`, `go.work`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | Adapter gagal, melewati batas waktu, panic, atau file lebih besar dari 64 MiB. | `PARSE_ERROR` |
 
 Batas penjelajahan yang tercapai (lebih dari 64 tingkat direktori, lebih

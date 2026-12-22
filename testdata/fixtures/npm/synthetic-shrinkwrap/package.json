@@ -1,0 +1,7 @@
+{
+  "name": "antguard-fixture-shrinkwrap",
+  "version": "0.0.0",
+  "dependencies": {
+    "@antguard-fixture/synthetic-a": "1.0.0"
+  }
+}

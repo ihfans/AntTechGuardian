@@ -1,0 +1,5 @@
+== package-lock.json
+error: package.json: dependencies: invalid package name "@actions/github: "
+== package.json
+error: dependencies: invalid package name "@actions/github: "
+== classified graph

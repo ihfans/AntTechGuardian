@@ -1,0 +1,18 @@
+== package.json
+packages:
+  pkg:npm/%40antguard-fixture/dev-tool@latest name="@antguard-fixture/dev-tool" scope=dev root unresolved at=package.json:12
+  pkg:npm/%40antguard-fixture/exact@2.0.0 name="@antguard-fixture/exact" scope=prod root unresolved at=package.json:6
+  pkg:npm/%40antguard-fixture/from-git@github:antguard-fixture%2Ffrom-git%23v1.0.0 name="@antguard-fixture/from-git" scope=prod root unresolved at=package.json:8
+  pkg:npm/%40antguard-fixture/opt@%2A name="@antguard-fixture/opt" scope=optional root unresolved at=package.json:18
+  pkg:npm/%40antguard-fixture/peer-host@%3E%3D1.0.0%20%3C3.0.0 name="@antguard-fixture/peer-host" scope=peer root unresolved at=package.json:15
+  pkg:npm/%40antguard-fixture/range@%5E1.2.0 name="@antguard-fixture/range" scope=prod root unresolved at=package.json:5
+  pkg:npm/%40antguard-fixture/real@~3.1.0 name="@antguard-fixture/real" scope=prod root unresolved at=package.json:7
+edges:
+== classified graph
+  pkg:npm/%40antguard-fixture/dev-tool@latest direct dev depth=1
+  pkg:npm/%40antguard-fixture/exact@2.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/from-git@github:antguard-fixture%2Ffrom-git%23v1.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/opt@%2A direct optional depth=1
+  pkg:npm/%40antguard-fixture/peer-host@%3E%3D1.0.0%20%3C3.0.0 direct peer depth=1
+  pkg:npm/%40antguard-fixture/range@%5E1.2.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/real@~3.1.0 direct prod depth=1

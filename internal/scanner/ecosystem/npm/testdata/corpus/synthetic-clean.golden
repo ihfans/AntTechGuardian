@@ -1,0 +1,9 @@
+== package-lock.json
+packages:
+  pkg:npm/%40antguard-fixture/synthetic-a@1.0.0 name="@antguard-fixture/synthetic-a" scope=prod root at=package-lock.json:14
+  pkg:npm/%40antguard-fixture/synthetic-b@2.1.3 name="@antguard-fixture/synthetic-b" scope=prod at=package-lock.json:20
+edges:
+  pkg:npm/%40antguard-fixture/synthetic-a@1.0.0 -> pkg:npm/%40antguard-fixture/synthetic-b@2.1.3 [prod]
+== classified graph
+  pkg:npm/%40antguard-fixture/synthetic-a@1.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/synthetic-b@2.1.3 transitive prod depth=2

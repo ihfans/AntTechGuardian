@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic npm-shrinkwrap.json (lockfile version 3) next to its package.json, which adds nothing because the lockfile is the source of truth. Package names are fictitious.",
+  "ecosystem": "npm",
+  "synthetic": true,
+  "inputs": [
+    "npm-shrinkwrap.json",
+    "package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/synthetic-a",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "npm-shrinkwrap.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "npm-shrinkwrap.json",
+      "package.json"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "shrinkwrap",
+    "lockfile-v3"
+  ]
+}

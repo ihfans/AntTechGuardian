@@ -34,7 +34,7 @@ func decodeScan(t *testing.T, r result) scanReport {
 }
 
 func TestScanLockfileWithoutAdapterFailsClosed(t *testing.T) {
-	dir := temprepo.New(t, map[string]string{"package-lock.json": `{"lockfileVersion": 3}`}, temprepo.Options{})
+	dir := temprepo.New(t, map[string]string{"Gemfile.lock": "GEM\n"}, temprepo.Options{})
 
 	r := scanIn(t, dir, "scan", "--output", "json")
 	if r.code != domain.ExitIncomplete {
@@ -42,11 +42,11 @@ func TestScanLockfileWithoutAdapterFailsClosed(t *testing.T) {
 	}
 	rep := decodeScan(t, r)
 	if len(rep.Exit.Reasons) != 1 || rep.Exit.Reasons[0].Code != domain.ReasonCoverageUnsupported ||
-		rep.Exit.Reasons[0].Message != "package-lock.json" || rep.Exit.Code != domain.ExitIncomplete {
-		t.Errorf("exit = %+v, want one COVERAGE_UNSUPPORTED for package-lock.json", rep.Exit)
+		rep.Exit.Reasons[0].Message != "Gemfile.lock" || rep.Exit.Code != domain.ExitIncomplete {
+		t.Errorf("exit = %+v, want one COVERAGE_UNSUPPORTED for Gemfile.lock", rep.Exit)
 	}
 	if rep.Coverage.Complete || len(rep.Coverage.Files) != 1 || rep.Coverage.Files[0].Status != "unsupported" ||
-		rep.Coverage.Files[0].Ecosystem != "npm" {
+		rep.Coverage.Files[0].Ecosystem != "RubyGems" {
 		t.Errorf("coverage = %+v", rep.Coverage)
 	}
 	if !rep.Attribution.Valid() {
@@ -58,7 +58,7 @@ func TestScanLockfileWithoutAdapterFailsClosed(t *testing.T) {
 
 	// The text form fails the same way and names the file.
 	r = scanIn(t, dir, "scan", dir)
-	if r.code != domain.ExitIncomplete || !strings.Contains(r.stdout, "package-lock.json") ||
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stdout, "Gemfile.lock") ||
 		!strings.Contains(r.stdout, "unsupported") || !attribution.InTerminal(r.stdout) {
 		t.Errorf("text: exit %d\n%s", r.code, r.stdout)
 	}
@@ -151,7 +151,7 @@ func TestScanInterrupted(t *testing.T) {
 }
 
 func TestScanIndonesian(t *testing.T) {
-	dir := temprepo.New(t, map[string]string{"package-lock.json": "{}"}, temprepo.Options{})
+	dir := temprepo.New(t, map[string]string{"Gemfile.lock": "GEM\n"}, temprepo.Options{})
 	r := scanIn(t, dir, "scan", "--lang", "id")
 	if r.code != domain.ExitIncomplete {
 		t.Fatalf("exit %d", r.code)
@@ -210,4 +210,24 @@ func TestScanGoldenJSON(t *testing.T) {
 	}
 	out := strings.Replace(r.stdout, `"version": "`+buildinfo.Get().Version+`"`, `"version": "VERSION"`, 1)
 	golden.AssertString(t, "scan.json", out)
+}
+
+// TestScanNPMLockfile runs the registered npm adapter end to end: the
+// lockfile is parsed and the package.json next to it adds nothing.
+func TestScanNPMLockfile(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{
+		"package.json": `{"dependencies":{"@acme/a":"^1.0.0"}}`,
+		"package-lock.json": `{"lockfileVersion":3,"packages":{
+			"":{"dependencies":{"@acme/a":"^1.0.0"}},
+			"node_modules/@acme/a":{"version":"1.0.0","dependencies":{"b":"^2"}},
+			"node_modules/b":{"version":"2.1.0"}}}`,
+	}, temprepo.Options{})
+	r := scanIn(t, dir, "scan", "--output", "json")
+	if r.code != domain.ExitOK {
+		t.Fatalf("exit %d; stderr: %s\n%s", r.code, r.stderr, r.stdout)
+	}
+	s := decodeScan(t, r).Summary
+	if s.Files != 2 || s.Scanned != 2 || s.Packages != 2 || s.Direct != 1 || s.Transitive != 1 || s.Gaps != 0 {
+		t.Errorf("summary = %+v", s)
+	}
 }

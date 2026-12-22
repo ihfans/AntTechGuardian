@@ -1,0 +1,24 @@
+== package-lock.json
+packages:
+  pkg:npm/js-tokens@4.0.0 name="js-tokens" scope=prod resolved=https://registry.npmjs.org/js-tokens/-/js-tokens-4.0.0.tgz integrity=sha512-RdJUflcE3... at=package-lock.json:15
+  pkg:npm/loose-envify@1.4.0 name="loose-envify" scope=prod resolved=https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz integrity=sha512-lyuxPGr/W... at=package-lock.json:20
+  pkg:npm/object-assign@4.1.1 name="object-assign" scope=prod resolved=https://registry.npmjs.org/object-assign/-/object-assign-4.1.1.tgz integrity=sha512-rJgTQnkUn... at=package-lock.json:31
+  pkg:npm/react@17.0.2 name="react" scope=prod root resolved=https://registry.npmjs.org/react/-/react-17.0.2.tgz integrity=sha512-gnhPt75i/... at=package-lock.json:43
+  pkg:npm/react@18.2.0 name="react" scope=prod root resolved=https://registry.npmjs.org/react/-/react-18.2.0.tgz integrity=sha512-/3IjMdb2L... at=package-lock.json:61
+edges:
+  pkg:npm/loose-envify@1.4.0 -> pkg:npm/js-tokens@4.0.0 [prod]
+  pkg:npm/react@17.0.2 -> pkg:npm/loose-envify@1.4.0 [prod]
+  pkg:npm/react@17.0.2 -> pkg:npm/object-assign@4.1.1 [prod]
+  pkg:npm/react@18.2.0 -> pkg:npm/loose-envify@1.4.0 [prod]
+== package.json
+packages:
+edges:
+== packages/package-a/package.json
+packages:
+edges:
+== classified graph
+  pkg:npm/js-tokens@4.0.0 transitive prod depth=3
+  pkg:npm/loose-envify@1.4.0 transitive prod depth=2
+  pkg:npm/object-assign@4.1.1 transitive prod depth=2
+  pkg:npm/react@17.0.2 direct prod depth=1
+  pkg:npm/react@18.2.0 direct prod depth=1

@@ -40,13 +40,14 @@ manifests and lockfiles and hands them to the ecosystem adapters.
 ### Supported formats
 
 - Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
+- npm: `package-lock.json`, `npm-shrinkwrap.json` (lockfile versions 1, 2 and 3), `package.json`. Workspaces and linked local packages are first-party; their dependencies are direct. Dev, optional and peer scopes, aliases (`npm:`), git, tarball and bundled dependencies are handled, and each package keeps its `resolved` and `integrity` values. A `package.json` next to a lockfile (of any package manager) or inside a workspace adds nothing. Without a lockfile, its direct dependencies are reported with the declared range as version and marked unresolved (low confidence); versions are never guessed. Lockfile version 1 reads the `package.json` next to it for the direct dependencies.
 
 **Coverage.** Every candidate file gets one status:
 
 | Status | Meaning | Exit reason |
 | --- | --- | --- |
 | `scanned` | An adapter parsed the file. | none |
-| `unsupported` | The file is a well-known manifest or lockfile (for example `package-lock.json`, `go.work`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | The file is a well-known manifest or lockfile (for example `yarn.lock`, `go.work`, `requirements.txt`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | An adapter failed on the file, timed out, panicked, or the file is larger than 64 MiB. | `PARSE_ERROR` |
 
 A walk limit that was hit (more than 64 directory levels, more than one

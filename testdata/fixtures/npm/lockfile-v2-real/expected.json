@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "description": "Real npm lockfile version 2 (with the legacy dependencies tree as well) and its package.json, from actions/hello-world-javascript-action at commit a8dd2c1169d0de038bb630cf188c6a66d3dcecd6 (MIT).",
+  "ecosystem": "npm",
+  "inputs": [
+    "package-lock.json",
+    "package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@actions/core",
+      "version": "1.6.0",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@actions/github",
+      "version": "5.0.1",
+      "direct": true,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@actions/http-client",
+      "version": "1.0.11",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/auth-token",
+      "version": "2.5.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/core",
+      "version": "3.6.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/endpoint",
+      "version": "6.0.12",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/graphql",
+      "version": "4.8.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/openapi-types",
+      "version": "11.2.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/plugin-paginate-rest",
+      "version": "2.17.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/plugin-rest-endpoint-methods",
+      "version": "5.13.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/request",
+      "version": "5.6.3",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/request-error",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "@octokit/types",
+      "version": "6.34.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "before-after-hook",
+      "version": "2.2.2",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "deprecation",
+      "version": "2.3.1",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "is-plain-object",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "node-fetch",
+      "version": "2.6.7",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "once",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "tr46",
+      "version": "0.0.3",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "tunnel",
+      "version": "0.0.6",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "universal-user-agent",
+      "version": "6.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "webidl-conversions",
+      "version": "3.0.1",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "whatwg-url",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "package-lock.json"
+    },
+    {
+      "name": "wrappy",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "package-lock.json"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package-lock.json",
+      "package.json"
+    ]
+  },
+  "tags": [
+    "real-world",
+    "lockfile-v2"
+  ],
+  "references": [
+    "https://github.com/actions/hello-world-javascript-action/tree/a8dd2c1169d0de038bb630cf188c6a66d3dcecd6"
+  ]
+}

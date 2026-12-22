@@ -1,0 +1,94 @@
+== package-lock.json
+packages:
+  pkg:npm/%40actions/core@1.6.0 name="@actions/core" scope=prod root resolved=https://registry.npmjs.org/@actions/core/-/core-1.6.0.tgz integrity=sha512-NB1UAZomZ... at=package-lock.json:16
+  pkg:npm/%40actions/github@5.0.1 name="@actions/github" scope=prod root resolved=https://registry.npmjs.org/@actions/github/-/github-5.0.1.tgz integrity=sha512-JZGyPM9ek... at=package-lock.json:24
+  pkg:npm/%40actions/http-client@1.0.11 name="@actions/http-client" scope=prod resolved=https://registry.npmjs.org/@actions/http-client/-/http-client-1.0.11.tgz integrity=sha512-VRYHGQV1r... at=package-lock.json:35
+  pkg:npm/%40octokit/auth-token@2.5.0 name="@octokit/auth-token" scope=prod resolved=https://registry.npmjs.org/@octokit/auth-token/-/auth-token-2.5.0.tgz integrity=sha512-r5FVUJCOL... at=package-lock.json:43
+  pkg:npm/%40octokit/core@3.6.0 name="@octokit/core" scope=prod resolved=https://registry.npmjs.org/@octokit/core/-/core-3.6.0.tgz integrity=sha512-7RKRKuA4x... at=package-lock.json:51
+  pkg:npm/%40octokit/endpoint@6.0.12 name="@octokit/endpoint" scope=prod resolved=https://registry.npmjs.org/@octokit/endpoint/-/endpoint-6.0.12.tgz integrity=sha512-lF3puPwkQ... at=package-lock.json:65
+  pkg:npm/%40octokit/graphql@4.8.0 name="@octokit/graphql" scope=prod resolved=https://registry.npmjs.org/@octokit/graphql/-/graphql-4.8.0.tgz integrity=sha512-0gv+qLSBL... at=package-lock.json:75
+  pkg:npm/%40octokit/openapi-types@11.2.0 name="@octokit/openapi-types" scope=prod resolved=https://registry.npmjs.org/@octokit/openapi-types/-/openapi-types-11.2.0.tgz integrity=sha512-PBsVO+15K... at=package-lock.json:85
+  pkg:npm/%40octokit/plugin-paginate-rest@2.17.0 name="@octokit/plugin-paginate-rest" scope=prod resolved=https://registry.npmjs.org/@octokit/plugin-paginate-rest/-/plugin-paginate-rest-2.17.0.tgz integrity=sha512-tzMbrbnam... at=package-lock.json:90
+  pkg:npm/%40octokit/plugin-rest-endpoint-methods@5.13.0 name="@octokit/plugin-rest-endpoint-methods" scope=prod resolved=https://registry.npmjs.org/@octokit/plugin-rest-endpoint-methods/-/plugin-rest-endpoint-methods-5.13.0.tgz integrity=sha512-uJjMTkN1K... at=package-lock.json:101
+  pkg:npm/%40octokit/request-error@2.1.0 name="@octokit/request-error" scope=prod resolved=https://registry.npmjs.org/@octokit/request-error/-/request-error-2.1.0.tgz integrity=sha512-1VIvgXxs9... at=package-lock.json:126
+  pkg:npm/%40octokit/request@5.6.3 name="@octokit/request" scope=prod resolved=https://registry.npmjs.org/@octokit/request/-/request-5.6.3.tgz integrity=sha512-bFJl0I1KV... at=package-lock.json:113
+  pkg:npm/%40octokit/types@6.34.0 name="@octokit/types" scope=prod resolved=https://registry.npmjs.org/@octokit/types/-/types-6.34.0.tgz integrity=sha512-s1zLBjWhd... at=package-lock.json:136
+  pkg:npm/before-after-hook@2.2.2 name="before-after-hook" scope=prod resolved=https://registry.npmjs.org/before-after-hook/-/before-after-hook-2.2.2.tgz integrity=sha512-3pZEU3NT5... at=package-lock.json:144
+  pkg:npm/deprecation@2.3.1 name="deprecation" scope=prod resolved=https://registry.npmjs.org/deprecation/-/deprecation-2.3.1.tgz integrity=sha512-xmHIy4F3s... at=package-lock.json:149
+  pkg:npm/is-plain-object@5.0.0 name="is-plain-object" scope=prod resolved=https://registry.npmjs.org/is-plain-object/-/is-plain-object-5.0.0.tgz integrity=sha512-VRSzKkbMm... at=package-lock.json:154
+  pkg:npm/node-fetch@2.6.7 name="node-fetch" scope=prod resolved=https://registry.npmjs.org/node-fetch/-/node-fetch-2.6.7.tgz integrity=sha512-ZjMPFEfVx... at=package-lock.json:162
+  pkg:npm/once@1.4.0 name="once" scope=prod resolved=https://registry.npmjs.org/once/-/once-1.4.0.tgz integrity=sha1-WDsap3WWHUs... at=package-lock.json:181
+  pkg:npm/tr46@0.0.3 name="tr46" scope=prod resolved=https://registry.npmjs.org/tr46/-/tr46-0.0.3.tgz integrity=sha1-gYT9NH2snNw... at=package-lock.json:189
+  pkg:npm/tunnel@0.0.6 name="tunnel" scope=prod resolved=https://registry.npmjs.org/tunnel/-/tunnel-0.0.6.tgz integrity=sha512-1h/Lnq9ya... at=package-lock.json:194
+  pkg:npm/universal-user-agent@6.0.0 name="universal-user-agent" scope=prod resolved=https://registry.npmjs.org/universal-user-agent/-/universal-user-agent-6.0.0.tgz integrity=sha512-isyNax3wX... at=package-lock.json:202
+  pkg:npm/webidl-conversions@3.0.1 name="webidl-conversions" scope=prod resolved=https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-3.0.1.tgz integrity=sha1-JFNCdeKnvGv... at=package-lock.json:207
+  pkg:npm/whatwg-url@5.0.0 name="whatwg-url" scope=prod resolved=https://registry.npmjs.org/whatwg-url/-/whatwg-url-5.0.0.tgz integrity=sha1-lmRU6HZUYuN... at=package-lock.json:212
+  pkg:npm/wrappy@1.0.2 name="wrappy" scope=prod resolved=https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz integrity=sha1-tSQ9jz7BqjX... at=package-lock.json:221
+edges:
+  pkg:npm/%40actions/core@1.6.0 -> pkg:npm/%40actions/http-client@1.0.11 [prod]
+  pkg:npm/%40actions/github@5.0.1 -> pkg:npm/%40actions/http-client@1.0.11 [prod]
+  pkg:npm/%40actions/github@5.0.1 -> pkg:npm/%40octokit/core@3.6.0 [prod]
+  pkg:npm/%40actions/github@5.0.1 -> pkg:npm/%40octokit/plugin-paginate-rest@2.17.0 [prod]
+  pkg:npm/%40actions/github@5.0.1 -> pkg:npm/%40octokit/plugin-rest-endpoint-methods@5.13.0 [prod]
+  pkg:npm/%40actions/http-client@1.0.11 -> pkg:npm/tunnel@0.0.6 [prod]
+  pkg:npm/%40octokit/auth-token@2.5.0 -> pkg:npm/%40octokit/types@6.34.0 [prod]
+  pkg:npm/%40octokit/core@3.6.0 -> pkg:npm/%40octokit/auth-token@2.5.0 [prod]
+  pkg:npm/%40octokit/core@3.6.0 -> pkg:npm/%40octokit/graphql@4.8.0 [prod]
+  pkg:npm/%40octokit/core@3.6.0 -> pkg:npm/%40octokit/request-error@2.1.0 [prod]
+  pkg:npm/%40octokit/core@3.6.0 -> pkg:npm/%40octokit/request@5.6.3 [prod]
+  pkg:npm/%40octokit/core@3.6.0 -> pkg:npm/%40octokit/types@6.34.0 [prod]
+  pkg:npm/%40octokit/core@3.6.0 -> pkg:npm/before-after-hook@2.2.2 [prod]
+  pkg:npm/%40octokit/core@3.6.0 -> pkg:npm/universal-user-agent@6.0.0 [prod]
+  pkg:npm/%40octokit/endpoint@6.0.12 -> pkg:npm/%40octokit/types@6.34.0 [prod]
+  pkg:npm/%40octokit/endpoint@6.0.12 -> pkg:npm/is-plain-object@5.0.0 [prod]
+  pkg:npm/%40octokit/endpoint@6.0.12 -> pkg:npm/universal-user-agent@6.0.0 [prod]
+  pkg:npm/%40octokit/graphql@4.8.0 -> pkg:npm/%40octokit/request@5.6.3 [prod]
+  pkg:npm/%40octokit/graphql@4.8.0 -> pkg:npm/%40octokit/types@6.34.0 [prod]
+  pkg:npm/%40octokit/graphql@4.8.0 -> pkg:npm/universal-user-agent@6.0.0 [prod]
+  pkg:npm/%40octokit/plugin-paginate-rest@2.17.0 -> pkg:npm/%40octokit/core@3.6.0 [peer]
+  pkg:npm/%40octokit/plugin-paginate-rest@2.17.0 -> pkg:npm/%40octokit/types@6.34.0 [prod]
+  pkg:npm/%40octokit/plugin-rest-endpoint-methods@5.13.0 -> pkg:npm/%40octokit/core@3.6.0 [peer]
+  pkg:npm/%40octokit/plugin-rest-endpoint-methods@5.13.0 -> pkg:npm/%40octokit/types@6.34.0 [prod]
+  pkg:npm/%40octokit/plugin-rest-endpoint-methods@5.13.0 -> pkg:npm/deprecation@2.3.1 [prod]
+  pkg:npm/%40octokit/request-error@2.1.0 -> pkg:npm/%40octokit/types@6.34.0 [prod]
+  pkg:npm/%40octokit/request-error@2.1.0 -> pkg:npm/deprecation@2.3.1 [prod]
+  pkg:npm/%40octokit/request-error@2.1.0 -> pkg:npm/once@1.4.0 [prod]
+  pkg:npm/%40octokit/request@5.6.3 -> pkg:npm/%40octokit/endpoint@6.0.12 [prod]
+  pkg:npm/%40octokit/request@5.6.3 -> pkg:npm/%40octokit/request-error@2.1.0 [prod]
+  pkg:npm/%40octokit/request@5.6.3 -> pkg:npm/%40octokit/types@6.34.0 [prod]
+  pkg:npm/%40octokit/request@5.6.3 -> pkg:npm/is-plain-object@5.0.0 [prod]
+  pkg:npm/%40octokit/request@5.6.3 -> pkg:npm/node-fetch@2.6.7 [prod]
+  pkg:npm/%40octokit/request@5.6.3 -> pkg:npm/universal-user-agent@6.0.0 [prod]
+  pkg:npm/%40octokit/types@6.34.0 -> pkg:npm/%40octokit/openapi-types@11.2.0 [prod]
+  pkg:npm/node-fetch@2.6.7 -> pkg:npm/whatwg-url@5.0.0 [prod]
+  pkg:npm/once@1.4.0 -> pkg:npm/wrappy@1.0.2 [prod]
+  pkg:npm/whatwg-url@5.0.0 -> pkg:npm/tr46@0.0.3 [prod]
+  pkg:npm/whatwg-url@5.0.0 -> pkg:npm/webidl-conversions@3.0.1 [prod]
+== package.json
+packages:
+edges:
+== classified graph
+  pkg:npm/%40actions/core@1.6.0 direct prod depth=1
+  pkg:npm/%40actions/github@5.0.1 direct prod depth=1
+  pkg:npm/%40actions/http-client@1.0.11 transitive prod depth=2
+  pkg:npm/%40octokit/auth-token@2.5.0 transitive prod depth=3
+  pkg:npm/%40octokit/core@3.6.0 transitive prod depth=2
+  pkg:npm/%40octokit/endpoint@6.0.12 transitive prod depth=4
+  pkg:npm/%40octokit/graphql@4.8.0 transitive prod depth=3
+  pkg:npm/%40octokit/openapi-types@11.2.0 transitive prod depth=4
+  pkg:npm/%40octokit/plugin-paginate-rest@2.17.0 transitive prod depth=2
+  pkg:npm/%40octokit/plugin-rest-endpoint-methods@5.13.0 transitive prod depth=2
+  pkg:npm/%40octokit/request-error@2.1.0 transitive prod depth=3
+  pkg:npm/%40octokit/request@5.6.3 transitive prod depth=3
+  pkg:npm/%40octokit/types@6.34.0 transitive prod depth=3
+  pkg:npm/before-after-hook@2.2.2 transitive prod depth=3
+  pkg:npm/deprecation@2.3.1 transitive prod depth=3
+  pkg:npm/is-plain-object@5.0.0 transitive prod depth=4
+  pkg:npm/node-fetch@2.6.7 transitive prod depth=4
+  pkg:npm/once@1.4.0 transitive prod depth=4
+  pkg:npm/tr46@0.0.3 transitive prod depth=6
+  pkg:npm/tunnel@0.0.6 transitive prod depth=3
+  pkg:npm/universal-user-agent@6.0.0 transitive prod depth=3
+  pkg:npm/webidl-conversions@3.0.1 transitive prod depth=6
+  pkg:npm/whatwg-url@5.0.0 transitive prod depth=5
+  pkg:npm/wrappy@1.0.2 transitive prod depth=5
