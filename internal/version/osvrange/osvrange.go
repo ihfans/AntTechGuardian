@@ -1,0 +1,380 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package osvrange decides whether a package version is affected by one
+// affected entry of an OSV record, following the evaluation algorithm of
+// the OSV schema (https://ossf.github.io/osv-schema/#evaluation, schema
+// version 1.9.3):
+//
+//   - a version listed in affected[].versions is affected;
+//   - a version that lies within any range is affected, where a range is
+//     evaluated by sorting its events by version and walking them in order
+//     ("introduced" opens, "fixed" and "last_affected" close) after the
+//     "limit" events have been checked.
+//
+// SEMVER ranges are compared with Semantic Versioning 2.0.0 precedence
+// (package internal/version/semver), ECOSYSTEM ranges with the ecosystem's
+// own comparator (internal/version.ForEcosystem).
+//
+// Unlike the reference pseudocode, which only answers yes or no, the result
+// has a third state, [NotEvaluable], for every case where the answer cannot
+// be determined: GIT ranges (which need the repository's commit graph), an
+// ecosystem without a comparator, versions that do not parse, unknown range
+// types and malformed ranges. A version is reported [NotAffected] only when
+// every range was evaluated and none of them contains it, so callers can
+// fail closed on uncertainty.
+package osvrange
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/version"
+	"github.com/ihfans/AntTechGuardian/internal/version/golang"
+	"github.com/ihfans/AntTechGuardian/internal/version/semver"
+)
+
+// Go vulnerability database package names that do not name a module: the
+// standard library and the go command (toolchain). Their versions are Go
+// release versions ("1.21.4", or "go1.21.4" as reported by toolchains),
+// which this package accepts for the Go ecosystem.
+const (
+	GoStdlib    = "stdlib"
+	GoToolchain = "toolchain"
+)
+
+// Status is the outcome of an evaluation. The zero value is [NotEvaluable],
+// so an unset result never reads as "not affected".
+type Status int
+
+// Evaluation outcomes.
+const (
+	// NotEvaluable means the answer could not be determined; see
+	// [Result.Reason] and [Result.Unevaluated].
+	NotEvaluable Status = iota
+	// NotAffected means every range was evaluated and none contains the
+	// version, and the version is not listed.
+	NotAffected
+	// Affected means the version is listed or lies within a range.
+	Affected
+)
+
+var statusNames = [...]string{"not-evaluable", "not-affected", "affected"}
+
+// String returns a stable lower-case name.
+func (s Status) String() string {
+	if s < 0 || int(s) >= len(statusNames) {
+		return fmt.Sprintf("Status(%d)", int(s))
+	}
+	return statusNames[s]
+}
+
+// Reason explains a [Result] or an [Issue]. Values are stable identifiers.
+type Reason string
+
+// Reasons.
+const (
+	// ReasonListed: the version is listed in affected[].versions.
+	ReasonListed Reason = "listed-version"
+	// ReasonInRange: the version lies within a range.
+	ReasonInRange Reason = "in-range"
+	// ReasonOutsideRanges: every range was evaluated and none contains the
+	// version.
+	ReasonOutsideRanges Reason = "outside-ranges"
+	// ReasonGitRange: GIT ranges need the repository's commit graph.
+	ReasonGitRange Reason = "git-range-unsupported"
+	// ReasonNoComparator: ECOSYSTEM range for an ecosystem without a
+	// version comparator.
+	ReasonNoComparator Reason = "no-comparator"
+	// ReasonInvalidVersion: the queried version does not parse under the
+	// range's ordering.
+	ReasonInvalidVersion Reason = "invalid-version"
+	// ReasonInvalidEvent: an event version does not parse under the range's
+	// ordering.
+	ReasonInvalidEvent Reason = "invalid-event-version"
+	// ReasonInvalidRange: the range breaks the schema (unknown type, no
+	// introduced event, an event without exactly one field).
+	ReasonInvalidRange Reason = "invalid-range"
+	// ReasonNoData: the entry has neither ranges nor versions.
+	ReasonNoData Reason = "no-ranges-or-versions"
+)
+
+// Issue records why one range could not be evaluated.
+type Issue struct {
+	// Range is the index in affected[].ranges.
+	Range int
+	// Reason classifies the problem.
+	Reason Reason
+	// Err describes it.
+	Err error
+}
+
+// Result is the outcome of [Evaluate].
+type Result struct {
+	// Status is the verdict.
+	Status Status
+	// Reason explains Status: ReasonListed or ReasonInRange for
+	// [Affected], ReasonOutsideRanges for [NotAffected], and for
+	// [NotEvaluable] the reason of the first issue (or ReasonNoData).
+	Reason Reason
+	// Range is the index of the range that contains the version when
+	// Reason is ReasonInRange, otherwise -1.
+	Range int
+	// Unevaluated lists the ranges that could not be evaluated, in order.
+	// It may be non-empty for an [Affected] result (another range or the
+	// versions list decided) and is always non-empty for [NotEvaluable]
+	// unless Reason is ReasonNoData. For [NotEvaluable] results, ranges
+	// not listed here were evaluated and do not contain the version.
+	Unevaluated []Issue
+}
+
+// Err returns the issues of a [NotEvaluable] result joined into one error,
+// or nil for other results.
+func (r Result) Err() error {
+	if r.Status != NotEvaluable {
+		return nil
+	}
+	if len(r.Unevaluated) == 0 {
+		return errors.New("affected entry has neither ranges nor versions")
+	}
+	errs := make([]error, len(r.Unevaluated))
+	for i, is := range r.Unevaluated {
+		errs[i] = fmt.Errorf("range[%d]: %s: %w", is.Range, is.Reason, is.Err)
+	}
+	return errors.Join(errs...)
+}
+
+// Evaluate decides whether version v of the package described by af is
+// affected. It does not check af.Name or af.Ecosystem against the package:
+// selecting the matching affected entries is the caller's job.
+//
+// The version must use the ecosystem's syntax. For the Go ecosystem a
+// leading "v" is optional and Go release tags such as "go1.21.4" are
+// accepted, so module versions ("v1.2.3") and standard library or
+// toolchain versions can be passed as reported.
+func Evaluate(af domain.Affected, v string) Result {
+	cmp, cmpErr := version.ForEcosystem(af.Ecosystem)
+	if listed(af, v, cmp) {
+		return Result{Status: Affected, Reason: ReasonListed, Range: -1}
+	}
+	res := Result{Range: -1}
+	for i, r := range af.Ranges {
+		in, issue := evalRange(af.Ecosystem, r, v, cmp, cmpErr)
+		if issue != nil {
+			issue.Range = i
+			res.Unevaluated = append(res.Unevaluated, *issue)
+			continue
+		}
+		if in && res.Status != Affected {
+			res.Status, res.Reason, res.Range = Affected, ReasonInRange, i
+		}
+	}
+	switch {
+	case res.Status == Affected:
+	case len(res.Unevaluated) > 0:
+		res.Status, res.Reason = NotEvaluable, res.Unevaluated[0].Reason
+	case len(af.Ranges) == 0 && len(af.Versions) == 0:
+		res.Status, res.Reason = NotEvaluable, ReasonNoData
+	default:
+		res.Status, res.Reason = NotAffected, ReasonOutsideRanges
+	}
+	return res
+}
+
+// listed reports whether v is in af.Versions: an exact string match as in
+// the schema's pseudocode, or equality under the ecosystem comparator (so
+// "v1.2.3" matches "1.2.3" for Go and "1.0" matches "1.0.0" for PyPI).
+// Entries the comparator rejects, such as Git tags, only match exactly.
+func listed(af domain.Affected, v string, cmp domain.VersionComparator) bool {
+	for _, lv := range af.Versions {
+		if lv == v {
+			return true
+		}
+		if cmp != nil {
+			if c, err := cmp.Compare(v, lv); err == nil && c == 0 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// ordering compares versions of one range type. parse validates a version
+// and returns its comparable form.
+type ordering struct {
+	parse func(string) (any, error)
+	cmp   func(a, b any) int
+}
+
+func semverOrdering(eco domain.Ecosystem) ordering {
+	return ordering{
+		parse: func(s string) (any, error) {
+			if eco == domain.EcosystemGo {
+				// OSV writes Go versions without "v"; installed module
+				// versions carry it and toolchains report "go1.x".
+				c, err := golang.Canonical(s)
+				if err != nil {
+					return nil, err
+				}
+				s = strings.TrimPrefix(c, "v")
+			}
+			return semver.Parse(s)
+		},
+		cmp: func(a, b any) int { return a.(semver.Version).Compare(b.(semver.Version)) },
+	}
+}
+
+func ecosystemOrdering(c domain.VersionComparator) ordering {
+	return ordering{
+		parse: func(s string) (any, error) {
+			if _, err := c.Compare(s, s); err != nil {
+				return nil, err
+			}
+			return s, nil
+		},
+		cmp: func(a, b any) int {
+			// Both values were validated by parse.
+			n, _ := c.Compare(a.(string), b.(string))
+			return n
+		},
+	}
+}
+
+// Event kinds, in the order used to break ties between events of equal
+// version: closing events first, so that an "introduced" at the same
+// version wins and the range errs towards "affected". This also keeps the
+// result independent of the order of the events in the record.
+const (
+	kindFixed = iota
+	kindLastAffected
+	kindIntroduced
+	kindLimit
+)
+
+type event struct {
+	kind int
+	zero bool // introduced "0": before every version
+	inf  bool // limit containing "*": after every version
+	ver  any
+}
+
+func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.VersionComparator, cmpErr error) (bool, *Issue) {
+	var ord ordering
+	switch r.Type {
+	case domain.RangeGit:
+		return false, &Issue{Reason: ReasonGitRange, Err: errors.New("GIT ranges need the repository commit graph")}
+	case domain.RangeSemver:
+		ord = semverOrdering(eco)
+	case domain.RangeEcosystem:
+		if cmp == nil {
+			return false, &Issue{Reason: ReasonNoComparator, Err: cmpErr}
+		}
+		ord = ecosystemOrdering(cmp)
+	default:
+		return false, &Issue{Reason: ReasonInvalidRange, Err: fmt.Errorf("unknown range type %q", r.Type)}
+	}
+	if err := r.Validate(); err != nil {
+		return false, &Issue{Reason: ReasonInvalidRange, Err: err}
+	}
+	events := make([]event, 0, len(r.Events))
+	for _, e := range r.Events {
+		ev, s := event{}, ""
+		switch {
+		case e.Introduced != "":
+			ev.kind, s, ev.zero = kindIntroduced, e.Introduced, e.Introduced == "0"
+		case e.Fixed != "":
+			ev.kind, s = kindFixed, e.Fixed
+		case e.LastAffected != "":
+			ev.kind, s = kindLastAffected, e.LastAffected
+		default:
+			ev.kind, s, ev.inf = kindLimit, e.Limit, strings.Contains(e.Limit, "*")
+		}
+		if !ev.zero && !ev.inf {
+			pv, err := ord.parse(s)
+			if err != nil {
+				return false, &Issue{Reason: ReasonInvalidEvent, Err: err}
+			}
+			ev.ver = pv
+		}
+		events = append(events, ev)
+	}
+	pv, err := ord.parse(v)
+	if err != nil {
+		return false, &Issue{Reason: ReasonInvalidVersion, Err: err}
+	}
+	// cmpV returns the comparison of v with the event version.
+	cmpV := func(e event) int {
+		switch {
+		case e.zero:
+			return 1
+		case e.inf:
+			return -1
+		}
+		return ord.cmp(pv, e.ver)
+	}
+	return beforeLimits(events, cmpV) && inEvents(events, ord, cmpV), nil
+}
+
+// beforeLimits implements BeforeLimits: true without limit events (an
+// implicit "*"), otherwise true if v is below any limit.
+func beforeLimits(events []event, cmpV func(event) int) bool {
+	limits := false
+	for _, e := range events {
+		if e.kind != kindLimit {
+			continue
+		}
+		if cmpV(e) < 0 {
+			return true
+		}
+		limits = true
+	}
+	return !limits
+}
+
+// inEvents walks the events sorted by version as the schema's
+// IncludedInRanges does.
+func inEvents(events []event, ord ordering, cmpV func(event) int) bool {
+	sorted := slices.Clone(events)
+	slices.SortFunc(sorted, func(a, b event) int {
+		if c := compareEventVersions(a, b, ord); c != 0 {
+			return c
+		}
+		return a.kind - b.kind
+	})
+	vulnerable := false
+	for _, e := range sorted {
+		switch e.kind {
+		case kindIntroduced:
+			if cmpV(e) >= 0 {
+				vulnerable = true
+			}
+		case kindFixed:
+			if cmpV(e) >= 0 {
+				vulnerable = false
+			}
+		case kindLastAffected:
+			if cmpV(e) > 0 {
+				vulnerable = false
+			}
+		}
+	}
+	return vulnerable
+}
+
+func compareEventVersions(a, b event, ord ordering) int {
+	rank := func(e event) int {
+		switch {
+		case e.zero:
+			return -1
+		case e.inf:
+			return 1
+		}
+		return 0
+	}
+	if ra, rb := rank(a), rank(b); ra != 0 || rb != 0 {
+		return ra - rb
+	}
+	return ord.cmp(a.ver, b.ver)
+}

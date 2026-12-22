@@ -1,0 +1,40 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+# Real OSV records used as test fixtures
+
+Each file is an unmodified OSV record as returned by
+`https://api.osv.dev/v1/vulns/<ID>` on 2026-12-23. The tests in
+`osvrange_test.go` evaluate chosen versions against them; the expected
+results are taken from each advisory's own text (summary, details and
+fixed versions), not from this package.
+
+| File | Source (OSV API, upstream) | `modified` | Data license |
+| --- | --- | --- | --- |
+| `GO-2021-0113.json` | https://api.osv.dev/v1/vulns/GO-2021-0113, https://vuln.go.dev/ID/GO-2021-0113.json | 2026-02-04T02:31:07Z | CC-BY-4.0 (Go vulnerability database) |
+| `GO-2023-2185.json` | https://api.osv.dev/v1/vulns/GO-2023-2185, https://vuln.go.dev/ID/GO-2023-2185.json | 2026-02-04T02:59:25Z | CC-BY-4.0 (Go vulnerability database) |
+| `GHSA-c2qf-rxjj-qqgw.json` | https://api.osv.dev/v1/vulns/GHSA-c2qf-rxjj-qqgw, GitHub Advisory Database | 2026-09-10T03:50:02Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-j8r2-6x86-q33q.json` | https://api.osv.dev/v1/vulns/GHSA-j8r2-6x86-q33q, GitHub Advisory Database | 2026-09-10T03:50:01Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `PYSEC-2023-74.json` | https://api.osv.dev/v1/vulns/PYSEC-2023-74, https://github.com/pypa/advisory-database/blob/main/vulns/requests/PYSEC-2023-74.yaml | 2023-11-08T04:12:35Z | CC-BY-4.0 (PyPA Advisory Database) |
+| `RUSTSEC-2021-0003.json` | https://api.osv.dev/v1/vulns/RUSTSEC-2021-0003, https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2021-0003.json | 2026-07-17T16:00:03Z | CC0-1.0 (RustSec Advisory Database) |
+
+Licenses as stated by the upstream databases:
+
+- Go vulnerability database: entries under CC-BY-4.0
+  (https://github.com/golang/vulndb#license).
+- GitHub Advisory Database: CC-BY-4.0
+  (https://github.com/github/advisory-database/blob/main/LICENSE.md).
+- PyPA Advisory Database: CC-BY-4.0
+  (https://github.com/pypa/advisory-database/blob/main/LICENSE).
+- RustSec Advisory Database: CC0-1.0
+  (https://github.com/rustsec/advisory-db/blob/main/LICENSE.txt), also
+  recorded in the record's `database_specific.license`.
+
+CC-BY-4.0 license text: https://creativecommons.org/licenses/by/4.0/.
+The records are reproduced without changes; copyright remains with their
+authors and the publishing databases.
+
+The records were chosen to cover: a Go module (`golang.org/x/text`) and the
+Go standard library (`stdlib`, two affected entries with interleaved
+ranges), npm with three separate SEMVER entries including a pre-release
+`introduced`, PyPI with an ECOSYSTEM range plus a `versions` list, PyPI with
+a GIT range next to an ECOSYSTEM range in the same entry, and crates.io with
+two intervals in one SEMVER range.
