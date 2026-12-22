@@ -142,6 +142,7 @@ type scanReport struct {
 	Summary     scanSummary          `json:"summary"`
 	Coverage    scanCoverage         `json:"coverage"`
 	Skipped     []scanSkipped        `json:"skipped"`
+	Unresolved  []scanUnresolved     `json:"unresolved"`
 	Exit        exitcode.Summary     `json:"exit"`
 	Attribution attribution.Metadata `json:"attribution"`
 }
@@ -162,6 +163,25 @@ type scanSummary struct {
 	Packages   int `json:"packages"`
 	Direct     int `json:"direct"`
 	Transitive int `json:"transitive"`
+	// Unresolved counts declared dependencies whose version the scanned
+	// files do not determine (low confidence).
+	Unresolved int `json:"unresolved"`
+}
+
+// scanUnresolved is a declared dependency without a determined version.
+type scanUnresolved struct {
+	Ecosystem string `json:"ecosystem"`
+	Name      string `json:"name,omitempty"`
+	Specifier string `json:"specifier,omitempty"`
+	Kind      string `json:"kind"`
+	Source    string `json:"source,omitempty"`
+	Editable  bool   `json:"editable,omitempty"`
+	Marker    string `json:"marker,omitempty"`
+	Path      string `json:"path"`
+	Line      int    `json:"line,omitempty"`
+	// Confidence is always "low": nothing derived from an unresolved
+	// dependency can be more certain than its unknown version.
+	Confidence string `json:"confidence"`
 }
 
 type scanCoverage struct {
@@ -203,6 +223,7 @@ func newScanReport(target string, res *scanner.Result, exit *exitcode.Result) sc
 			Files:        []scanFile{},
 		},
 		Skipped:     []scanSkipped{},
+		Unresolved:  []scanUnresolved{},
 		Exit:        exit.Summary(),
 		Attribution: attribution.Meta(),
 	}
@@ -224,6 +245,14 @@ func newScanReport(target string, res *scanner.Result, exit *exitcode.Result) sc
 			Path: s.Path, Reason: string(s.Reason), Incomplete: s.Reason.Incomplete(), Detail: s.Detail,
 		})
 	}
+	for _, q := range res.Unresolved() {
+		rep.Unresolved = append(rep.Unresolved, scanUnresolved{
+			Ecosystem: string(q.Ecosystem), Name: q.Name, Specifier: q.Specifier, Kind: string(q.Kind),
+			Source: q.Source, Editable: q.Editable, Marker: q.Marker,
+			Path: q.Location.Path, Line: q.Location.Line, Confidence: domain.ConfidenceLow.String(),
+		})
+	}
+	rep.Summary.Unresolved = len(rep.Unresolved)
 	return rep
 }
 
@@ -249,6 +278,10 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 			"Packages": s.Packages, "Direct": s.Direct, "Transitive": s.Transitive,
 		})},
 		{a.loc.T("scan_label_coverage"), coverage},
+	}
+	if s.Unresolved > 0 {
+		fields = append(fields, field{a.loc.T("scan_label_unresolved"),
+			a.loc.T("scan_unresolved_value", map[string]any{"Count": s.Unresolved})})
 	}
 	width := 0
 	for _, f := range fields {
@@ -289,6 +322,31 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 			b.WriteString(line + "\n")
 		}
 		if rest := len(gaps) - limit; rest > 0 {
+			b.WriteString("  " + a.loc.T("scan_gaps_more", map[string]any{"Count": rest}) + "\n")
+		}
+	}
+
+	if len(rep.Unresolved) > 0 {
+		b.WriteString("\n" + a.loc.T("scan_unresolved_heading") + "\n")
+		limit := len(rep.Unresolved)
+		if a.cfg.LogLevel != config.LogInfo && a.cfg.LogLevel != config.LogDebug {
+			limit = min(limit, maxListedGaps)
+		}
+		for _, u := range rep.Unresolved[:limit] {
+			what := u.Name
+			if u.Specifier != "" {
+				what += " " + u.Specifier
+			}
+			if u.Source != "" {
+				what = strings.TrimSpace(what + " " + u.Source)
+			}
+			where := u.Path
+			if u.Line > 0 {
+				where += ":" + strconv.Itoa(u.Line)
+			}
+			fmt.Fprintf(&b, "  %-8s %s (%s)\n", u.Kind, quote(what), quote(where))
+		}
+		if rest := len(rep.Unresolved) - limit; rest > 0 {
 			b.WriteString("  " + a.loc.T("scan_gaps_more", map[string]any{"Count": rest}) + "\n")
 		}
 	}

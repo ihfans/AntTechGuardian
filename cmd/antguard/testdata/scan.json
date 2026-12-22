@@ -12,7 +12,8 @@
     "gaps": 3,
     "packages": 0,
     "direct": 0,
-    "transitive": 0
+    "transitive": 0,
+    "unresolved": 0
   },
   "coverage": {
     "complete": false,
@@ -59,6 +60,7 @@
       "incomplete": false
     }
   ],
+  "unresolved": [],
   "exit": {
     "code": 3,
     "reasons": [

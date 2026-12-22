@@ -16,6 +16,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0008](0008-go-module-build-list.md) | Go module build list from go.mod, go.sum and executables | Accepted |
 | [0009](0009-npm-dependency-graph.md) | npm dependency graph and package origin | Accepted |
 | [0010](0010-database-freshness-and-airgapped-mode.md) | Database freshness, air-gapped mode and the update lock | Accepted |
+| [0011](0011-unresolved-requirements.md) | Unresolved requirements | Accepted |
 
 ## Adding an ADR
 

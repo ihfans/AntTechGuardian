@@ -44,6 +44,7 @@
 package scanner
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -177,6 +178,23 @@ type Result struct {
 	Skipped []Skipped
 	// Graph is the dependency graph merged from every parsed file.
 	Graph *graph.Graph
+	// Requirements lists the declared dependencies reported by the
+	// adapters, deduplicated and ordered by location and name. The
+	// unresolved ones have no determined version (low confidence); see
+	// [Result.Unresolved].
+	Requirements []domain.Requirement
+}
+
+// Unresolved returns the requirements whose version is not determined by
+// the scanned files.
+func (r *Result) Unresolved() []domain.Requirement {
+	var out []domain.Requirement
+	for _, q := range r.Requirements {
+		if !q.Resolved() {
+			out = append(out, q)
+		}
+	}
+	return out
 }
 
 // ExitReasons returns the reasons that make the scan incomplete at time
@@ -282,9 +300,10 @@ feed:
 		return nil, fmt.Errorf("merge dependency graphs: %w", err)
 	}
 	res := &Result{
-		Coverage: domain.Coverage{Files: files, AllowPartial: opts.AllowPartial},
-		Skipped:  skipped,
-		Graph:    g,
+		Coverage:     domain.Coverage{Files: files, AllowPartial: opts.AllowPartial},
+		Skipped:      skipped,
+		Graph:        g,
+		Requirements: collectRequirements(parsed),
 	}
 	if err := res.Coverage.Validate(); err != nil {
 		return nil, fmt.Errorf("invalid coverage: %w", err)
@@ -328,8 +347,46 @@ func process(ctx context.Context, fsys fs.FS, c candidate, opts Options) (domain
 		fc.Detail = "adapter returned no result"
 		return fc, nil
 	}
+	for i := range res.Requirements {
+		if err := res.Requirements[i].Validate(); err != nil {
+			fc.Detail = sanitize(fmt.Sprintf("adapter returned an invalid requirement: %v", err))
+			return fc, nil
+		}
+	}
 	fc.Status = domain.FileScanned
 	return fc, res
+}
+
+// collectRequirements merges the requirements of every result. A file
+// that is both scanned on its own and included by another one (pip "-r")
+// reports the same requirement twice; duplicates are dropped.
+func collectRequirements(parsed []*domain.ParseResult) []domain.Requirement {
+	var out []domain.Requirement
+	seen := make(map[string]bool)
+	for _, r := range parsed {
+		if r == nil {
+			continue
+		}
+		for _, q := range r.Requirements {
+			id := fmt.Sprintf("%s\x00%d\x00%s\x00%s\x00%s\x00%s", q.Location.Path, q.Location.Line, q.Ecosystem, q.Name, q.Specifier, q.Source)
+			if seen[id] {
+				continue
+			}
+			seen[id] = true
+			q.Extras = slices.Clone(q.Extras)
+			q.Hashes = slices.Clone(q.Hashes)
+			out = append(out, q)
+		}
+	}
+	slices.SortStableFunc(out, func(a, b domain.Requirement) int {
+		return cmp.Or(
+			strings.Compare(a.Location.Path, b.Location.Path),
+			cmp.Compare(a.Location.Line, b.Location.Line),
+			strings.Compare(a.Name, b.Name),
+			strings.Compare(a.Source, b.Source),
+		)
+	})
+	return out
 }
 
 // parse runs the adapter with a timeout and converts a panic into an

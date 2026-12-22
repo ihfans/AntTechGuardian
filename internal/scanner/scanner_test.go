@@ -310,3 +310,36 @@ func TestScanCoverageSortedByPath(t *testing.T) {
 		t.Errorf("coverage order (-want +got):\n%s", diff)
 	}
 }
+
+// TestScanCollectsRequirements checks that declared requirements are
+// merged across files, deduplicated, ordered, and that an adapter that
+// returns an invalid requirement makes its file fail to parse.
+func TestScanCollectsRequirements(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"a/req.lock": "", "b/req.lock": "", "bad/req.lock": ""}, temprepo.Options{})
+	adapter := &scannertest.Adapter{AdapterName: "req", Base: "req.lock",
+		ParseFunc: func(_ context.Context, _ fs.FS, p string) (*domain.ParseResult, error) {
+			shared := domain.Requirement{Ecosystem: domain.EcosystemPyPI, Name: "shared", Kind: domain.RequirementRegistry,
+				Location: domain.Location{Path: "a/req.lock", Line: 2}}
+			own := domain.Requirement{Ecosystem: domain.EcosystemPyPI, Name: "own", Specifier: ">=1", Kind: domain.RequirementRegistry,
+				Location: domain.Location{Path: p, Line: 1}}
+			if strings.HasPrefix(p, "bad/") {
+				own.Kind = "bogus"
+			}
+			return &domain.ParseResult{Graph: domain.NewDependencyGraph(), Requirements: []domain.Requirement{shared, own}}, nil
+		}}
+	res := scan(t, dir, scanner.Options{Registry: registry(t, adapter)})
+	if st := statuses(res); st["bad/req.lock"] != domain.FileParseError || st["a/req.lock"] != domain.FileScanned {
+		t.Errorf("statuses = %v", st)
+	}
+	var got []string
+	for _, r := range res.Requirements {
+		got = append(got, fmt.Sprintf("%s:%d:%s", r.Location.Path, r.Location.Line, r.Name))
+	}
+	want := []string{"a/req.lock:1:own", "a/req.lock:2:shared", "b/req.lock:1:own"}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("requirements (-want +got):\n%s", diff)
+	}
+	if n := len(res.Unresolved()); n != 3 {
+		t.Errorf("unresolved = %d, want 3", n)
+	}
+}

@@ -28,6 +28,12 @@ type EcosystemAdapter interface {
 type ParseResult struct {
 	// Graph holds the packages and dependency edges declared by the file.
 	Graph *DependencyGraph
+	// Requirements lists the dependencies as declared in a manifest, for
+	// formats that declare them one by one (for example pip requirements
+	// files). Unresolved requirements are how an adapter reports a
+	// dependency whose version is not determined by the scanned files,
+	// instead of inventing one. Lockfile adapters usually leave it empty.
+	Requirements []Requirement
 }
 
 // VersionComparator orders versions of one ecosystem according to that
