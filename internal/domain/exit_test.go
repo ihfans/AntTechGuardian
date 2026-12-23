@@ -188,6 +188,7 @@ func TestReasonCodeTable(t *testing.T) {
 		"DB_UNVERIFIED":        ExitIncomplete,
 		"DB_UPDATE_FAILED":     ExitIncomplete,
 		"MATCH_INCOMPLETE":     ExitIncomplete,
+		"LOOKUP_NOT_FOUND":     ExitIncomplete,
 		"POLICY_INVALID":       ExitIncomplete,
 		"INTERRUPTED":          ExitIncomplete,
 		"INTERNAL_ERROR":       ExitIncomplete,

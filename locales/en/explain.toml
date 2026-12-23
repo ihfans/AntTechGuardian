@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages of the "explain" command, and those it shares with "why"
+# (lookup_*).
+
+explain_short = "Explain how a vulnerability or finding concerns this project"
+explain_long = '''
+Explain scans a project directory (default: the current directory) and
+explains one advisory or finding: which packages are affected, the evidence
+for it, how the packages enter the project, the fixed versions that the
+advisory publishes, the risk context and the confidence of each conclusion.
+
+<id> is an advisory identifier or any of its aliases (CVE-..., GHSA-...,
+PYSEC-..., GO-..., RUSTSEC-..., MAL-...) or the ID of a finding
+(agf1-...) as printed by "antguard scan --output json".
+
+When the project is not affected, the answer says why: the installed
+version is outside the affected ranges, the version cannot be evaluated or
+is not known, no package of the advisory is in the project, or the
+identifier is not in the local vulnerability database. The last one does
+not mean that the vulnerability does not exist.
+
+An explanation is not a policy verdict. The exit code is 0 when the
+question was answered, also when the project is affected; use "antguard
+scan" to fail a build. It is 3 when the answer cannot be trusted as
+complete: files that were not read, a missing or stale database, a version
+that cannot be decided, or an unknown identifier.'''
+explain_title = "AntTechGuardian: explain {{.ID}}"
+explain_err_id = "{{.Value}} is not an advisory identifier (such as CVE-2025-29927 or GHSA-f82v-jwr5-mffw) or a finding ID (agf1- and 32 hexadecimal digits)"
+
+explain_advisory = "Advisory {{.ID}}"
+explain_label_summary = "Summary"
+explain_label_withdrawn = "Withdrawn"
+explain_label_source = "Source"
+explain_fetched = "(fetched {{.Time}})"
+explain_affects_heading = "Packages named by the advisory:"
+
+explain_label_vulnerability = "Vulnerability"
+explain_label_fixed = "Fixed versions"
+explain_fixed_minimum = "{{.Minimum}} (minimum); all published: {{.Versions}}"
+explain_fixed_unordered = "{{.Versions}} (as published; none is known to be a fix above the installed version)"
+
+explain_why_heading = "Why it was detected:"
+explain_evidence_range = "Installed version {{.Version}} is in the affected range \"{{.Range}}\" ({{.Advisory}})"
+explain_evidence_listed = "Installed version {{.Version}} is listed as affected ({{.Advisory}})"
+explain_evidence_identity = "The package matches the name {{.Name}} and ecosystem {{.Ecosystem}} of the advisory ({{.Advisory}})"
+explain_evidence_source = "Advisory source: {{.Source}}, {{.Advisory}}"
+explain_evidence_origin = "The version comes from {{.File}} (exact), finding {{.Finding}}"
+
+explain_risk_heading = "Risk context:"
+explain_label_level = "Risk level"
+explain_risk_level = "{{.Level}} ({{.Model}}, rules: {{.Rules}})"
+explain_cvss_computed = "{{.Score}} (v{{.Version}}, {{.Advisory}}; computed by antguard from {{.Vector}})"
+explain_cvss_published = "{{.Score}} (v{{.Version}}, {{.Advisory}}; score as published, vector {{.Vector}})"
+explain_cvss_unscored = "no score for {{.Vector}} ({{.Version}}, {{.Advisory}}): {{.Error}}"
+explain_cvss_none = "not available (the advisory publishes no vector)"
+explain_epss_unavailable = "not available (antguard has no EPSS data yet)"
+explain_kev_listed = "listed since {{.Added}}, due date {{.Due}}"
+explain_kev_ransomware_known = "used in ransomware campaigns: yes (Known)"
+explain_kev_ransomware_unknown = "used in ransomware campaigns: not known (Unknown)"
+explain_kev_not_listed = "not listed in the stored catalog"
+explain_kev_unavailable = "could not be checked (no catalog in the database; run antguard db update --source cisa-kev)"
+explain_label_reachability = "Reachability"
+explain_reachability_unavailable = "not available (no reachability analysis yet)"
+explain_label_provenance = "Provenance"
+explain_provenance_unavailable = "not available (provenance is not checked yet)"
+
+explain_confidence_heading = "Confidence:"
+explain_confidence_package = "Package identification"
+explain_confidence_match = "Vulnerability match"
+explain_confidence_version = "Affected version"
+explain_confidence_reachability = "Reachability evidence"
+explain_confidence_remediation = "Remediation"
+explain_confidence_not_available = "not available"
+explain_confidence_low = "low"
+explain_confidence_medium = "medium"
+explain_confidence_high = "high"
+
+explain_not_checked_heading = "Named by the advisory, but the scanned files do not determine the installed version:"
+explain_not_affected_heading = "Installed versions outside the affected ranges:"
+
+explain_result_affected = "{{.ID}} affects this project (affected package versions: {{.Count}}). This does not mean that it was shown to be exploitable here."
+explain_result_undetermined = "UNDETERMINED: a package named by {{.ID}} is installed, but the advisory cannot be evaluated for the installed version. It may be affected."
+explain_result_not_checked = "UNDETERMINED: a package named by {{.ID}} is declared, but its installed version is not known, so it was not compared. It may be affected."
+explain_result_no_database = "{{.ID}} could not be looked up: the vulnerability database is missing. Run: antguard db update --source osv-direct --ecosystem <name>"
+explain_result_unknown = "{{.ID}} is not in the local vulnerability database. This does not mean that it does not exist or that the project is not affected: the database may be older than the advisory, or hold no data for its ecosystem."
+explain_result_unknown_finding = "No current finding of this project has the ID {{.ID}}. It may have been fixed, its file may have been moved, or the ID may belong to another project. This is not a statement about whether the project is affected."
+explain_result_withdrawn = "{{.ID}} was withdrawn by its publisher, so it is not matched."
+explain_result_not_affected = "Not affected as far as known: the installed versions are outside the ranges that {{.ID}} publishes. This does not prove that they are safe."
+explain_result_package_absent = "No package named by {{.ID}} was found in the scanned files."
+explain_incomplete_database = "The vulnerability database is incomplete or stale, so this answer may be too. Run antguard db update."
+
+lookup_err_missing_arg = "missing argument; usage: {{.Command}}"
+lookup_err_too_many_args = "{{.Command}} accepts one subject and one path, unexpected: {{.Args}}"
+lookup_err_incomplete = "the answer cannot be trusted as complete (exit code {{.Code}}): {{.Reasons}}"
+lookup_coverage_nothing = "no manifest or lockfile found"
+lookup_gaps_heading = "Files that were not read:"
+lookup_nothing_scanned = "No manifests or lockfiles were found, so nothing was scanned. Check the path."
+lookup_incomplete_coverage = "Some files were not read (listed above), so this answer may be incomplete."
+lookup_unnamed = "{{.Count}} declared dependencies state no package name (a path or URL only) and could not be compared."
+lookup_label_purl = "Package URL"
+lookup_label_relationship = "Relationship"
+lookup_label_files = "Found in"
+lookup_rel_direct = "direct"
+lookup_rel_transitive = "transitive"
+lookup_rel_unknown = "direct or transitive not recorded"
+lookup_scope = "scope {{.Scope}}"
+lookup_scope_prod = "prod"
+lookup_scope_dev = "dev"
+lookup_scope_optional = "optional"
+lookup_scope_peer = "peer"
+lookup_scope_unknown = "unknown"
+lookup_depth = "depth {{.Depth}}"
+lookup_paths_heading = "Dependency paths ({{.Shown}} of {{.Total}}):"
+lookup_paths_heading_min = "Dependency paths ({{.Shown}} of at least {{.Total}}):"
+lookup_paths_heading_none = "Dependency paths:"
+lookup_paths_none = "not available (the scanned files do not record which dependency brings this package in)"
+lookup_paths_left = "... and {{.Left}} more paths"
+lookup_paths_left_min = "... and at least {{.Left}} more paths"
+lookup_tree_root = "{{.Target}} (scanned project)"
+lookup_tree_direct = "{{.Package}} (direct, {{.Scope}})"
+lookup_tree_transitive = "{{.Package}} (transitive, {{.Scope}}, depth {{.Depth}})"

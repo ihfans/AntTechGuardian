@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages of the "why" command.
+
+why_short = "Show why a package is in this project"
+why_long = '''
+Why scans a project directory (default: the current directory) and shows
+every version of a package that the project uses: the files it comes from,
+whether it is a direct or a transitive dependency, its scope and depth, and
+the dependency paths that bring it in.
+
+<package> is a name (lodash, @babel/core, github.com/spf13/cobra), a name
+with a version (lodash@4.17.21) or a Package URL (pkg:pypi/requests). A name
+is looked up in every ecosystem and compared the way that ecosystem compares
+names. At most 10 paths are shown per version, the shortest first, with the
+number of paths left out.
+
+The command needs no vulnerability database and says nothing about
+vulnerabilities. The exit code is 0 when the question was answered, also
+when the package is not in the project, and 3 when files were not read, so
+that the answer may be incomplete.'''
+why_title = "AntTechGuardian: why {{.Package}}"
+why_err_package = "invalid package {{.Value}}: {{.Error}}"
+why_unresolved = "The version is a declaration (a range, tag or URL), not an installed version."
+why_other_versions_heading = "Versions in this project:"
+why_declared_heading = "Declared without a version that the scanned files determine:"
+why_result_found = "{{.Package}}: found in this project (matching versions: {{.Count}})."
+why_result_other_versions = "{{.Package}} is not in the scanned files, but the versions listed above are."
+why_result_declared = "{{.Package}} is declared, but the scanned files do not determine its installed version."
+why_result_not_found = "{{.Package}} was not found in the scanned files."

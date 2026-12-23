@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan untuk perintah "explain", dan yang dipakai bersama "why"
+# (lookup_*).
+
+explain_short = "Jelaskan kaitan suatu kerentanan atau temuan dengan project ini"
+explain_long = '''
+Explain men-scan direktori project (default: direktori saat ini) lalu
+menjelaskan satu advisory atau temuan: paket mana yang terdampak, buktinya,
+bagaimana paket itu masuk ke project, versi perbaikan yang dipublikasikan
+advisory, konteks risiko, dan confidence setiap kesimpulan.
+
+<id> adalah ID advisory atau salah satu aliasnya (CVE-..., GHSA-...,
+PYSEC-..., GO-..., RUSTSEC-..., MAL-...) atau ID temuan (agf1-...)
+seperti yang dicetak "antguard scan --output json".
+
+Jika project tidak terdampak, jawabannya menyebut alasannya: versi
+terpasang di luar range terdampak, versinya tidak bisa dievaluasi atau
+tidak diketahui, tidak ada paket advisory itu di project, atau ID-nya tidak
+ada di database kerentanan lokal. Yang terakhir tidak berarti
+kerentanannya tidak ada.
+
+Penjelasan bukan putusan policy. Exit code-nya 0 bila pertanyaannya
+terjawab, juga ketika project terdampak; pakai "antguard scan" untuk
+menggagalkan build. Exit code-nya 3 bila jawabannya tidak bisa dianggap
+lengkap: ada file yang tidak dibaca, database tidak ada atau basi, versi
+yang tidak bisa diputuskan, atau ID yang tidak dikenal.'''
+explain_title = "AntTechGuardian: explain {{.ID}}"
+explain_err_id = "{{.Value}} bukan ID advisory (seperti CVE-2025-29927 atau GHSA-f82v-jwr5-mffw) atau ID temuan (agf1- dan 32 digit heksadesimal)"
+
+explain_advisory = "Advisory {{.ID}}"
+explain_label_summary = "Ringkasan"
+explain_label_withdrawn = "Ditarik"
+explain_label_source = "Sumber"
+explain_fetched = "(diambil {{.Time}})"
+explain_affects_heading = "Paket yang disebut advisory:"
+
+explain_label_vulnerability = "Kerentanan"
+explain_label_fixed = "Versi aman"
+explain_fixed_minimum = "{{.Minimum}} (minimum); semua yang dipublikasikan: {{.Versions}}"
+explain_fixed_unordered = "{{.Versions}} (seperti dipublikasikan; tidak ada yang diketahui sebagai perbaikan di atas versi terpasang)"
+
+explain_why_heading = "Kenapa terdeteksi:"
+explain_evidence_range = "Versi terpasang {{.Version}} berada di range terdampak \"{{.Range}}\" ({{.Advisory}})"
+explain_evidence_listed = "Versi terpasang {{.Version}} tercantum sebagai terdampak ({{.Advisory}})"
+explain_evidence_identity = "Paket cocok dengan nama {{.Name}} dan ekosistem {{.Ecosystem}} di advisory ({{.Advisory}})"
+explain_evidence_source = "Sumber advisory: {{.Source}}, {{.Advisory}}"
+explain_evidence_origin = "Versi berasal dari {{.File}} (pasti), temuan {{.Finding}}"
+
+explain_risk_heading = "Konteks risiko:"
+explain_label_level = "Level risiko"
+explain_risk_level = "{{.Level}} ({{.Model}}, aturan: {{.Rules}})"
+explain_cvss_computed = "{{.Score}} (v{{.Version}}, {{.Advisory}}; dihitung antguard dari {{.Vector}})"
+explain_cvss_published = "{{.Score}} (v{{.Version}}, {{.Advisory}}; skor seperti dipublikasikan, vector {{.Vector}})"
+explain_cvss_unscored = "tidak ada skor untuk {{.Vector}} ({{.Version}}, {{.Advisory}}): {{.Error}}"
+explain_cvss_none = "tidak tersedia (advisory tidak mempublikasikan vector)"
+explain_epss_unavailable = "tidak tersedia (antguard belum punya data EPSS)"
+explain_kev_listed = "terdaftar sejak {{.Added}}, tenggat {{.Due}}"
+explain_kev_ransomware_known = "dipakai kampanye ransomware: ya (Known)"
+explain_kev_ransomware_unknown = "dipakai kampanye ransomware: tidak diketahui (Unknown)"
+explain_kev_not_listed = "tidak terdaftar di katalog yang tersimpan"
+explain_kev_unavailable = "tidak bisa dicek (tidak ada katalog di database; jalankan antguard db update --source cisa-kev)"
+explain_label_reachability = "Reachability"
+explain_reachability_unavailable = "tidak tersedia (belum ada analisis reachability)"
+explain_label_provenance = "Provenance"
+explain_provenance_unavailable = "tidak tersedia (provenance belum dicek)"
+
+explain_confidence_heading = "Confidence:"
+explain_confidence_package = "Identifikasi paket"
+explain_confidence_match = "Kecocokan advisory"
+explain_confidence_version = "Versi terdampak"
+explain_confidence_reachability = "Bukti reachability"
+explain_confidence_remediation = "Remediation"
+explain_confidence_not_available = "tidak tersedia"
+explain_confidence_low = "rendah"
+explain_confidence_medium = "sedang"
+explain_confidence_high = "tinggi"
+
+explain_not_checked_heading = "Disebut advisory, tetapi file yang di-scan tidak menentukan versi terpasangnya:"
+explain_not_affected_heading = "Versi terpasang di luar range terdampak:"
+
+explain_result_affected = "{{.ID}} berdampak pada project ini (versi paket terdampak: {{.Count}}). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini."
+explain_result_undetermined = "TIDAK BISA DIPUTUSKAN: paket yang disebut {{.ID}} terpasang, tetapi advisory-nya tidak bisa dievaluasi untuk versi terpasang. Paket itu mungkin terdampak."
+explain_result_not_checked = "TIDAK BISA DIPUTUSKAN: paket yang disebut {{.ID}} dideklarasikan, tetapi versi terpasangnya tidak diketahui, jadi tidak dicocokkan. Paket itu mungkin terdampak."
+explain_result_no_database = "{{.ID}} tidak bisa dicari: database kerentanan tidak ada. Jalankan: antguard db update --source osv-direct --ecosystem <nama>"
+explain_result_unknown = "{{.ID}} tidak ada di database kerentanan lokal. Ini tidak berarti kerentanannya tidak ada atau project tidak terdampak: database mungkin lebih tua dari advisory-nya, atau tidak memuat data ekosistemnya."
+explain_result_unknown_finding = "Tidak ada temuan project ini saat ini dengan ID {{.ID}}. Mungkin sudah diperbaiki, file-nya dipindah, atau ID itu milik project lain. Ini bukan pernyataan tentang apakah project terdampak."
+explain_result_withdrawn = "{{.ID}} sudah ditarik oleh penerbitnya, jadi tidak dicocokkan."
+explain_result_not_affected = "Tidak terdampak sejauh yang diketahui: versi terpasang di luar range yang dipublikasikan {{.ID}}. Ini bukan bukti bahwa paketnya aman."
+explain_result_package_absent = "Tidak ada paket yang disebut {{.ID}} di file yang di-scan."
+explain_incomplete_database = "Database kerentanan tidak lengkap atau basi, jadi jawaban ini juga bisa tidak lengkap. Jalankan antguard db update."
+
+lookup_err_missing_arg = "argumen kurang; penggunaan: {{.Command}}"
+lookup_err_too_many_args = "{{.Command}} menerima satu subjek dan satu path, yang tidak dikenal: {{.Args}}"
+lookup_err_incomplete = "jawabannya tidak bisa dianggap lengkap (kode exit {{.Code}}): {{.Reasons}}"
+lookup_coverage_nothing = "tidak ada manifest atau lockfile yang ditemukan"
+lookup_gaps_heading = "File yang tidak dibaca:"
+lookup_nothing_scanned = "Tidak ada manifest atau lockfile yang ditemukan, jadi tidak ada yang di-scan. Periksa path-nya."
+lookup_incomplete_coverage = "Beberapa file tidak dibaca (tercantum di atas), jadi jawaban ini mungkin tidak lengkap."
+lookup_unnamed = "{{.Count}} dependency yang dideklarasikan tidak menyebut nama paket (hanya path atau URL) dan tidak bisa dicocokkan."
+lookup_label_purl = "Package URL"
+lookup_label_relationship = "Hubungan"
+lookup_label_files = "Ditemukan di"
+lookup_rel_direct = "direct"
+lookup_rel_transitive = "transitive"
+lookup_rel_unknown = "direct atau transitive tidak tercatat"
+lookup_scope = "scope {{.Scope}}"
+lookup_scope_prod = "prod"
+lookup_scope_dev = "dev"
+lookup_scope_optional = "optional"
+lookup_scope_peer = "peer"
+lookup_scope_unknown = "tidak diketahui"
+lookup_depth = "kedalaman {{.Depth}}"
+lookup_paths_heading = "Dependency path ({{.Shown}} dari {{.Total}}):"
+lookup_paths_heading_min = "Dependency path ({{.Shown}} dari sedikitnya {{.Total}}):"
+lookup_paths_heading_none = "Dependency path:"
+lookup_paths_none = "tidak tersedia (file yang di-scan tidak mencatat dependency mana yang membawa paket ini)"
+lookup_paths_left = "... dan {{.Left}} path lainnya"
+lookup_paths_left_min = "... dan sedikitnya {{.Left}} path lainnya"
+lookup_tree_root = "{{.Target}} (project yang di-scan)"
+lookup_tree_direct = "{{.Package}} (direct, {{.Scope}})"
+lookup_tree_transitive = "{{.Package}} (transitive, {{.Scope}}, kedalaman {{.Depth}})"

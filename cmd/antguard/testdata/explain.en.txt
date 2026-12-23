@@ -1,0 +1,80 @@
+AntTechGuardian: explain CVE-2022-25883
+
+Target   : .
+Coverage : complete
+Database : 3 sources, oldest fetched 2h00m ago
+
+Advisory GHSA-c2qf-rxjj-qqgw (aliases: CVE-2022-25883)
+  Summary : semver vulnerable to Regular Expression Denial of Service
+  Source  : osv-direct/test (fetched 2026-12-22 03:00 UTC)
+
+[CRITICAL] semver 7.5.1 (npm)
+  Vulnerability  : GHSA-c2qf-rxjj-qqgw (aliases: CVE-2022-25883)
+  Package URL    : pkg:npm/semver@7.5.1
+  Relationship   : direct, scope prod, depth 1
+  Fixed versions : 7.5.2 (minimum); all published: 7.5.2, 6.3.1, 5.7.2
+
+  Why it was detected:
+    ✓ Installed version 7.5.1 is in the affected range ">=7.0.0, <7.5.2" (GHSA-c2qf-rxjj-qqgw)
+    ✓ The package matches the name semver and ecosystem npm of the advisory (GHSA-c2qf-rxjj-qqgw)
+    ✓ Advisory source: osv-direct/test, GHSA-c2qf-rxjj-qqgw (fetched 2026-12-22 03:00 UTC)
+    ✓ The version comes from web/package-lock.json:3 (exact), finding agf1-08e98e10ef3277c3c0961a9e575629a7
+    ✓ The version comes from package-lock.json:6 (exact), finding agf1-e7949c2381170bb6cf7a1954289e8f42
+
+  Dependency paths (1 of 1):
+    . (scanned project)
+    └─ semver@7.5.1 (direct, prod)
+
+  Risk context:
+    Risk level   : critical (risk-model/v0, rules: base-cvss, kev, kev-ransomware)
+    CVSS         : 7.5 (v3.1, GHSA-c2qf-rxjj-qqgw; computed by antguard from CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H)
+    EPSS         : not available (antguard has no EPSS data yet)
+    CISA KEV     : listed since 2026-01-02, due date 2026-01-23; used in ransomware campaigns: yes (Known)
+    Reachability : not available (no reachability analysis yet)
+    Provenance   : not available (provenance is not checked yet)
+
+  Confidence:
+    Package identification : high
+    Vulnerability match    : high
+    Affected version       : high
+    Reachability evidence  : not available
+    Remediation            : not available
+
+[CRITICAL] semver 6.3.0 (npm)
+  Vulnerability  : GHSA-c2qf-rxjj-qqgw (aliases: CVE-2022-25883)
+  Package URL    : pkg:npm/semver@6.3.0
+  Relationship   : transitive, scope prod, depth 2
+  Fixed versions : 6.3.1 (minimum); all published: 7.5.2, 6.3.1, 5.7.2
+
+  Why it was detected:
+    ✓ Installed version 6.3.0 is in the affected range ">=6.0.0, <6.3.1" (GHSA-c2qf-rxjj-qqgw)
+    ✓ The package matches the name semver and ecosystem npm of the advisory (GHSA-c2qf-rxjj-qqgw)
+    ✓ Advisory source: osv-direct/test, GHSA-c2qf-rxjj-qqgw (fetched 2026-12-22 03:00 UTC)
+    ✓ The version comes from package-lock.json:4 (exact), finding agf1-96af75534d8d9e4bd6d3eeeda45faf45
+
+  Dependency paths (2 of 2):
+    . (scanned project)
+    ├─ make-dir@3.1.0 (direct, prod)
+    │  └─ semver@6.3.0 (transitive, prod, depth 2)
+    └─ tool@1.0.0 (direct, dev)
+       └─ make-dir@3.1.0 (transitive, prod, depth 2)
+          └─ semver@6.3.0 (transitive, prod, depth 3)
+
+  Risk context:
+    Risk level   : critical (risk-model/v0, rules: base-cvss, kev, kev-ransomware)
+    CVSS         : 7.5 (v3.1, GHSA-c2qf-rxjj-qqgw; computed by antguard from CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H)
+    EPSS         : not available (antguard has no EPSS data yet)
+    CISA KEV     : listed since 2026-01-02, due date 2026-01-23; used in ransomware campaigns: yes (Known)
+    Reachability : not available (no reachability analysis yet)
+    Provenance   : not available (provenance is not checked yet)
+
+  Confidence:
+    Package identification : high
+    Vulnerability match    : high
+    Affected version       : high
+    Reachability evidence  : not available
+    Remediation            : not available
+
+CVE-2022-25883 affects this project (affected package versions: 2). This does not mean that it was shown to be exploitable here.
+
+by:sumberdev · https://sumberdev.com

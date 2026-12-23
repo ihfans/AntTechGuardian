@@ -1,0 +1,963 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package main
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/ihfans/AntTechGuardian/internal/console"
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
+	"github.com/ihfans/AntTechGuardian/internal/engine/risk"
+	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
+	"github.com/ihfans/AntTechGuardian/internal/scanner"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
+	"github.com/ihfans/AntTechGuardian/internal/version"
+	"github.com/ihfans/AntTechGuardian/internal/version/osvrange"
+)
+
+// Answers of "antguard explain", from the most to the least important:
+// with several packages the report has the first one that applies.
+const (
+	// explainAffected: at least one package is affected.
+	explainAffected = "affected"
+	// explainUndetermined: the advisory names an installed package, but
+	// its ranges cannot be evaluated for the installed version.
+	explainUndetermined = "undetermined"
+	// explainNotChecked: the advisory names a dependency whose version the
+	// scanned files do not determine.
+	explainNotChecked = "not_checked"
+	// explainNoDatabase: there is no vulnerability database to look in.
+	explainNoDatabase = "no_database"
+	// explainUnknown: neither the database nor the project knows the ID.
+	explainUnknown = "unknown"
+	// explainWithdrawn: the advisory was withdrawn by its publisher.
+	explainWithdrawn = "withdrawn"
+	// explainNotAffected: the installed versions are outside the affected
+	// ranges.
+	explainNotAffected = "not_affected"
+	// explainAbsent: no scanned file names a package of the advisory.
+	explainAbsent = "package_absent"
+)
+
+const (
+	queryAdvisory = "advisory"
+	queryFinding  = "finding"
+)
+
+// unavailableData names the parts of an explanation for which antguard has
+// no data yet, so a consumer does not read their absence as "none".
+var unavailableData = []string{"epss", "reachability", "provenance", "upgrade_command"}
+
+func registerExplainCmd(a *app, root *cobra.Command) {
+	var output, dbFile string
+	cmd := &cobra.Command{
+		Use:   "explain <id> [path]",
+		Short: a.loc.T("explain_short"),
+		Long:  a.loc.T("explain_long"),
+		Example: "  antguard explain CVE-2025-29927\n  antguard explain GHSA-f82v-jwr5-mffw ./project\n" +
+			"  antguard explain agf1-0123456789abcdef0123456789abcdef --output json",
+		Args: a.lookupArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := a.checkOutput(cmd.CommandPath(), output); err != nil {
+				return err
+			}
+			q, err := parseExplainQuery(args[0])
+			if err != nil {
+				return newUsageError(cmd.CommandPath(), a.loc.T("explain_err_id", map[string]any{"Value": prose(args[0])}))
+			}
+			return a.runExplain(cmd.Context(), cmd.OutOrStdout(), cmd.CommandPath(), q, lookupTarget(args), dbFile, output)
+		},
+	}
+	a.addOutputFlag(cmd, &output)
+	cmd.Flags().StringVar(&dbFile, "db-path", "", a.loc.T("db_flag_db_path"))
+	root.AddCommand(cmd)
+}
+
+// explainQuery is the identifier argument of "antguard explain".
+type explainQuery struct {
+	Input string `json:"input"`
+	// Kind is advisory or finding.
+	Kind string `json:"kind"`
+	// ID is the normalized identifier.
+	ID string `json:"id"`
+}
+
+func parseExplainQuery(s string) (explainQuery, error) {
+	s = strings.TrimSpace(s)
+	q := explainQuery{Input: s, Kind: queryAdvisory}
+	if lower := strings.ToLower(s); strings.HasPrefix(lower, "agf1-") {
+		id, err := domain.ParseFindingID(lower)
+		q.Kind, q.ID = queryFinding, string(id)
+		return q, err
+	}
+	id, err := domain.ParseAdvisoryID(s)
+	q.ID = string(id)
+	return q, err
+}
+
+// matches reports whether an advisory group has the queried identifier.
+func (q explainQuery) matches(id domain.AdvisoryID, aliases []domain.AdvisoryID) bool {
+	return q.Kind == queryAdvisory && (string(id) == q.ID || slices.Contains(aliases, domain.AdvisoryID(q.ID)))
+}
+
+// explainReport is the JSON form of "antguard explain".
+type explainReport struct {
+	Tool   scanTool     `json:"tool"`
+	Target string       `json:"target"`
+	Query  explainQuery `json:"query"`
+	// Status is the answer; see the explain* constants.
+	Status string `json:"status"`
+	// Advisories are the database records with the queried identifier.
+	Advisories []explainAdvisory `json:"advisories"`
+	// KEV are the CISA KEV entries of the identifier.
+	KEV []explainKEV `json:"kev"`
+	// KEVAvailable is false when the database has no KEV catalog.
+	KEVAvailable bool `json:"kev_available"`
+	// Findings explain every affected package.
+	Findings []explainFinding `json:"findings"`
+	// Undetermined, NotChecked and NotAffected list the packages the
+	// advisory names that are in the project but are not findings.
+	Undetermined []scanUndetermined      `json:"undetermined"`
+	NotChecked   []scanNotChecked        `json:"not_checked"`
+	NotAffected  []explainNotAffectedPkg `json:"not_affected"`
+	// Unnamed counts declared dependencies without a name, which could not
+	// be compared with the advisory.
+	Unnamed      int                  `json:"unnamed_dependencies"`
+	NotAvailable []string             `json:"not_available"`
+	Database     scanDatabase         `json:"database"`
+	Coverage     lookupCoverage       `json:"coverage"`
+	Exit         exitcode.Summary     `json:"exit"`
+	Attribution  attribution.Metadata `json:"attribution"`
+}
+
+type explainAdvisory struct {
+	ID        string               `json:"id"`
+	Aliases   []string             `json:"aliases"`
+	Summary   string               `json:"summary,omitempty"`
+	Malicious bool                 `json:"malicious"`
+	Published *time.Time           `json:"published,omitempty"`
+	Modified  *time.Time           `json:"modified,omitempty"`
+	Withdrawn *time.Time           `json:"withdrawn,omitempty"`
+	Source    string               `json:"source,omitempty"`
+	URL       string               `json:"url,omitempty"`
+	FetchedAt *time.Time           `json:"fetched_at,omitempty"`
+	License   string               `json:"license,omitempty"`
+	Affected  []explainAffectedPkg `json:"affected"`
+}
+
+// explainAffectedPkg is a package named by an advisory.
+type explainAffectedPkg struct {
+	Ecosystem     string   `json:"ecosystem"`
+	Name          string   `json:"name"`
+	FixedVersions []string `json:"fixed_versions"`
+}
+
+type explainKEV struct {
+	CVE string `json:"cve"`
+	scanKEV
+}
+
+type explainFinding struct {
+	scanFinding
+	// MinimumFixed is the lowest published fixed version above the
+	// installed one that no advisory record of the finding lists as
+	// affected; empty when there is none or versions cannot be ordered.
+	MinimumFixed string `json:"minimum_fixed_version,omitempty"`
+	Depth        int    `json:"depth"`
+	// PathsTotal counts the dependency paths, see [lookupPaths].
+	PathsTotal      int  `json:"paths_total"`
+	PathsTotalExact bool `json:"paths_total_exact"`
+}
+
+type explainNotAffectedPkg struct {
+	Package   scanPackage    `json:"package"`
+	Locations []scanLocation `json:"locations"`
+}
+
+// advisoryStore finds advisory records by any of their identifiers.
+type advisoryStore struct {
+	st    *storage.Store
+	cache map[domain.AdvisoryID][]*domain.Advisory
+}
+
+// byID returns the record named id and those that list it as an alias.
+func (s *advisoryStore) byID(ctx context.Context, id domain.AdvisoryID) ([]*domain.Advisory, error) {
+	if advs, ok := s.cache[id]; ok {
+		return advs, nil
+	}
+	var out []*domain.Advisory
+	adv, err := s.st.Advisory(ctx, id)
+	switch {
+	case err == nil:
+		out = append(out, adv)
+	case !errors.Is(err, storage.ErrNotFound):
+		return nil, err
+	}
+	byAlias, err := s.st.AdvisoriesByAlias(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	for _, adv := range byAlias {
+		if adv.ID != id {
+			out = append(out, adv)
+		}
+	}
+	s.cache[id] = out
+	return out, nil
+}
+
+// byIDs returns the records with any of the identifiers, without
+// duplicates.
+func (s *advisoryStore) byIDs(ctx context.Context, ids []domain.AdvisoryID) ([]*domain.Advisory, error) {
+	seen := map[domain.AdvisoryID]bool{}
+	var out []*domain.Advisory
+	for _, id := range ids {
+		advs, err := s.byID(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		for _, adv := range advs {
+			if !seen[adv.ID] {
+				seen[adv.ID] = true
+				out = append(out, adv)
+			}
+		}
+	}
+	return out, nil
+}
+
+// openStore opens the vulnerability database for lookups. It returns nil
+// when the file does not exist.
+func (a *app) openStore(ctx context.Context, file string) (*storage.Store, error) {
+	st, err := storage.Open(ctx, file, storage.Options{ReadOnly: true})
+	switch {
+	case errors.Is(err, storage.ErrMissing):
+		return nil, nil
+	case errors.Is(err, storage.ErrSchemaVersion):
+		return nil, exitcode.New(domain.ReasonDBUnverified, fmt.Errorf("%s", a.loc.T("scan_err_db_schema", map[string]any{
+			"Error": err.Error(),
+		})))
+	}
+	return st, err
+}
+
+// explanation is the answer in domain types.
+type explanation struct {
+	status       string
+	records      []*domain.Advisory
+	kev          []storage.KEVEntry
+	kevAvailable bool
+	findings     []domain.Finding
+	minimumFixed map[domain.FindingID]string
+	undetermined []matching.Undetermined
+	notChecked   []matching.NotChecked
+	notAffected  []graph.Node
+}
+
+// explain selects what the scan and the database say about the query.
+// st is nil without a database. The query's identifier is replaced when the
+// database knows it under another letter case.
+func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.Graph, m *matching.Result) (*explanation, error) {
+	e := &explanation{minimumFixed: map[domain.FindingID]string{}}
+	if m == nil {
+		m = &matching.Result{}
+	}
+	var store *advisoryStore
+	if st != nil {
+		store = &advisoryStore{st: st, cache: map[domain.AdvisoryID][]*domain.Advisory{}}
+		var err error
+		if _, e.kevAvailable, err = st.KEVCatalog(ctx); err != nil {
+			return nil, err
+		}
+	}
+
+	if store != nil && q.Kind == queryAdvisory {
+		ids := []string{q.ID}
+		// Identifiers such as PYSEC-..., GO-... and RUSTSEC-... are
+		// published in upper case.
+		if upper := strings.ToUpper(q.ID); upper != q.ID && domain.AdvisoryID(q.ID).Kind() == domain.IDKindOther {
+			ids = append(ids, upper)
+		}
+		for _, id := range ids {
+			var err error
+			if e.records, err = store.byID(ctx, domain.AdvisoryID(id)); err != nil {
+				return nil, err
+			}
+			if len(e.records) > 0 {
+				q.ID = id
+				break
+			}
+		}
+	}
+
+	for _, f := range m.Findings {
+		if string(f.ID) == q.ID || q.matches(f.AdvisoryID, f.Aliases) {
+			e.findings = append(e.findings, f)
+		}
+	}
+	inGroup := map[string]bool{}
+	for _, f := range e.findings {
+		inGroup[f.Package.Key()] = true
+	}
+	for _, u := range m.Undetermined {
+		if q.matches(u.AdvisoryID, u.Aliases) {
+			e.undetermined = append(e.undetermined, u)
+			inGroup[u.Package.Key()] = true
+		}
+	}
+	if q.Kind == queryFinding && len(e.findings) > 0 && store != nil {
+		var err error
+		if e.records, err = store.byID(ctx, e.findings[0].AdvisoryID); err != nil {
+			return nil, err
+		}
+	}
+	if store != nil {
+		for i := range e.findings {
+			f := &e.findings[i]
+			advs, err := store.byIDs(ctx, append([]domain.AdvisoryID{f.AdvisoryID}, f.Aliases...))
+			if err != nil {
+				return nil, err
+			}
+			f.FixedVersions = withoutCommits(f.FixedVersions, advs)
+			if v := minimumFixed(f.Package, f.FixedVersions, advs); v != "" {
+				e.minimumFixed[f.ID] = v
+			}
+		}
+		kevID := domain.AdvisoryID(q.ID)
+		if q.Kind == queryFinding && len(e.findings) > 0 {
+			kevID = e.findings[0].AdvisoryID
+		}
+		var err error
+		if e.kev, err = st.KEVForAdvisory(ctx, kevID); err != nil {
+			return nil, err
+		}
+	}
+
+	var active []*domain.Advisory
+	for _, r := range e.records {
+		if !r.IsWithdrawn() {
+			active = append(active, r)
+		}
+	}
+	if q.Kind == queryAdvisory {
+		for _, n := range m.NotChecked {
+			if slices.ContainsFunc(active, func(r *domain.Advisory) bool { return slices.Contains(n.Advisories, r.ID) }) {
+				e.notChecked = append(e.notChecked, n)
+			}
+		}
+		// The matcher decided every other resolved package an active record
+		// names, and found it outside of the affected ranges.
+		for _, n := range g.Nodes() {
+			if !n.Package.Unresolved && !inGroup[n.Key] && slices.ContainsFunc(active, func(r *domain.Advisory) bool {
+				return namesPackage(r, &n.Package)
+			}) {
+				e.notAffected = append(e.notAffected, n)
+			}
+		}
+	}
+
+	switch {
+	case len(e.findings) > 0:
+		e.status = explainAffected
+	case len(e.undetermined) > 0:
+		e.status = explainUndetermined
+	case len(e.notChecked) > 0:
+		e.status = explainNotChecked
+	case st == nil:
+		e.status = explainNoDatabase
+	case len(e.records) == 0:
+		e.status = explainUnknown
+	case len(active) == 0:
+		e.status = explainWithdrawn
+	case len(e.notAffected) > 0:
+		e.status = explainNotAffected
+	default:
+		e.status = explainAbsent
+	}
+	return e, nil
+}
+
+// withoutCommits removes the commits that GIT ranges name as fixes: they are
+// not versions of the package that could be installed.
+func withoutCommits(fixed []string, records []*domain.Advisory) []string {
+	commits := map[string]bool{}
+	for _, r := range records {
+		for _, af := range r.Affected {
+			for _, rg := range af.Ranges {
+				for _, ev := range rg.Events {
+					if rg.Type == domain.RangeGit && ev.Fixed != "" {
+						commits[ev.Fixed] = true
+					}
+				}
+			}
+		}
+	}
+	return slices.DeleteFunc(slices.Clone(fixed), func(v string) bool { return commits[v] })
+}
+
+func namesPackage(adv *domain.Advisory, p *domain.Package) bool {
+	key := domain.PackageNameKey(p.Ecosystem, p.Name)
+	return slices.ContainsFunc(adv.Affected, func(af domain.Affected) bool {
+		return af.Ecosystem == p.Ecosystem && domain.PackageNameKey(af.Ecosystem, af.Name) == key
+	})
+}
+
+// minimumFixed returns the lowest of the published fixed versions that is
+// above the installed version and that no record lists as affected, or ""
+// when there is none or the versions cannot be ordered.
+func minimumFixed(p *domain.Package, fixed []string, records []*domain.Advisory) string {
+	c, err := version.ForEcosystem(p.Ecosystem)
+	if err != nil {
+		return ""
+	}
+	best := ""
+	for _, v := range fixed {
+		if d, err := c.Compare(v, p.Version); err != nil || d <= 0 {
+			continue
+		}
+		if best != "" {
+			if d, err := c.Compare(v, best); err != nil || d >= 0 {
+				continue
+			}
+		}
+		key := domain.PackageNameKey(p.Ecosystem, p.Name)
+		affected := slices.ContainsFunc(records, func(r *domain.Advisory) bool {
+			return !r.IsWithdrawn() && slices.ContainsFunc(r.Affected, func(af domain.Affected) bool {
+				return af.Ecosystem == p.Ecosystem && domain.PackageNameKey(af.Ecosystem, af.Name) == key &&
+					osvrange.Evaluate(af, v).Status == osvrange.Affected
+			})
+		})
+		if !affected {
+			best = v
+		}
+	}
+	return best
+}
+
+// reasons returns why the answer is not complete: everything that makes
+// the scan itself incomplete, plus what is undecided about this advisory.
+// Findings are the subject of the question and not a policy verdict, and
+// advisories that were not asked about do not matter here.
+func (e *explanation) reasons(res *scanner.Result, mo *matchOutcome, q explainQuery, dbFile string, now time.Time) []domain.ExitReason {
+	out := res.ExitReasons(now)
+	for _, r := range mo.reasons {
+		if r.Code != domain.ReasonPolicyFail && r.Code != domain.ReasonMatchIncomplete {
+			out = append(out, r)
+		}
+	}
+	for _, u := range e.undetermined {
+		out = append(out, domain.ExitReason{
+			Code: domain.ReasonMatchIncomplete, Subject: string(u.AdvisoryID) + " " + u.Package.PURL.ToString(),
+		})
+	}
+	for _, n := range e.notChecked {
+		out = append(out, domain.ExitReason{
+			Code: domain.ReasonMatchIncomplete, Subject: q.ID + " " + string(n.Ecosystem) + " " + n.Name,
+		})
+	}
+	switch e.status {
+	case explainNoDatabase:
+		out = append(out, domain.ExitReason{Code: domain.ReasonDBMissing, Subject: dbFile})
+	case explainUnknown:
+		out = append(out, domain.ExitReason{Code: domain.ReasonLookupNotFound, Subject: q.ID})
+	}
+	return domain.SortExitReasons(out)
+}
+
+func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q explainQuery, target, dbFlag, output string) error {
+	res, err := a.scanTarget(ctx, cmdPath, target, scanner.Options{})
+	if err != nil {
+		return err
+	}
+	mo, err := a.matchScan(ctx, res, dbFlag)
+	if err != nil {
+		return err
+	}
+	file, err := dbPath(dbFlag)
+	if err != nil {
+		return err
+	}
+	st, err := a.openStore(ctx, file)
+	if err != nil {
+		return err
+	}
+	if st != nil {
+		defer st.Close()
+	}
+	e, err := explain(ctx, st, &q, res.Graph, mo.result)
+	if err != nil {
+		return err
+	}
+
+	now := clock()
+	reasons := e.reasons(res, mo, q, file, now)
+	var exit exitcode.Result
+	exit.AddExitReasons(reasons)
+	rep := newExplainReport(q, target, e, res, mo, &exit, now)
+	if output == outputJSON {
+		err = writeSafeJSON(w, rep)
+	} else {
+		err = a.writeExplainText(w, &rep, res.Graph)
+	}
+	if err != nil {
+		return err
+	}
+	return a.lookupError(reasons)
+}
+
+func newExplainReport(q explainQuery, target string, e *explanation, res *scanner.Result, mo *matchOutcome,
+	exit *exitcode.Result, now time.Time) explainReport {
+	// The scan report converts the parts that both commands share.
+	base := newScanReport(target, res, exit, nil, now)
+	base.addMatch(&matchOutcome{db: mo.db, result: &matching.Result{
+		Findings: e.findings, Undetermined: e.undetermined, NotChecked: e.notChecked,
+	}})
+	rep := explainReport{
+		Tool: base.Tool, Target: target, Query: q, Status: e.status,
+		Advisories: []explainAdvisory{}, KEV: []explainKEV{}, KEVAvailable: e.kevAvailable,
+		Findings: []explainFinding{}, Undetermined: base.Undetermined, NotChecked: base.NotChecked,
+		NotAffected: []explainNotAffectedPkg{}, NotAvailable: unavailableData,
+		Database: base.Database, Coverage: newLookupCoverage(&base), Exit: base.Exit, Attribution: base.Attribution,
+	}
+	for _, r := range e.records {
+		rep.Advisories = append(rep.Advisories, advisoryJSON(r))
+	}
+	for i := range e.kev {
+		k := &e.kev[i]
+		rep.KEV = append(rep.KEV, explainKEV{CVE: string(k.CVE), scanKEV: scanKEV{
+			DateAdded: k.DateAdded.UTC().Format(time.DateOnly), DueDate: k.DueDate.UTC().Format(time.DateOnly),
+			RansomwareUse: string(k.RansomwareUse),
+		}})
+	}
+	counted := map[string]lookupPaths{}
+	for i, f := range base.Findings {
+		key := e.findings[i].Package.Key()
+		lp, ok := counted[key]
+		if !ok {
+			lp = newLookupPaths(res.Graph, key, matching.MaxPaths)
+			counted[key] = lp
+		}
+		depth, _ := res.Graph.Depth(key)
+		rep.Findings = append(rep.Findings, explainFinding{
+			scanFinding: f, MinimumFixed: e.minimumFixed[e.findings[i].ID], Depth: depth,
+			PathsTotal: lp.PathsTotal, PathsTotalExact: lp.PathsTotalExact,
+		})
+	}
+	for _, n := range e.notAffected {
+		p := explainNotAffectedPkg{Package: packageJSON(&n.Package), Locations: []scanLocation{}}
+		for _, l := range n.Package.Locations {
+			p.Locations = append(p.Locations, scanLocation{Path: l.Path, Line: l.Line})
+		}
+		rep.NotAffected = append(rep.NotAffected, p)
+	}
+	for _, r := range res.Unresolved() {
+		if r.Name == "" && slices.ContainsFunc(e.records, func(adv *domain.Advisory) bool {
+			return slices.ContainsFunc(adv.Affected, func(af domain.Affected) bool { return af.Ecosystem == r.Ecosystem })
+		}) {
+			rep.Unnamed++
+		}
+	}
+	return rep
+}
+
+func advisoryJSON(r *domain.Advisory) explainAdvisory {
+	at := func(t time.Time) *time.Time {
+		if t.IsZero() {
+			return nil
+		}
+		t = t.UTC()
+		return &t
+	}
+	out := explainAdvisory{
+		ID: string(r.ID), Aliases: ids(r.Aliases), Summary: r.Summary, Malicious: r.IsMalicious(),
+		Published: at(r.Published), Modified: at(r.Modified), Withdrawn: at(r.Withdrawn),
+		Source: r.Provenance.Source, URL: r.Provenance.URL, FetchedAt: at(r.Provenance.FetchedAt),
+		License: r.DataLicense, Affected: []explainAffectedPkg{},
+	}
+	// A record often has one affected entry per release line of a package.
+	index := map[string]int{}
+	for i := range r.Affected {
+		af := &r.Affected[i]
+		key := string(af.Ecosystem) + "\x00" + af.Name
+		j, ok := index[key]
+		if !ok {
+			j = len(out.Affected)
+			index[key] = j
+			out.Affected = append(out.Affected, explainAffectedPkg{
+				Ecosystem: string(af.Ecosystem), Name: af.Name, FixedVersions: []string{},
+			})
+		}
+		for _, v := range withoutCommits(af.FixedVersions(), []*domain.Advisory{r}) {
+			if !slices.Contains(out.Affected[j].FixedVersions, v) {
+				out.Affected[j].FixedVersions = append(out.Affected[j].FixedVersions, v)
+			}
+		}
+	}
+	return out
+}
+
+var (
+	explainStatusKeys = map[string]string{
+		explainAffected:     "explain_result_affected",
+		explainUndetermined: "explain_result_undetermined",
+		explainNotChecked:   "explain_result_not_checked",
+		explainNoDatabase:   "explain_result_no_database",
+		explainUnknown:      "explain_result_unknown",
+		explainWithdrawn:    "explain_result_withdrawn",
+		explainNotAffected:  "explain_result_not_affected",
+		explainAbsent:       "explain_result_package_absent",
+	}
+	confidenceKeys = map[domain.ConfidenceLevel]string{
+		domain.ConfidenceNotAvailable: "explain_confidence_not_available",
+		domain.ConfidenceLow:          "explain_confidence_low",
+		domain.ConfidenceMedium:       "explain_confidence_medium",
+		domain.ConfidenceHigh:         "explain_confidence_high",
+	}
+)
+
+func (a *app) writeExplainText(w io.Writer, rep *explainReport, g *graph.Graph) error {
+	var b strings.Builder
+	b.WriteString(a.loc.T("explain_title", map[string]any{"ID": quote(rep.Query.ID)}) + "\n\n")
+	fields := []textField{
+		{a.loc.T("scan_label_target"), quote(rep.Target)},
+		a.coverageField(rep.Coverage),
+	}
+	if rep.Database.Status != dbNotNeeded {
+		fields = append(fields, textField{a.loc.T("scan_label_database"), a.databaseText(rep.Database, 0)})
+	}
+	writeFields(&b, "", fields)
+
+	a.writeAdvisories(&b, rep)
+
+	// The same package in several files differs only by file and finding ID.
+	var groups [][]*explainFinding
+	index := map[string]int{}
+	for i := range rep.Findings {
+		f := &rep.Findings[i]
+		key := f.AdvisoryID + " " + f.Package.PURL
+		j, ok := index[key]
+		if !ok {
+			j = len(groups)
+			index[key] = j
+			groups = append(groups, nil)
+		}
+		groups[j] = append(groups[j], f)
+	}
+	n := a.listLimit(len(groups))
+	for _, grp := range groups[:n] {
+		a.writeExplainFinding(&b, rep, grp, g)
+	}
+	a.writeMore(&b, "", len(groups)-n)
+	a.writeOtherPackages(&b, rep)
+	a.writeGaps(&b, rep.Coverage)
+
+	b.WriteString("\n")
+	key := explainStatusKeys[rep.Status]
+	if rep.Status == explainUnknown && rep.Query.Kind == queryFinding {
+		key = "explain_result_unknown_finding"
+	}
+	result := a.loc.T(key, map[string]any{"ID": quote(rep.Query.ID), "Count": len(groups)})
+	if a.colorOut && rep.Status == explainAffected {
+		result = console.Red(result)
+	}
+	b.WriteString(result + "\n")
+	if rep.Coverage.Files == 0 {
+		b.WriteString(a.warn(a.loc.T("lookup_nothing_scanned")) + "\n")
+	}
+	if rep.Unnamed > 0 {
+		b.WriteString(a.warn(a.loc.T("lookup_unnamed", map[string]any{"Count": rep.Unnamed})) + "\n")
+	}
+	var coverage, database bool
+	for _, r := range rep.Exit.Reasons {
+		switch r.Code {
+		case domain.ReasonMatchIncomplete, domain.ReasonLookupNotFound:
+		case domain.ReasonDBMissing, domain.ReasonDBStale:
+			database = true
+		default:
+			coverage = true
+		}
+	}
+	if coverage {
+		b.WriteString(a.warn(a.loc.T("lookup_incomplete_coverage")) + "\n")
+	}
+	if rep.Status != explainNoDatabase && (database || rep.Database.Status == dbStale) {
+		b.WriteString(a.warn(a.loc.T("explain_incomplete_database")) + "\n")
+	}
+	return a.finishText(w, &b)
+}
+
+// writeAdvisories describes the database records of the identifier.
+func (a *app) writeAdvisories(b *strings.Builder, rep *explainReport) {
+	n := a.listLimit(len(rep.Advisories))
+	for _, adv := range rep.Advisories[:n] {
+		head := a.loc.T("explain_advisory", map[string]any{"ID": quote(adv.ID)})
+		if len(adv.Aliases) > 0 {
+			head += " (" + a.loc.T("scan_finding_aliases", map[string]any{"Aliases": quote(strings.Join(adv.Aliases, ", "))}) + ")"
+		}
+		b.WriteString("\n" + head + "\n")
+		var fields []textField
+		if adv.Summary != "" {
+			fields = append(fields, textField{a.loc.T("explain_label_summary"), prose(adv.Summary)})
+		}
+		if adv.Withdrawn != nil {
+			fields = append(fields, textField{a.loc.T("explain_label_withdrawn"), adv.Withdrawn.Format(time.DateOnly)})
+		}
+		source := quote(cmp.Or(adv.Source, a.loc.T("lookup_scope_unknown")))
+		if adv.FetchedAt != nil {
+			source += " " + a.loc.T("explain_fetched", map[string]any{"Time": adv.FetchedAt.Format("2006-01-02 15:04") + " UTC"})
+		}
+		fields = append(fields, textField{a.loc.T("explain_label_source"), source})
+		writeFields(b, "  ", fields)
+		// The packages are in the findings when the project is affected.
+		if len(rep.Findings) > 0 {
+			continue
+		}
+		b.WriteString("  " + a.loc.T("explain_affects_heading") + "\n")
+		m := a.listLimit(len(adv.Affected))
+		for _, af := range adv.Affected[:m] {
+			fixed := a.loc.T("scan_finding_no_fix")
+			if len(af.FixedVersions) > 0 {
+				fixed = a.loc.T("scan_finding_fixed", map[string]any{"Versions": quote(strings.Join(af.FixedVersions, ", "))})
+			}
+			fmt.Fprintf(b, "    %s (%s), %s\n", quote(af.Name), quote(af.Ecosystem), fixed)
+		}
+		a.writeMore(b, "    ", len(adv.Affected)-m)
+	}
+	a.writeMore(b, "", len(rep.Advisories)-n)
+	if len(rep.Findings) == 0 && len(rep.KEV) > 0 {
+		b.WriteString("\n")
+		for _, k := range rep.KEV {
+			writeFields(b, "", []textField{{"CISA KEV", quote(k.CVE) + ", " + a.kevText(&k.scanKEV)}})
+		}
+	}
+}
+
+func (a *app) kevText(k *scanKEV) string {
+	key := a.loc.T("explain_kev_ransomware_unknown")
+	if k.RansomwareUse == string(domain.RansomwareKnown) {
+		key = a.loc.T("explain_kev_ransomware_known")
+	}
+	return a.loc.T("explain_kev_listed", map[string]any{"Added": k.DateAdded, "Due": k.DueDate}) + "; " + key
+}
+
+// writeOtherPackages lists the packages of the project that the advisory
+// names and that are not findings.
+func (a *app) writeOtherPackages(b *strings.Builder, rep *explainReport) {
+	if len(rep.Undetermined) > 0 {
+		b.WriteString("\n" + a.loc.T("scan_undetermined_heading") + "\n")
+		n := a.listLimit(len(rep.Undetermined))
+		for _, u := range rep.Undetermined[:n] {
+			fmt.Fprintf(b, "  %s %s (%s)\n", quote(u.Package.Name), quote(u.Package.Version), u.Package.Ecosystem)
+			for _, is := range u.Issues {
+				b.WriteString("    " + prose(is) + "\n")
+			}
+		}
+		a.writeMore(b, "  ", len(rep.Undetermined)-n)
+	}
+	if len(rep.NotChecked) > 0 {
+		b.WriteString("\n" + a.loc.T("explain_not_checked_heading") + "\n")
+		n := a.listLimit(len(rep.NotChecked))
+		for _, c := range rep.NotChecked[:n] {
+			fmt.Fprintf(b, "  %s (%s) %s\n", quote(strings.TrimSpace(c.Name+" "+c.Declared)), c.Ecosystem, location(c.Path, c.Line))
+		}
+		a.writeMore(b, "  ", len(rep.NotChecked)-n)
+	}
+	if len(rep.NotAffected) > 0 {
+		b.WriteString("\n" + a.loc.T("explain_not_affected_heading") + "\n")
+		n := a.listLimit(len(rep.NotAffected))
+		for _, p := range rep.NotAffected[:n] {
+			var files []string
+			for _, l := range p.Locations {
+				files = append(files, location(l.Path, l.Line))
+			}
+			m := a.listLimit(len(files))
+			fmt.Fprintf(b, "  %s %s (%s) %s\n", quote(p.Package.Name), quote(p.Package.Version), p.Package.Ecosystem, strings.Join(files[:m], ", "))
+			a.writeMore(b, "    ", len(files)-m)
+		}
+		a.writeMore(b, "  ", len(rep.NotAffected)-n)
+	}
+}
+
+// writeExplainFinding explains one affected package; grp holds its
+// findings, one per file.
+func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []*explainFinding, g *graph.Graph) {
+	f := grp[0]
+	level := strings.ToUpper(a.loc.T(riskKeys[f.Risk.Level]))
+	if a.colorOut {
+		switch f.Risk.Level {
+		case domain.RiskCritical, domain.RiskHigh:
+			level = console.Red(level)
+		case domain.RiskMedium:
+			level = console.Yellow(level)
+		}
+	}
+	fmt.Fprintf(b, "\n[%s] %s %s (%s)\n", level, quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
+	if f.Risk.Malicious {
+		b.WriteString("  " + a.warn(a.loc.T("scan_finding_malicious")) + "\n")
+	}
+	vuln := quote(f.AdvisoryID)
+	if len(f.Aliases) > 0 {
+		vuln += " (" + a.loc.T("scan_finding_aliases", map[string]any{"Aliases": quote(strings.Join(f.Aliases, ", "))}) + ")"
+	}
+	fixed := a.loc.T("scan_finding_no_fix")
+	if len(f.FixedVersions) > 0 {
+		all := quote(strings.Join(f.FixedVersions, ", "))
+		if f.MinimumFixed != "" {
+			fixed = a.loc.T("explain_fixed_minimum", map[string]any{"Minimum": quote(f.MinimumFixed), "Versions": all})
+		} else {
+			fixed = a.loc.T("explain_fixed_unordered", map[string]any{"Versions": all})
+		}
+	}
+	writeFields(b, "  ", []textField{
+		{a.loc.T("explain_label_vulnerability"), vuln},
+		{a.loc.T("lookup_label_purl"), quote(f.Package.PURL)},
+		{a.loc.T("lookup_label_relationship"), a.relationshipText(domain.Relationship(f.Package.Relationship), domain.Scope(f.Package.Scope), f.Depth)},
+		{a.loc.T("explain_label_fixed"), fixed},
+	})
+
+	b.WriteString("\n  " + a.loc.T("explain_why_heading") + "\n")
+	for _, line := range a.evidenceText(f) {
+		b.WriteString("    ✓ " + line + "\n")
+	}
+	n := a.listLimit(len(grp))
+	for _, x := range grp[:n] {
+		b.WriteString("    ✓ " + a.loc.T("explain_evidence_origin", map[string]any{
+			"File": location(x.Location.Path, x.Location.Line), "Finding": x.ID,
+		}) + "\n")
+	}
+	a.writeMore(b, "    ", len(grp)-n)
+
+	b.WriteString("\n")
+	a.writePaths(b, "  ", g, rep.Target, lookupPaths{Paths: f.Paths, PathsTotal: f.PathsTotal, PathsTotalExact: f.PathsTotalExact})
+	a.writeRiskContext(b, f)
+
+	b.WriteString("\n  " + a.loc.T("explain_confidence_heading") + "\n")
+	conf := func(l domain.ConfidenceLevel) string { return a.loc.T(confidenceKeys[l]) }
+	writeFields(b, "    ", []textField{
+		{a.loc.T("explain_confidence_package"), conf(f.Confidence.PackageIdentification)},
+		{a.loc.T("explain_confidence_match"), conf(f.Confidence.VulnerabilityMatch)},
+		{a.loc.T("explain_confidence_version"), conf(f.Confidence.AffectedVersion)},
+		{a.loc.T("explain_confidence_reachability"), conf(f.Confidence.Reachability)},
+		{a.loc.T("explain_confidence_remediation"), conf(f.Confidence.Remediation)},
+	})
+}
+
+// evidenceText renders the evidence that comes from the advisories: first
+// the ranges, then the package identity, then the sources.
+func (a *app) evidenceText(f *explainFinding) []string {
+	var ranges, identity, sources []string
+	add := func(list *[]string, s string) {
+		if !slices.Contains(*list, s) {
+			*list = append(*list, s)
+		}
+	}
+	for _, e := range f.Evidence {
+		data := map[string]any{"Advisory": quote(e.Facts["advisory"])}
+		switch domain.EvidenceKind(e.Kind) {
+		case domain.EvidenceVersionInRange:
+			data["Version"] = quote(e.Facts["installed"])
+			if e.Facts["range_type"] == "versions" {
+				add(&ranges, a.loc.T("explain_evidence_listed", data))
+				continue
+			}
+			data["Range"] = prose(rangeText(e.Facts["range"]))
+			add(&ranges, a.loc.T("explain_evidence_range", data))
+		case domain.EvidencePackageIdentity:
+			data["Name"], data["Ecosystem"] = quote(e.Facts["name"]), quote(e.Facts["ecosystem"])
+			add(&identity, a.loc.T("explain_evidence_identity", data))
+		case domain.EvidenceAdvisorySource:
+			data["Source"] = quote(e.Source)
+			line := a.loc.T("explain_evidence_source", data)
+			if e.ObservedAt != nil {
+				line += " " + a.loc.T("explain_fetched", map[string]any{"Time": e.ObservedAt.Format("2006-01-02 15:04") + " UTC"})
+			}
+			add(&sources, line)
+		}
+	}
+	return slices.Concat(ranges, identity, sources)
+}
+
+// rangeText turns the recorded events of a range, for example "introduced
+// 1.0.0, fixed 1.2.8", into ">=1.0.0, <1.2.8". Several affected intervals
+// are separated by "||". A range with other events is returned as recorded.
+func rangeText(s string) string {
+	var b strings.Builder
+	for i, part := range strings.Split(s, ", ") {
+		event, v, _ := strings.Cut(part, " ")
+		op, sep := "", ", "
+		switch event {
+		case "introduced":
+			op, sep = ">=", " || "
+		case "fixed":
+			op = "<"
+		case "last_affected":
+			op = "<="
+		default:
+			return s
+		}
+		if i > 0 {
+			b.WriteString(sep)
+		}
+		b.WriteString(op + v)
+	}
+	return b.String()
+}
+
+// writeRiskContext shows the risk signals and says which are not
+// available.
+func (a *app) writeRiskContext(b *strings.Builder, f *explainFinding) {
+	b.WriteString("\n  " + a.loc.T("explain_risk_heading") + "\n")
+	fields := []textField{{a.loc.T("explain_label_level"), a.loc.T("explain_risk_level", map[string]any{
+		"Level": a.loc.T(riskKeys[f.Risk.Level]), "Model": f.Risk.Model, "Rules": strings.Join(f.Risk.Rules, ", "),
+	})}}
+	scored := false
+	for _, e := range f.Evidence {
+		if domain.EvidenceKind(e.Kind) != domain.EvidenceSeverity {
+			continue
+		}
+		scored = true
+		data := map[string]any{
+			"Score": quote(e.Facts["score"]), "Version": quote(cmp.Or(e.Facts["version"], e.Facts["type"])),
+			"Vector": quote(e.Facts["vector"]), "Advisory": quote(e.Facts["advisory"]), "Error": prose(e.Facts["error"]),
+		}
+		var text string
+		switch {
+		case e.Facts["score"] == "":
+			text = a.loc.T("explain_cvss_unscored", data)
+		case e.Facts["computed"] == "true":
+			text = a.loc.T("explain_cvss_computed", data)
+		default:
+			text = a.loc.T("explain_cvss_published", data)
+		}
+		fields = append(fields, textField{"CVSS", text})
+	}
+	if !scored {
+		fields = append(fields, textField{"CVSS", a.loc.T("explain_cvss_none")})
+	}
+	kev := a.loc.T("explain_kev_not_listed")
+	switch {
+	case f.Risk.KEV != nil:
+		kev = a.kevText(f.Risk.KEV)
+	case slices.Contains(f.Risk.Rules, risk.RuleKEVUnavailable):
+		kev = a.loc.T("explain_kev_unavailable")
+	}
+	fields = append(fields,
+		textField{"EPSS", a.loc.T("explain_epss_unavailable")},
+		textField{"CISA KEV", kev},
+		textField{a.loc.T("explain_label_reachability"), a.loc.T("explain_reachability_unavailable")},
+		textField{a.loc.T("explain_label_provenance"), a.loc.T("explain_provenance_unavailable")},
+	)
+	writeFields(b, "    ", fields)
+}

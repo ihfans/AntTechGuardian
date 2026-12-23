@@ -1,0 +1,36 @@
+AntTechGuardian: why semver
+
+Target   : .
+Coverage : complete
+
+semver 6.3.0 (npm)
+  Package URL  : pkg:npm/semver@6.3.0
+  Relationship : transitive, scope prod, depth 2
+  Found in     : package-lock.json:4
+  Dependency paths (2 of 2):
+    . (scanned project)
+    ├─ make-dir@3.1.0 (direct, prod)
+    │  └─ semver@6.3.0 (transitive, prod, depth 2)
+    └─ tool@1.0.0 (direct, dev)
+       └─ make-dir@3.1.0 (transitive, prod, depth 2)
+          └─ semver@6.3.0 (transitive, prod, depth 3)
+
+semver 7.5.1 (npm)
+  Package URL  : pkg:npm/semver@7.5.1
+  Relationship : direct, scope prod, depth 1
+  Found in     : package-lock.json:6, web/package-lock.json:3
+  Dependency paths (1 of 1):
+    . (scanned project)
+    └─ semver@7.5.1 (direct, prod)
+
+semver 3.0.2 (PyPI)
+  Package URL  : pkg:pypi/semver@3.0.2
+  Relationship : direct, scope prod, depth 1
+  Found in     : py/requirements.txt:1
+  Dependency paths (1 of 1):
+    . (scanned project)
+    └─ semver@3.0.2 (direct, prod)
+
+semver: found in this project (matching versions: 3).
+
+by:sumberdev · https://sumberdev.com

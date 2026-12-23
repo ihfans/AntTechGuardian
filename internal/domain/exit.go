@@ -96,6 +96,10 @@ const (
 	// could not decide whether an advisory applies, for example because the
 	// advisory only gives a range of commits.
 	ReasonMatchIncomplete ReasonCode = "MATCH_INCOMPLETE"
+	// ReasonLookupNotFound (exit 3): the identifier given to "antguard
+	// explain" is neither in the vulnerability database nor among the
+	// findings of the project, so the question could not be answered.
+	ReasonLookupNotFound ReasonCode = "LOOKUP_NOT_FOUND"
 	// ReasonPolicyInvalid (exit 3): the policy could not be loaded or is
 	// invalid.
 	ReasonPolicyInvalid ReasonCode = "POLICY_INVALID"
@@ -119,6 +123,7 @@ var reasonExitCodes = map[ReasonCode]ExitCode{
 	ReasonDBUnverified:        ExitIncomplete,
 	ReasonDBUpdateFailed:      ExitIncomplete,
 	ReasonMatchIncomplete:     ExitIncomplete,
+	ReasonLookupNotFound:      ExitIncomplete,
 	ReasonPolicyInvalid:       ExitIncomplete,
 	ReasonInterrupted:         ExitIncomplete,
 	ReasonInternalError:       ExitIncomplete,

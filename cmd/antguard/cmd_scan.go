@@ -85,34 +85,10 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 			"Supported": outputText + ", " + outputJSON,
 		}))
 	}
-	dir := target
-	if !filepath.IsAbs(dir) {
-		dir = filepath.Join(a.inv.workdir, dir)
-	}
-	start := time.Now()
-	acks, err := a.scanAcknowledgements(start)
+	res, err := a.scanTarget(ctx, "antguard scan", target, opts)
 	if err != nil {
 		return err
 	}
-	opts.Acknowledgements = acks
-	a.logger.Info("scan started", "target", target, "allow_partial", opts.AllowPartial,
-		"acknowledgements", len(acks))
-	res, err := scanner.Scan(ctx, dir, opts)
-	switch {
-	case err == nil:
-	case ctx.Err() != nil:
-		return ctx.Err()
-	case errors.Is(err, fs.ErrNotExist):
-		return newUsageError("antguard scan", a.loc.T("scan_err_not_found", map[string]any{"Path": quote(target)}))
-	case errors.Is(err, scanner.ErrNotDirectory):
-		return newUsageError("antguard scan", a.loc.T("scan_err_not_directory", map[string]any{"Path": quote(target)}))
-	default:
-		return exitcode.New(domain.ReasonScanError, fmt.Errorf("%s", a.loc.T("scan_err_failed", map[string]any{
-			"Path": quote(target), "Error": err.Error(),
-		})))
-	}
-	a.logger.Info("scan finished", "files", len(res.Coverage.Files), "skipped", len(res.Skipped),
-		"packages", res.Graph.Len(), "duration", time.Since(start).Round(time.Millisecond))
 
 	mo, err := a.matchScan(ctx, res, f.dbPath)
 	if err != nil {
@@ -163,6 +139,42 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 		"Code":  int(exit.Code()),
 		"Count": len(reasons),
 	})))
+}
+
+// scanTarget scans the directory target, relative to the working
+// directory, with the acknowledgements of the configuration applied. A
+// target that is missing or not a directory is a usage error of the
+// command cmdPath.
+func (a *app) scanTarget(ctx context.Context, cmdPath, target string, opts scanner.Options) (*scanner.Result, error) {
+	dir := target
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(a.inv.workdir, dir)
+	}
+	start := time.Now()
+	acks, err := a.scanAcknowledgements(start)
+	if err != nil {
+		return nil, err
+	}
+	opts.Acknowledgements = acks
+	a.logger.Info("scan started", "target", target, "allow_partial", opts.AllowPartial,
+		"acknowledgements", len(acks))
+	res, err := scanner.Scan(ctx, dir, opts)
+	switch {
+	case err == nil:
+	case ctx.Err() != nil:
+		return nil, ctx.Err()
+	case errors.Is(err, fs.ErrNotExist):
+		return nil, newUsageError(cmdPath, a.loc.T("scan_err_not_found", map[string]any{"Path": quote(target)}))
+	case errors.Is(err, scanner.ErrNotDirectory):
+		return nil, newUsageError(cmdPath, a.loc.T("scan_err_not_directory", map[string]any{"Path": quote(target)}))
+	default:
+		return nil, exitcode.New(domain.ReasonScanError, fmt.Errorf("%s", a.loc.T("scan_err_failed", map[string]any{
+			"Path": quote(target), "Error": err.Error(),
+		})))
+	}
+	a.logger.Info("scan finished", "files", len(res.Coverage.Files), "skipped", len(res.Skipped),
+		"packages", res.Graph.Len(), "duration", time.Since(start).Round(time.Millisecond))
+	return res, nil
 }
 
 // scanAcknowledgements returns the acknowledged unsupported files of the

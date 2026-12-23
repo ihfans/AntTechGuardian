@@ -14,6 +14,8 @@ English | [Bahasa Indonesia](cli.id.md)
 | Command | Purpose |
 | --- | --- |
 | `antguard scan [path]` | Find the manifests and lockfiles of a project and report coverage, fail-closed. See [antguard scan](#antguard-scan). |
+| `antguard explain <id> [path]` | Explain how an advisory or finding concerns a project. See [antguard explain](#antguard-explain). |
+| `antguard why <package> [path]` | Show why a package is in a project. See [antguard why](#antguard-why). |
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
 | `antguard db update --source cisa-kev` | Download the CISA Known Exploited Vulnerabilities catalog into the local database and print how many KEV CVEs map to advisories. See [CISA KEV](#cisa-kev). |
@@ -235,6 +237,85 @@ is published. Paths are always relative to the target.
 A missing target, a target that is a file, more than one path or an
 invalid `--output` value are usage errors (exit `2`).
 
+## antguard explain
+
+```bash
+antguard explain <id> [path] [--output text|json] [--db-path <file>]
+```
+
+Explains how one advisory or finding concerns a project (default: the
+current directory). `<id>` is an advisory identifier or any of its aliases
+(`CVE-...`, `GHSA-...`, `PYSEC-...`, `GO-...`, `RUSTSEC-...`, `MAL-...`), or
+the `id` of a finding (`agf1-...`) from the JSON report of `scan`.
+
+For every affected package version it shows the aliases, the published
+fixed versions with the lowest one above the installed version, the
+evidence (affected range, package identity, advisory source, file), the
+dependency paths as a tree, the risk context (level and rules, CVSS with
+its vector and whether antguard computed the score, CISA KEV with
+ransomware use) and the five confidence dimensions. EPSS, reachability,
+provenance and an upgrade command are not available yet and are shown as
+such.
+
+The JSON field `status` names the answer:
+
+| `status` | Meaning | Exit code |
+| --- | --- | --- |
+| `affected` | At least one package version is affected. | `0` |
+| `undetermined` | A named package is installed, but the advisory cannot be evaluated for its version. | `3` |
+| `not_checked` | A named package is declared, but its installed version is not known. | `3` |
+| `no_database` | The vulnerability database does not exist. | `3` |
+| `unknown` | The identifier is neither in the database nor among the findings. It may still exist. | `3` |
+| `withdrawn` | The advisory was withdrawn by its publisher. | `0` |
+| `not_affected` | The installed versions are outside the affected ranges. This does not prove that they are safe. | `0` |
+| `package_absent` | No scanned file names a package of the advisory. | `0` |
+
+An explanation is not a policy verdict: the exit code is `0` also when the
+project is affected. Use `antguard scan` to fail a build. Whatever the
+status, the exit code is `3` when the answer cannot be trusted as complete:
+a file was not read, or the database has no data for an ecosystem in use or
+is stale in CI or air-gapped mode. Gaps acknowledged in the configuration
+are accepted as in `scan`.
+
+`--output json` prints `tool`, `target`, `query` (`input`, `kind`, `id`),
+`status`, `advisories[]` (the database records), `kev[]`, `kev_available`,
+`findings[]` (as in `scan`, plus `minimum_fixed_version`, `depth`,
+`paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
+`not_affected[]`, `unnamed_dependencies`, `not_available[]`, `database`,
+`coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`), `exit`
+and `attribution`.
+
+## antguard why
+
+```bash
+antguard why <package> [path] [--output text|json]
+```
+
+Shows why a package is in a project: every version, the files it comes
+from, whether it is direct or transitive, its scope and depth, and up to 10
+dependency paths per version with the number left out. It needs no
+database and says nothing about vulnerabilities.
+
+`<package>` is a name (`lodash`, `@babel/core`), a name with a version
+(`lodash@4.17.21`) or a Package URL (`pkg:pypi/requests`). A name is looked
+up in every ecosystem, with the name rules of each: Python names are
+normalized, other names must match exactly.
+
+The JSON field `status` is `found`, `other_versions` (present, but not in
+the version asked for), `declared_only` (declared without a version that
+the files determine) or `not_found`. All of them exit with `0`; the exit
+code is `3` when a file was not read. `--output json` prints `tool`,
+`target`, `query`, `status`, `packages[]` (as in `scan`, plus `depth`,
+`unresolved`, `locations[]`, `paths`, `paths_total`, `paths_total_exact`),
+`other_versions[]`, `declared[]`, `unnamed_dependencies`, `coverage`, `exit`
+and `attribution`.
+
+In both commands, dependency paths come from the graph merged over all
+files of the project. `paths_total_exact` is `false` when there are too many
+paths to count; `paths_total` is then a lower bound. Text from advisories
+and lockfiles is printed with control, ANSI and bidirectional characters
+escaped.
+
 ## Global flags
 
 | Flag | Meaning |
@@ -323,6 +404,7 @@ incomplete coverage. Machine-readable reports list every condition under
 | `DB_UNVERIFIED` | 3 | The vulnerability database could not be verified. |
 | `DB_UPDATE_FAILED` | 3 | The vulnerability database could not be updated: unreachable source, HTTP error or invalid data, another update of the same database in progress, or (Windows) the file is open in another process. The previous database is left unchanged. |
 | `MATCH_INCOMPLETE` | 3 | For at least one package it could not be decided whether an advisory applies (for example a range given only as git commits). The subject names the advisory and the package. |
+| `LOOKUP_NOT_FOUND` | 3 | The identifier given to `antguard explain` is neither in the vulnerability database nor among the findings of the project, so the question could not be answered. |
 | `POLICY_INVALID` | 3 | The policy could not be loaded or is invalid. |
 | `INTERRUPTED` | 3 | The run was cancelled (for example with Ctrl+C). |
 | `INTERNAL_ERROR` | 3 | An unexpected internal error occurred. |

@@ -14,6 +14,8 @@
 | Perintah | Fungsi |
 | --- | --- |
 | `antguard scan [path]` | Menemukan manifest dan lockfile project lalu melaporkan cakupannya, fail-closed. Lihat [antguard scan](#antguard-scan). |
+| `antguard explain <id> [path]` | Menjelaskan kaitan suatu advisory atau temuan dengan project. Lihat [antguard explain](#antguard-explain). |
+| `antguard why <paket> [path]` | Menampilkan kenapa suatu paket ada di project. Lihat [antguard why](#antguard-why). |
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
 | `antguard db update --source cisa-kev` | Mengunduh katalog CISA Known Exploited Vulnerabilities ke database lokal dan mencetak berapa CVE KEV yang terpetakan ke advisory. Lihat [CISA KEV](#cisa-kev). |
@@ -233,6 +235,84 @@ dipublikasikan. Path selalu relatif terhadap target.
 Target yang tidak ada, target berupa file, lebih dari satu path, atau
 nilai `--output` yang tidak valid adalah kesalahan penggunaan (exit `2`).
 
+## antguard explain
+
+```bash
+antguard explain <id> [path] [--output text|json] [--db-path <file>]
+```
+
+Menjelaskan kaitan satu advisory atau temuan dengan project (default:
+direktori saat ini). `<id>` adalah ID advisory atau salah satu aliasnya
+(`CVE-...`, `GHSA-...`, `PYSEC-...`, `GO-...`, `RUSTSEC-...`, `MAL-...`),
+atau `id` temuan (`agf1-...`) dari laporan JSON `scan`.
+
+Untuk setiap versi paket yang terdampak ditampilkan aliasnya, versi
+perbaikan yang dipublikasikan beserta yang terendah di atas versi
+terpasang, buktinya (range terdampak, identitas paket, sumber advisory,
+file), dependency path sebagai tree, konteks risiko (level dan aturannya,
+CVSS dengan vector dan apakah skornya dihitung antguard, CISA KEV dengan
+pemakaian ransomware), dan lima dimensi confidence. EPSS, reachability,
+provenance, dan perintah upgrade belum tersedia dan ditampilkan apa adanya.
+
+Field JSON `status` menyebut jawabannya:
+
+| `status` | Arti | Exit code |
+| --- | --- | --- |
+| `affected` | Setidaknya satu versi paket terdampak. | `0` |
+| `undetermined` | Paket yang disebut terpasang, tetapi advisory-nya tidak bisa dievaluasi untuk versinya. | `3` |
+| `not_checked` | Paket yang disebut dideklarasikan, tetapi versi terpasangnya tidak diketahui. | `3` |
+| `no_database` | Database kerentanan tidak ada. | `3` |
+| `unknown` | ID tidak ada di database maupun di antara temuan. Kerentanannya tetap mungkin ada. | `3` |
+| `withdrawn` | Advisory ditarik oleh penerbitnya. | `0` |
+| `not_affected` | Versi terpasang di luar range terdampak. Ini bukan bukti bahwa paketnya aman. | `0` |
+| `package_absent` | Tidak ada file yang di-scan yang menyebut paket advisory itu. | `0` |
+
+Penjelasan bukan putusan policy: exit code-nya `0` juga ketika project
+terdampak. Pakai `antguard scan` untuk menggagalkan build. Apa pun
+statusnya, exit code-nya `3` bila jawabannya tidak bisa dianggap lengkap:
+ada file yang tidak dibaca, atau database tidak memuat data ekosistem yang
+dipakai atau basi di CI atau mode air-gapped. Celah yang diakui di
+konfigurasi diterima seperti pada `scan`.
+
+`--output json` mencetak `tool`, `target`, `query` (`input`, `kind`, `id`),
+`status`, `advisories[]` (record di database), `kev[]`, `kev_available`,
+`findings[]` (seperti `scan`, ditambah `minimum_fixed_version`, `depth`,
+`paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
+`not_affected[]`, `unnamed_dependencies`, `not_available[]`, `database`,
+`coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`), `exit`,
+dan `attribution`.
+
+## antguard why
+
+```bash
+antguard why <paket> [path] [--output text|json]
+```
+
+Menampilkan kenapa suatu paket ada di project: setiap versinya, file
+asalnya, direct atau transitive, scope dan kedalamannya, serta sampai 10
+dependency path per versi beserta jumlah yang tidak ditampilkan. Perintah
+ini tidak butuh database dan tidak menyatakan apa pun soal kerentanan.
+
+`<paket>` adalah nama (`lodash`, `@babel/core`), nama dengan versi
+(`lodash@4.17.21`), atau Package URL (`pkg:pypi/requests`). Nama dicari di
+setiap ekosistem dengan aturan nama masing-masing: nama Python
+dinormalisasi, nama lain harus sama persis.
+
+Field JSON `status` bernilai `found`, `other_versions` (ada, tetapi bukan
+versi yang ditanyakan), `declared_only` (dideklarasikan tanpa versi yang
+ditentukan file), atau `not_found`. Semuanya keluar dengan `0`; exit
+code-nya `3` bila ada file yang tidak dibaca. `--output json` mencetak
+`tool`, `target`, `query`, `status`, `packages[]` (seperti `scan`, ditambah
+`depth`, `unresolved`, `locations[]`, `paths`, `paths_total`,
+`paths_total_exact`), `other_versions[]`, `declared[]`,
+`unnamed_dependencies`, `coverage`, `exit`, dan `attribution`.
+
+Pada kedua perintah, dependency path berasal dari graph gabungan semua file
+project. `paths_total_exact` bernilai `false` bila path terlalu banyak untuk
+dihitung; `paths_total` lalu berarti batas bawah. Teks dari advisory dan
+lockfile dicetak dengan karakter kontrol, ANSI, dan bidirectional yang sudah
+di-escape.
+
 ## Flag global
 
 | Flag | Arti |
@@ -323,6 +403,7 @@ cakupan yang tidak lengkap. Laporan mesin mencantumkan setiap kondisi di
 | `DB_UNVERIFIED` | 3 | Database kerentanan tidak dapat diverifikasi. |
 | `DB_UPDATE_FAILED` | 3 | Database kerentanan gagal diperbarui: sumber tidak terjangkau, error HTTP atau data tidak valid, pembaruan lain pada database yang sama sedang berjalan, atau (Windows) file sedang dibuka proses lain. Database sebelumnya tidak diubah. |
 | `MATCH_INCOMPLETE` | 3 | Untuk setidaknya satu paket, tidak bisa diputuskan apakah suatu advisory berlaku (misalnya range yang hanya berupa commit git). Subjeknya menyebut advisory dan paketnya. |
+| `LOOKUP_NOT_FOUND` | 3 | ID yang diberikan ke `antguard explain` tidak ada di database kerentanan maupun di antara temuan project, jadi pertanyaannya tidak bisa dijawab. |
 | `POLICY_INVALID` | 3 | Policy tidak dapat dimuat atau tidak valid. |
 | `INTERRUPTED` | 3 | Proses dibatalkan (misalnya dengan Ctrl+C). |
 | `INTERNAL_ERROR` | 3 | Terjadi error internal yang tidak terduga. |

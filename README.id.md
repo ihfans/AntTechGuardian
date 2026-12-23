@@ -34,6 +34,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 - Konfigurasi berlapis (`.antguard.yaml`, variabel lingkungan `ANTGUARD_*`, flag), exit code stabil 0/1/2/3, dan antarmuka bahasa Inggris serta Bahasa Indonesia (`--lang`).
 - `antguard scan` mem-parse Go modules (`go.mod`, `go.sum`).
 - Pencocokan kerentanan: `antguard scan` mencocokkan setiap paket yang versinya diketahui dengan advisory OSV di database lokal (isi dengan `antguard db update --source osv-direct --ecosystem <nama>`), menggabungkan record untuk kerentanan yang sama lewat aliasnya, dan menjelaskan setiap temuan beserta buktinya. Database yang tidak ada atau basi dan advisory yang tidak bisa dievaluasi bersifat fail-closed (kode exit 3); sampai policy bisa diatur, setiap temuan menghasilkan kode exit 1.
+- `antguard explain <id>` menjelaskan kaitan suatu advisory (CVE, GHSA, PYSEC, GO, RUSTSEC, atau MAL) atau temuan dengan project: bukti, dependency path, versi perbaikan, konteks risiko, dan confidence, serta alasannya bila tidak ada yang cocok. `antguard why <paket>` menampilkan bagaimana suatu paket masuk ke project.
 - Tooling build, test, lint, dan fuzz (`make build test lint fuzz`).
 
 ## Roadmap (direncanakan, belum tersedia)

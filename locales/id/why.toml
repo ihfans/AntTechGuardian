@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan untuk perintah "why".
+
+why_short = "Tampilkan kenapa suatu paket ada di project ini"
+why_long = '''
+Why men-scan direktori project (default: direktori saat ini) lalu
+menampilkan setiap versi suatu paket yang dipakai project: file asalnya,
+apakah dependency direct atau transitive, scope dan kedalamannya, serta
+dependency path yang membawanya masuk.
+
+<package> adalah nama (lodash, @babel/core, github.com/spf13/cobra), nama
+dengan versi (lodash@4.17.21), atau Package URL (pkg:pypi/requests). Nama
+dicari di setiap ekosistem dan dibandingkan sesuai aturan ekosistem itu.
+Paling banyak 10 path ditampilkan per versi, dari yang terpendek, beserta
+jumlah path yang tidak ditampilkan.
+
+Perintah ini tidak butuh database kerentanan dan tidak menyatakan apa pun
+soal kerentanan. Exit code-nya 0 bila pertanyaannya terjawab, juga ketika
+paketnya tidak ada di project, dan 3 bila ada file yang tidak dibaca
+sehingga jawabannya mungkin tidak lengkap.'''
+why_title = "AntTechGuardian: why {{.Package}}"
+why_err_package = "paket {{.Value}} tidak valid: {{.Error}}"
+why_unresolved = "Versinya berupa deklarasi (range, tag, atau URL), bukan versi terpasang."
+why_other_versions_heading = "Versi yang ada di project ini:"
+why_declared_heading = "Dideklarasikan tanpa versi yang ditentukan file yang di-scan:"
+why_result_found = "{{.Package}}: ditemukan di project ini (versi yang cocok: {{.Count}})."
+why_result_other_versions = "{{.Package}} tidak ada di file yang di-scan, tetapi versi yang tercantum di atas ada."
+why_result_declared = "{{.Package}} dideklarasikan, tetapi file yang di-scan tidak menentukan versi terpasangnya."
+why_result_not_found = "{{.Package}} tidak ditemukan di file yang di-scan."

@@ -21,6 +21,8 @@ import (
 // cmd_<name>.go file and exposes one register function.
 var subcommands = []func(a *app, root *cobra.Command){
 	registerScanCmd,
+	registerExplainCmd,
+	registerWhyCmd,
 	registerVersionCmd,
 	registerDBCmd,
 	registerCompletionCmd,

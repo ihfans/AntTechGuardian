@@ -1,0 +1,66 @@
+{
+  "tool": {
+    "name": "AntTechGuardian",
+    "version": "VERSION"
+  },
+  "target": ".",
+  "query": {
+    "input": "semver@6.3.0",
+    "name": "semver",
+    "version": "6.3.0"
+  },
+  "status": "found",
+  "packages": [
+    {
+      "ecosystem": "npm",
+      "name": "semver",
+      "version": "6.3.0",
+      "purl": "pkg:npm/semver@6.3.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "unresolved": false,
+      "locations": [
+        {
+          "path": "package-lock.json",
+          "line": 4
+        }
+      ],
+      "paths": [
+        [
+          "pkg:npm/make-dir@3.1.0",
+          "pkg:npm/semver@6.3.0"
+        ],
+        [
+          "pkg:npm/tool@1.0.0",
+          "pkg:npm/make-dir@3.1.0",
+          "pkg:npm/semver@6.3.0"
+        ]
+      ],
+      "paths_total": 2,
+      "paths_total_exact": true
+    }
+  ],
+  "other_versions": [
+    "pkg:npm/semver@7.5.1",
+    "pkg:pypi/semver@3.0.2"
+  ],
+  "declared": [],
+  "unnamed_dependencies": 0,
+  "coverage": {
+    "complete": true,
+    "files": 5,
+    "scanned": 5,
+    "gaps": [],
+    "skipped": []
+  },
+  "exit": {
+    "code": 0,
+    "reasons": []
+  },
+  "attribution": {
+    "organization": "sumberdev",
+    "url": "https://sumberdev.com",
+    "text": "by:sumberdev"
+  }
+}
