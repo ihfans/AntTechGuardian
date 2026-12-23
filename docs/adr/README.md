@@ -19,6 +19,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0011](0011-unresolved-requirements.md) | Unresolved requirements | Accepted |
 | [0012](0012-acknowledged-coverage-gaps.md) | Acknowledged coverage gaps | Accepted |
 | [0013](0013-vulnerability-matching.md) | Vulnerability matching | Accepted |
+| [0014](0014-cargo-dependency-graph.md) | Cargo dependency graph | Accepted |
 
 ## Adding an ADR
 

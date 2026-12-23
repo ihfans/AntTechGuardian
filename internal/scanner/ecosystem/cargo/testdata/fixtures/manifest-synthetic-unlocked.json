@@ -1,0 +1,135 @@
+{
+  "coverage": [
+    {
+      "path": "Cargo.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "app/Cargo.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "local/Cargo.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:cargo/antguard-fixture-log@1.2.3",
+      "name": "antguard-fixture-log",
+      "version": "1.2.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "app/Cargo.toml"
+      ]
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-pinned@0.9.0-beta.1",
+      "name": "antguard-fixture-pinned",
+      "version": "0.9.0-beta.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "app/Cargo.toml"
+      ]
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-test@5.0.0",
+      "name": "antguard-fixture-test",
+      "version": "5.0.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "app/Cargo.toml"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-alt",
+      "specifier": "=2.0.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-cc",
+      "specifier": "1",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-git",
+      "kind": "vcs",
+      "source": "git+https://github.com/antguard-fixture/git-crate#branch=main",
+      "scope": "prod",
+      "location": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-local",
+      "specifier": "0.1",
+      "kind": "path",
+      "source": "../local",
+      "scope": "prod",
+      "location": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-log",
+      "specifier": "=1.2.3",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "app/Cargo.toml",
+      "package": "pkg:cargo/antguard-fixture-log@1.2.3"
+    },
+    {
+      "name": "antguard-fixture-pinned",
+      "specifier": "=0.9.0-beta.1",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "app/Cargo.toml",
+      "package": "pkg:cargo/antguard-fixture-pinned@0.9.0-beta.1"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": ">=1, <3",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-ser",
+      "specifier": "1.0",
+      "kind": "registry",
+      "scope": "optional",
+      "location": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "specifier": "=5.0.0",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "app/Cargo.toml",
+      "package": "pkg:cargo/antguard-fixture-test@5.0.0"
+    },
+    {
+      "name": "antguard-fixture-unix",
+      "specifier": "0.2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": "2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "local/Cargo.toml"
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "description": "Real Cargo.lock version 4 with the root Cargo.toml and all workspace member manifests of ripgrep: members are first-party, their dependencies direct, dev-dependencies of members give dev scope.",
+  "ecosystem": "cargo",
+  "inputs": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "crates/cli/Cargo.toml",
+    "crates/globset/Cargo.toml",
+    "crates/grep/Cargo.toml",
+    "crates/ignore/Cargo.toml",
+    "crates/matcher/Cargo.toml",
+    "crates/pcre2/Cargo.toml",
+    "crates/printer/Cargo.toml",
+    "crates/regex/Cargo.toml",
+    "crates/searcher/Cargo.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "aho-corasick",
+      "version": "1.1.5",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "anyhow",
+      "version": "1.0.104",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "arbitrary",
+      "version": "1.5.0",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "bstr",
+      "version": "1.14.0",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "cc",
+      "version": "1.11.3",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "core_detect",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "crossbeam-channel",
+      "version": "0.5.17",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "crossbeam-deque",
+      "version": "0.8.8",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "crossbeam-epoch",
+      "version": "0.9.21",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "crossbeam-utils",
+      "version": "0.8.23",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "derive_arbitrary",
+      "version": "1.5.0",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "encoding_rs",
+      "version": "0.8.44",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "encoding_rs_io",
+      "version": "0.1.8",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.15",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "getrandom",
+      "version": "0.4.3",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "glob",
+      "version": "0.3.4",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.19",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "jobserver",
+      "version": "0.1.35",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "lexopt",
+      "version": "0.3.2",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "log",
+      "version": "0.4.35",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.3",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "memmap2",
+      "version": "0.9.12",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "multiversion_no_op",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "pcre2",
+      "version": "0.2.11",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "pcre2-sys",
+      "version": "0.2.10",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "pkg-config",
+      "version": "0.3.34",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "r-efi",
+      "version": "6.0.0",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "regex",
+      "version": "1.13.2",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "regex-automata",
+      "version": "0.4.19",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "regex-syntax",
+      "version": "0.8.12",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "rustversion",
+      "version": "1.0.23",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "same-file",
+      "version": "1.0.6",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "scopeguard",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.229",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.154",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "shlex",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "simdutf8",
+      "version": "0.1.5",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "syn",
+      "version": "3.0.10",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "termcolor",
+      "version": "1.4.1",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "textwrap",
+      "version": "0.16.4",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "tikv-jemalloc-sys",
+      "version": "0.7.1+5.3.1-0-g81034ce1f1373e37dc865038e1bc8eeecf559ce8",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "tikv-jemallocator",
+      "version": "0.7.0",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "walkdir",
+      "version": "2.5.1",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "winapi-util",
+      "version": "0.1.11",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "windows-link",
+      "version": "0.2.1",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.23",
+      "direct": false,
+      "source": "Cargo.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "crates/cli/Cargo.toml",
+      "crates/globset/Cargo.toml",
+      "crates/grep/Cargo.toml",
+      "crates/ignore/Cargo.toml",
+      "crates/matcher/Cargo.toml",
+      "crates/pcre2/Cargo.toml",
+      "crates/printer/Cargo.toml",
+      "crates/regex/Cargo.toml",
+      "crates/searcher/Cargo.toml"
+    ]
+  },
+  "tags": [
+    "real",
+    "lockfile-v4",
+    "workspace",
+    "scopes"
+  ],
+  "notes": "Input files are copied unchanged from the upstream repository; see README.md for the commit and license."
+}

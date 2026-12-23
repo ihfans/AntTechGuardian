@@ -1,0 +1,12 @@
+{
+  "coverage": [
+    {
+      "path": "Cargo.lock",
+      "status": "parse_error",
+      "detail": "Cargo.lock: unsupported lockfile version 5 (supported: 1, 2, 3, 4)"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

@@ -1,0 +1,7 @@
+[package]
+name = "antguard-fixture-broken"
+version = "0.1.0"
+
+[dependencies]
+antguard-fixture-a = "1"
+antguard-fixture-a = "2"

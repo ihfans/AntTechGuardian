@@ -1,0 +1,12 @@
+{
+  "coverage": [
+    {
+      "path": "Cargo.lock",
+      "status": "parse_error",
+      "detail": "Cargo.lock: package antguard-fixture-a 1.0.0 is listed twice"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

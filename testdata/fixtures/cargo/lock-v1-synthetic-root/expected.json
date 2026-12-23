@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic version 1 lockfile with a [root] package, fully qualified references to two versions of one crate, a git source, a local path crate, a [replace] entry and a '<none>' checksum.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "Cargo.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-a",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-a",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-b",
+      "version": "0.5.0",
+      "direct": false,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-g",
+      "version": "0.1.0",
+      "direct": true,
+      "source": "Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-new",
+      "version": "0.2.0",
+      "direct": true,
+      "source": "Cargo.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Cargo.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "lockfile-v1",
+    "replace",
+    "multi-version"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

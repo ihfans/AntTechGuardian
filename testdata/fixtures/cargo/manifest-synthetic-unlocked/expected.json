@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic workspace without a Cargo.lock: only exact '=x.y.z' crates.io requirements (also inherited from [workspace.dependencies]) resolve to packages; ranges, git, path and alternative-registry dependencies stay unresolved requirements.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "Cargo.toml",
+    "app/Cargo.toml",
+    "local/Cargo.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-log",
+      "version": "1.2.3",
+      "direct": true,
+      "source": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-pinned",
+      "version": "0.9.0-beta.1",
+      "direct": true,
+      "source": "app/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "version": "5.0.0",
+      "direct": true,
+      "source": "app/Cargo.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Cargo.toml",
+      "app/Cargo.toml",
+      "local/Cargo.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "manifest",
+    "workspace",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

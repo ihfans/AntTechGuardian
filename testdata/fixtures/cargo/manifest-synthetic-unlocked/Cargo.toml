@@ -1,0 +1,6 @@
+[workspace]
+members = ["app"]
+
+[workspace.dependencies]
+antguard-fixture-log = { version = "=1.2.3" }
+antguard-fixture-ser = "1.0"

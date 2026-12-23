@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Cargo.lock with version 5, which is not a released encoding. It must fail to parse rather than be read with possibly different semantics.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "Cargo.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "Cargo.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "fail-closed"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

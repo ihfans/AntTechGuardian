@@ -1,0 +1,12 @@
+{
+  "coverage": [
+    {
+      "path": "Cargo.lock",
+      "status": "parse_error",
+      "detail": "Cargo.lock: package antguard-fixture-app 0.1.0: dependency \"antguard-fixture-a\" is ambiguous: the lockfile has 2 versions of antguard-fixture-a"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

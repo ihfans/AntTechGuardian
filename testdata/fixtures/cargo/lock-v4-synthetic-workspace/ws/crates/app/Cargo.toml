@@ -1,0 +1,21 @@
+[package]
+name = "antguard-fixture-app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+antguard-fixture-core = { path = "../core" }
+antguard-fixture-log = { workspace = true }
+antguard-fixture-dup = "1"
+renamed = { package = "antguard-fixture-git", git = "https://github.com/antguard-fixture/git-crate", rev = "0123456789abcdef0123456789abcdef01234567" }
+antguard-fixture-opt = { version = "0.3", optional = true }
+antguard-fixture-shared = { path = "../../../shared" }
+
+[build-dependencies]
+antguard-fixture-build = "2"
+
+[dev-dependencies]
+antguard-fixture-test = "5"
+
+[target.'cfg(windows)'.dependencies]
+antguard-fixture-win = "0.1"

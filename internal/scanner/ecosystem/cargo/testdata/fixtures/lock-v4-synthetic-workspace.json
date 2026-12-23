@@ -1,0 +1,205 @@
+{
+  "coverage": [
+    {
+      "path": "shared/Cargo.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "ws/Cargo.lock",
+      "status": "scanned"
+    },
+    {
+      "path": "ws/Cargo.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "ws/crates/app/Cargo.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "ws/crates/core/Cargo.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:cargo/antguard-fixture-alt@1.0.0?repository_url=https:%2F%2Fcrates.example.invalid%2Findex%2F",
+      "name": "antguard-fixture-alt",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:5"
+      ],
+      "resolved": "sparse+https://crates.example.invalid/index/",
+      "integrity": "sha256:4d48fba6cf5f7d6abfb35e695f453297870a7a56568ceae968f06d04701b0047"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-build@2.0.0",
+      "name": "antguard-fixture-build",
+      "version": "2.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:26"
+      ],
+      "resolved": "sparse+https://index.crates.io/",
+      "integrity": "sha256:44575cf5b28512d75644bf54a517dcef304ff809fd511747621b4d64f19aac66"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-dup@1.0.0",
+      "name": "antguard-fixture-dup",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:44"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:496ece6b92d11b7ab75af813e0617ea207ee841064fe75c2667cf99caf15270c"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-dup@2.0.0",
+      "name": "antguard-fixture-dup",
+      "version": "2.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:50"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:64dea6ce587eb07f28db0c871f67dae9778a4227418d67372c32e9c9403b17a3"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-git@0.4.0?vcs_url=git%2Bhttps:%2F%2Fgithub.com%2Fantguard-fixture%2Fgit-crate%400123456789abcdef0123456789abcdef01234567",
+      "name": "antguard-fixture-git",
+      "version": "0.4.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:59"
+      ],
+      "resolved": "git+https://github.com/antguard-fixture/git-crate?rev=0123456789abcdef0123456789abcdef01234567#0123456789abcdef0123456789abcdef01234567"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-log@1.0.5",
+      "name": "antguard-fixture-log",
+      "version": "1.0.5",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:67"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:836ff184e7b41b1e13cb5fd89fa1de98dbbab99e9d2918913ff43b86a5c7c213"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-opt@0.3.1",
+      "name": "antguard-fixture-opt",
+      "version": "0.3.1",
+      "scope": "optional",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:73"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:5f44712b7d71ded71ea911a17c23fbaca7fdd653e2e800e77a8d526eff028d66"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-test@5.0.0",
+      "name": "antguard-fixture-test",
+      "version": "5.0.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:89"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-testutil@1.0.0",
+      "name": "antguard-fixture-testutil",
+      "version": "1.0.0",
+      "scope": "dev",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "ws/Cargo.lock:98"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:c7a58331146da811e1ccc5da90c1826c11a35e25f0198ee9db2a3b8c0a9ced7d"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-transitive@0.1.0",
+      "name": "antguard-fixture-transitive",
+      "version": "0.1.0",
+      "scope": "optional",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "ws/Cargo.lock:104"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:f0151e85b4af94faca89a44550b7d33aa46d27678f21a90aa99ad77397643592"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-win@0.1.0",
+      "name": "antguard-fixture-win",
+      "version": "0.1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ws/Cargo.lock:110"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:823a3180dad3c9c3c4dea43ab2baf9f04bac9c3a7711745ff5f702551496d735"
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:cargo/antguard-fixture-build@2.0.0",
+      "to": "pkg:cargo/antguard-fixture-dup@2.0.0"
+    },
+    {
+      "from": "pkg:cargo/antguard-fixture-dup@2.0.0",
+      "to": "pkg:cargo/antguard-fixture-log@1.0.5"
+    },
+    {
+      "from": "pkg:cargo/antguard-fixture-git@0.4.0?vcs_url=git%2Bhttps:%2F%2Fgithub.com%2Fantguard-fixture%2Fgit-crate%400123456789abcdef0123456789abcdef01234567",
+      "to": "pkg:cargo/antguard-fixture-dup@1.0.0"
+    },
+    {
+      "from": "pkg:cargo/antguard-fixture-opt@0.3.1",
+      "to": "pkg:cargo/antguard-fixture-transitive@0.1.0"
+    },
+    {
+      "from": "pkg:cargo/antguard-fixture-test@5.0.0",
+      "to": "pkg:cargo/antguard-fixture-testutil@1.0.0"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "antguard-fixture-log",
+      "specifier": "1",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "shared/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-shared",
+      "kind": "path",
+      "source": "../../../shared",
+      "location": "ws/Cargo.lock:82"
+    }
+  ]
+}

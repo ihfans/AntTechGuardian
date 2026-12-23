@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic version 4 workspace: virtual root with crates/* members and an exclude, inherited workspace dependency, two versions of one crate referenced by version, a renamed git dependency, an alternative sparse registry, optional, build, dev and target-specific dependencies, and a path dependency outside the workspace directory that becomes a path requirement. The path crate's own Cargo.toml is scanned on its own.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "shared/Cargo.toml",
+    "ws/Cargo.lock",
+    "ws/Cargo.toml",
+    "ws/crates/app/Cargo.toml",
+    "ws/crates/core/Cargo.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-alt",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-build",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-dup",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-dup",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-git",
+      "version": "0.4.0",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-log",
+      "version": "1.0.5",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-opt",
+      "version": "0.3.1",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "version": "5.0.0",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-testutil",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-transitive",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "ws/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-win",
+      "version": "0.1.0",
+      "direct": true,
+      "source": "ws/Cargo.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "shared/Cargo.toml",
+      "ws/Cargo.lock",
+      "ws/Cargo.toml",
+      "ws/crates/app/Cargo.toml",
+      "ws/crates/core/Cargo.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "lockfile-v4",
+    "workspace",
+    "scopes",
+    "multi-version",
+    "sources"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

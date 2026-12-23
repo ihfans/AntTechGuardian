@@ -1,0 +1,11 @@
+[package]
+name = "antguard-fixture-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+antguard-fixture-dup = "2"
+antguard-fixture-alt = { version = "1", registry = "internal" }
+
+[dev-dependencies]
+antguard-fixture-test = "5"

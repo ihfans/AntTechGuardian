@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Cargo.lock listing the same package twice. It must fail to parse instead of picking one entry.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "Cargo.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "Cargo.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "fail-closed"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

@@ -84,6 +84,7 @@ selects another database file. The scan never uses the network.
 
 - Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
 - npm: `package-lock.json`, `npm-shrinkwrap.json` (lockfile versions 1, 2 and 3), `package.json`. Workspaces and linked local packages are first-party; their dependencies are direct. Dev, optional and peer scopes, aliases (`npm:`), git, tarball and bundled dependencies are handled, and each package keeps its `resolved` and `integrity` values. A `package.json` next to a lockfile (of any package manager) or inside a workspace adds nothing. Without a lockfile, its direct dependencies are reported with the declared range as version and marked unresolved (low confidence); versions are never guessed. Lockfile version 1 reads the `package.json` next to it for the direct dependencies.
+- Rust (crates.io): `Cargo.lock` (versions 1, 2, 3 and 4) and `Cargo.toml`. Local path crates (the root package, workspace members, path dependencies) are first-party; the crates they depend on are direct. The `Cargo.toml` next to the lockfile, the workspace members and their path dependencies give the scopes: `[dev-dependencies]` is dev, an optional dependency is optional, `[dependencies]` and `[build-dependencies]` are production, also per target. Each package keeps its `source` and `checksum`; crates from git or another registry carry a `vcs_url` or `repository_url` qualifier. A `Cargo.toml` next to a `Cargo.lock` or inside a locked workspace adds nothing. Without a lockfile its dependencies are listed as unresolved; only an exact `=x.y.z` crates.io requirement counts as a package. Binaries built with `cargo-auditable` are not read yet.
 - PyPI: `requirements*.txt` (pip), `poetry.lock`, `uv.lock` (schema version 1), `Pipfile.lock` (with `Pipfile`), `pdm.lock`. A `pyproject.toml` or `Pipfile` next to a lockfile provides the direct dependencies where the lockfile does not record them; without it they are reported as unknown, not guessed.
 
 **Unpinned dependencies.** A dependency declared without one exact version
@@ -100,7 +101,7 @@ leaves the target makes the file fail to parse.
 | Status | Meaning | Exit reason |
 | --- | --- | --- |
 | `scanned` | An adapter parsed the file. | none |
-| `unsupported` | The file is a well-known manifest or lockfile (for example `yarn.lock`, `go.work`, `Gemfile.lock`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | The file is a well-known manifest or lockfile (for example `yarn.lock`, `go.work`, `Gemfile.lock`, `.github/workflows/*.yml`, `Dockerfile`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | An adapter failed on the file, timed out, panicked, or the file is larger than 64 MiB. | `PARSE_ERROR` |
 
 A walk limit that was hit (more than 64 directory levels, more than one

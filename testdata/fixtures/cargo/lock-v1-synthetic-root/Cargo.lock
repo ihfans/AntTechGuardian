@@ -1,0 +1,57 @@
+[root]
+name = "antguard-fixture-root"
+version = "0.1.0"
+dependencies = [
+ "antguard-fixture-a 1.0.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "antguard-fixture-a 2.0.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "antguard-fixture-g 0.1.0 (git+https://github.com/antguard-fixture/g?branch=main#89abcdef0123456789abcdef0123456789abcdef)",
+ "antguard-fixture-local 0.1.0",
+]
+
+[[package]]
+name = "antguard-fixture-a"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+ "antguard-fixture-b 0.5.0 (registry+https://github.com/rust-lang/crates.io-index)",
+]
+
+[[package]]
+name = "antguard-fixture-a"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "antguard-fixture-b"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "antguard-fixture-g"
+version = "0.1.0"
+source = "git+https://github.com/antguard-fixture/g?branch=main#89abcdef0123456789abcdef0123456789abcdef"
+
+[[package]]
+name = "antguard-fixture-local"
+version = "0.1.0"
+dependencies = [
+ "antguard-fixture-old 0.1.0 (registry+https://github.com/rust-lang/crates.io-index)",
+]
+
+[[package]]
+name = "antguard-fixture-new"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "antguard-fixture-old"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+replace = "antguard-fixture-new 0.2.0 (registry+https://github.com/rust-lang/crates.io-index)"
+
+[metadata]
+"checksum antguard-fixture-a 1.0.0 (registry+https://github.com/rust-lang/crates.io-index)" = "f55ff16f66f43360266b95db6f8fec01d76031054306ae4a4b380598f6cfd114"
+"checksum antguard-fixture-a 2.0.0 (registry+https://github.com/rust-lang/crates.io-index)" = "2c3a4249d77070058649dbd822dcaf7957586fce428cfb2ca88b94741eda8b07"
+"checksum antguard-fixture-b 0.5.0 (registry+https://github.com/rust-lang/crates.io-index)" = "<none>"
+"checksum antguard-fixture-new 0.2.0 (registry+https://github.com/rust-lang/crates.io-index)" = "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"
+"checksum antguard-fixture-old 0.1.0 (registry+https://github.com/rust-lang/crates.io-index)" = "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4"

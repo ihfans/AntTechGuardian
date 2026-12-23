@@ -83,6 +83,7 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
 
 - Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
 - npm: `package-lock.json`, `npm-shrinkwrap.json` (lockfile versi 1, 2, dan 3), `package.json`. Workspace dan paket lokal yang di-link dianggap kode sendiri (first-party); dependency-nya menjadi dependency langsung. Scope dev, optional, dan peer, alias (`npm:`), dependency git, tarball, dan bundled ditangani, dan setiap paket menyimpan nilai `resolved` dan `integrity`-nya. `package.json` yang bersebelahan dengan lockfile (package manager apa pun) atau berada di dalam workspace tidak menambah apa-apa. Tanpa lockfile, dependency langsungnya dilaporkan dengan range yang dideklarasikan sebagai versi dan ditandai belum ter-resolve (confidence rendah); versi tidak pernah ditebak. Lockfile versi 1 membaca `package.json` di sebelahnya untuk dependency langsung.
+- Rust (crates.io): `Cargo.lock` (versi 1, 2, 3, dan 4) dan `Cargo.toml`. Crate lokal (paket root, anggota workspace, dependency `path`) adalah kode first-party; crate yang mereka butuhkan menjadi dependency langsung. `Cargo.toml` di sebelah lockfile, anggota workspace, dan dependency `path` mereka memberi scope: `[dev-dependencies]` = dev, dependency `optional` = optional, `[dependencies]` dan `[build-dependencies]` = produksi, juga per target. Setiap paket menyimpan `source` dan `checksum`-nya; crate dari git atau registry lain diberi qualifier `vcs_url` atau `repository_url`. `Cargo.toml` di sebelah `Cargo.lock` atau di dalam workspace yang punya lockfile tidak menambah apa pun. Tanpa lockfile, dependency-nya dicantumkan sebagai unresolved; hanya requirement crates.io persis `=x.y.z` yang dihitung sebagai paket. Binary hasil `cargo-auditable` belum dibaca.
 - PyPI: `requirements*.txt` (pip), `poetry.lock`, `uv.lock` (schema versi 1), `Pipfile.lock` (beserta `Pipfile`), `pdm.lock`. `pyproject.toml` atau `Pipfile` di sebelah lockfile memberi daftar dependency langsung jika lockfile tidak mencatatnya; tanpa file itu statusnya dilaporkan tidak diketahui, bukan ditebak.
 
 **Dependency yang tidak di-pin.** Dependency yang dideklarasikan tanpa satu
@@ -99,7 +100,7 @@ target membuat file gagal di-parse.
 | Status | Arti | Alasan exit |
 | --- | --- | --- |
 | `scanned` | Adapter berhasil mem-parse file. | tidak ada |
-| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `yarn.lock`, `go.work`, `Gemfile.lock`, `Cargo.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `yarn.lock`, `go.work`, `Gemfile.lock`, `.github/workflows/*.yml`, `Dockerfile`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | Adapter gagal, melewati batas waktu, panic, atau file lebih besar dari 64 MiB. | `PARSE_ERROR` |
 
 Batas penjelajahan yang tercapai (lebih dari 64 tingkat direktori, lebih

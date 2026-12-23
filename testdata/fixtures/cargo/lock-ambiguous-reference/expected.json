@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Cargo.lock with a dependency reference without a version while two versions of the crate are locked. It must fail to parse instead of guessing the version.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "Cargo.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "Cargo.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "fail-closed",
+    "multi-version"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

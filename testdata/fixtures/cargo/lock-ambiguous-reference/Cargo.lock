@@ -1,0 +1,20 @@
+version = 3
+
+[[package]]
+name = "antguard-fixture-app"
+version = "0.1.0"
+dependencies = [
+ "antguard-fixture-a",
+]
+
+[[package]]
+name = "antguard-fixture-a"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f55ff16f66f43360266b95db6f8fec01d76031054306ae4a4b380598f6cfd114"
+
+[[package]]
+name = "antguard-fixture-a"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c3a4249d77070058649dbd822dcaf7957586fce428cfb2ca88b94741eda8b07"

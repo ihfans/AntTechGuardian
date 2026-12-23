@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Cargo.toml with a duplicate key, which is invalid TOML. It must fail to parse.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "Cargo.toml"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "Cargo.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "fail-closed",
+    "manifest"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

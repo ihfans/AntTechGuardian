@@ -1,0 +1,12 @@
+{
+  "coverage": [
+    {
+      "path": "Cargo.toml",
+      "status": "parse_error",
+      "detail": "Cargo.toml: toml: line 7 (last key \"dependencies.antguard-fixture-a\"): Key 'dependencies.antguard-fixture-a' has already been defined."
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}
