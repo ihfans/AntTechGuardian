@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Messages of the "scan" command.
 
-scan_short = "Find the manifests and lockfiles of a project and report coverage"
+scan_short = "Find the dependencies of a project and match them against known vulnerabilities"
 scan_long = '''
 Scan walks a project directory (default: the current directory), finds its
 manifests and lockfiles and parses them with the ecosystem adapters.
@@ -28,8 +28,16 @@ The scanned directory is treated as untrusted: symbolic links are never
 followed, special files are never opened, files larger than 64 MiB are not
 parsed and no project code is ever run.
 
-Vulnerability matching is not available yet: a complete scan is not a
-clean security result.'''
+Every package with a known version is compared with the advisories of the
+local vulnerability database (see "antguard db update"). The database must
+hold data for every ecosystem the project uses; a missing database or
+ecosystem exits with code 3, and in CI a stale database does too. An
+advisory that cannot be evaluated for an installed version (for example a
+range given only as git commits) also exits with code 3. Until policies
+can be configured, any finding fails the scan with exit code 1.
+
+No finding does not prove that the packages are safe: only known, published
+advisories are matched.'''
 scan_flag_output = "output format: text or json"
 scan_flag_allow_partial = "accept incomplete coverage (exit 0); the gaps stay visible in the report"
 
@@ -64,10 +72,40 @@ scan_result_complete = "Scan completed: every file found was parsed."
 scan_result_acknowledged = "Scan completed: every file found was parsed, except {{.Count}} acknowledged unsupported files."
 scan_result_incomplete = "Scan incomplete (exit code {{.Code}}): the result cannot be trusted as complete."
 scan_result_partial = "WARNING: --allow-partial accepted the coverage gaps ({{.Gaps}}). This result is incomplete."
-scan_no_matching = "Vulnerability matching is not available yet: this is not a security verdict."
 
 scan_err_not_found = "scan target {{.Path}} does not exist"
 scan_err_not_directory = "scan target {{.Path}} is not a directory"
 scan_err_failed = "scan of {{.Path}} failed: {{.Error}}"
 scan_err_ack_term = "invalid configuration: scope.acknowledge_unsupported entry for {{.Path}} expires {{.Expires}}, more than {{.Days}} days from now; set an earlier expiry and review the gap again then"
-scan_err_incomplete = "scan incomplete (coverage gaps: {{.Count}}, exit code {{.Code}}); fix or remove the files listed, or pass --allow-partial to accept them"
+scan_err_incomplete = "scan incomplete (exit code {{.Code}}, {{.Count}} reasons); fix or remove the files listed, or pass --allow-partial to accept coverage gaps"
+
+# Vulnerability matching.
+scan_label_database = "Database"
+scan_label_matching = "Matching"
+scan_matching_value = "{{.Packages}} packages compared with {{.Advisories}} advisories: {{.Findings}} findings, {{.Undetermined}} undetermined"
+scan_db_not_needed = "not used (no packages found)"
+scan_db_missing = "missing ({{.Path}}); run: antguard db update --source osv-direct --ecosystem <name>"
+scan_db_incomplete = "no data for {{.Ecosystems}}; run: antguard db update --source osv-direct --ecosystem <name>"
+scan_db_fresh = "{{.Count}} sources, oldest fetched {{.Age}} ago"
+scan_db_stale = "STALE: {{.Sources}} (run antguard db update)"
+scan_db_stale_warning = "stale: {{.Sources}} (warning; in CI this fails the scan; run antguard db update)"
+scan_db_max_age = "(limit relaxed with db.max_age {{.MaxAge}})"
+scan_findings_heading = "Findings ({{.Count}}):"
+scan_finding_malicious = "MALICIOUS PACKAGE"
+scan_finding_file = "in {{.Path}}"
+scan_finding_aliases = "aliases: {{.Aliases}}"
+scan_finding_fixed = "fixed in: {{.Versions}}"
+scan_finding_no_fix = "no fixed version is published"
+scan_finding_path = "via: {{.Path}}"
+scan_undetermined_heading = "Advisories that could not be evaluated for the installed version (exit code 3):"
+scan_not_checked_heading = "Advisories exist for these dependencies, but their version is not known, so they were not compared:"
+scan_not_checked_value = "{{.Count}} advisories ({{.IDs}})"
+scan_verdict_no_packages = "No packages were found, so no vulnerability matching was needed."
+scan_verdict_no_database = "Vulnerability matching did not run: the vulnerability database is missing."
+scan_verdict_findings = "{{.Count}} findings ({{.Malicious}} malicious packages). Until policies can be configured, any finding fails the scan (exit code 1)."
+scan_verdict_undetermined = "{{.Count}} advisories could not be evaluated; the result is incomplete."
+scan_verdict_none = "No known advisory matched the {{.Packages}} packages compared. This does not prove that they are safe."
+scan_err_findings = "known vulnerabilities or malicious packages found (exit code {{.Code}}); see the findings listed"
+scan_err_database = "the vulnerability database is missing, incomplete or stale (exit code {{.Code}}); run antguard db update for the ecosystems listed"
+scan_err_undetermined = "some advisories could not be evaluated for the installed versions (exit code {{.Code}}); the result is incomplete"
+scan_err_db_schema = "{{.Error}}; run antguard db update to migrate a database written by an older antguard, or upgrade antguard if the database is newer"

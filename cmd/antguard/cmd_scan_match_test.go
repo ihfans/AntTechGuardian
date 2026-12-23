@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv"
+	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
+)
+
+// osvRecord loads an unmodified OSV record from the test data of the range
+// evaluator (sources and licenses are listed in its README).
+func osvRecord(t *testing.T, id string) *domain.Advisory {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "..", "internal", "version", "osvrange", "testdata", "osv", id+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := osv.Normalize(data, osv.Provenance{
+		URL:       "https://osv-vulnerabilities.storage.googleapis.com/" + id + ".json",
+		FetchedAt: time.Now().Add(-time.Hour),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	n.Advisory.Provenance.Source = "osv-direct/test"
+	return n.Advisory
+}
+
+func npmLock(version string) map[string]string {
+	return map[string]string{
+		"package.json": `{"name":"app","dependencies":{"semver":"^7.0.0"}}`,
+		"package-lock.json": `{"name":"app","lockfileVersion":3,"packages":{
+			"":{"name":"app","dependencies":{"semver":"^7.0.0"}},
+			"node_modules/semver":{"version":"` + version + `"}}}`,
+	}
+}
+
+func reasonCodes(rep scanReport) []string {
+	var out []string
+	for _, r := range rep.Exit.Reasons {
+		out = append(out, string(r.Code)+" "+r.Message)
+	}
+	return out
+}
+
+func TestScanMatchesVulnerablePackage(t *testing.T) {
+	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
+	dir := temprepo.New(t, npmLock("7.5.1"), temprepo.Options{})
+
+	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+	if r.code != domain.ExitPolicyFail {
+		t.Fatalf("exit %d, want 1; stderr: %s\n%s", r.code, r.stderr, r.stdout)
+	}
+	rep := decodeScan(t, r)
+	if rep.Summary.Findings != 1 || rep.Summary.Compared != 1 || rep.Summary.Advisories != 1 || rep.Database.Status != dbFresh {
+		t.Fatalf("summary %+v database %+v", rep.Summary, rep.Database)
+	}
+	f := rep.Findings[0]
+	if f.AdvisoryID != "GHSA-c2qf-rxjj-qqgw" || f.Package.Name != "semver" || f.Package.Version != "7.5.1" ||
+		f.Location.Path != "package-lock.json" || !strings.HasPrefix(f.ID, "agf1-") || f.Confidence.AffectedVersion != domain.ConfidenceHigh {
+		t.Errorf("finding = %+v", f)
+	}
+	if got := reasonCodes(rep); len(got) != 1 || got[0] != "POLICY_FAIL GHSA-c2qf-rxjj-qqgw pkg:npm/semver@7.5.1" {
+		t.Errorf("reasons = %v", got)
+	}
+	if !strings.Contains(r.stderr, "known vulnerabilities or malicious packages found") {
+		t.Errorf("stderr = %q", r.stderr)
+	}
+
+	r = scanIn(t, dir, "scan", "--db-path", db)
+	for _, s := range []string{
+		"Findings (1):", "GHSA-c2qf-rxjj-qqgw  semver 7.5.1 (npm)", "aliases: CVE-2022-25883",
+		"fixed in: 7.5.2, 6.3.1, 5.7.2", "1 packages compared with 1 advisories: 1 findings",
+		"any finding fails the scan (exit code 1)",
+	} {
+		if !strings.Contains(r.stdout, s) {
+			t.Errorf("text lacks %q:\n%s", s, r.stdout)
+		}
+	}
+
+	r = scanIn(t, dir, "--lang", "id", "scan", "--db-path", db)
+	if r.code != domain.ExitPolicyFail || !strings.Contains(r.stdout, "Temuan (1):") || !strings.Contains(r.stdout, "diperbaiki di:") {
+		t.Errorf("id: exit %d\n%s", r.code, r.stdout)
+	}
+
+	// The fixed version passes, and the summary does not claim safety.
+	dir = temprepo.New(t, npmLock("7.5.2"), temprepo.Options{})
+	r = scanIn(t, dir, "scan", "--db-path", db)
+	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "This does not prove that they are safe.") {
+		t.Errorf("fixed: exit %d\n%s", r.code, r.stdout)
+	}
+}
+
+func TestScanDatabaseMissingFailsClosed(t *testing.T) {
+	dir := temprepo.New(t, npmLock("7.5.1"), temprepo.Options{})
+	missing := filepath.Join(t.TempDir(), "none.sqlite")
+
+	r := scanIn(t, dir, "scan", "--db-path", missing, "--output", "json")
+	if r.code != domain.ExitIncomplete {
+		t.Fatalf("exit %d, want 3; stderr: %s", r.code, r.stderr)
+	}
+	rep := decodeScan(t, r)
+	if rep.Database.Status != dbMissing || rep.Summary.Packages != 1 || len(rep.Findings) != 0 {
+		t.Errorf("database %+v summary %+v", rep.Database, rep.Summary)
+	}
+	if got := reasonCodes(rep); len(got) != 1 || !strings.HasPrefix(got[0], "DB_MISSING ") {
+		t.Errorf("reasons = %v", got)
+	}
+	r = scanIn(t, dir, "scan", "--db-path", missing)
+	if !strings.Contains(r.stdout, "Vulnerability matching did not run") || !strings.Contains(r.stdout, "antguard db update") {
+		t.Errorf("text:\n%s", r.stdout)
+	}
+
+	// The default location is used without --db-path; in tests it is an
+	// empty temporary cache directory.
+	r = execIn(t, t.Context(), dir, nil, "scan", "--output", "json")
+	if r.code != domain.ExitIncomplete || decodeScan(t, r).Database.Status != dbMissing {
+		t.Errorf("default path: exit %d\n%s", r.code, r.stdout)
+	}
+}
+
+func TestScanEcosystemWithoutDataFailsClosed(t *testing.T) {
+	db := newTestDB(t, time.Now(), []domain.Ecosystem{domain.EcosystemGo}, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
+	dir := temprepo.New(t, npmLock("7.5.1"), temprepo.Options{})
+	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+	if r.code != domain.ExitIncomplete {
+		t.Fatalf("exit %d, want 3", r.code)
+	}
+	rep := decodeScan(t, r)
+	if rep.Database.Status != dbIncomplete || len(rep.Database.MissingEcosystems) != 1 || rep.Database.MissingEcosystems[0] != "npm" {
+		t.Errorf("database = %+v", rep.Database)
+	}
+	got := reasonCodes(rep)
+	if len(got) != 2 || got[0] != "DB_MISSING npm" || !strings.HasPrefix(got[1], "POLICY_FAIL ") {
+		t.Errorf("reasons = %v (the finding from the advisory that is present is still reported)", got)
+	}
+	// Only the source of the used ecosystem is judged: the Go source is
+	// not listed.
+	if len(rep.Database.Sources) != 0 {
+		t.Errorf("sources = %+v", rep.Database.Sources)
+	}
+}
+
+func TestScanStaleDatabase(t *testing.T) {
+	db := newTestDB(t, time.Now().Add(-48*time.Hour), testEcosystems)
+	dir := temprepo.New(t, npmLock("7.5.2"), temprepo.Options{})
+
+	r := scanIn(t, dir, "scan", "--db-path", db)
+	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "stale: osv-direct/npm (warning") {
+		t.Errorf("interactive: exit %d\n%s", r.code, r.stdout)
+	}
+	r = execIn(t, t.Context(), dir, []string{"CI=true"}, "scan", "--db-path", db, "--output", "json")
+	if r.code != domain.ExitIncomplete {
+		t.Fatalf("CI: exit %d, want 3", r.code)
+	}
+	rep := decodeScan(t, r)
+	if got := reasonCodes(rep); len(got) != 1 || got[0] != "DB_STALE osv-direct/npm" || rep.Database.Status != dbStale || !rep.Database.Enforced {
+		t.Errorf("CI: reasons %v database %+v", got, rep.Database)
+	}
+	r = execIn(t, t.Context(), dir, []string{"CI=true", "ANTGUARD_DB_MAX_AGE=3d"}, "scan", "--db-path", db)
+	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "db.max_age 3d") {
+		t.Errorf("relaxed: exit %d\n%s", r.code, r.stdout)
+	}
+}
+
+// TestScanUndeterminedAdvisoryFailsClosed uses the real records of
+// CVE-2023-32681 in requests: PYSEC-2023-74 has a GIT range, so a fixed
+// version cannot be decided from it, and its GHSA alias does not settle it.
+func TestScanUndeterminedAdvisoryFailsClosed(t *testing.T) {
+	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "PYSEC-2023-74"), osvRecord(t, "GHSA-j8r2-6x86-q33q"))
+
+	dir := temprepo.New(t, map[string]string{"requirements.txt": "requests==2.31.0\n"}, temprepo.Options{})
+	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+	if r.code != domain.ExitIncomplete {
+		t.Fatalf("exit %d, want 3\n%s", r.code, r.stdout)
+	}
+	rep := decodeScan(t, r)
+	if got := reasonCodes(rep); len(got) != 1 || got[0] != "MATCH_INCOMPLETE PYSEC-2023-74 pkg:pypi/requests@2.31.0" {
+		t.Errorf("reasons = %v", got)
+	}
+	if len(rep.Undetermined) != 1 || !strings.Contains(rep.Undetermined[0].Issues[0], "git-range-unsupported") {
+		t.Errorf("undetermined = %+v", rep.Undetermined)
+	}
+	r = scanIn(t, dir, "scan", "--db-path", db)
+	if !strings.Contains(r.stdout, "could not be evaluated for the installed version") {
+		t.Errorf("text:\n%s", r.stdout)
+	}
+
+	// An affected version is a finding: the group is decided.
+	dir = temprepo.New(t, map[string]string{"requirements.txt": "Requests==2.30.0\n"}, temprepo.Options{})
+	r = scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+	rep = decodeScan(t, r)
+	if r.code != domain.ExitPolicyFail || len(rep.Findings) != 1 || rep.Findings[0].AdvisoryID != "GHSA-j8r2-6x86-q33q" {
+		t.Errorf("2.30.0: exit %d findings %+v", r.code, rep.Findings)
+	}
+}
+
+func TestScanUnresolvedDependencyIsNotCompared(t *testing.T) {
+	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-j8r2-6x86-q33q"))
+	dir := temprepo.New(t, map[string]string{"requirements.txt": "requests>=2.0\n"}, temprepo.Options{})
+	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+	if r.code != domain.ExitOK {
+		t.Fatalf("exit %d", r.code)
+	}
+	rep := decodeScan(t, r)
+	if len(rep.Findings) != 0 || len(rep.NotChecked) != 1 || rep.NotChecked[0].Name != "requests" ||
+		rep.NotChecked[0].Advisories[0] != "GHSA-j8r2-6x86-q33q" || rep.Database.Status != dbFresh {
+		t.Errorf("findings %+v not checked %+v database %+v", rep.Findings, rep.NotChecked, rep.Database)
+	}
+	r = scanIn(t, dir, "scan", "--db-path", db)
+	if !strings.Contains(r.stdout, `requests >=2.0 (requirements.txt:1): 1 advisories (GHSA-j8r2-6x86-q33q)`) {
+		t.Errorf("text:\n%s", r.stdout)
+	}
+}

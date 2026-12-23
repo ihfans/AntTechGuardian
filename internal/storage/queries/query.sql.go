@@ -144,7 +144,7 @@ func (q *Queries) InsertAdvisory(ctx context.Context, arg InsertAdvisoryParams) 
 }
 
 const insertAffected = `-- name: InsertAffected :exec
-INSERT INTO affected (advisory_id, ord, ecosystem, name, purl) VALUES (?, ?, ?, ?, ?)
+INSERT INTO affected (advisory_id, ord, ecosystem, name, name_key, purl) VALUES (?, ?, ?, ?, ?, ?)
 `
 
 type InsertAffectedParams struct {
@@ -152,6 +152,7 @@ type InsertAffectedParams struct {
 	Ord        int64
 	Ecosystem  string
 	Name       string
+	NameKey    string
 	Purl       string
 }
 
@@ -161,6 +162,7 @@ func (q *Queries) InsertAffected(ctx context.Context, arg InsertAffectedParams) 
 		arg.Ord,
 		arg.Ecosystem,
 		arg.Name,
+		arg.NameKey,
 		arg.Purl,
 	)
 	return err
@@ -366,17 +368,17 @@ func (q *Queries) ListAdvisoryIDsByAlias(ctx context.Context, alias string) ([]s
 
 const listAdvisoryIDsByPackage = `-- name: ListAdvisoryIDsByPackage :many
 SELECT DISTINCT advisory_id FROM affected
-WHERE ecosystem = ? AND name = ?
+WHERE ecosystem = ? AND name_key = ?
 ORDER BY advisory_id
 `
 
 type ListAdvisoryIDsByPackageParams struct {
 	Ecosystem string
-	Name      string
+	NameKey   string
 }
 
 func (q *Queries) ListAdvisoryIDsByPackage(ctx context.Context, arg ListAdvisoryIDsByPackageParams) ([]string, error) {
-	rows, err := q.query(ctx, q.listAdvisoryIDsByPackageStmt, listAdvisoryIDsByPackage, arg.Ecosystem, arg.Name)
+	rows, err := q.query(ctx, q.listAdvisoryIDsByPackageStmt, listAdvisoryIDsByPackage, arg.Ecosystem, arg.NameKey)
 	if err != nil {
 		return nil, err
 	}

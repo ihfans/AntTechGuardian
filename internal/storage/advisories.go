@@ -170,7 +170,8 @@ func (tx *Tx) PutAdvisory(ctx context.Context, a *domain.Advisory, raw []byte) e
 
 func (tx *Tx) putAffected(ctx context.Context, id string, ord int64, af *domain.Affected) error {
 	if err := tx.q.InsertAffected(ctx, queries.InsertAffectedParams{
-		AdvisoryID: id, Ord: ord, Ecosystem: string(af.Ecosystem), Name: af.Name, Purl: af.PURL,
+		AdvisoryID: id, Ord: ord, Ecosystem: string(af.Ecosystem), Name: af.Name,
+		NameKey: domain.PackageNameKey(af.Ecosystem, af.Name), Purl: af.PURL,
 	}); err != nil {
 		return err
 	}
@@ -234,13 +235,14 @@ func (tx *Tx) SetDataLicense(ctx context.Context, l DataLicense) error {
 
 // AdvisoriesByPackage returns every advisory with an affected entry for the
 // package, withdrawn ones included (check [domain.Advisory.IsWithdrawn]).
-// Ecosystem and name are compared exactly as stored; normalizing package
-// names is the caller's responsibility. The result is ordered by ID.
+// Names are compared by [domain.PackageNameKey], so for PyPI "Django" and
+// "django" find the same records; the advisories keep the spelling of the
+// source. The result is ordered by ID.
 func (s *Store) AdvisoriesByPackage(ctx context.Context, ecosystem domain.Ecosystem, name string) ([]*domain.Advisory, error) {
 	var out []*domain.Advisory
 	err := s.view(ctx, func(q *queries.Queries) error {
 		ids, err := q.ListAdvisoryIDsByPackage(ctx, queries.ListAdvisoryIDsByPackageParams{
-			Ecosystem: string(ecosystem), Name: name,
+			Ecosystem: string(ecosystem), NameKey: domain.PackageNameKey(ecosystem, name),
 		})
 		if err != nil {
 			return err

@@ -17,7 +17,7 @@ INSERT INTO advisory_cwes (advisory_id, ord, cwe) VALUES (?, ?, ?);
 INSERT INTO advisory_references (advisory_id, ord, type, url) VALUES (?, ?, ?, ?);
 
 -- name: InsertAffected :exec
-INSERT INTO affected (advisory_id, ord, ecosystem, name, purl) VALUES (?, ?, ?, ?, ?);
+INSERT INTO affected (advisory_id, ord, ecosystem, name, name_key, purl) VALUES (?, ?, ?, ?, ?, ?);
 
 -- name: InsertAffectedVersion :exec
 INSERT INTO affected_versions (advisory_id, affected_ord, ord, version) VALUES (?, ?, ?, ?);
@@ -44,7 +44,7 @@ SELECT raw FROM advisories WHERE id = ?;
 
 -- name: ListAdvisoryIDsByPackage :many
 SELECT DISTINCT advisory_id FROM affected
-WHERE ecosystem = ? AND name = ?
+WHERE ecosystem = ? AND name_key = ?
 ORDER BY advisory_id;
 
 -- name: ListAdvisoryIDsByAlias :many

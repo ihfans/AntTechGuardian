@@ -24,16 +24,17 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 ## Yang sudah berfungsi
 
 - `antguard version` (teks atau `--output json`), `antguard completion`, dan `antguard help`.
-- `antguard scan` untuk npm: `package-lock.json` dan `npm-shrinkwrap.json` (lockfile versi 1-3, workspace) serta, tanpa lockfile, dependency langsung di `package.json` (belum ter-resolve, confidence rendah). Baru menyusun graf dependency; belum ada pencocokan kerentanan.
+- `antguard scan` untuk npm: `package-lock.json` dan `npm-shrinkwrap.json` (lockfile versi 1-3, workspace) serta, tanpa lockfile, dependency langsung di `package.json` (belum ter-resolve, confidence rendah).
 - Python: `requirements*.txt`, `poetry.lock`, `uv.lock`, `Pipfile.lock`, dan `pdm.lock`, dengan informasi langsung/transitif dan dev/prod; requirement yang tidak di-pin dilaporkan dengan confidence rendah, versinya tidak pernah ditebak.
 - Konfigurasi berlapis (`.antguard.yaml`, variabel lingkungan `ANTGUARD_*`, flag), exit code stabil 0/1/2/3, dan antarmuka bahasa Inggris serta Bahasa Indonesia (`--lang`).
-- `antguard scan` mem-parse Go modules (`go.mod`, `go.sum`); pencocokan kerentanan belum tersedia.
+- `antguard scan` mem-parse Go modules (`go.mod`, `go.sum`).
+- Pencocokan kerentanan: `antguard scan` mencocokkan setiap paket yang versinya diketahui dengan advisory OSV di database lokal (isi dengan `antguard db update --source osv-direct --ecosystem <nama>`), menggabungkan record untuk kerentanan yang sama lewat aliasnya, dan menjelaskan setiap temuan beserta buktinya. Database yang tidak ada atau basi dan advisory yang tidak bisa dievaluasi bersifat fail-closed (kode exit 3); sampai policy bisa diatur, setiap temuan menghasilkan kode exit 1.
 - Tooling build, test, lint, dan fuzz (`make build test lint fuzz`).
 
 ## Roadmap (direncanakan, belum tersedia)
 
 - Scan project untuk Go, npm, dan PyPI lebih dulu, lalu ekosistem lain.
-- Pencocokan kerentanan dengan advisory OSV dan GitHub, dengan perbandingan versi khusus per ekosistem.
+- Sumber advisory tambahan (GitHub, CISA KEV, EPSS) dan rating severity.
 - Model risiko berbasis aturan yang transparan, memakai CVSS, CISA KEV, dan EPSS ([draf](docs/risk-model.md), dalam bahasa Inggris).
 - Database kerentanan offline yang ditandatangani dan diverifikasi dengan TUF, didistribusikan sebagai OCI artifact.
 - Deteksi paket berbahaya dan pertahanan supply chain software.

@@ -35,6 +35,7 @@ const maxListedGaps = 20
 type scanFlags struct {
 	output       string
 	allowPartial bool
+	dbPath       string
 }
 
 func registerScanCmd(a *app, root *cobra.Command) {
@@ -56,6 +57,7 @@ func registerScanCmd(a *app, root *cobra.Command) {
 	fl := cmd.Flags()
 	fl.StringVarP(&f.output, "output", "o", outputText, a.loc.T("scan_flag_output"))
 	fl.BoolVar(&f.allowPartial, "allow-partial", false, a.loc.T("scan_flag_allow_partial"))
+	fl.StringVar(&f.dbPath, "db-path", "", a.loc.T("db_flag_db_path"))
 	_ = cmd.RegisterFlagCompletionFunc("output", cobra.FixedCompletions(
 		[]cobra.Completion{outputText, outputJSON}, cobra.ShellCompDirectiveNoFileComp))
 	root.AddCommand(cmd)
@@ -112,11 +114,24 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	a.logger.Info("scan finished", "files", len(res.Coverage.Files), "skipped", len(res.Skipped),
 		"packages", res.Graph.Len(), "duration", time.Since(start).Round(time.Millisecond))
 
+	mo, err := a.matchScan(ctx, res, f.dbPath)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return err
+	}
+	if mo.result != nil {
+		a.logger.Info("matching finished", "packages", mo.result.Packages, "advisories", mo.result.Advisories,
+			"findings", len(mo.result.Findings), "undetermined", len(mo.result.Undetermined))
+	}
+
 	now := time.Now()
-	reasons := res.ExitReasons(now)
+	reasons := domain.SortExitReasons(append(res.ExitReasons(now), mo.reasons...))
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
 	rep := newScanReport(target, res, &exit, a.cfg.Scope.AcknowledgeUnsupported, now)
+	rep.addMatch(mo)
 
 	switch f.output {
 	case outputJSON:
@@ -135,7 +150,16 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	}
 	// SortExitReasons puts the highest-priority reason first, so its exit
 	// code is the exit code of the run.
-	return exitcode.New(reasons[0].Code, fmt.Errorf("%s", a.loc.T("scan_err_incomplete", map[string]any{
+	key := "scan_err_incomplete"
+	switch reasons[0].Code {
+	case domain.ReasonPolicyFail:
+		key = "scan_err_findings"
+	case domain.ReasonDBMissing, domain.ReasonDBStale:
+		key = "scan_err_database"
+	case domain.ReasonMatchIncomplete:
+		key = "scan_err_undetermined"
+	}
+	return exitcode.New(reasons[0].Code, fmt.Errorf("%s", a.loc.T(key, map[string]any{
 		"Code":  int(exit.Code()),
 		"Count": len(reasons),
 	})))
@@ -203,9 +227,19 @@ type scanReport struct {
 	Unresolved []scanUnresolved `json:"unresolved"`
 	// Acknowledgements lists every scope.acknowledge_unsupported entry
 	// with its outcome, in configuration order.
-	Acknowledgements []scanAck            `json:"acknowledgements"`
-	Exit             exitcode.Summary     `json:"exit"`
-	Attribution      attribution.Metadata `json:"attribution"`
+	Acknowledgements []scanAck `json:"acknowledgements"`
+	// Database describes the vulnerability database the scan used.
+	Database scanDatabase `json:"database"`
+	// Findings are the packages affected by an advisory, sorted by ID.
+	Findings []scanFinding `json:"findings"`
+	// Undetermined lists advisories for which the scan could not decide
+	// whether the installed version is affected (exit code 3).
+	Undetermined []scanUndetermined `json:"undetermined"`
+	// NotChecked lists dependencies without a known version for which
+	// advisories exist; they were not compared.
+	NotChecked  []scanNotChecked     `json:"not_checked"`
+	Exit        exitcode.Summary     `json:"exit"`
+	Attribution attribution.Metadata `json:"attribution"`
 }
 
 type scanTool struct {
@@ -230,6 +264,19 @@ type scanSummary struct {
 	// Acknowledged counts the gaps accepted by an acknowledgement that has
 	// not expired. They are included in Gaps.
 	Acknowledged int `json:"acknowledged"`
+	// Compared counts the packages compared with the database by version.
+	Compared int `json:"compared"`
+	// Advisories counts the advisory records that were evaluated.
+	Advisories int `json:"advisories"`
+	// Findings counts every finding; Malicious those for malicious
+	// packages.
+	Findings  int `json:"findings"`
+	Malicious int `json:"malicious"`
+	// Undetermined counts advisories that could not be decided.
+	Undetermined int `json:"undetermined"`
+	// NotChecked counts dependencies without a known version that have
+	// advisories.
+	NotChecked int `json:"not_checked"`
 }
 
 // scanAck is one scope.acknowledge_unsupported entry and its outcome.
@@ -391,6 +438,12 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 		})},
 		{a.loc.T("scan_label_coverage"), coverage},
 	}
+	fields = append(fields, field{a.loc.T("scan_label_database"), a.databaseText(rep.Database)})
+	if rep.Database.Status != dbNotNeeded && rep.Database.Status != dbMissing {
+		fields = append(fields, field{a.loc.T("scan_label_matching"), a.loc.T("scan_matching_value", map[string]any{
+			"Packages": s.Compared, "Advisories": s.Advisories, "Findings": s.Findings, "Undetermined": s.Undetermined,
+		})})
+	}
 	if s.Unresolved > 0 {
 		fields = append(fields, field{a.loc.T("scan_label_unresolved"),
 			a.loc.T("scan_unresolved_value", map[string]any{"Count": s.Unresolved})})
@@ -479,6 +532,8 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 		b.WriteString("\n" + a.loc.T("scan_ack_unused_heading") + "\n" + strings.Join(unused, "\n") + "\n")
 	}
 
+	a.writeMatchText(&b, rep)
+
 	if len(rep.Unresolved) > 0 {
 		b.WriteString("\n" + a.loc.T("scan_unresolved_heading") + "\n")
 		limit := len(rep.Unresolved)
@@ -514,7 +569,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 			warn = console.Yellow(warn)
 		}
 		b.WriteString(warn + "\n")
-	case rep.Exit.Code != domain.ExitOK:
+	case rep.Exit.Code == domain.ExitIncomplete:
 		msg := a.loc.T("scan_result_incomplete", map[string]any{"Code": int(rep.Exit.Code)})
 		if a.colorOut {
 			msg = console.Red(msg)
@@ -525,7 +580,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	default:
 		b.WriteString(a.loc.T("scan_result_complete") + "\n")
 	}
-	b.WriteString(a.loc.T("scan_no_matching") + "\n")
+	b.WriteString(a.matchVerdict(rep) + "\n")
 
 	if a.cfg.LogLevel != config.LogError {
 		b.WriteString("\n" + attribution.Terminal() + "\n")

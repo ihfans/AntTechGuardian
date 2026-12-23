@@ -47,6 +47,7 @@ type Affected struct {
 	Ecosystem  string
 	Name       string
 	Purl       string
+	NameKey    string
 }
 
 type AffectedRange struct {

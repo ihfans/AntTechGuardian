@@ -26,16 +26,59 @@ with code `2`.
 ## antguard scan
 
 ```bash
-antguard scan [path] [--output text|json] [--allow-partial]
+antguard scan [path] [--output text|json] [--allow-partial] [--db-path <file>]
 ```
 
 Walks a project directory (default: the current directory), finds its
 manifests and lockfiles and hands them to the ecosystem adapters.
 
-> Vulnerability matching is not implemented yet. `scan` parses the
-> [supported formats](#supported-formats) and reports every other manifest
-> or lockfile it recognizes as `unsupported`, so such a project exits with
-> code `3`. A completed scan is never a clean security result.
+`scan` parses the [supported formats](#supported-formats), reports every
+other manifest or lockfile it recognizes as `unsupported` (exit code `3`),
+and matches the packages against the local vulnerability database (see
+[vulnerability matching](#vulnerability-matching)).
+
+### Vulnerability matching
+
+Every package whose version is known (from a lockfile or an exact pin) is
+compared with the advisories of the local database, filled with
+`antguard db update --source osv-direct --ecosystem <name>`. `--db-path`
+selects another database file. The scan never uses the network.
+
+- **Selection.** An advisory applies when one of its affected entries
+  names the package's ecosystem and name. Python names are compared in
+  their normalized form (`Django` and `django` are the same package);
+  other ecosystems compare names exactly. Withdrawn advisories are
+  ignored.
+- **Versions.** The installed version is evaluated against the published
+  ranges and version lists with the ecosystem's own version rules.
+- **Aliases.** Records that describe the same vulnerability (for example
+  `PYSEC-...`, `GHSA-...` and `CVE-...`) are merged into one finding per
+  package and file, named after the canonical record, with the other
+  identifiers as aliases. Each finding has a stable `id` that does not
+  depend on line numbers.
+- **Evidence.** Each finding lists why it exists: the matching package
+  identity, the affected range that contains the installed version, the
+  advisory source and when it was fetched, where the version comes from,
+  and the dependency path. Confidence is given per dimension; reachability
+  and remediation are `not_available` for now.
+- **Fail-closed.** The scan exits with `3` when the database is missing
+  (`DB_MISSING`), when it has no data for an ecosystem the project uses
+  (`DB_MISSING` naming the ecosystem), when a source the scan relies on is
+  stale in CI or air-gapped mode (`DB_STALE`; interactive runs only warn,
+  see [freshness](#freshness)), and when an advisory cannot be evaluated
+  for the installed version and no other record of the same vulnerability
+  finds it affected (`MATCH_INCOMPLETE`), for example a range given only as
+  git commits. Only the sources of the ecosystems the project uses are
+  judged.
+- **Findings.** Until policies can be configured, any finding (a
+  vulnerability or a malicious package) fails the scan with exit code `1`
+  (`POLICY_FAIL`, one reason per finding).
+- **Unknown versions.** Dependencies whose version the files do not
+  determine (ranges in a manifest without a lockfile, git or URL sources)
+  are not compared. Those with advisories are listed under `not_checked`.
+- No finding does not prove that a package is safe: only known, published
+  advisories are matched.
+- A scan without any package does not open the database.
 
 ### Supported formats
 
@@ -154,8 +197,12 @@ JSON object:
 | --- | --- |
 | `tool` | `name` and `version` of antguard. |
 | `target` | The path as given on the command line. |
-| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`). |
+| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `findings`, `malicious`, `undetermined`, `not_checked`. |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
+| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `missing_ecosystems`, `enforced`, `max_age_override`. |
+| `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (as published), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`) and `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`). |
+| `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
+| `not_checked[]` | Dependencies without a known version that have advisories: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
@@ -255,6 +302,7 @@ incomplete coverage. Machine-readable reports list every condition under
 | `DB_STALE` | 3 | The vulnerability database is older than allowed. |
 | `DB_UNVERIFIED` | 3 | The vulnerability database could not be verified. |
 | `DB_UPDATE_FAILED` | 3 | The vulnerability database could not be updated: unreachable source, HTTP error or invalid data, another update of the same database in progress, or (Windows) the file is open in another process. The previous database is left unchanged. |
+| `MATCH_INCOMPLETE` | 3 | For at least one package it could not be decided whether an advisory applies (for example a range given only as git commits). The subject names the advisory and the package. |
 | `POLICY_INVALID` | 3 | The policy could not be loaded or is invalid. |
 | `INTERRUPTED` | 3 | The run was cancelled (for example with Ctrl+C). |
 | `INTERNAL_ERROR` | 3 | An unexpected internal error occurred. |

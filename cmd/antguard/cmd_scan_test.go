@@ -18,10 +18,11 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
 )
 
-// scanIn runs "antguard <args>" with dir as the working directory.
+// scanIn runs "antguard <args>" with dir as the working directory. Scans
+// get a fresh test database without advisories (see withTestDB).
 func scanIn(t *testing.T, dir string, args ...string) result {
 	t.Helper()
-	return execIn(t, context.Background(), dir, nil, args...)
+	return execIn(t, context.Background(), dir, nil, withTestDB(t, args)...)
 }
 
 func decodeScan(t *testing.T, r result) scanReport {
@@ -91,7 +92,7 @@ func TestScanEmptyDirectory(t *testing.T) {
 	if r.code != domain.ExitOK {
 		t.Fatalf("exit %d; stderr: %s", r.code, r.stderr)
 	}
-	for _, want := range []string{"0 found", "nothing was scanned", "not a security verdict"} {
+	for _, want := range []string{"0 found", "nothing was scanned", "no vulnerability matching was needed"} {
 		if !strings.Contains(r.stdout, want) {
 			t.Errorf("stdout lacks %q:\n%s", want, r.stdout)
 		}
@@ -156,7 +157,7 @@ func TestScanIndonesian(t *testing.T) {
 	if r.code != domain.ExitIncomplete {
 		t.Fatalf("exit %d", r.code)
 	}
-	for _, want := range []string{"Cakupan", "tak didukung", "Scan tidak lengkap", "bukan putusan keamanan"} {
+	for _, want := range []string{"Cakupan", "tak didukung", "Scan tidak lengkap", "pencocokan kerentanan tidak diperlukan"} {
 		if !strings.Contains(r.stdout, want) {
 			t.Errorf("stdout lacks %q:\n%s", want, r.stdout)
 		}

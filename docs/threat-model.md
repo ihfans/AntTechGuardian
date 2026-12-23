@@ -2,7 +2,7 @@
 
 This document describes what AntTechGuardian defends against, the assumptions it makes, and the controls it requires. It covers the whole planned product; each control is marked with its current state.
 
-> **Project status: pre-alpha.** Today the `antguard` binary prints build information, inventories the manifests and lockfiles of a project (`antguard scan`) and can download OSV advisory data into a local database (`antguard db update --source osv-direct`); it has no ecosystem parser and no vulnerability matching yet. Most controls below are design requirements that new code must meet, not features that already exist. "Implemented" is only used for things that are in the repository now.
+> **Project status: pre-alpha.** Today the `antguard` binary prints build information, inventories the manifests and lockfiles of a project (`antguard scan`) and can download OSV advisory data into a local database (`antguard db update --source osv-direct`); it parses Go, npm and Python dependency files and matches them against the local OSV data. Most controls below are design requirements that new code must meet, not features that already exist. "Implemented" is only used for things that are in the repository now.
 
 ## 1. Core assumption
 

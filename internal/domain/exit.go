@@ -92,6 +92,10 @@ const (
 	// database was in progress, or the file was open in another process
 	// (Windows). The previous database, if any, is left unchanged.
 	ReasonDBUpdateFailed ReasonCode = "DB_UPDATE_FAILED"
+	// ReasonMatchIncomplete (exit 3): for at least one package the scan
+	// could not decide whether an advisory applies, for example because the
+	// advisory only gives a range of commits.
+	ReasonMatchIncomplete ReasonCode = "MATCH_INCOMPLETE"
 	// ReasonPolicyInvalid (exit 3): the policy could not be loaded or is
 	// invalid.
 	ReasonPolicyInvalid ReasonCode = "POLICY_INVALID"
@@ -114,6 +118,7 @@ var reasonExitCodes = map[ReasonCode]ExitCode{
 	ReasonDBStale:             ExitIncomplete,
 	ReasonDBUnverified:        ExitIncomplete,
 	ReasonDBUpdateFailed:      ExitIncomplete,
+	ReasonMatchIncomplete:     ExitIncomplete,
 	ReasonPolicyInvalid:       ExitIncomplete,
 	ReasonInterrupted:         ExitIncomplete,
 	ReasonInternalError:       ExitIncomplete,

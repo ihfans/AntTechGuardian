@@ -14,7 +14,13 @@
     "direct": 0,
     "transitive": 0,
     "unresolved": 0,
-    "acknowledged": 0
+    "acknowledged": 0,
+    "compared": 0,
+    "advisories": 0,
+    "findings": 0,
+    "malicious": 0,
+    "undetermined": 0,
+    "not_checked": 0
   },
   "coverage": {
     "complete": false,
@@ -63,6 +69,15 @@
   ],
   "unresolved": [],
   "acknowledgements": [],
+  "database": {
+    "status": "not_needed",
+    "sources": [],
+    "missing_ecosystems": [],
+    "enforced": false
+  },
+  "findings": [],
+  "undetermined": [],
+  "not_checked": [],
   "exit": {
     "code": 3,
     "reasons": [

@@ -26,17 +26,58 @@ dan keluar dengan kode `2`.
 ## antguard scan
 
 ```bash
-antguard scan [path] [--output text|json] [--allow-partial]
+antguard scan [path] [--output text|json] [--allow-partial] [--db-path <file>]
 ```
 
 Menjelajahi direktori project (default: direktori saat ini), menemukan
 manifest dan lockfile-nya, lalu menyerahkannya ke adapter ekosistem.
 
-> Pencocokan kerentanan belum diimplementasikan. `scan` mem-parse
-> [format yang didukung](#format-yang-didukung) dan melaporkan manifest
-> atau lockfile lain yang dikenalinya sebagai `unsupported`, sehingga
-> project seperti itu keluar dengan kode `3`. Scan yang selesai tidak
-> pernah berarti hasil keamanan bersih.
+`scan` mem-parse [format yang didukung](#format-yang-didukung),
+melaporkan manifest atau lockfile lain yang dikenalinya sebagai
+`unsupported` (kode exit `3`), lalu mencocokkan paket dengan database
+kerentanan lokal (lihat [pencocokan kerentanan](#pencocokan-kerentanan)).
+
+### Pencocokan kerentanan
+
+Setiap paket yang versinya diketahui (dari lockfile atau pin persis)
+dicocokkan dengan advisory di database lokal, yang diisi dengan
+`antguard db update --source osv-direct --ecosystem <nama>`. `--db-path`
+memilih file database lain. Scan tidak pernah memakai jaringan.
+
+- **Pemilihan.** Advisory berlaku jika salah satu entri terdampaknya
+  menyebut ekosistem dan nama paket itu. Nama Python dibandingkan dalam
+  bentuk normalnya (`Django` dan `django` adalah paket yang sama);
+  ekosistem lain membandingkan nama persis. Advisory yang ditarik
+  (withdrawn) diabaikan.
+- **Versi.** Versi terpasang dievaluasi terhadap range dan daftar versi
+  yang dipublikasikan dengan aturan versi ekosistemnya sendiri.
+- **Alias.** Record yang menjelaskan kerentanan yang sama (misalnya
+  `PYSEC-...`, `GHSA-...`, dan `CVE-...`) digabung menjadi satu temuan per
+  paket dan file, dinamai dengan record kanonik, dengan ID lain sebagai
+  alias. Setiap temuan punya `id` stabil yang tidak bergantung pada nomor
+  baris.
+- **Bukti.** Setiap temuan mencantumkan alasannya: identitas paket yang
+  cocok, range terdampak yang memuat versi terpasang, sumber advisory dan
+  kapan diambil, asal versi, dan jalur dependency. Confidence diberikan per
+  dimensi; reachability dan remediation saat ini `not_available`.
+- **Fail-closed.** Scan keluar dengan `3` jika database tidak ada
+  (`DB_MISSING`), tidak punya data untuk ekosistem yang dipakai project
+  (`DB_MISSING` menyebut ekosistemnya), sumber yang dipakai basi di CI atau
+  mode air-gapped (`DB_STALE`; mode interaktif hanya memberi peringatan,
+  lihat [kesegaran](#kesegaran)), dan jika advisory tidak bisa dievaluasi
+  untuk versi terpasang sementara tidak ada record lain untuk kerentanan
+  yang sama yang menyatakannya terdampak (`MATCH_INCOMPLETE`), misalnya
+  range yang hanya berupa commit git. Hanya sumber untuk ekosistem yang
+  dipakai project yang dinilai.
+- **Temuan.** Sampai policy bisa diatur, setiap temuan (kerentanan atau
+  paket berbahaya) menggagalkan scan dengan kode exit `1` (`POLICY_FAIL`,
+  satu alasan per temuan).
+- **Versi tidak diketahui.** Dependency yang versinya tidak ditentukan oleh
+  file (range di manifest tanpa lockfile, sumber git atau URL) tidak
+  dicocokkan. Yang punya advisory dicantumkan di `not_checked`.
+- Tidak ada temuan bukan bukti bahwa paket aman: hanya advisory yang
+  diketahui dan sudah dipublikasikan yang dicocokkan.
+- Scan tanpa paket sama sekali tidak membuka database.
 
 ### Format yang didukung
 
@@ -154,8 +195,12 @@ atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
 | --- | --- |
 | `tool` | `name` dan `version` antguard. |
 | `target` | Path seperti yang diberikan di baris perintah. |
-| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`). |
+| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `findings`, `malicious`, `undetermined`, `not_checked`. |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
+| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `missing_ecosystems`, `enforced`, `max_age_override`. |
+| `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (sesuai publikasi), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`), dan `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`). |
+| `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
+| `not_checked[]` | Dependency tanpa versi pasti yang punya advisory: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
@@ -257,6 +302,7 @@ cakupan yang tidak lengkap. Laporan mesin mencantumkan setiap kondisi di
 | `DB_STALE` | 3 | Database kerentanan melewati batas kesegaran. |
 | `DB_UNVERIFIED` | 3 | Database kerentanan tidak dapat diverifikasi. |
 | `DB_UPDATE_FAILED` | 3 | Database kerentanan gagal diperbarui: sumber tidak terjangkau, error HTTP atau data tidak valid, pembaruan lain pada database yang sama sedang berjalan, atau (Windows) file sedang dibuka proses lain. Database sebelumnya tidak diubah. |
+| `MATCH_INCOMPLETE` | 3 | Untuk setidaknya satu paket, tidak bisa diputuskan apakah suatu advisory berlaku (misalnya range yang hanya berupa commit git). Subjeknya menyebut advisory dan paketnya. |
 | `POLICY_INVALID` | 3 | Policy tidak dapat dimuat atau tidak valid. |
 | `INTERRUPTED` | 3 | Proses dibatalkan (misalnya dengan Ctrl+C). |
 | `INTERNAL_ERROR` | 3 | Terjadi error internal yang tidak terduga. |

@@ -1,0 +1,665 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package matching matches the packages of a scanned project against the
+// advisories of the local vulnerability database.
+//
+// # Selection
+//
+// A package is compared with every affected entry whose ecosystem equals
+// the package's ecosystem and whose name has the same
+// [domain.PackageNameKey] (PEP 503 for PyPI, exact otherwise). Withdrawn
+// advisories are ignored. The installed version is evaluated with
+// package internal/version/osvrange, which has three outcomes: affected,
+// not affected and not evaluable.
+//
+// # Aliases
+//
+// One vulnerability is often published by several databases that point at
+// each other through aliases (for example PYSEC-..., GHSA-... and CVE-...).
+// Advisory records that matched the package and share any identifier form
+// one group, and a group yields at most one finding per location. The
+// finding is named after the canonical record of the group (see
+// [domain.CanonicalAdvisoryID]) and lists every other identifier as an
+// alias; its evidence cites every record that found the version affected.
+//
+// # Fail-closed
+//
+// A group is decided by its records: affected when any record finds the
+// version affected, not affected when every record evaluated all of its
+// ranges and none contains the version. Otherwise the group is
+// undetermined: some record has a range that cannot be evaluated (a GIT
+// range, an unknown range type, a version that does not parse), and no
+// record of the group decided that the version is affected. Undetermined
+// groups are reported in [Result.Undetermined] and make the scan incomplete
+// (reason MATCH_INCOMPLETE, exit code 3). A record that is evaluable never
+// overrides one that is not: an undetermined record keeps its group
+// undetermined unless another record finds the version affected.
+//
+// # Unresolved versions
+//
+// Packages whose version is not determined by the scanned files (a range
+// declared in a manifest without a lockfile, a git or tarball reference)
+// and unresolved requirements are never compared by version. They are
+// listed in [Result.NotChecked] with the advisories that exist for their
+// name, so the gap is visible.
+package matching
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
+	"github.com/ihfans/AntTechGuardian/internal/version/osvrange"
+)
+
+// Source provides advisories by package. *storage.Store implements it.
+type Source interface {
+	// AdvisoriesByPackage returns the advisories with an affected entry for
+	// the package, withdrawn ones included. Names are compared by
+	// [domain.PackageNameKey].
+	AdvisoriesByPackage(ctx context.Context, ecosystem domain.Ecosystem, name string) ([]*domain.Advisory, error)
+}
+
+// EvidenceSourceScanner names the scanner as the producer of evidence
+// about the installed version and the dependency paths.
+const EvidenceSourceScanner = "antguard-scanner"
+
+// MaxPaths bounds the dependency paths recorded per finding.
+const MaxPaths = 5
+
+// defaultConcurrency bounds the parallel database lookups.
+const defaultConcurrency = 8
+
+// Options configures [Match].
+type Options struct {
+	// Concurrency is the number of packages looked up in parallel; zero or
+	// less means a small default.
+	Concurrency int
+}
+
+// Undetermined is an advisory group for which the scan could not decide
+// whether the installed version is affected.
+type Undetermined struct {
+	// Package is the package that was evaluated.
+	Package domain.Package
+	// AdvisoryID is the canonical identifier of the group.
+	AdvisoryID domain.AdvisoryID
+	// Aliases are the other identifiers of the group.
+	Aliases []domain.AdvisoryID
+	// Issues explain why each undetermined record could not be evaluated,
+	// one per record, for example "PYSEC-2023-74: range[0]:
+	// git-range-unsupported: ...".
+	Issues []string
+}
+
+// NotChecked is a dependency whose version is unknown, so it was not
+// compared with the advisories that exist for its name.
+type NotChecked struct {
+	// Ecosystem and Name identify the package.
+	Ecosystem domain.Ecosystem
+	Name      string
+	// Declared is the version, range or reference as declared.
+	Declared string
+	// Location is where the dependency is declared.
+	Location domain.Location
+	// Advisories lists the identifiers of the advisories (not withdrawn)
+	// that exist for the name, sorted. Empty when there are none.
+	Advisories []domain.AdvisoryID
+}
+
+// Result is the outcome of [Match].
+type Result struct {
+	// Findings are the matched findings, sorted by ID, each with its ID
+	// assigned.
+	Findings []domain.Finding
+	// Undetermined lists the groups that could not be decided, sorted by
+	// package key and advisory.
+	Undetermined []Undetermined
+	// NotChecked lists dependencies with unknown versions, sorted by
+	// location and name.
+	NotChecked []NotChecked
+	// Packages is the number of packages compared by version.
+	Packages int
+	// Advisories is the number of distinct advisory records that were
+	// looked at for the compared packages, withdrawn ones excluded.
+	Advisories int
+}
+
+// ExitReasons returns one MATCH_INCOMPLETE reason per undetermined group.
+func (r *Result) ExitReasons() []domain.ExitReason {
+	var out []domain.ExitReason
+	for _, u := range r.Undetermined {
+		out = append(out, domain.ExitReason{
+			Code:    domain.ReasonMatchIncomplete,
+			Subject: string(u.AdvisoryID) + " " + u.Package.PURL.ToString(),
+		})
+	}
+	return domain.SortExitReasons(out)
+}
+
+// Match compares the packages of g, and the unresolved requirements, with
+// the advisories of src.
+func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domain.Requirement, opts Options) (*Result, error) {
+	if opts.Concurrency <= 0 {
+		opts.Concurrency = defaultConcurrency
+	}
+	l := &lookup{src: src, cache: map[lookupKey]*lookupEntry{}}
+
+	nodes := g.Nodes()
+	type outcome struct {
+		findings     []domain.Finding
+		undetermined []Undetermined
+		notChecked   *NotChecked
+		compared     bool
+		ids          []domain.AdvisoryID
+		err          error
+	}
+	outs := make([]outcome, len(nodes))
+	jobs := make(chan int)
+	var wg sync.WaitGroup
+	for range min(opts.Concurrency, max(len(nodes), 1)) {
+		wg.Go(func() {
+			for i := range jobs {
+				o := &outs[i]
+				n := nodes[i]
+				advs, err := l.get(ctx, n.Package.Ecosystem, n.Package.Name)
+				if err != nil {
+					o.err = fmt.Errorf("look up %s: %w", n.Key, err)
+					continue
+				}
+				if n.Package.Unresolved {
+					o.notChecked = notCheckedPackage(n, advs)
+					continue
+				}
+				o.compared = true
+				for _, a := range advs {
+					o.ids = append(o.ids, a.ID)
+				}
+				o.findings, o.undetermined, o.err = matchPackage(n, advs, g)
+			}
+		})
+	}
+feed:
+	for i := range nodes {
+		select {
+		case jobs <- i:
+		case <-ctx.Done():
+			break feed
+		}
+	}
+	close(jobs)
+	wg.Wait()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	res := &Result{Findings: []domain.Finding{}}
+	seen := map[domain.AdvisoryID]bool{}
+	var errs []error
+	for _, o := range outs {
+		if o.err != nil {
+			errs = append(errs, o.err)
+			continue
+		}
+		res.Findings = append(res.Findings, o.findings...)
+		res.Undetermined = append(res.Undetermined, o.undetermined...)
+		if o.notChecked != nil {
+			res.NotChecked = append(res.NotChecked, *o.notChecked)
+		}
+		if o.compared {
+			res.Packages++
+		}
+		for _, id := range o.ids {
+			seen[id] = true
+		}
+	}
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+	res.Advisories = len(seen)
+
+	// Unresolved requirements have no version to compare, whatever their
+	// source (registry range, VCS, URL or path); the advisories that exist
+	// for the name are still shown.
+	for _, q := range requirements {
+		if q.Resolved() || q.Name == "" {
+			continue
+		}
+		nc, err := l.notCheckedRequirement(ctx, q)
+		if err != nil {
+			return nil, err
+		}
+		res.NotChecked = append(res.NotChecked, nc)
+	}
+
+	slices.SortFunc(res.Findings, func(a, b domain.Finding) int { return strings.Compare(string(a.ID), string(b.ID)) })
+	res.Findings = slices.CompactFunc(res.Findings, func(a, b domain.Finding) bool { return a.ID == b.ID })
+	slices.SortFunc(res.Undetermined, func(a, b Undetermined) int {
+		return cmp.Or(strings.Compare(a.Package.Key(), b.Package.Key()), strings.Compare(string(a.AdvisoryID), string(b.AdvisoryID)))
+	})
+	slices.SortFunc(res.NotChecked, func(a, b NotChecked) int {
+		return cmp.Or(strings.Compare(a.Location.Path, b.Location.Path), cmp.Compare(a.Location.Line, b.Location.Line),
+			strings.Compare(a.Name, b.Name), strings.Compare(a.Declared, b.Declared))
+	})
+	return res, nil
+}
+
+// record is the evaluation of one advisory record against one package.
+type record struct {
+	adv *domain.Advisory
+	// status is the combined status of the record's matching entries.
+	status osvrange.Status
+	// hits are the evaluations of the matching entries that found the
+	// version affected.
+	hits []hit
+	// issues explain an undetermined record.
+	issues []string
+	// fixed lists the fixed versions of the matching entries.
+	fixed []string
+}
+
+type hit struct {
+	af  domain.Affected
+	res osvrange.Result
+}
+
+// evaluate decides one advisory record for the package. ok is false when no
+// affected entry names the package.
+func evaluate(adv *domain.Advisory, p *domain.Package) (record, bool) {
+	rec := record{adv: adv, status: osvrange.NotAffected}
+	key := domain.PackageNameKey(p.Ecosystem, p.Name)
+	matched := false
+	undetermined := false
+	for _, af := range adv.Affected {
+		if af.Ecosystem != p.Ecosystem || domain.PackageNameKey(af.Ecosystem, af.Name) != key {
+			continue
+		}
+		matched = true
+		rec.fixed = append(rec.fixed, af.FixedVersions()...)
+		r := osvrange.Evaluate(af, p.Version)
+		switch r.Status {
+		case osvrange.Affected:
+			rec.hits = append(rec.hits, hit{af: af, res: r})
+		case osvrange.NotEvaluable:
+			undetermined = true
+			if err := r.Err(); err != nil {
+				rec.issues = append(rec.issues, string(adv.ID)+": "+oneLine(err.Error()))
+			}
+		}
+	}
+	switch {
+	case len(rec.hits) > 0:
+		rec.status = osvrange.Affected
+	case undetermined:
+		rec.status = osvrange.NotEvaluable
+	}
+	return rec, matched
+}
+
+// matchPackage evaluates the advisories of one resolved package.
+func matchPackage(n graph.Node, advs []*domain.Advisory, g *graph.Graph) ([]domain.Finding, []Undetermined, error) {
+	p := n.Package
+	var recs []record
+	for _, a := range advs {
+		if a.IsWithdrawn() {
+			continue
+		}
+		if rec, ok := evaluate(a, &p); ok {
+			recs = append(recs, rec)
+		}
+	}
+	var findings []domain.Finding
+	var undetermined []Undetermined
+	for _, grp := range groupByAlias(recs) {
+		ids := groupIDs(grp)
+		var affected, open []record
+		for _, r := range grp {
+			switch r.status {
+			case osvrange.Affected:
+				affected = append(affected, r)
+			case osvrange.NotEvaluable:
+				open = append(open, r)
+			}
+		}
+		switch {
+		case len(affected) > 0:
+			fs, err := buildFindings(n, affected, ids, g)
+			if err != nil {
+				return nil, nil, err
+			}
+			findings = append(findings, fs...)
+		case len(open) > 0:
+			canonical := canonicalRecordID(open)
+			u := Undetermined{Package: p, AdvisoryID: canonical, Aliases: without(ids, canonical)}
+			for _, r := range open {
+				u.Issues = append(u.Issues, r.issues...)
+			}
+			undetermined = append(undetermined, u)
+		}
+	}
+	return findings, undetermined, nil
+}
+
+// groupByAlias partitions records into groups of records that share an
+// identifier, directly or through other records. The order of groups and
+// of records within a group follows the input order.
+func groupByAlias(recs []record) [][]record {
+	parent := make([]int, len(recs))
+	for i := range parent {
+		parent[i] = i
+	}
+	find := func(i int) int {
+		for parent[i] != i {
+			parent[i] = parent[parent[i]]
+			i = parent[i]
+		}
+		return i
+	}
+	owner := map[domain.AdvisoryID]int{}
+	for i, r := range recs {
+		for _, id := range r.adv.AllIDs() {
+			if j, ok := owner[id]; ok {
+				a, b := find(i), find(j)
+				if a != b {
+					parent[max(a, b)] = min(a, b)
+				}
+			} else {
+				owner[id] = i
+			}
+		}
+	}
+	idx := map[int]int{}
+	var out [][]record
+	for i, r := range recs {
+		root := find(i)
+		k, ok := idx[root]
+		if !ok {
+			k = len(out)
+			idx[root] = k
+			out = append(out, nil)
+		}
+		out[k] = append(out[k], r)
+	}
+	return out
+}
+
+// groupIDs returns every identifier of the group, sorted and deduplicated.
+func groupIDs(grp []record) []domain.AdvisoryID {
+	var ids []domain.AdvisoryID
+	for _, r := range grp {
+		ids = append(ids, r.adv.AllIDs()...)
+	}
+	return domain.SortAdvisoryIDs(ids)
+}
+
+// canonicalRecordID returns the canonical identifier among the record IDs,
+// so a finding is always named after a record that is in the database.
+func canonicalRecordID(recs []record) domain.AdvisoryID {
+	ids := make([]domain.AdvisoryID, len(recs))
+	for i, r := range recs {
+		ids[i] = r.adv.ID
+	}
+	return domain.CanonicalAdvisoryID(ids...)
+}
+
+func without(ids []domain.AdvisoryID, drop domain.AdvisoryID) []domain.AdvisoryID {
+	out := make([]domain.AdvisoryID, 0, len(ids))
+	for _, id := range ids {
+		if id != drop {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// buildFindings creates one finding per location of the package for an
+// affected group.
+func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *graph.Graph) ([]domain.Finding, error) {
+	p := n.Package
+	canonical := canonicalRecordID(affected)
+	kind := domain.FindingVulnerability
+	var fixed []string
+	var evidence []domain.Evidence
+	for _, r := range affected {
+		if r.adv.IsMalicious() {
+			kind = domain.FindingMalicious
+		}
+		for _, v := range r.fixed {
+			if !slices.Contains(fixed, v) {
+				fixed = append(fixed, v)
+			}
+		}
+		evidence = append(evidence, recordEvidence(r, &p)...)
+	}
+	paths := g.Paths(n.Key, MaxPaths)
+
+	var out []domain.Finding
+	seenPath := map[string]bool{}
+	for _, loc := range p.Locations {
+		if seenPath[loc.Path] {
+			continue
+		}
+		seenPath[loc.Path] = true
+		pkg := p
+		pkg.Locations = slices.Clone(p.Locations)
+		ev := slices.Clone(evidence)
+		l := loc
+		ev = append(ev, domain.Evidence{
+			Kind:     domain.EvidenceVersionOrigin,
+			Source:   EvidenceSourceScanner,
+			Location: &l,
+			Facts:    map[string]string{"certainty": "exact", "version": p.Version},
+		})
+		if len(paths) > 0 {
+			ev = append(ev, domain.Evidence{
+				Kind:   domain.EvidenceDependencyPath,
+				Source: EvidenceSourceScanner,
+				Facts: map[string]string{
+					"path":  strings.Join(paths[0], " > "),
+					"depth": strconv.Itoa(len(paths[0])),
+					"paths": strconv.Itoa(len(paths)),
+				},
+			})
+		}
+		f := domain.Finding{
+			Kind:          kind,
+			Package:       &pkg,
+			AdvisoryID:    canonical,
+			Aliases:       without(ids, canonical),
+			Location:      domain.Location{Path: loc.Path, Line: loc.Line},
+			Paths:         clonePaths(paths),
+			FixedVersions: slices.Clone(fixed),
+			Evidence:      ev,
+			Confidence: domain.Confidence{
+				// The version comes from a lockfile or an exact pin, and
+				// the advisory names this ecosystem and package.
+				PackageIdentification: domain.ConfidenceHigh,
+				VulnerabilityMatch:    domain.ConfidenceHigh,
+				// The version was evaluated against the published ranges.
+				AffectedVersion: domain.ConfidenceHigh,
+				// Reachability and remediation are not analyzed yet.
+				Reachability: domain.ConfidenceNotAvailable,
+				Remediation:  domain.ConfidenceNotAvailable,
+			},
+		}
+		if err := f.AssignID(); err != nil {
+			return nil, err
+		}
+		if err := f.Validate(); err != nil {
+			return nil, fmt.Errorf("finding %s %s: %w", canonical, n.Key, err)
+		}
+		out = append(out, f)
+	}
+	return out, nil
+}
+
+// recordEvidence explains why one record applies to the package.
+func recordEvidence(r record, p *domain.Package) []domain.Evidence {
+	src := r.adv.Provenance.Source
+	if src == "" {
+		src = "unknown"
+	}
+	var out []domain.Evidence
+	for _, h := range r.hits {
+		out = append(out, domain.Evidence{
+			Kind:   domain.EvidencePackageIdentity,
+			Source: src,
+			Facts: map[string]string{
+				"advisory":  string(r.adv.ID),
+				"ecosystem": string(h.af.Ecosystem),
+				"name":      h.af.Name,
+				"purl":      p.PURL.ToString(),
+			},
+		})
+		facts := map[string]string{"advisory": string(r.adv.ID), "installed": p.Version}
+		switch h.res.Reason {
+		case osvrange.ReasonListed:
+			facts["range_type"] = "versions"
+			facts["range"] = "listed version " + p.Version
+		default:
+			rg := h.af.Ranges[h.res.Range]
+			facts["range_type"] = string(rg.Type)
+			facts["range"] = describeRange(rg)
+		}
+		out = append(out, domain.Evidence{Kind: domain.EvidenceVersionInRange, Source: src, Facts: facts})
+	}
+	facts := map[string]string{"source": src, "advisory": string(r.adv.ID)}
+	if r.adv.Provenance.URL != "" {
+		facts["url"] = r.adv.Provenance.URL
+	}
+	if r.adv.DataLicense != "" {
+		facts["license"] = r.adv.DataLicense
+	}
+	out = append(out, domain.Evidence{
+		Kind:       domain.EvidenceAdvisorySource,
+		Source:     src,
+		Facts:      facts,
+		ObservedAt: r.adv.Provenance.FetchedAt,
+	})
+	return out
+}
+
+// describeRange renders the events of a range as published, for example
+// "introduced 0, fixed 1.2.8".
+func describeRange(r domain.Range) string {
+	parts := make([]string, 0, len(r.Events))
+	for _, e := range r.Events {
+		switch {
+		case e.Introduced != "":
+			parts = append(parts, "introduced "+e.Introduced)
+		case e.Fixed != "":
+			parts = append(parts, "fixed "+e.Fixed)
+		case e.LastAffected != "":
+			parts = append(parts, "last_affected "+e.LastAffected)
+		case e.Limit != "":
+			parts = append(parts, "limit "+e.Limit)
+		}
+	}
+	return strings.Join(parts, ", ")
+}
+
+func clonePaths(paths [][]string) [][]string {
+	out := make([][]string, len(paths))
+	for i, p := range paths {
+		out[i] = slices.Clone(p)
+	}
+	return out
+}
+
+// oneLine keeps diagnostics on one line and bounded.
+func oneLine(s string) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if len(s) > 300 {
+		s = s[:300] + "..."
+	}
+	return s
+}
+
+func notCheckedPackage(n graph.Node, advs []*domain.Advisory) *NotChecked {
+	nc := &NotChecked{
+		Ecosystem:  n.Package.Ecosystem,
+		Name:       n.Package.Name,
+		Declared:   n.Package.Version,
+		Advisories: activeIDs(advs, n.Package.Ecosystem, n.Package.Name),
+	}
+	if len(n.Package.Locations) > 0 {
+		nc.Location = n.Package.Locations[0]
+	}
+	return nc
+}
+
+func (l *lookup) notCheckedRequirement(ctx context.Context, q domain.Requirement) (NotChecked, error) {
+	advs, err := l.get(ctx, q.Ecosystem, q.Name)
+	if err != nil {
+		return NotChecked{}, fmt.Errorf("look up %s %s: %w", q.Ecosystem, q.Name, err)
+	}
+	declared := q.Specifier
+	if q.Kind != domain.RequirementRegistry && q.Source != "" {
+		declared = q.Source
+	}
+	return NotChecked{
+		Ecosystem:  q.Ecosystem,
+		Name:       q.Name,
+		Declared:   declared,
+		Location:   q.Location,
+		Advisories: activeIDs(advs, q.Ecosystem, q.Name),
+	}, nil
+}
+
+// activeIDs returns the IDs of the advisories that are not withdrawn and
+// name the package.
+func activeIDs(advs []*domain.Advisory, eco domain.Ecosystem, name string) []domain.AdvisoryID {
+	key := domain.PackageNameKey(eco, name)
+	var out []domain.AdvisoryID
+	for _, a := range advs {
+		if a.IsWithdrawn() {
+			continue
+		}
+		for _, af := range a.Affected {
+			if af.Ecosystem == eco && domain.PackageNameKey(eco, af.Name) == key {
+				out = append(out, a.ID)
+				break
+			}
+		}
+	}
+	return domain.SortAdvisoryIDs(out)
+}
+
+// lookup caches database lookups by ecosystem and name key, so a package
+// that appears in several files or versions is read once.
+type lookup struct {
+	src   Source
+	mu    sync.Mutex
+	cache map[lookupKey]*lookupEntry
+}
+
+type lookupKey struct {
+	eco domain.Ecosystem
+	key string
+}
+
+type lookupEntry struct {
+	once sync.Once
+	advs []*domain.Advisory
+	err  error
+}
+
+func (l *lookup) get(ctx context.Context, eco domain.Ecosystem, name string) ([]*domain.Advisory, error) {
+	k := lookupKey{eco, domain.PackageNameKey(eco, name)}
+	l.mu.Lock()
+	e, ok := l.cache[k]
+	if !ok {
+		e = &lookupEntry{}
+		l.cache[k] = e
+	}
+	l.mu.Unlock()
+	e.once.Do(func() { e.advs, e.err = l.src.AdvisoriesByPackage(ctx, eco, name) })
+	return e.advs, e.err
+}

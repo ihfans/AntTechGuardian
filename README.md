@@ -24,16 +24,17 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 ## What works today
 
 - `antguard version` (text or `--output json`), `antguard completion` and `antguard help`.
-- `antguard scan` for npm: `package-lock.json` and `npm-shrinkwrap.json` (lockfile versions 1-3, workspaces) and, without a lockfile, the direct dependencies of `package.json` (unresolved, low confidence). Builds the dependency graph only; no vulnerability matching yet.
+- `antguard scan` for npm: `package-lock.json` and `npm-shrinkwrap.json` (lockfile versions 1-3, workspaces) and, without a lockfile, the direct dependencies of `package.json` (unresolved, low confidence).
 - Python: `requirements*.txt`, `poetry.lock`, `uv.lock`, `Pipfile.lock` and `pdm.lock`, with direct/transitive and dev/prod information; unpinned requirements are reported with low confidence, never given a guessed version.
 - Layered configuration (`.antguard.yaml`, `ANTGUARD_*` environment variables, flags), stable exit codes 0/1/2/3, and an English and Bahasa Indonesia interface (`--lang`).
-- `antguard scan` parses Go modules (`go.mod`, `go.sum`); vulnerability matching is not available yet.
+- `antguard scan` parses Go modules (`go.mod`, `go.sum`).
+- Vulnerability matching: `antguard scan` compares every package with a known version against the OSV advisories in the local database (fill it with `antguard db update --source osv-direct --ecosystem <name>`), merges records of the same vulnerability through their aliases and explains each finding with its evidence. A missing or stale database and advisories that cannot be evaluated fail closed (exit code 3); until policies can be configured, any finding exits with code 1.
 - Build, test, lint and fuzz tooling (`make build test lint fuzz`).
 
 ## Roadmap (planned, not implemented)
 
 - Project scanning for Go, npm and PyPI first, then more ecosystems.
-- Vulnerability matching against OSV and GitHub advisories with per-ecosystem version comparison.
+- More advisory sources (GitHub, CISA KEV, EPSS) and severity ratings.
 - A transparent, rule-based risk model using CVSS, CISA KEV and EPSS ([draft](docs/risk-model.md)).
 - A signed, TUF-verified offline vulnerability database distributed as an OCI artifact.
 - Malicious package detection and software supply chain defences.

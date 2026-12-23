@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Pesan untuk perintah "scan".
 
-scan_short = "Temukan manifest dan lockfile project lalu laporkan cakupannya"
+scan_short = "Temukan dependency project dan cocokkan dengan kerentanan yang diketahui"
 scan_long = '''
 Scan menjelajahi direktori project (default: direktori saat ini), menemukan
 manifest dan lockfile-nya, lalu mem-parse-nya dengan adapter ekosistem.
@@ -28,8 +28,16 @@ Direktori yang di-scan dianggap tidak tepercaya: symbolic link tidak pernah
 diikuti, file khusus tidak pernah dibuka, file lebih dari 64 MiB tidak
 di-parse, dan kode project tidak pernah dijalankan.
 
-Pencocokan kerentanan belum tersedia: scan yang lengkap bukan berarti hasil
-keamanan bersih.'''
+Setiap paket yang versinya diketahui dicocokkan dengan advisory di database
+kerentanan lokal (lihat "antguard db update"). Database wajib memuat data
+untuk setiap ekosistem yang dipakai project; database atau ekosistem yang
+tidak ada menghasilkan exit 3, dan di CI database yang basi juga. Advisory
+yang tidak bisa dievaluasi untuk versi terpasang (misalnya range yang hanya
+berupa commit git) juga menghasilkan exit 3. Sampai policy bisa diatur,
+setiap temuan menggagalkan scan dengan exit 1.
+
+Tidak ada temuan bukan bukti bahwa paketnya aman: hanya advisory yang
+diketahui dan sudah dipublikasikan yang dicocokkan.'''
 scan_flag_output = "format output: text atau json"
 scan_flag_allow_partial = "terima cakupan tidak lengkap (exit 0); celahnya tetap terlihat di laporan"
 
@@ -64,10 +72,40 @@ scan_result_complete = "Scan selesai: semua file yang ditemukan berhasil di-pars
 scan_result_acknowledged = "Scan selesai: semua file yang ditemukan berhasil di-parse, kecuali {{.Count}} file tak didukung yang diakui."
 scan_result_incomplete = "Scan tidak lengkap (kode exit {{.Code}}): hasilnya tidak bisa dianggap lengkap."
 scan_result_partial = "PERINGATAN: --allow-partial menerima celah cakupan ({{.Gaps}}). Hasil ini tidak lengkap."
-scan_no_matching = "Pencocokan kerentanan belum tersedia: ini bukan putusan keamanan."
 
 scan_err_not_found = "target scan {{.Path}} tidak ada"
 scan_err_not_directory = "target scan {{.Path}} bukan direktori"
 scan_err_failed = "scan {{.Path}} gagal: {{.Error}}"
 scan_err_ack_term = "konfigurasi tidak valid: entri scope.acknowledge_unsupported untuk {{.Path}} kedaluwarsa {{.Expires}}, lebih dari {{.Days}} hari dari sekarang; pakai tanggal yang lebih awal dan tinjau ulang celahnya saat itu"
-scan_err_incomplete = "scan tidak lengkap (celah cakupan: {{.Count}}, kode exit {{.Code}}); perbaiki atau hapus file yang tercantum, atau pakai --allow-partial untuk menerimanya"
+scan_err_incomplete = "scan tidak lengkap (kode exit {{.Code}}, {{.Count}} alasan); perbaiki atau hapus file yang tercantum, atau pakai --allow-partial untuk menerima celah cakupan"
+
+# Pencocokan kerentanan.
+scan_label_database = "Database"
+scan_label_matching = "Pencocokan"
+scan_matching_value = "{{.Packages}} paket dicocokkan dengan {{.Advisories}} advisory: {{.Findings}} temuan, {{.Undetermined}} tak bisa diputuskan"
+scan_db_not_needed = "tidak dipakai (tidak ada paket)"
+scan_db_missing = "tidak ada ({{.Path}}); jalankan: antguard db update --source osv-direct --ecosystem <nama>"
+scan_db_incomplete = "tidak ada data untuk {{.Ecosystems}}; jalankan: antguard db update --source osv-direct --ecosystem <nama>"
+scan_db_fresh = "{{.Count}} sumber, yang tertua diambil {{.Age}} lalu"
+scan_db_stale = "BASI: {{.Sources}} (jalankan antguard db update)"
+scan_db_stale_warning = "basi: {{.Sources}} (peringatan; di CI ini menggagalkan scan; jalankan antguard db update)"
+scan_db_max_age = "(batas dilonggarkan dengan db.max_age {{.MaxAge}})"
+scan_findings_heading = "Temuan ({{.Count}}):"
+scan_finding_malicious = "PAKET BERBAHAYA"
+scan_finding_file = "di {{.Path}}"
+scan_finding_aliases = "alias: {{.Aliases}}"
+scan_finding_fixed = "diperbaiki di: {{.Versions}}"
+scan_finding_no_fix = "belum ada versi perbaikan yang dipublikasikan"
+scan_finding_path = "lewat: {{.Path}}"
+scan_undetermined_heading = "Advisory yang tidak bisa dievaluasi untuk versi terpasang (kode exit 3):"
+scan_not_checked_heading = "Ada advisory untuk dependency ini, tetapi versinya tidak diketahui, jadi tidak dicocokkan:"
+scan_not_checked_value = "{{.Count}} advisory ({{.IDs}})"
+scan_verdict_no_packages = "Tidak ada paket yang ditemukan, jadi pencocokan kerentanan tidak diperlukan."
+scan_verdict_no_database = "Pencocokan kerentanan tidak dijalankan: database kerentanan tidak ada."
+scan_verdict_findings = "{{.Count}} temuan ({{.Malicious}} paket berbahaya). Sampai policy bisa diatur, setiap temuan menggagalkan scan (kode exit 1)."
+scan_verdict_undetermined = "{{.Count}} advisory tidak bisa dievaluasi; hasilnya tidak lengkap."
+scan_verdict_none = "Tidak ada advisory yang diketahui cocok dengan {{.Packages}} paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman."
+scan_err_findings = "ditemukan kerentanan yang diketahui atau paket berbahaya (kode exit {{.Code}}); lihat temuan yang tercantum"
+scan_err_database = "database kerentanan tidak ada, tidak lengkap, atau basi (kode exit {{.Code}}); jalankan antguard db update untuk ekosistem yang tercantum"
+scan_err_undetermined = "beberapa advisory tidak bisa dievaluasi untuk versi terpasang (kode exit {{.Code}}); hasilnya tidak lengkap"
+scan_err_db_schema = "{{.Error}}; jalankan antguard db update untuk memigrasi database dari antguard versi lama, atau perbarui antguard jika databasenya lebih baru"
