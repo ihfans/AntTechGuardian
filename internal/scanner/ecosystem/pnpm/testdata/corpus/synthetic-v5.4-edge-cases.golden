@@ -1,0 +1,17 @@
+== pnpm-lock.yaml
+packages:
+  pkg:npm/%40antguard-fixture/from-git@4.5.6 name="@antguard-fixture/from-git" scope=prod root resolved=https://codeload.github.com/antguard-fixture/from-git/tar.gz/0123456789abcdef0123456789abcdef01234567 at=pnpm-lock.yaml:47
+  pkg:npm/%40antguard-fixture/native@0.1.0 name="@antguard-fixture/native" scope=optional root integrity=sha512-TmF0aXZlR... at=pnpm-lock.yaml:23
+  pkg:npm/%40antguard-fixture/react@18.2.0 name="@antguard-fixture/react" scope=prod root integrity=sha512-UmVhY3RGa... at=pnpm-lock.yaml:30
+  pkg:npm/%40antguard-fixture/real@3.1.0 name="@antguard-fixture/real" scope=prod root integrity=sha512-UmVhbEZpe... at=pnpm-lock.yaml:33
+  pkg:npm/%40antguard-fixture/widget@1.0.0 name="@antguard-fixture/widget" scope=prod root integrity=sha512-V2lkZ2V0R... at=pnpm-lock.yaml:37
+edges:
+  pkg:npm/%40antguard-fixture/from-git@4.5.6 -> pkg:npm/%40antguard-fixture/real@3.1.0 [prod]
+  pkg:npm/%40antguard-fixture/widget@1.0.0 -> pkg:npm/%40antguard-fixture/react@18.2.0 [peer]
+  pkg:npm/%40antguard-fixture/widget@1.0.0 -> pkg:npm/%40antguard-fixture/real@3.1.0 [prod]
+== classified graph
+  pkg:npm/%40antguard-fixture/from-git@4.5.6 direct prod depth=1
+  pkg:npm/%40antguard-fixture/native@0.1.0 direct optional depth=1
+  pkg:npm/%40antguard-fixture/react@18.2.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/real@3.1.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/widget@1.0.0 direct prod depth=1

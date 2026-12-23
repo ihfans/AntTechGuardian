@@ -81,6 +81,8 @@ dictated by the file formats:
   fork and from the registry are one node. Version 1 records the git or
   tarball locator in place of the version; such packages are marked
   `Unresolved`.
-- Ancestor `yarn.lock`, `pnpm-lock.yaml` and `bun.lock` files are not yet
-  consulted for workspace membership; until their adapters exist those
-  files are reported as unsupported, so the scan still fails closed.
+- Ancestor `yarn.lock` and `bun.lock` files are not yet consulted for
+  workspace membership; until their adapters exist those files are
+  reported as unsupported, so the scan still fails closed. Adapters of other
+  package managers register their lockfile with the npm adapter for this
+  check (`pnpm-lock.yaml` does, see ADR-0015).

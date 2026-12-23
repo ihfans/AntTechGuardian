@@ -1,0 +1,9 @@
+lockfileVersion: '13.0'
+
+importers:
+
+  .:
+    dependencies:
+      '@antguard-fixture/widget':
+        specifier: ^1.0.0
+        version: 1.0.0

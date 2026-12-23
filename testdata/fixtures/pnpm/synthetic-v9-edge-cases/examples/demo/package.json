@@ -1,0 +1,7 @@
+{
+  "name": "@antguard-fixture/demo",
+  "private": true,
+  "dependencies": {
+    "@antguard-fixture/demo-only": "^2.0.0"
+  }
+}

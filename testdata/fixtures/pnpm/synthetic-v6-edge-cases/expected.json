@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic lockfileVersion 6.0 lockfile of a project without workspace (dependencies at the top level): peer suffix, an npm: alias, a git dependency recorded as a codeload tarball with name and version fields, a tarball without a version (unresolved), a file: directory and a link, a dev-only package that depends on a production one.",
+  "ecosystem": "pnpm",
+  "synthetic": true,
+  "inputs": [
+    "local/dir/package.json",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/dep-of-local",
+      "version": "5.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/from-git",
+      "version": "4.5.6",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/from-tarball",
+      "version": "@example.com/antguard-fixture/from-tarball.tgz",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/native",
+      "version": "0.1.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/react",
+      "version": "18.2.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "3.1.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/test-runner",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/widget",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "local/dir/package.json",
+      "package.json",
+      "pnpm-lock.yaml"
+    ]
+  },
+  "tags": [
+    "pnpm",
+    "lockfile-v6",
+    "peer-dependencies",
+    "alias",
+    "git",
+    "tarball",
+    "local-directory"
+  ]
+}

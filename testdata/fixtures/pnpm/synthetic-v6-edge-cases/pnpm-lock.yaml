@@ -1,0 +1,94 @@
+lockfileVersion: '6.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+dependencies:
+  '@antguard-fixture/from-git':
+    specifier: github:antguard-fixture/from-git#0123456789abcdef0123456789abcdef01234567
+    version: github.com/antguard-fixture/from-git/0123456789abcdef0123456789abcdef01234567
+  '@antguard-fixture/from-tarball':
+    specifier: https://example.com/antguard-fixture/from-tarball.tgz
+    version: '@example.com/antguard-fixture/from-tarball.tgz'
+  '@antguard-fixture/linked':
+    specifier: link:../linked
+    version: link:../linked
+  '@antguard-fixture/local-dir':
+    specifier: file:local/dir
+    version: file:local/dir
+  '@antguard-fixture/widget':
+    specifier: ^1.0.0
+    version: 1.0.0(@antguard-fixture/react@18.2.0)
+  aliased-real:
+    specifier: npm:@antguard-fixture/real@^3.0.0
+    version: /@antguard-fixture/real@3.1.0
+
+optionalDependencies:
+  '@antguard-fixture/native':
+    specifier: ^0.1.0
+    version: 0.1.0
+
+devDependencies:
+  '@antguard-fixture/react':
+    specifier: 18.2.0
+    version: 18.2.0
+  '@antguard-fixture/test-runner':
+    specifier: ^2.0.0
+    version: 2.0.0
+
+packages:
+
+  /@antguard-fixture/dep-of-local@5.0.0:
+    resolution: {integrity: sha512-RGVwT2ZMb2NhbEZpeHR1cmVGb3JBbnRndWFyZFRlc3RzT25seTUwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+    dev: false
+
+  /@antguard-fixture/native@0.1.0:
+    resolution: {integrity: sha512-TmF0aXZlRml4dHVyZUZvckFudGd1YXJkVGVzdHNPbmx5MDEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+    os: [linux]
+    requiresBuild: true
+    dev: false
+    optional: true
+
+  /@antguard-fixture/react@18.2.0:
+    resolution: {integrity: sha512-UmVhY3RGaXh0dXJlRm9yQW50Z3VhcmRUZXN0c09ubHkxODIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+
+  /@antguard-fixture/real@3.1.0:
+    resolution: {integrity: sha512-UmVhbEZpeHR1cmVGb3JBbnRndWFyZFRlc3RzT25seTMxMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+    dev: false
+
+  /@antguard-fixture/test-runner@2.0.0:
+    resolution: {integrity: sha512-VGVzdFJ1bm5lckZpeHR1cmVGb3JBbnRndWFyZFRlc3RzT25seTIwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+    dependencies:
+      '@antguard-fixture/widget': 1.0.0(@antguard-fixture/react@18.2.0)
+    dev: true
+
+  /@antguard-fixture/widget@1.0.0(@antguard-fixture/react@18.2.0):
+    resolution: {integrity: sha512-V2lkZ2V0Rml4dHVyZUZvckFudGd1YXJkVGVzdHNPbmx5MTAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+    peerDependencies:
+      '@antguard-fixture/react': '>=17'
+    dependencies:
+      '@antguard-fixture/react': 18.2.0
+      '@antguard-fixture/real': 3.1.0
+    dev: false
+
+  '@example.com/antguard-fixture/from-tarball.tgz':
+    resolution: {tarball: https://example.com/antguard-fixture/from-tarball.tgz}
+    name: '@antguard-fixture/from-tarball'
+    dev: false
+
+  file:local/dir:
+    resolution: {directory: local/dir, type: directory}
+    name: '@antguard-fixture/local-dir'
+    version: 0.0.1
+    dependencies:
+      '@antguard-fixture/dep-of-local': 5.0.0
+    dev: false
+
+  github.com/antguard-fixture/from-git/0123456789abcdef0123456789abcdef01234567:
+    resolution: {tarball: https://codeload.github.com/antguard-fixture/from-git/tar.gz/0123456789abcdef0123456789abcdef01234567}
+    name: '@antguard-fixture/from-git'
+    version: 4.5.6
+    dependencies:
+      '@antguard-fixture/real': 3.1.0
+    dev: false

@@ -1,0 +1,3 @@
+== pnpm-lock.yaml
+error: line 16: duplicate key "@antguard-fixture/widget@1.0.0" (first at line 13)
+== classified graph

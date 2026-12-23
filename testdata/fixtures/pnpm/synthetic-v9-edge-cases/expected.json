@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic lockfileVersion 9.0 workspace with two YAML documents (an environment document with configuration and package manager dependencies, then the main lockfile): one package with two peer variants, an npm: alias reported under the real name, a git dependency with a version field, a tarball without a version (kept as recorded and unresolved), a file: directory whose dependencies are direct, a workspace link, dev and optional groups. examples/demo is not an importer, so its package.json is reported on its own with an unresolved requirement.",
+  "ecosystem": "pnpm",
+  "synthetic": true,
+  "inputs": [
+    "examples/demo/package.json",
+    "local/dir/package.json",
+    "package.json",
+    "packages/core/package.json",
+    "pnpm-lock.yaml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/config-plugin",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/demo-only",
+      "version": "^2.0.0",
+      "direct": true,
+      "source": "examples/demo/package.json"
+    },
+    {
+      "name": "@antguard-fixture/dep-of-local",
+      "version": "5.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/from-git",
+      "version": "4.5.6",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/from-tarball",
+      "version": "https://example.com/antguard-fixture/from-tarball.tgz",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/native",
+      "version": "0.1.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/package-manager",
+      "version": "10.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/react",
+      "version": "17.0.2",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/react",
+      "version": "18.2.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "3.1.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/widget",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "examples/demo/package.json",
+      "local/dir/package.json",
+      "package.json",
+      "packages/core/package.json",
+      "pnpm-lock.yaml"
+    ]
+  },
+  "tags": [
+    "pnpm",
+    "lockfile-v9",
+    "workspace",
+    "peer-dependencies",
+    "alias",
+    "git",
+    "tarball",
+    "local-directory",
+    "multi-document"
+  ]
+}

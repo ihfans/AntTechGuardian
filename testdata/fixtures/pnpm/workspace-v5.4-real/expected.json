@@ -1,0 +1,2933 @@
+{
+  "schema_version": 1,
+  "description": "Real pnpm lockfileVersion 5.4 workspace lockfile (pnpm 7): dependency paths with '_' peer suffixes, including a hashed suffix. Taken from pacocoursey/cmdk at commit 45be6deb983e052e04de0abb47764f2a22b77d57 (MIT). The lockfile describes a pnpm workspace with the root and the members cmdk, test and website; members are first-party, workspace links to cmdk add no package, and the package.json files add nothing because the lockfile lists their directories as importers.",
+  "ecosystem": "pnpm",
+  "inputs": [
+    "cmdk/package.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "test/package.json",
+    "website/package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@babel/code-frame",
+      "version": "7.18.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/generator",
+      "version": "7.18.12",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/helper-environment-visitor",
+      "version": "7.18.9",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/helper-function-name",
+      "version": "7.18.9",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/helper-hoist-variables",
+      "version": "7.18.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/helper-split-export-declaration",
+      "version": "7.18.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/helper-string-parser",
+      "version": "7.18.10",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "7.18.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/highlight",
+      "version": "7.18.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/parser",
+      "version": "7.18.11",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.18.9",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/runtime-corejs3",
+      "version": "7.18.9",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/template",
+      "version": "7.18.10",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/traverse",
+      "version": "7.18.11",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@babel/types",
+      "version": "7.18.10",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@emotion/is-prop-valid",
+      "version": "0.8.8",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@emotion/memoize",
+      "version": "0.7.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@eslint/eslintrc",
+      "version": "1.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@humanwhocodes/config-array",
+      "version": "0.10.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@humanwhocodes/gitignore-to-minimatch",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@humanwhocodes/object-schema",
+      "version": "1.2.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@jridgewell/gen-mapping",
+      "version": "0.3.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@jridgewell/set-array",
+      "version": "1.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.4.14",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.14",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@motionone/animation",
+      "version": "10.13.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@motionone/dom",
+      "version": "10.12.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@motionone/easing",
+      "version": "10.13.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@motionone/generators",
+      "version": "10.13.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@motionone/types",
+      "version": "10.13.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@motionone/utils",
+      "version": "10.13.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/env",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/env",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/eslint-plugin-next",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-android-arm-eabi",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-android-arm-eabi",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-android-arm64",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-android-arm64",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-darwin-arm64",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-darwin-arm64",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-darwin-x64",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-darwin-x64",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-freebsd-x64",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-arm-gnueabihf",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-arm-gnueabihf",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-arm64-gnu",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-arm64-gnu",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-arm64-musl",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-arm64-musl",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-x64-gnu",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-x64-gnu",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-x64-musl",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-linux-x64-musl",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-win32-arm64-msvc",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-win32-arm64-msvc",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-win32-ia32-msvc",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-win32-ia32-msvc",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-win32-x64-msvc",
+      "version": "12.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@next/swc-win32-x64-msvc",
+      "version": "12.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@nodelib/fs.scandir",
+      "version": "2.1.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@nodelib/fs.stat",
+      "version": "2.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@nodelib/fs.walk",
+      "version": "1.2.8",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@playwright/test",
+      "version": "1.24.1",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/popper",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/primitive",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/primitive",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-arrow",
+      "version": "0.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-compose-refs",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-compose-refs",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-context",
+      "version": "0.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-context",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-dialog",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-dismissable-layer",
+      "version": "0.1.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-dismissable-layer",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-focus-guards",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-focus-guards",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-focus-scope",
+      "version": "0.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-focus-scope",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-id",
+      "version": "0.1.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-id",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-popover",
+      "version": "0.1.6",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-popper",
+      "version": "0.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-portal",
+      "version": "0.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-portal",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-presence",
+      "version": "0.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-presence",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-primitive",
+      "version": "0.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-primitive",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-slot",
+      "version": "0.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-slot",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-body-pointer-events",
+      "version": "0.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-callback-ref",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-callback-ref",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-controllable-state",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-controllable-state",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-escape-keydown",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-escape-keydown",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-layout-effect",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-layout-effect",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-rect",
+      "version": "0.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/react-use-size",
+      "version": "0.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@radix-ui/rect",
+      "version": "0.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@rushstack/eslint-patch",
+      "version": "1.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@swc/helpers",
+      "version": "0.4.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@types/json5",
+      "version": "0.0.29",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@types/node",
+      "version": "18.0.4",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@types/node",
+      "version": "18.6.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@types/prop-types",
+      "version": "15.7.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@types/react",
+      "version": "18.0.15",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "18.0.6",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@types/scheduler",
+      "version": "0.16.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "5.33.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@typescript-eslint/scope-manager",
+      "version": "5.33.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@typescript-eslint/types",
+      "version": "5.33.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@typescript-eslint/typescript-estree",
+      "version": "5.33.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@typescript-eslint/visitor-keys",
+      "version": "5.33.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "acorn",
+      "version": "8.8.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "acorn-jsx",
+      "version": "5.3.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "aggregate-error",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ajv",
+      "version": "6.12.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ansi-escapes",
+      "version": "4.3.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ansi-regex",
+      "version": "5.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ansi-regex",
+      "version": "6.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ansi-styles",
+      "version": "3.2.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ansi-styles",
+      "version": "4.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ansi-styles",
+      "version": "6.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "any-promise",
+      "version": "1.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "anymatch",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "argparse",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "aria-hidden",
+      "version": "1.1.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "aria-query",
+      "version": "4.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "array-includes",
+      "version": "3.1.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "array-union",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "array.prototype.flat",
+      "version": "1.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "array.prototype.flatmap",
+      "version": "1.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ast-types-flow",
+      "version": "0.0.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "astral-regex",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.4.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "axobject-query",
+      "version": "2.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "babel-eslint",
+      "version": "10.1.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "balanced-match",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "binary-extensions",
+      "version": "2.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "brace-expansion",
+      "version": "1.1.11",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "braces",
+      "version": "3.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "bundle-require",
+      "version": "3.0.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "cac",
+      "version": "6.7.12",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "call-bind",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "callsites",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001374",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "chalk",
+      "version": "2.4.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "chalk",
+      "version": "4.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "chokidar",
+      "version": "3.5.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "clean-stack",
+      "version": "2.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "cli-cursor",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "cli-truncate",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "cli-truncate",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "color-convert",
+      "version": "1.9.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "color-convert",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "color-name",
+      "version": "1.1.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "color-name",
+      "version": "1.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "colorette",
+      "version": "2.0.19",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "commander",
+      "version": "4.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "commander",
+      "version": "9.4.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "concat-map",
+      "version": "0.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "copy-to-clipboard",
+      "version": "3.3.2",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "core-js-pure",
+      "version": "3.24.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "cross-spawn",
+      "version": "7.0.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "csstype",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "damerau-levenshtein",
+      "version": "1.0.8",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "debug",
+      "version": "2.6.9",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "debug",
+      "version": "3.2.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "debug",
+      "version": "4.3.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "deep-is",
+      "version": "0.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "define-properties",
+      "version": "1.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "detect-node-es",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "dir-glob",
+      "version": "3.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "doctrine",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "doctrine",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eastasianwidth",
+      "version": "0.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "emoji-regex",
+      "version": "8.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "emoji-regex",
+      "version": "9.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "es-abstract",
+      "version": "1.20.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "es-shim-unscopables",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "es-to-primitive",
+      "version": "1.2.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-android-64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-android-arm64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-darwin-64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-darwin-arm64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-freebsd-64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-freebsd-arm64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-linux-32",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-linux-64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-linux-arm",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-linux-arm64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-linux-mips64le",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-linux-ppc64le",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-linux-riscv64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-linux-s390x",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-netbsd-64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-openbsd-64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-sunos-64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-windows-32",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-windows-64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esbuild-windows-arm64",
+      "version": "0.14.54",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "escape-string-regexp",
+      "version": "1.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "escape-string-regexp",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint",
+      "version": "8.21.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-config-next",
+      "version": "12.2.2",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-config-prettier",
+      "version": "8.5.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-import-resolver-node",
+      "version": "0.3.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-import-resolver-typescript",
+      "version": "2.7.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-module-utils",
+      "version": "2.7.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-plugin-import",
+      "version": "2.26.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-plugin-jsx-a11y",
+      "version": "6.6.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-plugin-prettier",
+      "version": "4.2.1",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-plugin-react",
+      "version": "7.30.1",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-plugin-react-hooks",
+      "version": "4.6.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-scope",
+      "version": "7.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-utils",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-visitor-keys",
+      "version": "1.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-visitor-keys",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "eslint-visitor-keys",
+      "version": "3.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "espree",
+      "version": "9.3.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esquery",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esrecurse",
+      "version": "4.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "estraverse",
+      "version": "5.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "esutils",
+      "version": "2.0.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "execa",
+      "version": "5.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "execa",
+      "version": "6.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fast-deep-equal",
+      "version": "3.1.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fast-diff",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fast-glob",
+      "version": "3.2.11",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fast-json-stable-stringify",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fast-levenshtein",
+      "version": "2.0.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fastq",
+      "version": "1.13.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "file-entry-cache",
+      "version": "6.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fill-range",
+      "version": "7.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "find-up",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "find-up",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "flat-cache",
+      "version": "3.0.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "flatted",
+      "version": "3.2.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "framer-motion",
+      "version": "6.5.1",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "framesync",
+      "version": "6.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fs.realpath",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "fsevents",
+      "version": "2.3.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "function-bind",
+      "version": "1.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "function.prototype.name",
+      "version": "1.1.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "functional-red-black-tree",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "functions-have-names",
+      "version": "1.2.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "get-intrinsic",
+      "version": "1.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "get-nonce",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "get-stream",
+      "version": "6.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "get-symbol-description",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "glob",
+      "version": "7.1.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "glob",
+      "version": "7.1.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "glob",
+      "version": "7.2.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "glob-parent",
+      "version": "5.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "glob-parent",
+      "version": "6.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "globals",
+      "version": "11.12.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "globals",
+      "version": "13.17.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "globby",
+      "version": "11.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "grapheme-splitter",
+      "version": "1.0.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "has",
+      "version": "1.0.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "has-bigints",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "has-flag",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "has-flag",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "has-property-descriptors",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "has-symbols",
+      "version": "1.0.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "has-tostringtag",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "hey-listen",
+      "version": "1.0.8",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "human-signals",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "human-signals",
+      "version": "3.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "husky",
+      "version": "8.0.1",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ignore",
+      "version": "5.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "immutable",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "import-fresh",
+      "version": "3.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "imurmurhash",
+      "version": "0.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "indent-string",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "inflight",
+      "version": "1.0.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "inherits",
+      "version": "2.0.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "internal-slot",
+      "version": "1.0.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "invariant",
+      "version": "2.2.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-bigint",
+      "version": "1.0.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-binary-path",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-boolean-object",
+      "version": "1.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-callable",
+      "version": "1.2.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-core-module",
+      "version": "2.10.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-date-object",
+      "version": "1.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-extglob",
+      "version": "2.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-fullwidth-code-point",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-fullwidth-code-point",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-glob",
+      "version": "4.0.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-negative-zero",
+      "version": "2.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-number",
+      "version": "7.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-number-object",
+      "version": "1.0.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-regex",
+      "version": "1.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-shared-array-buffer",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-stream",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-stream",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-string",
+      "version": "1.0.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-symbol",
+      "version": "1.0.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "is-weakref",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "isexe",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "joycon",
+      "version": "3.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "js-yaml",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "jsesc",
+      "version": "2.5.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "json-schema-traverse",
+      "version": "0.4.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "json-stable-stringify-without-jsonify",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "json5",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "jsx-ast-utils",
+      "version": "3.3.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "language-subtag-registry",
+      "version": "0.3.22",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "language-tags",
+      "version": "1.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "levn",
+      "version": "0.4.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "lilconfig",
+      "version": "2.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "lilconfig",
+      "version": "2.0.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "lines-and-columns",
+      "version": "1.2.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "lint-staged",
+      "version": "13.0.3",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "listr2",
+      "version": "4.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "load-tsconfig",
+      "version": "0.2.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "locate-path",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "locate-path",
+      "version": "6.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "lodash.merge",
+      "version": "4.6.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "lodash.sortby",
+      "version": "4.7.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "log-update",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "loose-envify",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "lru-cache",
+      "version": "6.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "merge-stream",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "merge2",
+      "version": "1.4.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "micromatch",
+      "version": "4.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "mimic-fn",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "mimic-fn",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "minimatch",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "minimist",
+      "version": "1.2.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ms",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ms",
+      "version": "2.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "mz",
+      "version": "2.7.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "natural-compare",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "next",
+      "version": "12.1.6",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "next",
+      "version": "12.2.2",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "next-seo",
+      "version": "5.5.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "next-themes",
+      "version": "0.2.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "normalize-path",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "npm-run-path",
+      "version": "4.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "npm-run-path",
+      "version": "5.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "object-assign",
+      "version": "4.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "object-inspect",
+      "version": "1.12.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "object-keys",
+      "version": "1.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "object.assign",
+      "version": "4.1.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "object.entries",
+      "version": "1.1.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "object.fromentries",
+      "version": "2.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "object.hasown",
+      "version": "1.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "object.values",
+      "version": "1.1.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "once",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "onetime",
+      "version": "5.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "onetime",
+      "version": "6.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "optionator",
+      "version": "0.9.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "p-limit",
+      "version": "1.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "p-limit",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "p-locate",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "p-locate",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "p-map",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "p-try",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "parent-module",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "path-exists",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "path-exists",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "path-is-absolute",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "path-key",
+      "version": "3.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "path-key",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "path-parse",
+      "version": "1.0.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "path-type",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "picocolors",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "picomatch",
+      "version": "2.3.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "pidtree",
+      "version": "0.6.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "pirates",
+      "version": "4.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "playwright-core",
+      "version": "1.24.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "popmotion",
+      "version": "11.0.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "postcss",
+      "version": "8.4.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "postcss-load-config",
+      "version": "3.1.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "prelude-ls",
+      "version": "1.2.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "prettier",
+      "version": "2.7.1",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "prettier-linter-helpers",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "prism-react-renderer",
+      "version": "1.3.5",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "prop-types",
+      "version": "15.8.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "punycode",
+      "version": "2.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "queue-microtask",
+      "version": "1.2.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "react",
+      "version": "18.2.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "react-dom",
+      "version": "18.2.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "react-is",
+      "version": "16.13.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "react-remove-scroll",
+      "version": "2.5.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "react-remove-scroll",
+      "version": "2.5.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "react-remove-scroll-bar",
+      "version": "2.3.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "react-style-singleton",
+      "version": "2.2.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "readdirp",
+      "version": "3.6.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "regenerator-runtime",
+      "version": "0.13.9",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "regexp.prototype.flags",
+      "version": "1.4.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "regexpp",
+      "version": "3.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "resolve",
+      "version": "1.22.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "resolve",
+      "version": "2.0.0-next.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "resolve-from",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "resolve-from",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "restore-cursor",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "reusify",
+      "version": "1.0.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "rfdc",
+      "version": "1.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "rimraf",
+      "version": "3.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "rollup",
+      "version": "2.77.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "run-parallel",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "rxjs",
+      "version": "7.5.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "sass",
+      "version": "1.54.3",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "scheduler",
+      "version": "0.23.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "semver",
+      "version": "6.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "semver",
+      "version": "7.3.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "side-channel",
+      "version": "1.0.4",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "signal-exit",
+      "version": "3.0.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "slash",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "slice-ansi",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "slice-ansi",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "slice-ansi",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "source-map",
+      "version": "0.8.0-beta.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "string-argv",
+      "version": "0.3.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "string-width",
+      "version": "4.2.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "string-width",
+      "version": "5.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "string.prototype.matchall",
+      "version": "4.0.7",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "string.prototype.trimend",
+      "version": "1.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "string.prototype.trimstart",
+      "version": "1.0.5",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "strip-ansi",
+      "version": "6.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "strip-ansi",
+      "version": "7.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "strip-bom",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "strip-final-newline",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "strip-final-newline",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "strip-json-comments",
+      "version": "3.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "style-value-types",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "styled-jsx",
+      "version": "5.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "sucrase",
+      "version": "3.25.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "supports-color",
+      "version": "5.5.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "supports-color",
+      "version": "7.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "supports-preserve-symlinks-flag",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "text-table",
+      "version": "0.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "thenify",
+      "version": "3.3.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "thenify-all",
+      "version": "1.6.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "through",
+      "version": "2.3.8",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "to-fast-properties",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "to-regex-range",
+      "version": "5.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "toggle-selection",
+      "version": "1.0.6",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "tr46",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "tree-kill",
+      "version": "1.2.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "ts-interface-checker",
+      "version": "0.1.13",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "tsconfig-paths",
+      "version": "3.14.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "tslib",
+      "version": "1.14.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "tslib",
+      "version": "2.4.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "tsup",
+      "version": "6.2.1",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "tsutils",
+      "version": "3.21.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "type-check",
+      "version": "0.4.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "type-fest",
+      "version": "0.20.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "type-fest",
+      "version": "0.21.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "typescript",
+      "version": "4.6.4",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "typescript",
+      "version": "4.7.4",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "unbox-primitive",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "uri-js",
+      "version": "4.4.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "use-callback-ref",
+      "version": "1.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "use-sidecar",
+      "version": "1.1.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "use-sync-external-store",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "v8-compile-cache",
+      "version": "2.3.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "webidl-conversions",
+      "version": "4.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "whatwg-url",
+      "version": "7.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "which",
+      "version": "2.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "which-boxed-primitive",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "word-wrap",
+      "version": "1.2.3",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "wrap-ansi",
+      "version": "6.2.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "wrap-ansi",
+      "version": "7.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "wrappy",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "yallist",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "yaml",
+      "version": "1.10.2",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "yaml",
+      "version": "2.1.1",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "yocto-queue",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "pnpm-lock.yaml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "cmdk/package.json",
+      "package.json",
+      "pnpm-lock.yaml",
+      "test/package.json",
+      "website/package.json"
+    ]
+  },
+  "tags": [
+    "pnpm",
+    "lockfile-v5.4",
+    "workspace",
+    "real-world"
+  ],
+  "references": [
+    "https://github.com/pacocoursey/cmdk/blob/45be6deb983e052e04de0abb47764f2a22b77d57/pnpm-lock.yaml"
+  ]
+}

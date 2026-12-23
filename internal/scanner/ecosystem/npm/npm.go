@@ -35,8 +35,9 @@
 // # Manifests without a lockfile
 //
 // A package.json next to a lockfile (of any package manager), or inside a
-// workspace that an npm lockfile higher up already describes, adds
-// nothing: the lockfile is the source of truth. Otherwise its direct
+// workspace that an npm lockfile, or a lockfile registered by another
+// adapter with [RegisterWorkspaceLockfile], higher up already describes,
+// adds nothing: the lockfile is the source of truth. Otherwise its direct
 // dependencies are reported with the declared requirement as version and
 // marked unresolved, because the installed versions are not known.
 // Nothing is resolved and no registry is contacted.

@@ -172,7 +172,8 @@ func parseManifestFile(ctx context.Context, fsys fs.FS, p string, data []byte) (
 // directory describes dir: as a location of its "packages" object
 // (versions 2 and 3, which is how npm records workspace members and
 // linked directories) or as the "file:" target of a top-level dependency
-// (version 1).
+// (version 1), or whether a lockfile of another package manager registered
+// with [RegisterWorkspaceLockfile] lists dir as a workspace member.
 func coveredByWorkspace(ctx context.Context, fsys fs.FS, dir string) (bool, error) {
 	for anc := dir; anc != "."; {
 		anc = path.Dir(anc)
@@ -189,6 +190,18 @@ func coveredByWorkspace(ctx context.Context, fsys fs.FS, dir string) (bool, erro
 				continue // missing, or reported by the scan on its own
 			}
 			if slices.Contains(lockLocations(data), rel) {
+				return true, nil
+			}
+		}
+		for _, w := range workspaceLockfiles {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
+			data, err := fs.ReadFile(fsys, path.Join(anc, w.name))
+			if err != nil {
+				continue // missing, or reported by the scan on its own
+			}
+			if slices.Contains(cleanMembers(w.members(data)), rel) {
 				return true, nil
 			}
 		}

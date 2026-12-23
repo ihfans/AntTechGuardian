@@ -1,0 +1,18 @@
+{
+  "name": "@antguard-fixture/root",
+  "private": true,
+  "dependencies": {
+    "@antguard-fixture/app-core": "workspace:*",
+    "@antguard-fixture/from-git": "github:antguard-fixture/from-git#0123456789abcdef0123456789abcdef01234567",
+    "@antguard-fixture/from-tarball": "https://example.com/antguard-fixture/from-tarball.tgz",
+    "@antguard-fixture/local-dir": "file:local/dir",
+    "@antguard-fixture/widget": "^1.0.0",
+    "aliased-real": "npm:@antguard-fixture/real@^3.0.0"
+  },
+  "devDependencies": {
+    "@antguard-fixture/react": "18.2.0"
+  },
+  "optionalDependencies": {
+    "@antguard-fixture/native": "^0.1.0"
+  }
+}

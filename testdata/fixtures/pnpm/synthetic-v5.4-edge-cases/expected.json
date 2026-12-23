@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic lockfileVersion 5.4 lockfile of a project without workspace (specifiers and dependencies at the top level): '_' peer suffix with '+' for the scope separator, an alias written as a full dependency path, a git dependency with name and version fields, optional and dev groups.",
+  "ecosystem": "pnpm",
+  "synthetic": true,
+  "inputs": [
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/from-git",
+      "version": "4.5.6",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/native",
+      "version": "0.1.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/react",
+      "version": "18.2.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "3.1.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    },
+    {
+      "name": "@antguard-fixture/widget",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package.json",
+      "pnpm-lock.yaml"
+    ]
+  },
+  "tags": [
+    "pnpm",
+    "lockfile-v5.4",
+    "peer-dependencies",
+    "alias",
+    "git"
+  ]
+}

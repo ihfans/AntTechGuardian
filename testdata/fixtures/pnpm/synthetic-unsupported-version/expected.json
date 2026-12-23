@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "description": "pnpm lockfile with a lockfileVersion the adapter does not know (13.0). The format may differ in ways that matter, so the scan must fail closed with a parse error instead of guessing.",
+  "ecosystem": "pnpm",
+  "synthetic": true,
+  "inputs": [
+    "pnpm-lock.yaml"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "pnpm-lock.yaml"
+    ]
+  },
+  "tags": [
+    "pnpm",
+    "malformed",
+    "fail-closed"
+  ]
+}

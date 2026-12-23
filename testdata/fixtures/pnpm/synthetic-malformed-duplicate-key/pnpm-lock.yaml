@@ -1,0 +1,21 @@
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    dependencies:
+      '@antguard-fixture/widget':
+        specifier: ^1.0.0
+        version: 1.0.0
+
+packages:
+
+  '@antguard-fixture/widget@1.0.0':
+    resolution: {integrity: sha512-V2lkZ2V0Rml4dHVyZUZvckFudGd1YXJkVGVzdHNPbmx5MTAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+
+  '@antguard-fixture/widget@1.0.0':
+    resolution: {integrity: sha512-RHVwbGljYXRlS2V5Rml4dHVyZUZvckFudGd1YXJkVGVzdHNPbmx5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+
+snapshots:
+
+  '@antguard-fixture/widget@1.0.0': {}
