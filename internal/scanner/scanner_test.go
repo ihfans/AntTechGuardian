@@ -343,3 +343,50 @@ func TestScanCollectsRequirements(t *testing.T) {
 		t.Errorf("unresolved = %d, want 3", n)
 	}
 }
+
+func TestScanAcknowledgements(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{
+		"fake.lock":             "left-pad@1.3.0\n",
+		"broken/fake.lock":      "error\n",
+		"legacy/Gemfile.lock":   "GEM\n",
+		"web/package-lock.json": "{}",
+	}, temprepo.Options{})
+	ack := func(exp time.Time) domain.Acknowledgement {
+		return domain.Acknowledgement{Reason: "not supported yet", Expires: exp}
+	}
+	res := scan(t, dir, scanner.Options{Acknowledgements: map[string]domain.Acknowledgement{
+		"legacy/Gemfile.lock":   ack(now.Add(24 * time.Hour)),
+		"web/package-lock.json": ack(now),
+		// Files that failed to parse or were parsed cannot be acknowledged.
+		"broken/fake.lock": ack(now.Add(24 * time.Hour)),
+		"fake.lock":        ack(now.Add(24 * time.Hour)),
+		// A path that is not in the scan changes nothing.
+		"missing/Gemfile.lock": ack(now.Add(24 * time.Hour)),
+	}})
+
+	acked := map[string]bool{}
+	for _, f := range res.Coverage.Files {
+		acked[f.Path] = f.Acknowledgement != nil
+	}
+	want := map[string]bool{
+		"broken/fake.lock":      false,
+		"fake.lock":             false,
+		"legacy/Gemfile.lock":   true,
+		"web/package-lock.json": true,
+	}
+	if diff := cmp.Diff(want, acked); diff != "" {
+		t.Errorf("acknowledged files (-want +got):\n%s", diff)
+	}
+	// The acknowledgement of web/package-lock.json expires at now.
+	wantReasons := []string{"COVERAGE_UNSUPPORTED web/package-lock.json", "PARSE_ERROR broken/fake.lock"}
+	if diff := cmp.Diff(wantReasons, codes(res.ExitReasons(now))); diff != "" {
+		t.Errorf("exit reasons (-want +got):\n%s", diff)
+	}
+	// Before it expires, only the parse error is left.
+	if diff := cmp.Diff([]string{"PARSE_ERROR broken/fake.lock"}, codes(res.ExitReasons(now.Add(-time.Second)))); diff != "" {
+		t.Errorf("exit reasons before expiry (-want +got):\n%s", diff)
+	}
+	if res.Gaps() != 3 {
+		t.Errorf("Gaps() = %d, want 3: acknowledged files stay gaps", res.Gaps())
+	}
+}

@@ -88,6 +88,9 @@ type Config struct {
 	LogLevel string `koanf:"log_level"`
 	// DB configures the vulnerability database.
 	DB DB `koanf:"db"`
+	// Scope configures what a scan covers. It is read from the
+	// configuration file only.
+	Scope Scope `koanf:"scope"`
 
 	// File is the configuration file that was loaded, if any.
 	File string `koanf:"-"`
@@ -217,6 +220,9 @@ func Load(src Source) (Config, error) {
 		}
 	}
 	if err := cfg.DB.resolve(); err != nil {
+		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+	}
+	if err := cfg.Scope.resolve(); err != nil {
 		return Config{}, &Error{Source: describe(loadedFile), Err: err}
 	}
 	return cfg, nil

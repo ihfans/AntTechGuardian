@@ -98,6 +98,37 @@ gaps for emergencies: the exit code is then `0`, but the gaps stay listed,
 the text summary prints a warning and the JSON report carries
 `"allow_partial": true` and `"complete": false`.
 
+**Acknowledging an unsupported file.** Instead of `--allow-partial`, an
+unsupported file can be accepted one path at a time in the configuration
+file, with a reason and an expiry:
+
+```yaml
+# .antguard.yaml
+scope:
+  acknowledge_unsupported:
+    - path: legacy/Gemfile.lock      # relative to the scanned directory
+      reason: Ruby is not supported yet
+      expires: 2027-03-15            # or an RFC 3339 time
+```
+
+- `path` names exactly one file, relative to the scanned directory, with
+  forward slashes and the same letter case as on disk. Patterns, absolute
+  paths and `..` are rejected.
+- `reason` and `expires` are required. A date means 00:00 UTC of that
+  day: on the day itself the file is a gap again and the scan exits with
+  `3`. An expiry more than 90 days after the scan is a configuration
+  error (exit `2`, `CONFIG_INVALID`), so every accepted gap is reviewed
+  at least every 90 days.
+- Only files with status `unsupported` can be acknowledged. Files that
+  failed to parse and walk limits still exit with `3`.
+- An acknowledged file stays in the report: the coverage is shown as
+  incomplete with the number of acknowledged gaps, and the text summary
+  lists each acknowledged file with its reason and expiry. Entries that
+  do not apply (no such file, a file that failed to parse, a file that
+  was scanned) are listed too.
+- Acknowledgements are read from the configuration file only, never from
+  environment variables or flags.
+
 **An empty directory** (or one without any manifest or lockfile) exits
 with `0` and the summary says that nothing was scanned.
 
@@ -123,8 +154,9 @@ JSON object:
 | --- | --- |
 | `tool` | `name` and `version` of antguard. |
 | `target` | The path as given on the command line. |
-| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`. |
-| `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`), sorted by path. |
+| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`). |
+| `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
+| `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
 | `exit` | `code` and `reasons[]` (`code`, `exit_code`, `message` naming the file). |
@@ -175,6 +207,7 @@ ones:
 | `log_level` (`error`, `warn`, `info`, `debug`) | `ANTGUARD_LOG_LEVEL` | `-q`, `-v`, `--debug` | `warn` |
 | `db.mode` (`online`, `airgapped`) | `ANTGUARD_DB_MODE` | `--airgapped` | `online` |
 | `db.max_age` (for example `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | none | not set: built-in limits |
+| `scope.acknowledge_unsupported` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 
 Example: with `CI=true` in the environment, `ANTGUARD_CI=false` or
 `--ci=false` turns CI mode off again. In the same way `--airgapped=false`

@@ -17,6 +17,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0009](0009-npm-dependency-graph.md) | npm dependency graph and package origin | Accepted |
 | [0010](0010-database-freshness-and-airgapped-mode.md) | Database freshness, air-gapped mode and the update lock | Accepted |
 | [0011](0011-unresolved-requirements.md) | Unresolved requirements | Accepted |
+| [0012](0012-acknowledged-coverage-gaps.md) | Acknowledged coverage gaps | Accepted |
 
 ## Adding an ADR
 

@@ -102,6 +102,13 @@ type Options struct {
 	// AllowPartial accepts incomplete coverage. It is recorded in the
 	// result so reports can show it prominently.
 	AllowPartial bool
+	// Acknowledgements are coverage gaps the user accepted, keyed by the
+	// slash-separated path relative to the scan root. An acknowledgement is
+	// attached to the coverage record of that path only when the file is
+	// [domain.FileUnsupported]: files that failed to parse and walk limits
+	// cannot be acknowledged. Whether it still applies is decided at
+	// report time from its expiry (see [domain.Coverage.ExitReasons]).
+	Acknowledgements map[string]domain.Acknowledgement
 }
 
 func (o Options) withDefaults() Options {
@@ -278,6 +285,9 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 		wg.Go(func() {
 			for i := range jobs {
 				files[i], parsed[i] = process(ctx, fsys, cands[i], opts)
+				if ack, ok := opts.Acknowledgements[files[i].Path]; ok && files[i].Status == domain.FileUnsupported {
+					files[i].Acknowledgement = &ack
+				}
 			}
 		})
 	}

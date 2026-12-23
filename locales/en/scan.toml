@@ -11,6 +11,19 @@ fails to parse, or a walk limit that was hit makes the scan incomplete and
 exits with code 3. --allow-partial accepts such gaps for emergencies; the
 report then says so prominently.
 
+An unsupported file can be accepted one path at a time, with a reason and
+an expiry of at most 90 days, in .antguard.yaml:
+
+  scope:
+    acknowledge_unsupported:
+      - path: legacy/Gemfile.lock
+        reason: Ruby is not supported yet
+        expires: 2027-03-15
+
+Paths are relative to the scanned directory. The file stays listed in the
+report; once the acknowledgement expires the scan exits with code 3 again.
+Files that fail to parse cannot be acknowledged.
+
 The scanned directory is treated as untrusted: symbolic links are never
 followed, special files are never opened, files larger than 64 MiB are not
 parsed and no project code is ever run.
@@ -29,6 +42,7 @@ scan_files_value = "{{.Files}} found ({{.Scanned}} scanned, {{.Unsupported}} uns
 scan_packages_value = "{{.Packages}} (direct {{.Direct}}, transitive {{.Transitive}})"
 scan_coverage_complete = "complete"
 scan_coverage_incomplete = "incomplete (coverage gaps: {{.Gaps}})"
+scan_coverage_acknowledged = "incomplete (coverage gaps: {{.Gaps}}, of which {{.Acknowledged}} acknowledged)"
 scan_label_unresolved = "Unresolved"
 scan_unresolved_value = "{{.Count}} declared dependencies without a pinned version (low confidence)"
 scan_unresolved_heading = "Declared dependencies without a pinned version (low confidence, no version is assumed):"
@@ -37,9 +51,17 @@ scan_gaps_more = "... and {{.Count}} more (use --verbose or --output json for th
 scan_status_unsupported = "unsupported"
 scan_status_parse_error = "parse error"
 scan_status_skipped = "not walked"
+scan_ack_expired_detail = "acknowledgement expired on {{.Expires}}"
+scan_ack_heading = "Acknowledged coverage gaps (scope.acknowledge_unsupported; these files were not scanned):"
+scan_ack_item = "{{.Path}}: {{.Reason}} (expires {{.Expires}})"
+scan_ack_unused_heading = "Acknowledgements that do not apply (review scope.acknowledge_unsupported):"
+scan_ack_not_found = "no file with this path was found"
+scan_ack_parse_error = "the file failed to parse; parse errors cannot be acknowledged, fix the file instead"
+scan_ack_scanned = "the file is supported and was scanned; this acknowledgement can be removed"
 
 scan_result_nothing = "Scan completed: no manifests or lockfiles were found, so nothing was scanned."
 scan_result_complete = "Scan completed: every file found was parsed."
+scan_result_acknowledged = "Scan completed: every file found was parsed, except {{.Count}} acknowledged unsupported files."
 scan_result_incomplete = "Scan incomplete (exit code {{.Code}}): the result cannot be trusted as complete."
 scan_result_partial = "WARNING: --allow-partial accepted the coverage gaps ({{.Gaps}}). This result is incomplete."
 scan_no_matching = "Vulnerability matching is not available yet: this is not a security verdict."
@@ -47,4 +69,5 @@ scan_no_matching = "Vulnerability matching is not available yet: this is not a s
 scan_err_not_found = "scan target {{.Path}} does not exist"
 scan_err_not_directory = "scan target {{.Path}} is not a directory"
 scan_err_failed = "scan of {{.Path}} failed: {{.Error}}"
+scan_err_ack_term = "invalid configuration: scope.acknowledge_unsupported entry for {{.Path}} expires {{.Expires}}, more than {{.Days}} days from now; set an earlier expiry and review the gap again then"
 scan_err_incomplete = "scan incomplete (coverage gaps: {{.Count}}, exit code {{.Code}}); fix or remove the files listed, or pass --allow-partial to accept them"

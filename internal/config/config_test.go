@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -25,7 +26,7 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg != Defaults() {
+	if !reflect.DeepEqual(cfg, Defaults()) {
 		t.Fatalf("cfg = %+v, want defaults %+v", cfg, Defaults())
 	}
 }
@@ -84,7 +85,7 @@ func TestPrecedence(t *testing.T) {
 			}
 			tt.want.File = filepath.Join(dir, DefaultFile)
 			tt.want.DB = Defaults().DB
-			if cfg != tt.want {
+			if !reflect.DeepEqual(cfg, tt.want) {
 				t.Errorf("cfg = %+v\nwant  %+v", cfg, tt.want)
 			}
 		})

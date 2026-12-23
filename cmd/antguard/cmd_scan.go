@@ -87,8 +87,14 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	if !filepath.IsAbs(dir) {
 		dir = filepath.Join(a.inv.workdir, dir)
 	}
-	a.logger.Info("scan started", "target", target, "allow_partial", opts.AllowPartial)
 	start := time.Now()
+	acks, err := a.scanAcknowledgements(start)
+	if err != nil {
+		return err
+	}
+	opts.Acknowledgements = acks
+	a.logger.Info("scan started", "target", target, "allow_partial", opts.AllowPartial,
+		"acknowledgements", len(acks))
 	res, err := scanner.Scan(ctx, dir, opts)
 	switch {
 	case err == nil:
@@ -106,10 +112,11 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	a.logger.Info("scan finished", "files", len(res.Coverage.Files), "skipped", len(res.Skipped),
 		"packages", res.Graph.Len(), "duration", time.Since(start).Round(time.Millisecond))
 
-	reasons := res.ExitReasons(time.Now())
+	now := time.Now()
+	reasons := res.ExitReasons(now)
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
-	rep := newScanReport(target, res, &exit)
+	rep := newScanReport(target, res, &exit, a.cfg.Scope.AcknowledgeUnsupported, now)
 
 	switch f.output {
 	case outputJSON:
@@ -134,17 +141,71 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	})))
 }
 
+// scanAcknowledgements returns the acknowledged unsupported files of the
+// configuration, keyed by path. An acknowledgement that expires more than
+// [config.MaxAcknowledgementTerm] after now is a configuration error: a
+// gap accepted for longer would stop being reviewed.
+func (a *app) scanAcknowledgements(now time.Time) (map[string]domain.Acknowledgement, error) {
+	entries := a.cfg.Scope.AcknowledgeUnsupported
+	if len(entries) == 0 {
+		return nil, nil
+	}
+	out := make(map[string]domain.Acknowledgement, len(entries))
+	for _, e := range entries {
+		if e.Expires.Sub(now) > config.MaxAcknowledgementTerm {
+			return nil, exitcode.New(domain.ReasonConfigInvalid, fmt.Errorf("%s", a.loc.T("scan_err_ack_term", map[string]any{
+				"Path":    quote(e.Path),
+				"Expires": formatExpiry(e.Expires),
+				"Days":    int(config.MaxAcknowledgementTerm / (24 * time.Hour)),
+			})))
+		}
+		out[e.Path] = domain.Acknowledgement{Reason: e.Reason, Expires: e.Expires}
+	}
+	return out, nil
+}
+
+// formatExpiry shows an expiry as a date when it is midnight UTC, the
+// form a date in the configuration file takes, and as an RFC 3339 time
+// otherwise.
+func formatExpiry(t time.Time) string {
+	t = t.UTC()
+	if t.Equal(t.Truncate(24 * time.Hour)) {
+		return t.Format(time.DateOnly)
+	}
+	return t.Format(time.RFC3339)
+}
+
+// Statuses of an acknowledgement in the scan report.
+const (
+	// ackApplied: the file is unsupported and the acknowledgement has not
+	// expired, so the gap is accepted.
+	ackApplied = "applied"
+	// ackExpired: the file is unsupported but the acknowledgement expired,
+	// so the gap fails the scan again.
+	ackExpired = "expired"
+	// ackParseError: the file failed to parse, which cannot be
+	// acknowledged.
+	ackParseError = "parse_error"
+	// ackScanned: the file was parsed; the acknowledgement is not needed.
+	ackScanned = "scanned"
+	// ackNotFound: no candidate file has this path.
+	ackNotFound = "not_found"
+)
+
 // scanReport is the JSON form of "antguard scan". Field names are stable
 // and never translated.
 type scanReport struct {
-	Tool        scanTool             `json:"tool"`
-	Target      string               `json:"target"`
-	Summary     scanSummary          `json:"summary"`
-	Coverage    scanCoverage         `json:"coverage"`
-	Skipped     []scanSkipped        `json:"skipped"`
-	Unresolved  []scanUnresolved     `json:"unresolved"`
-	Exit        exitcode.Summary     `json:"exit"`
-	Attribution attribution.Metadata `json:"attribution"`
+	Tool       scanTool         `json:"tool"`
+	Target     string           `json:"target"`
+	Summary    scanSummary      `json:"summary"`
+	Coverage   scanCoverage     `json:"coverage"`
+	Skipped    []scanSkipped    `json:"skipped"`
+	Unresolved []scanUnresolved `json:"unresolved"`
+	// Acknowledgements lists every scope.acknowledge_unsupported entry
+	// with its outcome, in configuration order.
+	Acknowledgements []scanAck            `json:"acknowledgements"`
+	Exit             exitcode.Summary     `json:"exit"`
+	Attribution      attribution.Metadata `json:"attribution"`
 }
 
 type scanTool struct {
@@ -166,6 +227,25 @@ type scanSummary struct {
 	// Unresolved counts declared dependencies whose version the scanned
 	// files do not determine (low confidence).
 	Unresolved int `json:"unresolved"`
+	// Acknowledged counts the gaps accepted by an acknowledgement that has
+	// not expired. They are included in Gaps.
+	Acknowledged int `json:"acknowledged"`
+}
+
+// scanAck is one scope.acknowledge_unsupported entry and its outcome.
+type scanAck struct {
+	Path    string `json:"path"`
+	Reason  string `json:"reason"`
+	Expires string `json:"expires"`
+	// Status is applied, expired, parse_error, scanned or not_found.
+	Status string `json:"status"`
+}
+
+// scanFileAck is the acknowledgement attached to an unsupported file.
+type scanFileAck struct {
+	Reason  string `json:"reason"`
+	Expires string `json:"expires"`
+	Expired bool   `json:"expired"`
 }
 
 // scanUnresolved is a declared dependency without a determined version.
@@ -195,6 +275,8 @@ type scanFile struct {
 	Ecosystem string `json:"ecosystem,omitempty"`
 	Status    string `json:"status"`
 	Detail    string `json:"detail,omitempty"`
+	// Acknowledgement is set on an unsupported file the user accepted.
+	Acknowledgement *scanFileAck `json:"acknowledgement,omitempty"`
 }
 
 type scanSkipped struct {
@@ -204,7 +286,7 @@ type scanSkipped struct {
 	Detail     string `json:"detail,omitempty"`
 }
 
-func newScanReport(target string, res *scanner.Result, exit *exitcode.Result) scanReport {
+func newScanReport(target string, res *scanner.Result, exit *exitcode.Result, acks []config.Acknowledgement, now time.Time) scanReport {
 	cov := res.Coverage
 	rep := scanReport{
 		Tool:   scanTool{Name: "AntTechGuardian", Version: buildinfo.Get().Version},
@@ -218,14 +300,15 @@ func newScanReport(target string, res *scanner.Result, exit *exitcode.Result) sc
 			Packages:    res.Graph.Len(),
 		},
 		Coverage: scanCoverage{
-			Complete:     cov.Complete(time.Now()) && res.Gaps() == 0,
+			Complete:     cov.Complete(now) && res.Gaps() == 0,
 			AllowPartial: cov.AllowPartial,
 			Files:        []scanFile{},
 		},
-		Skipped:     []scanSkipped{},
-		Unresolved:  []scanUnresolved{},
-		Exit:        exit.Summary(),
-		Attribution: attribution.Meta(),
+		Skipped:          []scanSkipped{},
+		Unresolved:       []scanUnresolved{},
+		Acknowledgements: []scanAck{},
+		Exit:             exit.Summary(),
+		Attribution:      attribution.Meta(),
 	}
 	for _, n := range res.Graph.Nodes() {
 		switch n.Package.Relationship {
@@ -235,9 +318,34 @@ func newScanReport(target string, res *scanner.Result, exit *exitcode.Result) sc
 			rep.Summary.Transitive++
 		}
 	}
+	byPath := make(map[string]domain.FileStatus, len(cov.Files))
 	for _, f := range cov.Files {
-		rep.Coverage.Files = append(rep.Coverage.Files, scanFile{
-			Path: f.Path, Ecosystem: string(f.Ecosystem), Status: string(f.Status), Detail: f.Detail,
+		byPath[f.Path] = f.Status
+		sf := scanFile{Path: f.Path, Ecosystem: string(f.Ecosystem), Status: string(f.Status), Detail: f.Detail}
+		if a := f.Acknowledgement; a != nil {
+			expired := !now.Before(a.Expires)
+			sf.Acknowledgement = &scanFileAck{Reason: a.Reason, Expires: a.Expires.UTC().Format(time.RFC3339), Expired: expired}
+			if !expired {
+				rep.Summary.Acknowledged++
+			}
+		}
+		rep.Coverage.Files = append(rep.Coverage.Files, sf)
+	}
+	for _, a := range acks {
+		st := ackNotFound
+		switch byPath[a.Path] {
+		case domain.FileUnsupported:
+			st = ackApplied
+			if !now.Before(a.Expires) {
+				st = ackExpired
+			}
+		case domain.FileParseError:
+			st = ackParseError
+		case domain.FileScanned:
+			st = ackScanned
+		}
+		rep.Acknowledgements = append(rep.Acknowledgements, scanAck{
+			Path: a.Path, Reason: a.Reason, Expires: a.Expires.UTC().Format(time.RFC3339), Status: st,
 		})
 	}
 	for _, s := range res.Skipped {
@@ -266,7 +374,11 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 
 	type field struct{ label, value string }
 	coverage := a.loc.T("scan_coverage_complete")
-	if !rep.Coverage.Complete {
+	switch {
+	case rep.Coverage.Complete:
+	case s.Acknowledged > 0:
+		coverage = a.loc.T("scan_coverage_acknowledged", map[string]any{"Gaps": s.Gaps, "Acknowledged": s.Acknowledged})
+	default:
 		coverage = a.loc.T("scan_coverage_incomplete", map[string]any{"Gaps": s.Gaps})
 	}
 	fields := []field{
@@ -292,16 +404,32 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	}
 
 	// List the gaps: unsupported files, parse errors and incomplete skips.
+	// Unsupported files with a current acknowledgement are listed apart.
 	type gap struct{ status, path, detail string }
-	var gaps []gap
-	for _, f := range res.Coverage.Files {
-		if f.Status != domain.FileScanned {
-			status := a.loc.T("scan_status_parse_error")
-			if f.Status == domain.FileUnsupported {
-				status = a.loc.T("scan_status_unsupported")
-			}
-			gaps = append(gaps, gap{status, f.Path, f.Detail})
+	var gaps, acked []gap
+	for _, f := range rep.Coverage.Files {
+		if f.Status == string(domain.FileScanned) {
+			continue
 		}
+		status := a.loc.T("scan_status_parse_error")
+		if f.Status == string(domain.FileUnsupported) {
+			status = a.loc.T("scan_status_unsupported")
+		}
+		detail := f.Detail
+		if ack := f.Acknowledgement; ack != nil {
+			exp, _ := time.Parse(time.RFC3339, ack.Expires)
+			if !ack.Expired {
+				acked = append(acked, gap{path: f.Path, detail: a.loc.T("scan_ack_item", map[string]any{
+					"Path": quote(f.Path), "Reason": quote(ack.Reason), "Expires": formatExpiry(exp),
+				})})
+				continue
+			}
+			detail = a.loc.T("scan_ack_expired_detail", map[string]any{"Expires": formatExpiry(exp)})
+			if f.Detail != "" {
+				detail += "; " + f.Detail
+			}
+		}
+		gaps = append(gaps, gap{status, f.Path, detail})
 	}
 	for _, sk := range res.Skipped {
 		if sk.Reason.Incomplete() {
@@ -324,6 +452,31 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 		if rest := len(gaps) - limit; rest > 0 {
 			b.WriteString("  " + a.loc.T("scan_gaps_more", map[string]any{"Count": rest}) + "\n")
 		}
+	}
+
+	if len(acked) > 0 {
+		b.WriteString("\n" + a.loc.T("scan_ack_heading") + "\n")
+		for _, g := range acked {
+			b.WriteString("  " + g.detail + "\n")
+		}
+	}
+	var unused []string
+	for _, ack := range rep.Acknowledgements {
+		var why string
+		switch ack.Status {
+		case ackNotFound:
+			why = a.loc.T("scan_ack_not_found")
+		case ackParseError:
+			why = a.loc.T("scan_ack_parse_error")
+		case ackScanned:
+			why = a.loc.T("scan_ack_scanned")
+		default:
+			continue
+		}
+		unused = append(unused, "  "+quote(ack.Path)+": "+why)
+	}
+	if len(unused) > 0 {
+		b.WriteString("\n" + a.loc.T("scan_ack_unused_heading") + "\n" + strings.Join(unused, "\n") + "\n")
 	}
 
 	if len(rep.Unresolved) > 0 {
@@ -367,6 +520,8 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 			msg = console.Red(msg)
 		}
 		b.WriteString(msg + "\n")
+	case s.Acknowledged > 0:
+		b.WriteString(a.loc.T("scan_result_acknowledged", map[string]any{"Count": s.Acknowledged}) + "\n")
 	default:
 		b.WriteString(a.loc.T("scan_result_complete") + "\n")
 	}

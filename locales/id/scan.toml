@@ -11,6 +11,19 @@ yang gagal di-parse, atau batas penjelajahan yang tercapai membuat scan
 tidak lengkap dan keluar dengan kode 3. --allow-partial menerima celah itu
 untuk keadaan darurat; laporan lalu menampilkannya dengan mencolok.
 
+File yang tidak didukung bisa diakui satu per satu per path, dengan alasan
+dan kedaluwarsa paling lama 90 hari, di .antguard.yaml:
+
+  scope:
+    acknowledge_unsupported:
+      - path: legacy/Gemfile.lock
+        reason: Ruby belum didukung
+        expires: 2027-03-15
+
+Path relatif terhadap direktori yang di-scan. File itu tetap tercantum di
+laporan; setelah pengakuannya kedaluwarsa, scan kembali keluar dengan kode 3.
+File yang gagal di-parse tidak bisa diakui.
+
 Direktori yang di-scan dianggap tidak tepercaya: symbolic link tidak pernah
 diikuti, file khusus tidak pernah dibuka, file lebih dari 64 MiB tidak
 di-parse, dan kode project tidak pernah dijalankan.
@@ -29,6 +42,7 @@ scan_files_value = "{{.Files}} ditemukan ({{.Scanned}} di-scan, {{.Unsupported}}
 scan_packages_value = "{{.Packages}} (direct {{.Direct}}, transitive {{.Transitive}})"
 scan_coverage_complete = "lengkap"
 scan_coverage_incomplete = "tidak lengkap (celah cakupan: {{.Gaps}})"
+scan_coverage_acknowledged = "tidak lengkap (celah cakupan: {{.Gaps}}, {{.Acknowledged}} di antaranya diakui)"
 scan_label_unresolved = "Belum pasti"
 scan_unresolved_value = "{{.Count}} dependency yang dideklarasikan tanpa versi yang di-pin (confidence rendah)"
 scan_unresolved_heading = "Dependency yang dideklarasikan tanpa versi yang di-pin (confidence rendah, tidak ada versi yang diasumsikan):"
@@ -37,9 +51,17 @@ scan_gaps_more = "... dan {{.Count}} lainnya (pakai --verbose atau --output json
 scan_status_unsupported = "tak didukung"
 scan_status_parse_error = "gagal parse"
 scan_status_skipped = "tak dijelajah"
+scan_ack_expired_detail = "pengakuan kedaluwarsa pada {{.Expires}}"
+scan_ack_heading = "Celah cakupan yang diakui (scope.acknowledge_unsupported; file ini tidak di-scan):"
+scan_ack_item = "{{.Path}}: {{.Reason}} (kedaluwarsa {{.Expires}})"
+scan_ack_unused_heading = "Pengakuan yang tidak berlaku (tinjau scope.acknowledge_unsupported):"
+scan_ack_not_found = "tidak ada file dengan path ini"
+scan_ack_parse_error = "file gagal di-parse; gagal parse tidak bisa diakui, perbaiki filenya"
+scan_ack_scanned = "file didukung dan sudah di-scan; pengakuan ini bisa dihapus"
 
 scan_result_nothing = "Scan selesai: tidak ada manifest atau lockfile yang ditemukan, jadi tidak ada yang di-scan."
 scan_result_complete = "Scan selesai: semua file yang ditemukan berhasil di-parse."
+scan_result_acknowledged = "Scan selesai: semua file yang ditemukan berhasil di-parse, kecuali {{.Count}} file tak didukung yang diakui."
 scan_result_incomplete = "Scan tidak lengkap (kode exit {{.Code}}): hasilnya tidak bisa dianggap lengkap."
 scan_result_partial = "PERINGATAN: --allow-partial menerima celah cakupan ({{.Gaps}}). Hasil ini tidak lengkap."
 scan_no_matching = "Pencocokan kerentanan belum tersedia: ini bukan putusan keamanan."
@@ -47,4 +69,5 @@ scan_no_matching = "Pencocokan kerentanan belum tersedia: ini bukan putusan keam
 scan_err_not_found = "target scan {{.Path}} tidak ada"
 scan_err_not_directory = "target scan {{.Path}} bukan direktori"
 scan_err_failed = "scan {{.Path}} gagal: {{.Error}}"
+scan_err_ack_term = "konfigurasi tidak valid: entri scope.acknowledge_unsupported untuk {{.Path}} kedaluwarsa {{.Expires}}, lebih dari {{.Days}} hari dari sekarang; pakai tanggal yang lebih awal dan tinjau ulang celahnya saat itu"
 scan_err_incomplete = "scan tidak lengkap (celah cakupan: {{.Count}}, kode exit {{.Code}}); perbaiki atau hapus file yang tercantum, atau pakai --allow-partial untuk menerimanya"

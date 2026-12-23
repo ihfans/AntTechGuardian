@@ -99,6 +99,37 @@ menerima celah itu untuk keadaan darurat: exit code menjadi `0`, tetapi
 celahnya tetap dicantumkan, ringkasan teks menampilkan peringatan, dan
 laporan JSON memuat `"allow_partial": true` dan `"complete": false`.
 
+**Mengakui file yang tidak didukung.** Sebagai ganti `--allow-partial`,
+file yang tidak didukung bisa diterima satu per satu per path di file
+konfigurasi, dengan alasan dan tanggal kedaluwarsa:
+
+```yaml
+# .antguard.yaml
+scope:
+  acknowledge_unsupported:
+    - path: legacy/Gemfile.lock      # relatif terhadap direktori yang di-scan
+      reason: Ruby belum didukung
+      expires: 2027-03-15            # atau waktu RFC 3339
+```
+
+- `path` menunjuk tepat satu file, relatif terhadap direktori yang
+  di-scan, dengan garis miring `/` dan huruf besar-kecil yang sama dengan
+  di disk. Pola, path absolut, dan `..` ditolak.
+- `reason` dan `expires` wajib. Tanggal berarti pukul 00:00 UTC hari itu:
+  pada hari itu sendiri file kembali menjadi celah dan scan keluar dengan
+  `3`. Kedaluwarsa lebih dari 90 hari setelah scan adalah kesalahan
+  konfigurasi (exit `2`, `CONFIG_INVALID`), supaya setiap celah yang
+  diterima ditinjau ulang paling lambat setiap 90 hari.
+- Hanya file berstatus `unsupported` yang bisa diakui. File yang gagal
+  di-parse dan batas penjelajahan tetap menghasilkan exit `3`.
+- File yang diakui tetap ada di laporan: cakupan ditampilkan tidak
+  lengkap beserta jumlah celah yang diakui, dan ringkasan teks mencantumkan
+  setiap file yang diakui beserta alasan dan kedaluwarsanya. Entri yang
+  tidak berlaku (file tidak ada, file gagal di-parse, file yang sudah
+  di-scan) juga dicantumkan.
+- Pengakuan hanya dibaca dari file konfigurasi, tidak pernah dari
+  variabel lingkungan atau flag.
+
 **Direktori kosong** (atau tanpa manifest maupun lockfile) keluar dengan
 kode `0` dan ringkasannya menyatakan bahwa tidak ada yang di-scan.
 
@@ -123,8 +154,9 @@ atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
 | --- | --- |
 | `tool` | `name` dan `version` antguard. |
 | `target` | Path seperti yang diberikan di baris perintah. |
-| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`. |
-| `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`), urut menurut path. |
+| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`). |
+| `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
+| `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
 | `exit` | `code` dan `reasons[]` (`code`, `exit_code`, `message` berisi nama file). |
@@ -176,6 +208,7 @@ sumber di atasnya:
 | `log_level` (`error`, `warn`, `info`, `debug`) | `ANTGUARD_LOG_LEVEL` | `-q`, `-v`, `--debug` | `warn` |
 | `db.mode` (`online`, `airgapped`) | `ANTGUARD_DB_MODE` | `--airgapped` | `online` |
 | `db.max_age` (misalnya `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | tidak ada | tidak diisi: batas bawaan |
+| `scope.acknowledge_unsupported` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
 
 Contoh: jika lingkungan berisi `CI=true`, `ANTGUARD_CI=false` atau
 `--ci=false` mematikan mode CI lagi. Dengan cara yang sama,
