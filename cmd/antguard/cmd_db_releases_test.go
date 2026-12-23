@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/releases/releasestest"
+	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
+	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
+)
+
+// fakeReleaseFeeds points the CLI at local release feeds with recent and
+// old releases.
+func fakeReleaseFeeds(t *testing.T) (*releasestest.GoIndex, *releasestest.PyPI) {
+	t.Helper()
+	now := time.Now().UTC()
+	day := 24 * time.Hour
+	g := releasestest.NewGoIndex(t,
+		releasestest.GoEntry{Path: "example.com/old", Version: "v1.0.0", Time: now.Add(-40 * day)},
+		releasestest.GoEntry{Path: "example.com/a", Version: "v1.2.0", Time: now.Add(-2 * day)},
+		releasestest.GoEntry{Path: "example.com/a", Version: "v0.0.0-20261201000000-abcdefabcdef", Time: now.Add(-day)},
+	)
+	p := releasestest.NewPyPI(t,
+		releasestest.PyPIEvent{Name: "Requests", Version: "2.40.0", Action: "new release", Time: now.Add(-day)},
+	)
+	oldGo, oldPy, oldBackoff := goIndexURL, pypiURL, osvRetryBackoff
+	goIndexURL, pypiURL, osvRetryBackoff = g.URL, p.URL, time.Millisecond
+	t.Cleanup(func() { goIndexURL, pypiURL, osvRetryBackoff = oldGo, oldPy, oldBackoff })
+	return g, p
+}
+
+func TestDBUpdateReleaseIndex(t *testing.T) {
+	g, _ := fakeReleaseFeeds(t)
+	db := t.TempDir() + "/vulndb.sqlite"
+	r := exec(t, nil, "db", "update", "--source", "release-index", "--ecosystem", "go", "--ecosystem", "PyPI", "--ecosystem", "Go", "--db-path", db)
+	if r.code != domain.ExitOK {
+		t.Fatalf("exit %d: %s", r.code, r.stderr)
+	}
+	for _, want := range []string{
+		"Go: release index built: 1 releases read, 1 in the index",
+		"Go: only tagged releases are indexed.",
+		"PyPI: release index built: 1 releases read, 1 in the index",
+		"Release index updated: ",
+		"protected by HTTPS only",
+	} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("stdout lacks %q:\n%s", want, r.stdout)
+		}
+	}
+	if !strings.HasSuffix(r.stdout, "\n\n"+attribution.Terminal()+"\n") {
+		t.Errorf("stdout does not end with the attribution line:\n%s", r.stdout)
+	}
+	if !strings.Contains(r.stderr, "Go: downloading "+g.URL+"/index") {
+		t.Errorf("no progress on stderr: %s", r.stderr)
+	}
+
+	// Continued, JSON output, Indonesian is not needed for JSON.
+	r = exec(t, nil, "db", "update", "--source", "release-index", "--ecosystem", "Go", "--db-path", db, "-o", "json", "--quiet")
+	if r.code != domain.ExitOK {
+		t.Fatalf("second update: exit %d: %s", r.code, r.stderr)
+	}
+	var rep releaseUpdateJSON
+	if err := json.Unmarshal([]byte(r.stdout), &rep); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, r.stdout)
+	}
+	if rep.Source != "release-index" || len(rep.Ecosystems) != 1 || !rep.Ecosystems[0].Resumed ||
+		rep.Ecosystems[0].Scope != "tagged" || rep.Ecosystems[0].Releases != 1 || rep.WindowSeconds != 30*24*3600 ||
+		rep.Signed || rep.Attribution.Text == "" {
+		t.Errorf("report = %+v", rep)
+	}
+
+	// db status lists the index and judges its freshness.
+	r = exec(t, nil, "db", "status", "--db-path", db)
+	for _, want := range []string{"Release index:", "Go: 1 releases published", "PyPI: 1 releases published", "tagged releases only", "release index"} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("status lacks %q:\n%s", want, r.stdout)
+		}
+	}
+	r = exec(t, nil, "db", "status", "--db-path", db, "-o", "json")
+	var st statusJSON
+	if err := json.Unmarshal([]byte(r.stdout), &st); err != nil {
+		t.Fatal(err)
+	}
+	if len(st.ReleaseIndex) != 2 || st.ReleaseIndex[0].Ecosystem != "Go" {
+		t.Errorf("status release_index = %+v", st.ReleaseIndex)
+	}
+
+	// Indonesian text output.
+	r = exec(t, nil, "db", "update", "--source", "release-index", "--ecosystem", "PyPI", "--db-path", db, "--lang", "id", "--quiet")
+	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "PyPI: indeks rilis dilanjutkan") {
+		t.Errorf("id: exit %d\n%s", r.code, r.stdout)
+	}
+}
+
+func TestDBUpdateReleaseIndexUsage(t *testing.T) {
+	fakeReleaseFeeds(t)
+	db := t.TempDir() + "/vulndb.sqlite"
+	for name, c := range map[string]struct {
+		args []string
+		want string
+	}{
+		"no ecosystem":    {[]string{"--source", "release-index"}, "needs at least one --ecosystem (Go, PyPI)"},
+		"unsupported":     {[]string{"--source", "release-index", "--ecosystem", "npm"}, `not available for ecosystem "npm"`},
+		"bad window":      {[]string{"--source", "release-index", "--ecosystem", "Go", "--window", "soon"}, `invalid --window "soon"`},
+		"window too long": {[]string{"--source", "release-index", "--ecosystem", "Go", "--window", "91d"}, `invalid --window "91d"`},
+		"window on osv":   {[]string{"--source", "osv-direct", "--ecosystem", "Go", "--window", "7d"}, "--window applies to --source release-index only"},
+		"window on kev":   {[]string{"--source", "cisa-kev", "--window", "7d"}, "--window do not apply to --source cisa-kev"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := exec(t, nil, append([]string{"db", "update", "--db-path", db}, c.args...)...)
+			if r.code != domain.ExitUsage || !strings.Contains(r.stderr, c.want) {
+				t.Fatalf("exit %d, stderr:\n%s", r.code, r.stderr)
+			}
+		})
+	}
+}
+
+func TestDBUpdateReleaseIndexFeedFailure(t *testing.T) {
+	g, _ := fakeReleaseFeeds(t)
+	g.Fail.Store(500)
+	db := t.TempDir() + "/vulndb.sqlite"
+	r := exec(t, nil, "db", "update", "--source", "release-index", "--ecosystem", "Go", "--db-path", db, "--quiet")
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stderr, "could not update the vulnerability database") {
+		t.Fatalf("exit %d, stderr:\n%s", r.code, r.stderr)
+	}
+}
+
+// A stale release index does not fail a scan: it feeds the cooldown, which
+// judges its freshness itself.
+func TestScanIgnoresReleaseIndexFreshness(t *testing.T) {
+	db := newTestDB(t, time.Now(), testEcosystems)
+	st, err := storage.Open(context.Background(), db, storage.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = st.Update(context.Background(), func(tx *storage.Tx) error {
+		return tx.SetSourceFreshness(context.Background(), storage.SourceFreshness{
+			Source: "release-index/go", FetchedAt: time.Now().Add(-10 * 24 * time.Hour), Origin: "test",
+		})
+	})
+	st.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := temprepo.New(t, npmLock("7.5.2"), temprepo.Options{})
+	r := execIn(t, t.Context(), dir, []string{"CI=true"}, "scan", "--db-path", db, "--output", "json")
+	rep := decodeScan(t, r)
+	if r.code != domain.ExitOK || rep.Database.Status != dbFresh {
+		t.Fatalf("exit %d, reasons %v, database %+v", r.code, reasonCodes(rep), rep.Database)
+	}
+	for _, s := range rep.Database.Sources {
+		if strings.HasPrefix(s.Source, "release-index/") {
+			t.Errorf("scan relies on %s", s.Source)
+		}
+	}
+	// db status still shows it as stale.
+	r = exec(t, []string{"CI=true"}, "db", "status", "--db-path", db)
+	if r.code != domain.ExitIncomplete || !strings.Contains(r.stdout, "release-index/go") {
+		t.Errorf("status: exit %d\n%s", r.code, r.stdout)
+	}
+}

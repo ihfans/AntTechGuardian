@@ -28,6 +28,9 @@ func TestFeedsOf(t *testing.T) {
 	if got := FeedsOf("cisa-kev"); len(got) != 1 || got[0] != FeedKEV {
 		t.Errorf("kev: %v", got)
 	}
+	if got := FeedsOf("release-index/go"); len(got) != 1 || got[0] != FeedReleases || DefaultLimit(got[0]) != 24*time.Hour {
+		t.Errorf("release index: %v", got)
+	}
 	if got := FeedsOf("something-new"); len(got) != 3 {
 		t.Errorf("unknown source must get every feed: %v", got)
 	}

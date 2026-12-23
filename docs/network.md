@@ -4,7 +4,7 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 
 ## Current state
 
-`antguard` makes outbound connections in exactly one situation: when you run `antguard db update` (with `--source osv-direct` or `--source cisa-kev`) outside air-gapped mode. Every other command (`scan`, `version`, `db status`, `completion`, `help`) works entirely offline; checking the freshness of the database reads only the local file. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
+`antguard` makes outbound connections in exactly one situation: when you run `antguard db update` (with `--source osv-direct`, `--source cisa-kev` or `--source release-index`) outside air-gapped mode. Every other command (`scan`, `version`, `db status`, `completion`, `help`) works entirely offline; checking the freshness of the database reads only the local file. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
 
 ### `antguard db update --source osv-direct`
 
@@ -34,11 +34,25 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 | Failure | Unreachable host, HTTP error, oversized or invalid catalog: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
 | Concurrency | The same update lock as `osv-direct`, taken before the request. |
 
+### `antguard db update --source release-index`
+
+| | |
+| --- | --- |
+| When | Only while `antguard db update --source release-index` runs. Nothing runs in the background and nothing is scheduled. |
+| Hosts | `index.golang.org` for `--ecosystem Go` (the Go module index) and `pypi.org` for `--ecosystem PyPI` (the PyPI XML-RPC interface), HTTPS on port 443. Standard proxy environment variables are honoured. |
+| Requests | Go: `GET https://index.golang.org/index?since=<time>&limit=2000`, repeated from the start of the window (or the last stored position) until the present; a first 30 day run makes about 7,000 requests. PyPI: `POST https://pypi.org/pypi` with the XML-RPC calls `changelog_last_serial` once and `changelog_since_serial(<serial>)` per page of about 50,000 events; a first run adds about 25 `changelog_since_serial` probes, each closed after the first event, to find the starting serial. Failed requests and truncated responses are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s, or the server's `Retry-After`, at most 1 minute). |
+| Data sent | Only what any HTTP client sends: the URLs above (which carry a time or a serial number, never a package name), the XML-RPC call body with the same, and `User-Agent: antguard/<version>`. No project data, package names, file paths, cookies or credentials. |
+| Data received | Go: JSON lines of module path, version and time, at most 16 MiB per response and 64 KiB per line. PyPI: XML-RPC responses read with a streaming decoder, at most 256 MiB and 1,000,000 events per response, 4 KiB per value. Everything is validated before it is stored. |
+| Integrity | HTTPS with certificate verification (TLS 1.2 or later); redirects are only followed to HTTPS URLs. The feeds carry no checksum or signature; the output says so. Times that go backwards, serials that do not grow and releases dated in the future reject the update. |
+| Timeouts | 15 s TLS handshake, 1 minute until response headers; bodies are streamed. Ctrl+C stops the update immediately. |
+| Failure | Unreachable host, HTTP error or invalid feed: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
+| Concurrency | The same update lock as `osv-direct`, taken before the first request. |
+
 ### Air-gapped mode
 
 With `--airgapped`, `db.mode: airgapped` in the configuration or `ANTGUARD_DB_MODE=airgapped`, antguard makes **no** network connection for the vulnerability database: `antguard db update` is refused (exit code `2`) before the provider is even created, and there is no online freshness or delta check. The database is copied in as a file, and its age is enforced against the explicit `db.max_age` limit (see [cli.md](cli.md#air-gapped-mode)). An automated test runs `db update` in this mode against a local server and asserts that the server received no request.
 
-You can verify this yourself: `net/http` is only used by `internal/intelligence/osv` and `internal/intelligence/kev`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
+You can verify this yourself: `net/http` is only used by `internal/intelligence/osv`, `internal/intelligence/kev`, `internal/intelligence/inet` and `internal/intelligence/releases`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
 
 ## Principles
 
@@ -54,7 +68,7 @@ These apply to all future network features:
 
 ## Planned connections
 
-None of the following exists yet. They are listed so that users and reviewers know what to expect and can hold the project to it. Hosts may change before release; this table will be updated when each feature lands. (Downloading the OSV exports and the CISA KEV catalog directly is implemented, see above.)
+None of the following exists yet. They are listed so that users and reviewers know what to expect and can hold the project to it. Hosts may change before release; this table will be updated when each feature lands. (Downloading the OSV exports, the CISA KEV catalog and the release feeds directly is implemented, see above.)
 
 | Purpose | Destination (planned) | Data sent | Default |
 | --- | --- | --- | --- |

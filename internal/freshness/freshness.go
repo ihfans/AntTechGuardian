@@ -10,8 +10,9 @@
 // exceeds the limit of the most time-critical feed it carries:
 //
 //   - advisories (the main database): 3 days ([DefaultMaxAge])
-//   - malicious packages (MAL-*) and the CISA KEV catalog: 24 hours
-//     ([DefaultFastMaxAge]), because worms spread in hours
+//   - malicious packages (MAL-*), the CISA KEV catalog and the index of
+//     recent releases: 24 hours ([DefaultFastMaxAge]), because worms
+//     spread in hours and a version is "new" for only a few days
 //
 // A database that does not exist or records no source at all is missing.
 //
@@ -51,6 +52,9 @@ const (
 	FeedMalware Feed = "malware"
 	// FeedKEV is the CISA Known Exploited Vulnerabilities catalog.
 	FeedKEV Feed = "kev"
+	// FeedReleases is the index of recent package releases that the
+	// release cooldown reads.
+	FeedReleases Feed = "releases"
 )
 
 // Built-in limits.
@@ -87,6 +91,9 @@ var sourceFeeds = []struct {
 	{"ghsa", []Feed{FeedAdvisories, FeedMalware}},
 	// Written by the KEV provider (internal/intelligence/kev SourceName).
 	{"cisa-kev", []Feed{FeedKEV}},
+	// Written by the release index update (internal/dbupdate
+	// ReleaseSourcePrefix).
+	{"release-index/", []Feed{FeedReleases}},
 }
 
 // FeedsOf returns the feeds a source carries. A source antguard does not

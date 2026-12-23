@@ -17,6 +17,7 @@ English | [Bahasa Indonesia](cli.id.md)
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
 | `antguard db update --source cisa-kev` | Download the CISA Known Exploited Vulnerabilities catalog into the local database and print how many KEV CVEs map to advisories. See [CISA KEV](#cisa-kev). |
+| `antguard db update --source release-index` | Build the index of recently published Go and PyPI versions that the release cooldown reads offline. See [Release index](#release-index). |
 | `antguard db status` | Show the location, size, advisory count, source freshness, the stored KEV catalog with its mapping coverage and the data licenses of the local database, and apply the [freshness rules](#freshness). Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Print a shell completion script. `--no-descriptions` omits descriptions. |
 | `antguard help [command]` | Show help for any command (same as `--help`). |
@@ -352,7 +353,7 @@ antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
 
 | Flag | Meaning |
 | --- | --- |
-| `--source osv-direct` | Read the official per-ecosystem exports of [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) directly. `--source` is required; the other value is `cisa-kev` (see [CISA KEV](#cisa-kev)). A signed database distribution is planned. |
+| `--source osv-direct` | Read the official per-ecosystem exports of [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) directly. `--source` is required; the other values are `cisa-kev` (see [CISA KEV](#cisa-kev)) and `release-index` (see [Release index](#release-index)). A signed database distribution is planned. |
 | `--ecosystem <name>` | Required with `osv-direct`, repeatable. An OSV ecosystem name as listed in [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), for example `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Case is ignored. An unknown name is a usage error (exit `2`). |
 | `--db-path <file>` | Database file to update. Created if it does not exist. |
 | `--fresh` | Build a new database instead of updating a copy of the current one. Use it to replace a database that cannot be read. |
@@ -451,12 +452,65 @@ AntTechGuardian is not ransomware protection.
 The KEV data is protected by HTTPS only: CISA publishes no checksum or
 signature for the feed.
 
+### Release index
+
+```
+antguard db update --source release-index --ecosystem Go --ecosystem PyPI
+```
+
+Builds the index of recently published versions that the release cooldown
+reads, so that "how old is this version?" can be answered offline. It
+works like the other sources: on a copy of the database, under the update
+lock, refused in air-gapped mode, and a failure leaves the database
+unchanged and exits with `3` (`DB_UPDATE_FAILED`).
+
+| Flag | Meaning |
+| --- | --- |
+| `--ecosystem <name>` | Required, repeatable: `Go` or `PyPI` (case is ignored). Other ecosystems are a usage error (exit `2`); npm and crates.io offer no bulk feed of publication times yet. |
+| `--window <age>` | How far back the index reaches, for example `7d`. Default `30d`, at most `90d`. |
+
+- **Go** is read from the [module index](https://index.golang.org/), the
+  public record of when the Go module mirror first served each version.
+  That time is used as the publication time: it is never earlier than the
+  author's own commit or tag time, so a version can only look newer, not
+  older. Only tagged versions are indexed; pseudo-versions (one per commit)
+  are not, and the cooldown cannot judge them. The index is large: a 30 day
+  window is about 7,000 requests (roughly three hours) the first time;
+  later updates continue where the last one stopped. `--window 7d` makes
+  the first run much shorter.
+- **PyPI** is read from the changelog of the PyPI XML-RPC interface
+  (`changelog_since_serial`); a version's publication time is the time of
+  its `new release` event. Names are normalized and versions put in
+  canonical PEP 440 form, as the scanner does. The first run searches the
+  starting point with about 25 small requests.
+- No request names a package. Every response is validated and bounded; a
+  feed that goes backwards in time, reports a release in the future or
+  cannot advance rejects the update.
+- An ecosystem whose stored index still covers the requested window
+  continues from where it stopped; otherwise (first run, longer window, a
+  gap) it is read again. Versions older than the window are removed.
+- The sources are recorded as `release-index/go` and `release-index/pypi`
+  with the 24 hour [freshness](#freshness) limit, and their license as
+  `NOASSERTION` (the registries publish no license for these feeds). A scan
+  does not depend on them; only the cooldown does.
+
+What the index can and cannot tell: a version in the index was published
+at the stored time. A version that is absent was not published inside the
+covered period, so it is older than the period only if the period reaches
+back far enough; otherwise its age is unknown and the cooldown must say so.
+A version published after the last update is unknown to the index, just as
+a newer advisory is unknown to the database.
+
+The feeds are protected by HTTPS only; they are not signed.
+
 ### `antguard db status`
 
 Prints the database path, schema version, time of the last update, number
 of advisories, file size, the freshness of every source (`osv-direct/<ecosystem>`,
-`cisa-kev`), the stored KEV catalog (version, release time, entries,
-entries with known ransomware use, mapping coverage) and the data license
+`cisa-kev`, `release-index/<ecosystem>`), the stored KEV catalog (version,
+release time, entries, entries with known ransomware use, mapping
+coverage), the release index per ecosystem (covered period, number of
+releases, scope) and the data license
 of every source with its attribution. For every source it
 shows its age, the limit that applies and whether it is stale, plus the
 overall freshness and the policy in force (see [freshness](#freshness)).
@@ -464,7 +518,9 @@ overall freshness and the policy in force (see [freshness](#freshness)).
 (`state`: `fresh`, `stale` or `missing`; `mode`, `ci`, `enforced`,
 `max_age_override`, `relaxed`, `evaluated_at`), per source `age_seconds`,
 `max_age_seconds`, `limit_feed`, `feeds`, `stale` and `clock_skew`, a
-`kev` object (`catalog`, `coverage`; absent when no catalog is stored), an
+`kev` object (`catalog`, `coverage`; absent when no catalog is stored), a
+`release_index` array (per ecosystem `covered_from`, `covered_to`, `scope`
+`all` or `tagged`, `releases`; empty when none is stored), an
 `exit` object with `code` and `reasons[]`, and an `attribution` object.
 
 Exit codes: a missing database exits with `3` (`DB_MISSING`), a damaged

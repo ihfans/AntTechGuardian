@@ -47,7 +47,7 @@ In CI (CI=true or --ci) and in air-gapped mode a stale database makes this
 command exit with code 3 (DB_STALE), so it can guard a pipeline; otherwise
 it prints a warning.'''
 
-db_flag_source = "where to get data from (supported: osv-direct, cisa-kev)"
+db_flag_source = "where to get data from (supported: osv-direct, cisa-kev, release-index)"
 db_flag_ecosystem = "OSV ecosystem to import, for example Go or crates.io (repeatable)"
 db_flag_db_path = "database file (default: vulndb.sqlite in the antguard cache directory)"
 db_flag_fresh = "build a new database instead of updating a copy of the current one"
@@ -64,7 +64,7 @@ db_err_no_sources = "the vulnerability database contains no data from any source
 db_err_stale = "the vulnerability database is older than allowed: {{.Sources}}. Run \"antguard db update\", or relax the limit explicitly with db.max_age (the relaxation is shown in every report)."
 db_err_stale_airgapped = "the vulnerability database is older than db.max_age allows: {{.Sources}}. Import a newer database file."
 db_warn_stale = "the vulnerability database is older than allowed: {{.Sources}}. Run \"antguard db update\". In CI this fails the run with exit code 3."
-db_err_kev_flags = "--ecosystem and --fresh apply to --source osv-direct only; --source cisa-kev always downloads the whole catalog"
+db_err_kev_flags = "--ecosystem, --fresh and --window do not apply to --source cisa-kev, which always downloads the whole catalog"
 db_err_update_failed = "could not update the vulnerability database: {{.Error}}. The previous database was left unchanged."
 
 db_progress_download = "{{.Ecosystem}}: downloading {{.URL}}"
@@ -111,3 +111,20 @@ db_status_kev_none = "not imported; run \"antguard db update --source cisa-kev\"
 db_status_licenses = "Data licenses:"
 db_status_none = "none"
 db_status_unknown = "unknown"
+
+# Release index (db update --source release-index).
+db_flag_window = "how far back the release index reaches, for example 30d (release-index only; default 30d, at most 90d)"
+db_err_release_ecosystem_required = "--source release-index needs at least one --ecosystem ({{.Supported}})"
+db_err_release_ecosystem = "the release index is not available for ecosystem {{.Value}}; supported: {{.Supported}}"
+db_err_release_window = "invalid --window {{.Value}}: use a duration such as 7d or 30d, at most 90d"
+db_err_window_flag = "--window applies to --source release-index only"
+db_release_progress = "{{.Ecosystem}}: read up to {{.Reached}}, {{.Stored}} releases stored"
+db_release_rebuilt = "{{.Ecosystem}}: release index built: {{.Added}} releases read, {{.Releases}} in the index, covering {{.From}} to {{.To}}"
+db_release_resumed = "{{.Ecosystem}}: release index continued: {{.Added}} new releases, {{.Releases}} in the index, covering {{.From}} to {{.To}}"
+db_release_scope_tagged = "{{.Ecosystem}}: only tagged releases are indexed. Pseudo-versions (one per commit) are not, so the cooldown cannot judge them."
+db_release_done = "Release index updated: {{.Path}} ({{.Size}}, took {{.Duration}})"
+db_note_release_https = "Note: the release feeds are protected by HTTPS only; they are not signed. A version that is missing from the index is only old if the covered period reaches back far enough."
+db_feed_releases = "release index"
+db_status_releases = "Release index:"
+db_status_release = "{{.Ecosystem}}: {{.Releases}} releases published {{.From}} to {{.To}}"
+db_status_release_tagged = "tagged releases only (no pseudo-versions)"

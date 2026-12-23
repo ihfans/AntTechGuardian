@@ -175,6 +175,11 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 	have := map[domain.Ecosystem]bool{}
 	var relevant []storage.SourceFreshness
 	for _, s := range meta.Sources {
+		// The release index feeds the cooldown, which judges its
+		// freshness itself; a scan without cooldown does not need it.
+		if strings.HasPrefix(s.Source, dbupdate.ReleaseSourcePrefix) {
+			continue
+		}
 		eco, perEcosystem := strings.CutPrefix(s.Source, dbupdate.SourcePrefix)
 		if perEcosystem {
 			if !slices.Contains(ecos, domain.Ecosystem(eco)) {

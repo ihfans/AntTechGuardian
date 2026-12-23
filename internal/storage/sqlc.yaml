@@ -7,6 +7,7 @@ sql:
     queries:
       - queries/query.sql
       - queries/kev.sql
+      - queries/releases.sql
     gen:
       go:
         package: queries

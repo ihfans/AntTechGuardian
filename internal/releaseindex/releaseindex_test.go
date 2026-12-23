@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package releaseindex
+
+import (
+	"context"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
+)
+
+func TestKey(t *testing.T) {
+	for _, c := range []struct {
+		eco                   domain.Ecosystem
+		name, version, wn, wv string
+	}{
+		{domain.EcosystemPyPI, "Zope.Interface", "7.0.0RC1", "zope-interface", "7.0.0rc1"},
+		{domain.EcosystemPyPI, "a__b-.c", " 1.0-1 ", "a-b-c", "1.0.post1"},
+		{domain.EcosystemPyPI, "legacy", "2004d", "legacy", "2004d"},
+		{domain.EcosystemGo, "github.com/Foo/Bar", "v1.0.0", "github.com/Foo/Bar", "v1.0.0"},
+	} {
+		n, v := Key(c.eco, c.name, c.version)
+		if n != c.wn || v != c.wv {
+			t.Errorf("Key(%s, %q, %q) = %q, %q; want %q, %q", c.eco, c.name, c.version, n, v, c.wn, c.wv)
+		}
+	}
+}
+
+func TestLookup(t *testing.T) {
+	ctx := context.Background()
+	st, err := storage.Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), storage.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	now := time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC)
+	from := now.Add(-30 * 24 * time.Hour)
+	if err := st.Update(ctx, func(tx *storage.Tx) error {
+		if err := tx.ApplyReleases(ctx, storage.ReleaseCoverage{Ecosystem: "Go", Source: "release-index/go", From: from, To: now, Cursor: "x", Scope: storage.ScopeTagged},
+			[]storage.Release{{Name: "example.com/a", Version: "v1.2.0", Published: now.Add(-24 * time.Hour)}}); err != nil {
+			return err
+		}
+		return tx.ApplyReleases(ctx, storage.ReleaseCoverage{Ecosystem: "PyPI", Source: "release-index/pypi", From: from, To: now, Cursor: "1"},
+			[]storage.Release{{Name: "zope-interface", Version: "7.0.0rc1", Published: now.Add(-48 * time.Hour)}})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	threeDays := now.Add(-72 * time.Hour)
+	cases := []struct {
+		name         string
+		eco          domain.Ecosystem
+		pkg, version string
+		since        time.Time
+		status       Status
+		reason       Reason
+		published    time.Time
+	}{
+		{"recent go", domain.EcosystemGo, "example.com/a", "v1.2.0", threeDays, Published, "", now.Add(-24 * time.Hour)},
+		{"old go", domain.EcosystemGo, "example.com/a", "v1.1.0", threeDays, Older, "", time.Time{}},
+		{"pseudo", domain.EcosystemGo, "example.com/a", "v0.0.0-20261230000000-abcdefabcdef", threeDays, Unknown, OutOfScope, time.Time{}},
+		{"pypi spelled differently", domain.EcosystemPyPI, "Zope_Interface", "7.0.0RC1", threeDays, Published, "", now.Add(-48 * time.Hour)},
+		{"window too short", domain.EcosystemPyPI, "requests", "2.0.0", now.Add(-60 * 24 * time.Hour), Unknown, WindowTooShort, time.Time{}},
+		{"no index", domain.EcosystemNPM, "left-pad", "1.0.0", threeDays, Unknown, NoIndex, time.Time{}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			r, err := Lookup(ctx, st, c.eco, c.pkg, c.version, c.since)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Status != c.status || r.Reason != c.reason || !r.Published.Equal(c.published) {
+				t.Fatalf("got %+v, want %s %s %v", r, c.status, c.reason, c.published)
+			}
+			if c.reason != NoIndex && r.Coverage == nil {
+				t.Error("coverage missing")
+			}
+		})
+	}
+}

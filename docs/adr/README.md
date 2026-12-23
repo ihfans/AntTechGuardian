@@ -26,6 +26,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0018](0018-yarn-lockfile.md) | Yarn lockfile | Accepted |
 | [0019](0019-bun-lockfile.md) | Bun lockfile | Accepted |
 | [0020](0020-container-image-references.md) | Container image references | Accepted |
+| [0021](0021-release-index.md) | Release index for the release cooldown | Accepted |
 
 ## Adding an ADR
 

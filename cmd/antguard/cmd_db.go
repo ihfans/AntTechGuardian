@@ -37,8 +37,10 @@ const (
 	sourceCISAKEV   = kev.SourceName
 )
 
+// (sourceReleaseIndex, the release index source, is in cmd_db_releases.go.)
+
 // supportedSources lists the --source values for messages.
-const supportedSources = sourceOSVDirect + ", " + sourceCISAKEV
+const supportedSources = sourceOSVDirect + ", " + sourceCISAKEV + ", " + sourceReleaseIndex
 
 // Test hooks: tests point the providers at local servers, shorten the
 // retry backoff and move the clock. They are never set by the binary
@@ -71,6 +73,7 @@ type dbUpdateFlags struct {
 	dbPath     string
 	fresh      bool
 	output     string
+	window     string
 }
 
 func newDBUpdateCmd(a *app) *cobra.Command {
@@ -89,10 +92,11 @@ func newDBUpdateCmd(a *app) *cobra.Command {
 	fl.StringVar(&f.source, "source", "", a.loc.T("db_flag_source"))
 	fl.StringArrayVar(&f.ecosystems, "ecosystem", nil, a.loc.T("db_flag_ecosystem"))
 	fl.StringVar(&f.dbPath, "db-path", "", a.loc.T("db_flag_db_path"))
+	fl.StringVar(&f.window, "window", "", a.loc.T("db_flag_window"))
 	fl.BoolVar(&f.fresh, "fresh", false, a.loc.T("db_flag_fresh"))
 	fl.StringVarP(&f.output, "output", "o", outputText, a.loc.T("db_flag_output"))
 	_ = cmd.RegisterFlagCompletionFunc("source", cobra.FixedCompletions(
-		[]cobra.Completion{sourceOSVDirect, sourceCISAKEV}, cobra.ShellCompDirectiveNoFileComp))
+		[]cobra.Completion{sourceOSVDirect, sourceCISAKEV, sourceReleaseIndex}, cobra.ShellCompDirectiveNoFileComp))
 	_ = cmd.RegisterFlagCompletionFunc("output", cobra.FixedCompletions(
 		[]cobra.Completion{outputText, outputJSON}, cobra.ShellCompDirectiveNoFileComp))
 	return cmd
@@ -147,9 +151,16 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 		if len(f.ecosystems) == 0 {
 			return newUsageError(path, a.loc.T("db_err_ecosystem_required"))
 		}
+		if f.window != "" {
+			return newUsageError(path, a.loc.T("db_err_window_flag"))
+		}
 	case sourceCISAKEV:
-		if len(f.ecosystems) > 0 || f.fresh {
+		if len(f.ecosystems) > 0 || f.fresh || f.window != "" {
 			return newUsageError(path, a.loc.T("db_err_kev_flags"))
+		}
+	case sourceReleaseIndex:
+		if len(f.ecosystems) == 0 {
+			return newUsageError(path, a.loc.T("db_err_release_ecosystem_required", map[string]any{"Supported": strings.Join(releaseEcosystems, ", ")}))
 		}
 	case "":
 		return newUsageError(path, a.loc.T("db_err_source_required", map[string]any{"Supported": supportedSources}))
@@ -183,8 +194,11 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 	}
 	defer func() { _ = lock.Unlock() }()
 
-	if f.source == sourceCISAKEV {
+	switch f.source {
+	case sourceCISAKEV:
 		return a.dbUpdateKEV(ctx, cmd, file, lock, f.output)
+	case sourceReleaseIndex:
+		return a.dbUpdateReleases(ctx, cmd, f, file, lock)
 	}
 
 	provider, err := osv.New(osv.Options{
@@ -417,10 +431,13 @@ type statusJSON struct {
 	Sources       []sourceJSON  `json:"sources"`
 	// KEV describes the stored CISA KEV catalog; absent when none is
 	// stored.
-	KEV          *kevStatusJSON       `json:"kev,omitempty"`
-	DataLicenses []licenseJSON        `json:"data_licenses"`
-	Exit         exitcode.Summary     `json:"exit"`
-	Attribution  attribution.Metadata `json:"attribution"`
+	KEV *kevStatusJSON `json:"kev,omitempty"`
+	// ReleaseIndex is the coverage of the release index per ecosystem;
+	// empty when none is stored.
+	ReleaseIndex []releaseCoverageJSON `json:"release_index"`
+	DataLicenses []licenseJSON         `json:"data_licenses"`
+	Exit         exitcode.Summary      `json:"exit"`
+	Attribution  attribution.Metadata  `json:"attribution"`
 }
 
 // freshnessPolicy returns the freshness policy of this run.
@@ -456,6 +473,10 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 	if err != nil {
 		return err
 	}
+	releaseInfo, err := releaseStatus(ctx, st)
+	if err != nil {
+		return err
+	}
 	var size int64
 	if fi, err := os.Stat(file); err == nil {
 		size = fi.Size()
@@ -482,6 +503,7 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 		},
 		Sources:      []sourceJSON{},
 		KEV:          kevInfo,
+		ReleaseIndex: releaseInfo,
 		DataLicenses: []licenseJSON{},
 		Exit:         exit.Summary(),
 		Attribution:  attribution.Meta(),
@@ -590,6 +612,8 @@ func (a *app) feedName(f freshness.Feed) string {
 		return a.loc.T("db_feed_malware")
 	case freshness.FeedKEV:
 		return a.loc.T("db_feed_kev")
+	case freshness.FeedReleases:
+		return a.loc.T("db_feed_releases")
 	}
 	return string(f)
 }
@@ -683,6 +707,7 @@ func (a *app) printStatus(w io.Writer, s statusJSON, fr freshness.Report) error 
 	}
 
 	a.writeKEVStatus(&b, s.KEV)
+	a.writeReleaseStatus(&b, s.ReleaseIndex)
 
 	b.WriteString("\n" + a.loc.T("db_status_licenses") + "\n")
 	if len(s.DataLicenses) == 0 {

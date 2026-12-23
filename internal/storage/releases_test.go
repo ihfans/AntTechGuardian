@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package storage
+
+import (
+	"context"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestApplyReleases(t *testing.T) {
+	ctx := context.Background()
+	st, err := Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	t0 := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	cov := ReleaseCoverage{Ecosystem: "Go", Source: "release-index/go", From: t0, To: t0.Add(48 * time.Hour), Cursor: "c1", Scope: ScopeTagged}
+	err = st.Update(ctx, func(tx *Tx) error {
+		return tx.ApplyReleases(ctx, cov, []Release{
+			{Name: "example.com/a", Version: "v1.0.0", Published: t0.Add(time.Hour)},
+			{Name: "example.com/a", Version: "v1.1.0", Published: t0.Add(30 * time.Hour)},
+			// Before the window: ignored.
+			{Name: "example.com/old", Version: "v1.0.0", Published: t0.Add(-time.Hour)},
+		})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Seen again later: the earliest time stays.
+	cov.To = t0.Add(50 * time.Hour)
+	if err := st.Update(ctx, func(tx *Tx) error {
+		return tx.ApplyReleases(ctx, cov, []Release{{Name: "example.com/a", Version: "v1.0.0", Published: t0.Add(40 * time.Hour)}})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	p, ok, err := st.Release(ctx, "Go", "example.com/a", "v1.0.0")
+	if err != nil || !ok || !p.Equal(t0.Add(time.Hour)) {
+		t.Fatalf("v1.0.0: %v %v %v", p, ok, err)
+	}
+	if _, ok, _ := st.Release(ctx, "Go", "example.com/old", "v1.0.0"); ok {
+		t.Error("release before the window stored")
+	}
+	got, ok, err := st.ReleaseCoverage(ctx, "Go")
+	if err != nil || !ok || got.Cursor != "c1" || !got.To.Equal(cov.To) || got.Scope != ScopeTagged || !got.From.Equal(t0) {
+		t.Fatalf("coverage = %+v, %v, %v", got, ok, err)
+	}
+
+	// Moving the window forward prunes what fell out of it.
+	cov.From = t0.Add(2 * time.Hour)
+	if err := st.Update(ctx, func(tx *Tx) error { return tx.ApplyReleases(ctx, cov, nil) }); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := st.Release(ctx, "Go", "example.com/a", "v1.0.0"); ok {
+		t.Error("release older than the new window kept")
+	}
+	if n, _ := st.CountReleases(ctx, "Go"); n != 1 {
+		t.Errorf("count = %d, want 1", n)
+	}
+	all, err := st.ReleaseCoverages(ctx)
+	if err != nil || len(all) != 1 {
+		t.Fatalf("coverages = %v, %v", all, err)
+	}
+
+	if err := st.Update(ctx, func(tx *Tx) error { return tx.ClearReleases(ctx, "Go") }); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := st.ReleaseCoverage(ctx, "Go"); ok {
+		t.Error("coverage left after ClearReleases")
+	}
+	if n, _ := st.CountReleases(ctx, "Go"); n != 0 {
+		t.Errorf("count after clear = %d", n)
+	}
+}
+
+func TestApplyReleasesRejects(t *testing.T) {
+	ctx := context.Background()
+	st, err := Open(ctx, filepath.Join(t.TempDir(), "db.sqlite"), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	t0 := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	good := ReleaseCoverage{Ecosystem: "PyPI", Source: "release-index/pypi", From: t0, To: t0}
+	bad := []ReleaseCoverage{
+		{Source: "s", From: t0, To: t0},
+		{Ecosystem: "PyPI", From: t0, To: t0},
+		{Ecosystem: "PyPI", Source: "s", From: t0, To: t0.Add(-time.Second)},
+		{Ecosystem: "PyPI", Source: "s", To: t0},
+		{Ecosystem: "PyPI", Source: "s", From: t0, To: t0, Scope: "weird"},
+	}
+	for i, c := range bad {
+		if err := st.Update(ctx, func(tx *Tx) error { return tx.ApplyReleases(ctx, c, nil) }); err == nil {
+			t.Errorf("coverage %d accepted: %+v", i, c)
+		}
+	}
+	if err := st.Update(ctx, func(tx *Tx) error {
+		return tx.ApplyReleases(ctx, good, []Release{{Name: "a", Published: t0}})
+	}); err == nil {
+		t.Error("release without version accepted")
+	}
+}

@@ -124,6 +124,22 @@ type RangeEvent struct {
 	Version     string
 }
 
+type ReleaseCoverage struct {
+	Ecosystem   string
+	Source      string
+	CoveredFrom string
+	CoveredTo   string
+	Cursor      string
+	Scope       string
+}
+
+type ReleaseVersion struct {
+	Ecosystem   string
+	Name        string
+	Version     string
+	PublishedAt string
+}
+
 type Severity struct {
 	AdvisoryID string
 	Ord        int64
