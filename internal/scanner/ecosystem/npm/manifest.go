@@ -201,7 +201,7 @@ func coveredByWorkspace(ctx context.Context, fsys fs.FS, dir string) (bool, erro
 			if err != nil {
 				continue // missing, or reported by the scan on its own
 			}
-			if slices.Contains(cleanMembers(w.members(data)), rel) {
+			if slices.Contains(cleanMembers(w.members(fsys, anc, data)), rel) {
 				return true, nil
 			}
 		}

@@ -1,0 +1,10 @@
+{
+  "name": "@antguard-fixture/ws-b",
+  "version": "1.0.0",
+  "dependencies": {
+    "@antguard-fixture/renamed": "git+https://example.invalid/renamed.git#v1"
+  },
+  "devDependencies": {
+    "@antguard-fixture/beta": "^2.0.0"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "description": "Real lockfiles that Yarn 2.2.2, 3.1.0, 3.2.4 and 4.0.1 wrote for the same one-dependency project (__metadata.version 4, 5, 6 and 8), taken from milahu/yarn-tar2zip at commit 5dac1cc6d709b5066d0d5674a9927ed398dbf9a5 (MIT). All four formats must give the same package.",
+  "ecosystem": "yarn",
+  "inputs": [
+    "v4/package.json",
+    "v4/yarn.lock",
+    "v5/package.json",
+    "v5/yarn.lock",
+    "v6/package.json",
+    "v6/yarn.lock",
+    "v8/package.json",
+    "v8/yarn.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "is-sorted",
+      "version": "1.0.5",
+      "direct": true,
+      "source": "v4/yarn.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "v4/package.json",
+      "v4/yarn.lock",
+      "v5/package.json",
+      "v5/yarn.lock",
+      "v6/package.json",
+      "v6/yarn.lock",
+      "v8/package.json",
+      "v8/yarn.lock"
+    ]
+  },
+  "tags": [
+    "yarn",
+    "yarn-berry",
+    "lockfile-v4",
+    "lockfile-v5",
+    "lockfile-v6",
+    "lockfile-v8",
+    "real-world"
+  ],
+  "references": [
+    "https://github.com/milahu/yarn-tar2zip/tree/5dac1cc6d709b5066d0d5674a9927ed398dbf9a5/docs/yarn-lockfiles"
+  ]
+}

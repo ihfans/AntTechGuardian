@@ -1,0 +1,3 @@
+== yarn.lock
+error: line 10: dependency "@antguard-fixture/gone" (^3.0.0) is not described by the lockfile
+== classified graph

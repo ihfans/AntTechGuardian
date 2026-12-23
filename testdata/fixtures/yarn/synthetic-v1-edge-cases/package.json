@@ -1,0 +1,26 @@
+{
+  "name": "@antguard-fixture/root",
+  "private": true,
+  "workspaces": {
+    "packages": ["packages/*", "!packages/ignored"],
+    "nohoist": ["**/whatever"]
+  },
+  "dependencies": {
+    "@antguard-fixture/alpha": "^1.0.0",
+    "@antguard-fixture/alias": "npm:@antguard-fixture/real@^2.0.0",
+    "@antguard-fixture/git": "github:antguard-fixture/git#abc",
+    "@antguard-fixture/local": "file:./local",
+    "@antguard-fixture/linked": "link:./linked",
+    "antguard-fixture-bare": "^1.0.0"
+  },
+  "devDependencies": {
+    "@antguard-fixture/dev-tool": "~3.1.0",
+    "@antguard-fixture/tarball": "https://example.invalid/tarball-1.0.0.tgz"
+  },
+  "optionalDependencies": {
+    "@antguard-fixture/opt": "^1.0.0"
+  },
+  "peerDependencies": {
+    "@antguard-fixture/peer": "^1.0.0"
+  }
+}

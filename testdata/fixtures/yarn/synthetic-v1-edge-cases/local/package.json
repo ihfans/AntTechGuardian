@@ -1,0 +1,7 @@
+{
+  "name": "@antguard-fixture/local",
+  "version": "1.0.0",
+  "dependencies": {
+    "@antguard-fixture/from-local": "^4.0.0"
+  }
+}

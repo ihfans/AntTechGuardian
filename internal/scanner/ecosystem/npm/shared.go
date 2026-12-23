@@ -4,6 +4,7 @@ package npm
 
 import (
 	"fmt"
+	"io/fs"
 	"path"
 	"strings"
 
@@ -57,7 +58,7 @@ var workspaceLockfiles []workspaceLockfile
 
 type workspaceLockfile struct {
 	name    string
-	members WorkspaceMembers
+	members WorkspaceMembersFS
 }
 
 // RegisterWorkspaceLockfile makes a package.json that the lockfile called
@@ -65,7 +66,14 @@ type workspaceLockfile struct {
 // as for npm workspaces: the lockfile is the source of truth for it. It
 // must be called from an init function.
 func RegisterWorkspaceLockfile(name string, members WorkspaceMembers) {
-	if name == "" || strings.Contains(name, "/") || members == nil {
+	if members == nil {
+		panic(fmt.Sprintf("npm: invalid workspace lockfile registration %q", name))
+	}
+	register(name, func(_ fs.FS, _ string, data []byte) []string { return members(data) })
+}
+
+func register(name string, members WorkspaceMembersFS) {
+	if name == "" || strings.Contains(name, "/") {
 		panic(fmt.Sprintf("npm: invalid workspace lockfile registration %q", name))
 	}
 	for _, w := range workspaceLockfiles {

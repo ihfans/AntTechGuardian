@@ -1,0 +1,7 @@
+{
+  "name": "@antguard-fixture/portal",
+  "version": "0.1.0",
+  "dependencies": {
+    "@antguard-fixture/from-portal": "^4.0.0"
+  }
+}

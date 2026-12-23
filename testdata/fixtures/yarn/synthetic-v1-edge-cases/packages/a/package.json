@@ -1,0 +1,8 @@
+{
+  "name": "@antguard-fixture/ws-a",
+  "version": "1.0.0",
+  "dependencies": {
+    "@antguard-fixture/ws-b": "^1.0.0",
+    "@antguard-fixture/alpha": "^1.2.0"
+  }
+}

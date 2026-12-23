@@ -1,0 +1,33 @@
+== yarn.lock
+packages:
+  pkg:npm/%40antguard-fixture/alpha@1.2.3 name="@antguard-fixture/alpha" scope=prod root resolved=https://registry.yarnpkg.com/@antguard-fixture/alpha/-/alpha-1.2.3.tgz#1111111111111111111111111111111111111111 integrity=sha512-YWxwaGEtM... at=yarn.lock:10
+  pkg:npm/%40antguard-fixture/beta@2.0.0 name="@antguard-fixture/beta" scope=dev root resolved=https://registry.yarnpkg.com/@antguard-fixture/beta/-/beta-2.0.0.tgz#3333333333333333333333333333333333333333 integrity=sha1-YmV0YQ== sh... at=yarn.lock:19
+  pkg:npm/%40antguard-fixture/dev-tool@3.1.4 name="@antguard-fixture/dev-tool" scope=dev root resolved=https://registry.yarnpkg.com/@antguard-fixture/dev-tool/-/dev-tool-3.1.4.tgz#4444444444444444444444444444444444444444 integrity=sha512-ZGV2LXRvb... at=yarn.lock:27
+  pkg:npm/%40antguard-fixture/from-local@4.0.1 name="@antguard-fixture/from-local" scope=prod root resolved=https://registry.yarnpkg.com/@antguard-fixture/from-local/-/from-local-4.0.1.tgz#5555555555555555555555555555555555555555 integrity=sha512-ZnJvbS1sb... at=yarn.lock:34
+  pkg:npm/%40antguard-fixture/git@0.1 name="@antguard-fixture/git" scope=prod root unresolved resolved=https://codeload.github.com/antguard-fixture/git/tar.gz/abc0000000000000000000000000000000000000 at=yarn.lock:39
+  pkg:npm/%40antguard-fixture/native@1.0.0 name="@antguard-fixture/native" scope=dev resolved=https://registry.yarnpkg.com/@antguard-fixture/native/-/native-1.0.0.tgz#6666666666666666666666666666666666666666 integrity=sha512-bmF0aXZl at=yarn.lock:48
+  pkg:npm/%40antguard-fixture/opt@1.5.0 name="@antguard-fixture/opt" scope=optional root resolved=https://registry.yarnpkg.com/@antguard-fixture/opt/-/opt-1.5.0.tgz#7777777777777777777777777777777777777777 integrity=sha512-b3B0 at=yarn.lock:53
+  pkg:npm/%40antguard-fixture/other-name@5.0.0 name="@antguard-fixture/other-name" scope=prod root resolved=git+https://example.invalid/renamed.git#0123456789abcdef0123456789abcdef01234567 at=yarn.lock:58
+  pkg:npm/%40antguard-fixture/real@2.1.0 name="@antguard-fixture/real" scope=prod root resolved=https://registry.yarnpkg.com/@antguard-fixture/real/-/real-2.1.0.tgz#2222222222222222222222222222222222222222 integrity=sha512-cmVhbC0yL... at=yarn.lock:5
+  pkg:npm/%40antguard-fixture/shared@1.0.0 name="@antguard-fixture/shared" scope=dev resolved=https://registry.yarnpkg.com/@antguard-fixture/shared/-/shared-1.0.0.tgz#8888888888888888888888888888888888888888 integrity=sha512-c2hhcmVk at=yarn.lock:63
+  pkg:npm/%40antguard-fixture/tarball@1.0.0 name="@antguard-fixture/tarball" scope=dev root resolved=https://example.invalid/tarball-1.0.0.tgz#9999999999999999999999999999999999999999 at=yarn.lock:69
+  pkg:npm/antguard-fixture-bare@1.0.2 name="antguard-fixture-bare" scope=prod root resolved=https://registry.yarnpkg.com/antguard-fixture-bare/-/antguard-fixture-bare-1.0.2.tgz#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa integrity=sha512-YmFyZQ== at=yarn.lock:73
+edges:
+  pkg:npm/%40antguard-fixture/alpha@1.2.3 -> pkg:npm/%40antguard-fixture/native@1.0.0 [optional]
+  pkg:npm/%40antguard-fixture/alpha@1.2.3 -> pkg:npm/%40antguard-fixture/shared@1.0.0 [prod]
+  pkg:npm/%40antguard-fixture/beta@2.0.0 -> pkg:npm/%40antguard-fixture/real@2.1.0 [prod]
+  pkg:npm/%40antguard-fixture/dev-tool@3.1.4 -> pkg:npm/%40antguard-fixture/shared@1.0.0 [prod]
+== classified graph
+  pkg:npm/%40antguard-fixture/alpha@1.2.3 direct prod depth=1
+  pkg:npm/%40antguard-fixture/beta@2.0.0 direct dev depth=1
+  pkg:npm/%40antguard-fixture/dev-tool@3.1.4 direct dev depth=1
+  pkg:npm/%40antguard-fixture/from-local@4.0.1 direct prod depth=1
+  pkg:npm/%40antguard-fixture/git@0.1 direct prod depth=1
+  pkg:npm/%40antguard-fixture/missing@%5E9.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/native@1.0.0 transitive optional depth=2
+  pkg:npm/%40antguard-fixture/opt@1.5.0 direct optional depth=1
+  pkg:npm/%40antguard-fixture/other-name@5.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/real@2.1.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/shared@1.0.0 transitive prod depth=2
+  pkg:npm/%40antguard-fixture/tarball@1.0.0 direct dev depth=1
+  pkg:npm/antguard-fixture-bare@1.0.2 direct prod depth=1

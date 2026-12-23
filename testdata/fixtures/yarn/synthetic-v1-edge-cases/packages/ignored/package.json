@@ -1,0 +1,7 @@
+{
+  "name": "@antguard-fixture/ignored",
+  "version": "1.0.0",
+  "dependencies": {
+    "@antguard-fixture/missing": "^9.0.0"
+  }
+}

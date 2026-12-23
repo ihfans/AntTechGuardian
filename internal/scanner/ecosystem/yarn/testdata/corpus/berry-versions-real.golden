@@ -1,0 +1,18 @@
+== v4/yarn.lock
+packages:
+  pkg:npm/is-sorted@1.0.5 name="is-sorted" scope=prod root resolved=is-sorted@npm:1.0.5 integrity=0bc988ad71a59d27... at=v4/yarn.lock:8
+edges:
+== v5/yarn.lock
+packages:
+  pkg:npm/is-sorted@1.0.5 name="is-sorted" scope=prod root resolved=is-sorted@npm:1.0.5 integrity=ad93afd0eac01864... at=v5/yarn.lock:8
+edges:
+== v6/yarn.lock
+packages:
+  pkg:npm/is-sorted@1.0.5 name="is-sorted" scope=prod root resolved=is-sorted@npm:1.0.5 integrity=ad93afd0eac01864... at=v6/yarn.lock:8
+edges:
+== v8/yarn.lock
+packages:
+  pkg:npm/is-sorted@1.0.5 name="is-sorted" scope=prod root resolved=is-sorted@npm:1.0.5 integrity=e154c71cc4f1ef88... at=v8/yarn.lock:8
+edges:
+== classified graph
+  pkg:npm/is-sorted@1.0.5 direct prod depth=1

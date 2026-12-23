@@ -12,4 +12,5 @@ import (
 	_ "github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm"
 	_ "github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/pnpm"
 	_ "github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/pypi"
+	_ "github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/yarn"
 )

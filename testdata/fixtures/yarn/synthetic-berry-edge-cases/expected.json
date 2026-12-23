@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Yarn 4 workspace: workspace:^ and workspace:* references between workspaces, an npm: alias reported under the real name, a git dependency, a file: tarball, portal: and link: directories (the portal's dependencies are direct and its package.json adds nothing), a resolutions override by range and a patch override bound to the project, a catalog: range read from .yarnrc.yml, dependenciesMeta optional, peer dependencies that are not edges, and scopes from the package.json of each workspace.",
+  "ecosystem": "yarn",
+  "synthetic": true,
+  "inputs": [
+    "package.json",
+    "packages/a/package.json",
+    "packages/b/package.json",
+    "portal/package.json",
+    "yarn.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/alpha",
+      "version": "1.2.3",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/beta",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/cat",
+      "version": "7.0.2",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/dev-tool",
+      "version": "3.1.4",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/from-portal",
+      "version": "4.0.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/git",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/native",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/opt",
+      "version": "1.5.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/patched",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "2.1.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/shared",
+      "version": "1.1.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/tarball",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package.json",
+      "packages/a/package.json",
+      "packages/b/package.json",
+      "portal/package.json",
+      "yarn.lock"
+    ]
+  },
+  "tags": [
+    "yarn",
+    "yarn-berry",
+    "lockfile-v8",
+    "workspace",
+    "alias",
+    "git",
+    "tarball",
+    "patch",
+    "resolutions",
+    "catalog",
+    "local-directory"
+  ]
+}

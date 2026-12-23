@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "description": "Yarn 1 lockfile whose only entry depends on a package the lockfile does not describe (an out-of-date or truncated lockfile). The scan must fail closed with a parse error instead of dropping the dependency.",
+  "ecosystem": "yarn",
+  "synthetic": true,
+  "inputs": [
+    "package.json",
+    "yarn.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [
+      "package.json"
+    ],
+    "failed": [
+      "yarn.lock"
+    ]
+  },
+  "tags": [
+    "yarn",
+    "yarn-v1",
+    "malformed",
+    "fail-closed"
+  ]
+}

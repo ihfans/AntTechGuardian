@@ -1,0 +1,2941 @@
+{
+  "schema_version": 1,
+  "description": "Real Yarn 1 lockfile of a workspace, taken from Thinkmill/manypkg at commit 97e2ab9bc64e45af099f63f25c515f3792738cfb (MIT). Yarn 1 does not record workspaces in the lockfile: the members packages/* come from the workspaces field of the root package.json, their declarations are resolved through the lockfile, declarations of other members are first-party, and the member package.json files add nothing.",
+  "ecosystem": "yarn",
+  "inputs": [
+    "package.json",
+    "packages/cli/package.json",
+    "packages/find-root/package.json",
+    "packages/get-packages/package.json",
+    "packages/tools/package.json",
+    "yarn.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@ampproject/remapping",
+      "version": "2.3.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/code-frame",
+      "version": "7.26.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/compat-data",
+      "version": "7.26.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/core",
+      "version": "7.26.10",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/generator",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-annotate-as-pure",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-compilation-targets",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-create-class-features-plugin",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-create-regexp-features-plugin",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-define-polyfill-provider",
+      "version": "0.6.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-member-expression-to-functions",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-module-imports",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-module-transforms",
+      "version": "7.26.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-optimise-call-expression",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-plugin-utils",
+      "version": "7.26.5",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-remap-async-to-generator",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-replace-supers",
+      "version": "7.26.5",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-skip-transparent-expression-wrappers",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-string-parser",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-validator-option",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helper-wrap-function",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/helpers",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/parser",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-bugfix-firefox-class-in-computed-class-key",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-bugfix-safari-class-field-initializer-scope",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-bugfix-safari-id-destructuring-collision-in-function-expression",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-bugfix-v8-spread-parameters-in-optional-chaining",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-bugfix-v8-static-class-fields-redefine-readonly",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-proposal-private-property-in-object",
+      "version": "7.21.0-placeholder-for-preset-env.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-syntax-import-assertions",
+      "version": "7.26.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-syntax-import-attributes",
+      "version": "7.26.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-syntax-jsx",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-syntax-typescript",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-syntax-unicode-sets-regex",
+      "version": "7.18.6",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-arrow-functions",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-async-generator-functions",
+      "version": "7.26.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-async-to-generator",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-block-scoped-functions",
+      "version": "7.26.5",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-block-scoping",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-class-properties",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-class-static-block",
+      "version": "7.26.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-classes",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-computed-properties",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-destructuring",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-dotall-regex",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-duplicate-keys",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-duplicate-named-capturing-groups-regex",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-dynamic-import",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-exponentiation-operator",
+      "version": "7.26.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-export-namespace-from",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-for-of",
+      "version": "7.26.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-function-name",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-json-strings",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-literals",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-logical-assignment-operators",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-member-expression-literals",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-modules-amd",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-modules-commonjs",
+      "version": "7.26.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-modules-systemjs",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-modules-umd",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-named-capturing-groups-regex",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-new-target",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-nullish-coalescing-operator",
+      "version": "7.26.6",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-numeric-separator",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-object-rest-spread",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-object-super",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-optional-catch-binding",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-optional-chaining",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-parameters",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-private-methods",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-private-property-in-object",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-property-literals",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-regenerator",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-regexp-modifiers",
+      "version": "7.26.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-reserved-words",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-runtime",
+      "version": "7.26.10",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-shorthand-properties",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-spread",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-sticky-regex",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-template-literals",
+      "version": "7.26.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-typeof-symbol",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-typescript",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-unicode-escapes",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-unicode-property-regex",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-unicode-regex",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/plugin-transform-unicode-sets-regex",
+      "version": "7.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/preset-env",
+      "version": "7.26.9",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/preset-modules",
+      "version": "0.1.6-no-external-plugins",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/preset-typescript",
+      "version": "7.27.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/template",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/traverse",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@babel/types",
+      "version": "7.27.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/apply-release-plan",
+      "version": "7.0.12",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/assemble-release-plan",
+      "version": "6.0.6",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/changelog-git",
+      "version": "0.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/changelog-github",
+      "version": "0.5.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/cli",
+      "version": "2.29.2",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/config",
+      "version": "3.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/errors",
+      "version": "0.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/get-dependents-graph",
+      "version": "2.1.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/get-github-info",
+      "version": "0.6.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/get-release-plan",
+      "version": "4.0.10",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/get-version-range-type",
+      "version": "0.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/git",
+      "version": "3.0.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/logger",
+      "version": "0.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/parse",
+      "version": "0.4.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/pre",
+      "version": "2.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/read",
+      "version": "0.6.5",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/should-skip-package",
+      "version": "0.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/types",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/types",
+      "version": "6.1.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@changesets/write",
+      "version": "0.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-arm64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-ia32",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/sunos-x64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/win32-arm64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@jridgewell/gen-mapping",
+      "version": "0.3.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@jridgewell/set-array",
+      "version": "1.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@jridgewell/source-map",
+      "version": "0.3.6",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.5.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.25",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@manypkg/find-root",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@manypkg/get-packages",
+      "version": "1.1.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@nodelib/fs.scandir",
+      "version": "2.1.5",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@nodelib/fs.stat",
+      "version": "2.0.5",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@nodelib/fs.walk",
+      "version": "1.2.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@pkgr/core",
+      "version": "0.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@pnpm/config.env-replace",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@pnpm/network.ca-file",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@pnpm/npm-conf",
+      "version": "2.3.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@preconstruct/cli",
+      "version": "2.8.12",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@preconstruct/hook",
+      "version": "0.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/plugin-alias",
+      "version": "3.1.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/plugin-commonjs",
+      "version": "15.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/plugin-json",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/plugin-node-resolve",
+      "version": "11.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/plugin-replace",
+      "version": "2.4.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/pluginutils",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-android-arm-eabi",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-android-arm64",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-darwin-arm64",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-darwin-x64",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-freebsd-arm64",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-freebsd-x64",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-arm-gnueabihf",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-arm-musleabihf",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-arm64-gnu",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-arm64-musl",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-loongarch64-gnu",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-powerpc64le-gnu",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-riscv64-gnu",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-riscv64-musl",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-s390x-gnu",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-x64-gnu",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-linux-x64-musl",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-win32-arm64-msvc",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-win32-ia32-msvc",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@rollup/rollup-win32-x64-msvc",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/estree",
+      "version": "0.0.39",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/estree",
+      "version": "1.0.7",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/jju",
+      "version": "1.4.5",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/node",
+      "version": "12.20.55",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/node",
+      "version": "22.15.3",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/normalize-path",
+      "version": "3.0.2",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/parse-github-url",
+      "version": "1.0.3",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/resolve",
+      "version": "1.17.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/semver",
+      "version": "7.7.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@types/validate-npm-package-name",
+      "version": "4.0.2",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@vitest/expect",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@vitest/mocker",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@vitest/pretty-format",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@vitest/runner",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@vitest/snapshot",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@vitest/spy",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@vitest/utils",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "acorn",
+      "version": "8.14.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ansi-colors",
+      "version": "4.1.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ansi-regex",
+      "version": "5.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ansi-regex",
+      "version": "6.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ansi-styles",
+      "version": "4.3.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "argparse",
+      "version": "1.0.10",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "argparse",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "array-union",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "array-union",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "array-uniq",
+      "version": "1.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "assertion-error",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "at-least-node",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "babel-plugin-polyfill-corejs2",
+      "version": "0.4.13",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "babel-plugin-polyfill-corejs3",
+      "version": "0.11.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "babel-plugin-polyfill-regenerator",
+      "version": "0.6.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "balanced-match",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "better-path-resolve",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "brace-expansion",
+      "version": "1.1.11",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "braces",
+      "version": "3.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "browserslist",
+      "version": "4.24.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "buffer-from",
+      "version": "1.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "builtin-modules",
+      "version": "3.3.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "cac",
+      "version": "6.7.14",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001715",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "chai",
+      "version": "5.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "chalk",
+      "version": "4.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "chardet",
+      "version": "0.7.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "check-error",
+      "version": "2.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ci-info",
+      "version": "3.9.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "clone",
+      "version": "1.0.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "color-convert",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "color-name",
+      "version": "1.1.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "commander",
+      "version": "2.20.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "commondir",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "concat-map",
+      "version": "0.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "config-chain",
+      "version": "1.1.13",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "convert-source-map",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "core-js-compat",
+      "version": "3.42.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "cross-spawn",
+      "version": "7.0.6",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "crypto-random-string",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "dataloader",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "dataloader",
+      "version": "2.2.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "debug",
+      "version": "4.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "deep-eql",
+      "version": "5.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "deep-extend",
+      "version": "0.6.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "deepmerge",
+      "version": "4.3.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "defaults",
+      "version": "1.0.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "detect-indent",
+      "version": "6.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "detect-indent",
+      "version": "7.0.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "detect-newline",
+      "version": "4.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "dir-glob",
+      "version": "2.2.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "dir-glob",
+      "version": "3.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "dotenv",
+      "version": "8.6.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "easy-table",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "electron-to-chromium",
+      "version": "1.5.144",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "enhanced-resolve",
+      "version": "5.18.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "enquirer",
+      "version": "2.4.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "error-ex",
+      "version": "1.3.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "es-module-lexer",
+      "version": "1.7.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "esbuild",
+      "version": "0.25.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "escalade",
+      "version": "3.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "esprima",
+      "version": "4.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "estree-walker",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "estree-walker",
+      "version": "2.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "estree-walker",
+      "version": "3.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "esutils",
+      "version": "2.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "expect-type",
+      "version": "1.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "extendable-error",
+      "version": "0.1.7",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "external-editor",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fast-deep-equal",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fast-glob",
+      "version": "3.3.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fastq",
+      "version": "1.19.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fdir",
+      "version": "6.4.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fill-range",
+      "version": "7.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "find-up",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fixturez",
+      "version": "1.1.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fs-extra",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fs-extra",
+      "version": "7.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fs-extra",
+      "version": "8.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fs-extra",
+      "version": "9.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fs.realpath",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "fsevents",
+      "version": "2.3.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "function-bind",
+      "version": "1.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "gensync",
+      "version": "1.0.0-beta.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "get-stdin",
+      "version": "9.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "git-hooks-list",
+      "version": "3.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "glob-base",
+      "version": "0.3.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "glob-parent",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "glob-parent",
+      "version": "5.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "glob",
+      "version": "7.2.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "globals",
+      "version": "11.12.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "globby",
+      "version": "11.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "globby",
+      "version": "7.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "graceful-fs",
+      "version": "4.2.10",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "graceful-fs",
+      "version": "4.2.11",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "has-flag",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "hasown",
+      "version": "2.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "human-id",
+      "version": "4.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "iconv-lite",
+      "version": "0.4.24",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ignore-walk",
+      "version": "3.0.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ignore",
+      "version": "3.3.10",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ignore",
+      "version": "5.3.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "inflight",
+      "version": "1.0.6",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "inherits",
+      "version": "2.0.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ini",
+      "version": "1.3.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-arrayish",
+      "version": "0.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-core-module",
+      "version": "2.16.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-dotfile",
+      "version": "1.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-extglob",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-extglob",
+      "version": "2.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-glob",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-glob",
+      "version": "4.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-module",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-number",
+      "version": "7.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-plain-obj",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-reference",
+      "version": "1.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-subdir",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "is-windows",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "isexe",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "jest-worker",
+      "version": "26.6.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "jiti",
+      "version": "2.4.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "jju",
+      "version": "1.4.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "js-yaml",
+      "version": "3.14.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "js-yaml",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "jsesc",
+      "version": "3.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "jsesc",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "json-parse-even-better-errors",
+      "version": "2.3.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "json5",
+      "version": "2.2.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "jsonfile",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "jsonfile",
+      "version": "6.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "knip",
+      "version": "5.51.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ky",
+      "version": "1.8.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "lines-and-columns",
+      "version": "1.2.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "locate-path",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "lodash.debounce",
+      "version": "4.0.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "lodash.startcase",
+      "version": "4.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "loupe",
+      "version": "3.1.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "lru-cache",
+      "version": "5.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "magic-string",
+      "version": "0.25.9",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "magic-string",
+      "version": "0.30.17",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "merge-stream",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "merge2",
+      "version": "1.4.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "micromatch",
+      "version": "4.0.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "minimatch",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "minimist",
+      "version": "1.2.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "mri",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.11",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "node-fetch",
+      "version": "2.7.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "node-releases",
+      "version": "2.0.19",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "normalize-path",
+      "version": "3.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "npm-bundled",
+      "version": "1.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "npm-normalize-package-bin",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "npm-packlist",
+      "version": "2.2.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "once",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "os-tmpdir",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "outdent",
+      "version": "0.5.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "p-filter",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "p-limit",
+      "version": "2.3.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "p-limit",
+      "version": "3.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "p-limit",
+      "version": "6.2.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "p-locate",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "p-map",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "p-try",
+      "version": "2.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "package-json",
+      "version": "10.0.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "package-manager-detector",
+      "version": "0.2.11",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "parse-github-url",
+      "version": "1.0.3",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "parse-glob",
+      "version": "3.0.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "parse-json",
+      "version": "5.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "parse-ms",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "path-exists",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "path-is-absolute",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "path-key",
+      "version": "3.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "path-parse",
+      "version": "1.0.7",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "path-type",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "path-type",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "pathe",
+      "version": "2.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "pathval",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "picomatch",
+      "version": "2.3.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "pify",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "pify",
+      "version": "4.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "pirates",
+      "version": "4.0.7",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "prettier-plugin-packagejson",
+      "version": "2.5.10",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "prettier",
+      "version": "2.8.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "prettier",
+      "version": "3.5.3",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "pretty-ms",
+      "version": "9.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "proto-list",
+      "version": "1.2.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "quansync",
+      "version": "0.2.10",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "queue-microtask",
+      "version": "1.2.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "quick-lru",
+      "version": "5.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "rc",
+      "version": "1.2.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "read-yaml-file",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "regenerate-unicode-properties",
+      "version": "10.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "regenerate",
+      "version": "1.4.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "regenerator-runtime",
+      "version": "0.14.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "regenerator-transform",
+      "version": "0.15.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "regexpu-core",
+      "version": "6.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "registry-auth-token",
+      "version": "5.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "registry-url",
+      "version": "6.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "regjsgen",
+      "version": "0.8.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "regjsparser",
+      "version": "0.12.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "resolve-from",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "resolve",
+      "version": "1.22.10",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "reusify",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "rollup",
+      "version": "2.79.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "rollup",
+      "version": "4.40.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "run-parallel",
+      "version": "1.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "safer-buffer",
+      "version": "2.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "sembear",
+      "version": "0.7.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "semver",
+      "version": "6.3.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "semver",
+      "version": "7.7.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "siginfo",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "signal-exit",
+      "version": "3.0.7",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "signal-exit",
+      "version": "4.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "slash",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "slash",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "smol-toml",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "sort-object-keys",
+      "version": "1.1.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "sort-package-json",
+      "version": "2.15.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "source-map-support",
+      "version": "0.5.21",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "source-map",
+      "version": "0.6.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "sourcemap-codec",
+      "version": "1.4.8",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "spawndamnit",
+      "version": "3.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "sprintf-js",
+      "version": "1.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "stackback",
+      "version": "0.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "std-env",
+      "version": "3.9.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "strip-ansi",
+      "version": "6.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "strip-ansi",
+      "version": "7.1.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "strip-bom",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "strip-json-comments",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "strip-json-comments",
+      "version": "5.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "supports-color",
+      "version": "7.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "supports-preserve-symlinks-flag",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "synckit",
+      "version": "0.9.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tapable",
+      "version": "2.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "temp-dir",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tempy",
+      "version": "0.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "term-size",
+      "version": "2.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "terser",
+      "version": "5.39.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tinybench",
+      "version": "2.9.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tinyexec",
+      "version": "0.3.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tinyexec",
+      "version": "1.0.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tinyglobby",
+      "version": "0.2.13",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tinypool",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tinyrainbow",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tinyspy",
+      "version": "3.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tmp",
+      "version": "0.0.33",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "to-regex-range",
+      "version": "5.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tr46",
+      "version": "0.0.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "tslib",
+      "version": "2.8.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "type-fest",
+      "version": "4.40.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "typescript",
+      "version": "5.8.3",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "undici-types",
+      "version": "6.21.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "unicode-canonical-property-names-ecmascript",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "unicode-match-property-ecmascript",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "unicode-match-property-value-ecmascript",
+      "version": "2.2.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "unicode-property-aliases-ecmascript",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "unique-string",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "universalify",
+      "version": "0.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "universalify",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "update-browserslist-db",
+      "version": "1.1.3",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "v8-compile-cache",
+      "version": "2.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "validate-npm-package-name",
+      "version": "6.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "vite-node",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "vite",
+      "version": "6.3.4",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "vitest",
+      "version": "3.1.2",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "wcwidth",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "webidl-conversions",
+      "version": "3.0.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "whatwg-url",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "which",
+      "version": "2.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "why-is-node-running",
+      "version": "2.3.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "wrappy",
+      "version": "1.0.2",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "yallist",
+      "version": "3.1.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "yaml",
+      "version": "2.9.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "yocto-queue",
+      "version": "0.1.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "yocto-queue",
+      "version": "1.2.1",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "zod-validation-error",
+      "version": "3.4.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "zod",
+      "version": "3.24.3",
+      "direct": false,
+      "source": "yarn.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package.json",
+      "packages/cli/package.json",
+      "packages/find-root/package.json",
+      "packages/get-packages/package.json",
+      "packages/tools/package.json",
+      "yarn.lock"
+    ]
+  },
+  "tags": [
+    "yarn",
+    "yarn-v1",
+    "workspace",
+    "real-world"
+  ],
+  "references": [
+    "https://github.com/Thinkmill/manypkg/blob/97e2ab9bc64e45af099f63f25c515f3792738cfb/yarn.lock"
+  ]
+}

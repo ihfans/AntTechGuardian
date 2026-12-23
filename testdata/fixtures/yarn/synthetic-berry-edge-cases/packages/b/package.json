@@ -1,0 +1,10 @@
+{
+  "name": "@antguard-fixture/ws-b",
+  "version": "1.0.0",
+  "dependencies": {
+    "@antguard-fixture/shared": "^1.0.0"
+  },
+  "optionalDependencies": {
+    "@antguard-fixture/native": "^1.0.0"
+  }
+}

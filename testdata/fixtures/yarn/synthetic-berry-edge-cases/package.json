@@ -1,0 +1,26 @@
+{
+  "name": "@antguard-fixture/root",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "dependencies": {
+    "@antguard-fixture/alpha": "^1.0.0",
+    "@antguard-fixture/alias": "npm:@antguard-fixture/real@^2.0.0",
+    "@antguard-fixture/cat": "catalog:",
+    "@antguard-fixture/ws-a": "workspace:^",
+    "@antguard-fixture/portal": "portal:./portal",
+    "@antguard-fixture/link": "link:./linked"
+  },
+  "devDependencies": {
+    "@antguard-fixture/dev-tool": "~3.1.0",
+    "@antguard-fixture/patched": "^1.0.0",
+    "@antguard-fixture/tarball": "file:./vendor/tarball-1.0.0.tgz",
+    "@antguard-fixture/git": "https://github.com/antguard-fixture/git.git#commit=0123456789abcdef0123456789abcdef01234567"
+  },
+  "optionalDependencies": {
+    "@antguard-fixture/opt": "^1.0.0"
+  },
+  "resolutions": {
+    "@antguard-fixture/shared@^1.0.0": "1.1.0",
+    "@antguard-fixture/patched": "patch:@antguard-fixture/patched@npm%3A1.0.0#./patches/patched.patch"
+  }
+}

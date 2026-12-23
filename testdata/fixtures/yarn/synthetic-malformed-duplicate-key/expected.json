@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "description": "Yarn 2+ lockfile that lists the same descriptor key twice with different versions. YAML parsers that keep the last value would hide the first entry, so the scan must fail closed with a parse error; the package.json next to the lockfile adds nothing.",
+  "ecosystem": "yarn",
+  "synthetic": true,
+  "inputs": [
+    "package.json",
+    "yarn.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [
+      "package.json"
+    ],
+    "failed": [
+      "yarn.lock"
+    ]
+  },
+  "tags": [
+    "yarn",
+    "yarn-berry",
+    "malformed",
+    "fail-closed"
+  ]
+}
