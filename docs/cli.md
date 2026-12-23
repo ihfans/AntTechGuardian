@@ -71,6 +71,18 @@ selects another database file. The scan never uses the network.
   finds it affected (`MATCH_INCOMPLETE`), for example a range given only as
   git commits. Only the sources of the ecosystems the project uses are
   judged.
+- **Risk.** Each finding gets a risk level (`critical`, `high`, `medium`,
+  `low`, `informational`, `unknown`) from the rules of
+  [`risk-model/v0`](risk-model.md): the most severe CVSS rating of its
+  advisory records (computed from the published vectors), raised to
+  `critical` for a malicious package, to at least `high` for a
+  vulnerability in the CISA KEV catalog and to `critical` for known
+  ransomware use. Without a KEV catalog in the database the finding says
+  that KEV could not be checked. Findings are listed most urgent first.
+- **Ecosystems without advisory data.** Packages of ecosystems for which
+  no advisory source exists (for example container image references) are
+  not matched and are listed under `not_matched`; they do not require
+  data in the database.
 - **Findings.** Until policies can be configured, any finding (a
   vulnerability or a malicious package) fails the scan with exit code `1`
   (`POLICY_FAIL`, one reason per finding).
@@ -200,10 +212,11 @@ JSON object:
 | --- | --- |
 | `tool` | `name` and `version` of antguard. |
 | `target` | The path as given on the command line. |
-| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `findings`, `malicious`, `undetermined`, `not_checked`. |
+| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (findings per risk level). |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `missing_ecosystems`, `enforced`, `max_age_override`. |
-| `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (as published), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`) and `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`). |
+| `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (as published), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`) and `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
+| `not_matched[]` | Packages of ecosystems without advisory data: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependencies without a known version that have advisories: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |

@@ -1,6 +1,22 @@
-# Risk model (`risk-model/v1`, draft)
+# Risk model
 
-> **Not implemented yet.** This document describes the planned risk model so it can be reviewed before code is written. No version of `antguard` computes risk levels today. When the model is implemented, this file becomes the normative, versioned specification and every finding will reference the model version used.
+> **Status.** `risk-model/v0` (described in the next section) is implemented: every finding of `antguard scan` records its level, the model version, the signals and the rules that fired. It is a first, partial version. The full model `risk-model/v1`, described in the rest of this document, is still a draft.
+
+## `risk-model/v0` (implemented)
+
+Rules are applied in this order. Each rule that decides or changes the level is recorded in `risk.rules` of the finding.
+
+1. **`base-cvss`**: the base level is the most severe CVSS rating among the advisory records that found the installed version affected. `critical`, `high`, `medium` and `low` map to the risk level of the same name; a score of 0.0 (`none`) maps to `informational`. **`base-unknown`**: without any rating the level is `unknown`, never `low`.
+2. **`malicious`**: a malicious package is `critical`.
+3. **`kev`**: a vulnerability in the CISA KEV catalog (matched through the CVE identifiers of the advisory and its aliases) is at least `high`.
+4. **`kev-ransomware`**: a KEV entry with `knownRansomwareCampaignUse = Known` is `critical`.
+5. **`kev-unavailable`**: when the database holds no KEV catalog, rules 3 and 4 cannot be evaluated, and the finding says so.
+
+CVSS scores: OSV records publish CVSS vectors but no scores, so the base score is computed from the vector with the rules of the CVSS version the vector names (3.0, 3.1 or 4.0) and marked as `computed` in the `severity` evidence of the finding. CVSS v2 vectors and vectors that do not parse give no score and the rating `not available`, never 0. Every severity entry of every record is kept in the evidence; none replaces another.
+
+Not evaluated by `v0`: EPSS, public exploits, SSVC, reachability, exposure, end-of-life status and the age of the vulnerability.
+
+Findings are listed most urgent first.
 
 ## Goals
 
@@ -29,7 +45,7 @@ Severity alone is not enough to prioritise work. AntTechGuardian will assign eac
 - Confidence of package identification
 - Age of the vulnerability
 
-## Draft rules
+## Draft rules for `risk-model/v1`
 
 The base level is derived from the advisory severity, then adjusted by the rules below. Rules are applied in a fixed, documented order.
 

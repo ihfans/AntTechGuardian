@@ -67,9 +67,36 @@ type matchOutcome struct {
 	db scanDatabase
 	// result is nil when matching did not run.
 	result *matching.Result
+	// notMatched are packages of ecosystems without an advisory source.
+	notMatched []domain.Package
 	// reasons are the database and matching reasons that fail the run,
 	// including the built-in rule that fails on any finding.
 	reasons []domain.ExitReason
+}
+
+// advisoryEcosystems are the ecosystems the vulnerability database can
+// hold advisories for (each has an OSV export). Packages of any other
+// ecosystem, such as container image references, are listed as not
+// matched instead of requiring data that does not exist.
+var advisoryEcosystems = []domain.Ecosystem{
+	domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemPyPI, domain.EcosystemCratesIO,
+	domain.EcosystemGitHubActions, domain.EcosystemPackagist, domain.EcosystemMaven,
+	domain.EcosystemNuGet, domain.EcosystemRubyGems, domain.EcosystemPub,
+}
+
+// kevAdapter serves the KEV catalog of the database to the matcher.
+type kevAdapter struct{ st *storage.Store }
+
+func (k kevAdapter) KEVFor(ctx context.Context, id domain.AdvisoryID) ([]matching.KEVEntry, error) {
+	es, err := k.st.KEVForAdvisory(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]matching.KEVEntry, len(es))
+	for i := range es {
+		out[i] = matching.KEVEntry{CVE: es[i].CVE, KEV: es[i].Signal()}
+	}
+	return out, nil
 }
 
 // usedEcosystems returns the ecosystems of the scanned packages and of the
@@ -105,9 +132,17 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		Enforced:          policy.Enforced(),
 		MaxAgeOverride:    a.cfg.DB.MaxAgeText,
 	}}
-	ecos := usedEcosystems(res)
+	var ecos []domain.Ecosystem
+	for _, e := range usedEcosystems(res) {
+		if slices.Contains(advisoryEcosystems, e) {
+			ecos = append(ecos, e)
+		}
+	}
 	if len(ecos) == 0 {
 		out.db.Status = dbNotNeeded
+		for _, n := range res.Graph.Nodes() {
+			out.notMatched = append(out.notMatched, n.Package)
+		}
 		return out, nil
 	}
 	file, err := dbPath(flagPath)
@@ -173,11 +208,18 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		out.reasons = append(out.reasons, fr.Failing()...)
 	}
 
-	m, err := matching.Match(ctx, st, res.Graph, res.Requirements, matching.Options{})
+	mopts := matching.Options{Ecosystems: ecos}
+	if _, ok, err := st.KEVCatalog(ctx); err != nil {
+		return nil, err
+	} else if ok {
+		mopts.KEV = kevAdapter{st}
+	}
+	m, err := matching.Match(ctx, st, res.Graph, res.Requirements, mopts)
 	if err != nil {
 		return nil, err
 	}
 	out.result = m
+	out.notMatched = m.NotMatched
 	out.reasons = append(out.reasons, m.ExitReasons()...)
 	// Until policies can be configured, the built-in rule fails the run
 	// on any finding, so a scan in CI never passes with known
@@ -203,6 +245,34 @@ type scanFinding struct {
 	Paths         [][]string     `json:"paths"`
 	Evidence      []scanEvidence `json:"evidence"`
 	Confidence    scanConfidence `json:"confidence"`
+	Risk          scanRisk       `json:"risk"`
+}
+
+// scanRisk is the risk assessment of a finding.
+type scanRisk struct {
+	Level       domain.RiskLevel `json:"level"`
+	Model       string           `json:"model"`
+	Rules       []string         `json:"rules"`
+	Rating      domain.Rating    `json:"cvss_rating"`
+	KEV         *scanKEV         `json:"kev"`
+	Malicious   bool             `json:"malicious"`
+	FixAvail    bool             `json:"fix_available"`
+	EvaluatedAt time.Time        `json:"evaluated_at"`
+}
+
+type scanKEV struct {
+	DateAdded     string `json:"date_added"`
+	DueDate       string `json:"due_date"`
+	RansomwareUse string `json:"known_ransomware_campaign_use"`
+}
+
+// scanNotMatched is a package of an ecosystem without advisory data.
+type scanNotMatched struct {
+	Ecosystem string `json:"ecosystem"`
+	Name      string `json:"name"`
+	Version   string `json:"version"`
+	PURL      string `json:"purl"`
+	Path      string `json:"path,omitempty"`
 }
 
 type scanPackage struct {
@@ -272,6 +342,16 @@ func (rep *scanReport) addMatch(mo *matchOutcome) {
 	rep.Findings = []scanFinding{}
 	rep.Undetermined = []scanUndetermined{}
 	rep.NotChecked = []scanNotChecked{}
+	rep.NotMatched = []scanNotMatched{}
+	rep.Summary.ByRisk = map[string]int{}
+	for _, p := range mo.notMatched {
+		nm := scanNotMatched{Ecosystem: string(p.Ecosystem), Name: p.Name, Version: p.Version, PURL: p.PURL.ToString()}
+		if len(p.Locations) > 0 {
+			nm.Path = p.Locations[0].Path
+		}
+		rep.NotMatched = append(rep.NotMatched, nm)
+	}
+	rep.Summary.NotMatched = len(rep.NotMatched)
 	m := mo.result
 	if m == nil {
 		return
@@ -293,7 +373,19 @@ func (rep *scanReport) addMatch(mo *matchOutcome) {
 				Reachability:          f.Confidence.Reachability,
 				Remediation:           f.Confidence.Remediation,
 			},
+			Risk: scanRisk{
+				Level: f.Risk.Level, Model: f.Risk.Model, Rules: append([]string{}, f.Risk.Rules...),
+				Rating: f.Risk.Signals.Rating, Malicious: f.Risk.Signals.Malicious,
+				FixAvail: f.Risk.Signals.FixAvailable, EvaluatedAt: f.Risk.EvaluatedAt,
+			},
 		}
+		if k := f.Risk.Signals.KEV; k != nil {
+			sf.Risk.KEV = &scanKEV{
+				DateAdded: k.DateAdded.UTC().Format(time.DateOnly), DueDate: k.DueDate.UTC().Format(time.DateOnly),
+				RansomwareUse: string(k.RansomwareUse),
+			}
+		}
+		rep.Summary.ByRisk[f.Risk.Level.String()]++
 		for _, e := range f.Evidence {
 			se := scanEvidence{Kind: string(e.Kind), Source: e.Source, Facts: e.Facts}
 			if e.Location != nil {
@@ -381,7 +473,23 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 		b.WriteString("\n" + a.loc.T("scan_findings_heading", map[string]any{"Count": len(rep.Findings)}) + "\n")
 		n := limit(len(rep.Findings))
 		for _, f := range rep.Findings[:n] {
-			head := fmt.Sprintf("  %s  %s %s (%s)", f.AdvisoryID, quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
+			level := strings.ToUpper(a.loc.T(riskKeys[f.Risk.Level]))
+			if a.colorOut {
+				switch f.Risk.Level {
+				case domain.RiskCritical, domain.RiskHigh:
+					level = console.Red(level)
+				case domain.RiskMedium:
+					level = console.Yellow(level)
+				}
+			}
+			head := fmt.Sprintf("  [%s] %s  %s %s (%s)", level, f.AdvisoryID, quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
+			if k := f.Risk.KEV; k != nil {
+				key := "scan_finding_kev"
+				if k.RansomwareUse == string(domain.RansomwareKnown) {
+					key = "scan_finding_kev_ransomware"
+				}
+				head += "  " + a.loc.T(key, map[string]any{"Added": k.DateAdded})
+			}
 			if f.Kind == string(domain.FindingMalicious) {
 				tag := a.loc.T("scan_finding_malicious")
 				if a.colorOut {
@@ -403,6 +511,10 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 			} else {
 				b.WriteString("      " + a.loc.T("scan_finding_no_fix") + "\n")
 			}
+			b.WriteString("      " + a.loc.T("scan_finding_risk", map[string]any{
+				"Rating": a.loc.T(ratingKeys[f.Risk.Rating]), "Model": f.Risk.Model,
+				"Rules": strings.Join(f.Risk.Rules, ", "),
+			}) + "\n")
 			if len(f.Paths) > 0 && len(f.Paths[0]) > 1 {
 				b.WriteString("      " + a.loc.T("scan_finding_path", map[string]any{"Path": quote(strings.Join(f.Paths[0], " > "))}) + "\n")
 			}
@@ -419,6 +531,14 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 			}
 		}
 		more(len(rep.Undetermined) - n)
+	}
+	if len(rep.NotMatched) > 0 {
+		b.WriteString("\n" + a.loc.T("scan_not_matched_heading") + "\n")
+		n := limit(len(rep.NotMatched))
+		for _, p := range rep.NotMatched[:n] {
+			fmt.Fprintf(b, "  %s %s (%s) %s\n", quote(p.Name), quote(p.Version), p.Ecosystem, quote(p.Path))
+		}
+		more(len(rep.NotMatched) - n)
 	}
 	if len(rep.NotChecked) > 0 {
 		b.WriteString("\n" + a.loc.T("scan_not_checked_heading") + "\n")
@@ -454,7 +574,11 @@ func (a *app) matchVerdict(rep scanReport) string {
 		return a.loc.T("scan_verdict_no_database")
 	}
 	if s.Findings > 0 {
-		msg := a.loc.T("scan_verdict_findings", map[string]any{"Count": s.Findings, "Malicious": s.Malicious})
+		msg := a.loc.T("scan_verdict_findings", map[string]any{
+			"Count": s.Findings, "Malicious": s.Malicious,
+			"Critical": s.ByRisk["critical"], "High": s.ByRisk["high"], "Medium": s.ByRisk["medium"],
+			"Low": s.ByRisk["low"], "Unknown": s.ByRisk["unknown"] + s.ByRisk["informational"],
+		})
 		if a.colorOut {
 			msg = console.Red(msg)
 		}
@@ -465,3 +589,17 @@ func (a *app) matchVerdict(rep scanReport) string {
 	}
 	return a.loc.T("scan_verdict_none", map[string]any{"Packages": s.Compared})
 }
+
+// riskKeys and ratingKeys name the message of each level.
+var (
+	riskKeys = map[domain.RiskLevel]string{
+		domain.RiskCritical: "scan_risk_critical", domain.RiskHigh: "scan_risk_high",
+		domain.RiskMedium: "scan_risk_medium", domain.RiskLow: "scan_risk_low",
+		domain.RiskInformational: "scan_risk_informational", domain.RiskUnknown: "scan_risk_unknown",
+	}
+	ratingKeys = map[domain.Rating]string{
+		domain.RatingCritical: "scan_rating_critical", domain.RatingHigh: "scan_rating_high",
+		domain.RatingMedium: "scan_rating_medium", domain.RatingLow: "scan_rating_low",
+		domain.RatingNone: "scan_rating_none", domain.RatingUnknown: "scan_rating_unknown",
+	}
+)

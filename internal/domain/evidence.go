@@ -36,6 +36,11 @@ const (
 	// EvidenceExploitation: exploitation signals such as KEV, EPSS or a
 	// public exploit. Facts depend on the signal, for example "kev_added".
 	EvidenceExploitation EvidenceKind = "exploitation"
+	// EvidenceSeverity: a severity score of one advisory record. Facts:
+	// "advisory", "type", "vector", "score" (absent when it cannot be
+	// computed), "rating", "computed" ("true" when antguard computed the
+	// score from the vector), "error" (why no score is available).
+	EvidenceSeverity EvidenceKind = "severity"
 )
 
 // Valid reports whether k is a defined kind.
@@ -43,7 +48,7 @@ func (k EvidenceKind) Valid() bool {
 	switch k {
 	case EvidencePackageIdentity, EvidenceVersionInRange, EvidenceAdvisorySource,
 		EvidenceVersionOrigin, EvidenceDependencyPath, EvidenceReachability,
-		EvidenceExploitation:
+		EvidenceExploitation, EvidenceSeverity:
 		return true
 	}
 	return false

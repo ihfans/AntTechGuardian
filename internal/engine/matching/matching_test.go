@@ -162,7 +162,7 @@ func TestMatchRealNPMAdvisory(t *testing.T) {
 	if diff := cmp.Diff([]string{"7.5.2", "6.3.1", "5.7.2"}, f.FixedVersions); diff != "" {
 		t.Errorf("fixed versions (-want +got):\n%s", diff)
 	}
-	want := []string{"package_identity", "version_in_range", "advisory_source", "version_origin", "dependency_path"}
+	want := []string{"package_identity", "version_in_range", "advisory_source", "severity", "version_origin", "dependency_path"}
 	if diff := cmp.Diff(want, evidenceKinds(f)); diff != "" {
 		t.Errorf("evidence (-want +got):\n%s", diff)
 	}
@@ -170,7 +170,7 @@ func TestMatchRealNPMAdvisory(t *testing.T) {
 	if inRange["installed"] != "7.5.1" || inRange["range"] != "introduced 7.0.0, fixed 7.5.2" || inRange["range_type"] != "SEMVER" {
 		t.Errorf("version_in_range facts = %v", inRange)
 	}
-	if p := f.Evidence[4].Facts; p["path"] != "pkg:npm/app-dep@1.0.0 > pkg:npm/semver@7.5.1" || p["depth"] != "2" {
+	if p := f.Evidence[5].Facts; p["path"] != "pkg:npm/app-dep@1.0.0 > pkg:npm/semver@7.5.1" || p["depth"] != "2" {
 		t.Errorf("dependency_path facts = %v", p)
 	}
 	if f.Confidence.AffectedVersion != domain.ConfidenceHigh || f.Confidence.Reachability != domain.ConfidenceNotAvailable {
@@ -370,17 +370,130 @@ func TestMatchDeterministic(t *testing.T) {
 		specs = append(specs, pkgSpec{purl: "pkg:npm/" + name + "@1.0.0", name: name, locs: []string{"package-lock.json"}, root: true})
 	}
 	g := buildGraph(t, specs...)
-	first, err := Match(context.Background(), &memSource{advs: advs}, g, nil, Options{Concurrency: 1})
+	at := func() time.Time { return time.Date(2026, 12, 23, 0, 0, 0, 0, time.UTC) }
+	first, err := Match(context.Background(), &memSource{advs: advs}, g, nil, Options{Concurrency: 1, Now: at})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range []int{2, 8, 64} {
-		res, err := Match(context.Background(), &memSource{advs: advs}, g, nil, Options{Concurrency: c})
+		res, err := Match(context.Background(), &memSource{advs: advs}, g, nil, Options{Concurrency: c, Now: at})
 		if err != nil {
 			t.Fatal(err)
 		}
 		if diff := cmp.Diff(first, res); diff != "" {
 			t.Errorf("concurrency %d differs (-1 +%d):\n%s", c, c, diff)
 		}
+	}
+}
+
+// memKEV is an in-memory KEV catalog keyed by CVE.
+type memKEV map[domain.AdvisoryID]domain.KEV
+
+func (m memKEV) KEVFor(_ context.Context, id domain.AdvisoryID) ([]KEVEntry, error) {
+	if k, ok := m[id]; ok {
+		return []KEVEntry{{CVE: id, KEV: k}}, nil
+	}
+	return nil, nil
+}
+
+func findingFacts(f domain.Finding, kind domain.EvidenceKind) []map[string]string {
+	var out []map[string]string
+	for _, e := range f.Evidence {
+		if e.Kind == kind {
+			out = append(out, e.Facts)
+		}
+	}
+	return out
+}
+
+// TestMatchSeverityAndRisk uses the real GHSA-c2qf-rxjj-qqgw record, whose
+// CVSS 3.1 vector scores 7.5 (high), as published on the advisory page.
+func TestMatchSeverityAndRisk(t *testing.T) {
+	adv := realAdvisory(t, "GHSA-c2qf-rxjj-qqgw")
+	src := &memSource{advs: []*domain.Advisory{adv}}
+	g := buildGraph(t, pkgSpec{purl: "pkg:npm/semver@7.5.1", name: "semver", locs: []string{"package-lock.json"}, root: true})
+
+	// Without a KEV catalog the result says so.
+	res := match(t, src, g)
+	f := res.Findings[0]
+	sev := findingFacts(f, domain.EvidenceSeverity)
+	if len(sev) != 1 || sev[0]["vector"] != adv.Severity[0].Vector || sev[0]["computed"] != "true" {
+		t.Fatalf("severity evidence = %v", sev)
+	}
+	if sev[0]["score"] != "7.5" || sev[0]["rating"] != "high" || sev[0]["version"] != "3.1" {
+		t.Errorf("severity = %v, want 7.5 high", sev[0])
+	}
+	if f.Risk.Model != "risk-model/v0" || f.Risk.Signals.Rating.String() != sev[0]["rating"] ||
+		!slices.Contains(f.Risk.Rules, "kev-unavailable") || !f.Risk.Signals.FixAvailable {
+		t.Errorf("risk = %+v", f.Risk)
+	}
+	base := f.Risk.Level
+
+	// Listed in KEV through the CVE alias: at least high.
+	kev := memKEV{"CVE-2022-25883": {DateAdded: time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC), RansomwareUse: domain.RansomwareUnknown}}
+	res, err := Match(context.Background(), src, g, nil, Options{KEV: kev})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f = res.Findings[0]
+	if f.Risk.Level < domain.RiskHigh || f.Risk.Level < base || !slices.Contains(f.Risk.Rules, "kev") || f.Risk.Signals.KEV == nil {
+		t.Errorf("kev: risk = %+v", f.Risk)
+	}
+	if ex := findingFacts(f, domain.EvidenceExploitation); len(ex) != 1 || ex[0]["cve"] != "CVE-2022-25883" || ex[0]["kev_added"] != "2026-01-02" {
+		t.Errorf("exploitation evidence = %v", ex)
+	}
+
+	// Known ransomware use: critical.
+	kev["CVE-2022-25883"] = domain.KEV{RansomwareUse: domain.RansomwareKnown}
+	res, err = Match(context.Background(), src, g, nil, Options{KEV: kev})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res.Findings[0].Risk; r.Level != domain.RiskCritical || !slices.Contains(r.Rules, "kev-ransomware") {
+		t.Errorf("ransomware: risk = %+v", r)
+	}
+
+	// A catalog without the CVE: no KEV signal, base level kept.
+	res, err = Match(context.Background(), src, g, nil, Options{KEV: memKEV{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := res.Findings[0].Risk; r.Level != base || r.Signals.KEV != nil || slices.Contains(r.Rules, "kev-unavailable") {
+		t.Errorf("not in kev: risk = %+v", r)
+	}
+}
+
+func TestMatchMaliciousIsCriticalAndSortedFirst(t *testing.T) {
+	mal := synthetic("MAL-2026-0002", domain.EcosystemNPM, "antguard-fixture-evil", domain.RangeSemver, domain.RangeEvent{Introduced: "0"})
+	low := synthetic("TEST-0010", domain.EcosystemNPM, "antguard-fixture-low", domain.RangeSemver, domain.RangeEvent{Introduced: "0"})
+	low.Severity = []domain.Severity{{Type: domain.SeverityCVSSv3, Vector: "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N", Source: "test"}}
+	src := &memSource{advs: []*domain.Advisory{low, mal}}
+	g := buildGraph(t,
+		pkgSpec{purl: "pkg:npm/antguard-fixture-low@1.0.0", name: "antguard-fixture-low", locs: []string{"package-lock.json"}, root: true},
+		pkgSpec{purl: "pkg:npm/antguard-fixture-evil@1.0.0", name: "antguard-fixture-evil", locs: []string{"package-lock.json"}, root: true},
+	)
+	res := match(t, src, g)
+	if len(res.Findings) != 2 || res.Findings[0].AdvisoryID != "MAL-2026-0002" || res.Findings[0].Risk.Level != domain.RiskCritical ||
+		res.Findings[1].Risk.Level != domain.RiskLow {
+		t.Fatalf("findings = %s %v, %s %v", res.Findings[0].AdvisoryID, res.Findings[0].Risk.Level, res.Findings[1].AdvisoryID, res.Findings[1].Risk.Level)
+	}
+}
+
+func TestMatchSkipsEcosystemsWithoutAdvisories(t *testing.T) {
+	adv := synthetic("TEST-0011", domain.EcosystemNPM, "antguard-fixture-g", domain.RangeSemver, domain.RangeEvent{Introduced: "0"})
+	src := &memSource{advs: []*domain.Advisory{adv}}
+	g := buildGraph(t,
+		pkgSpec{purl: "pkg:npm/antguard-fixture-g@1.0.0", name: "antguard-fixture-g", locs: []string{"package-lock.json"}, root: true},
+		pkgSpec{purl: "pkg:golang/example.com/antguard-fixture@v1.0.0", name: "example.com/antguard-fixture", locs: []string{"go.mod"}, root: true},
+	)
+	res, err := Match(context.Background(), src, g, nil, Options{Ecosystems: []domain.Ecosystem{domain.EcosystemNPM}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Findings) != 1 || res.Packages != 1 || len(res.NotMatched) != 1 || res.NotMatched[0].Name != "example.com/antguard-fixture" {
+		t.Errorf("findings %d packages %d not matched %+v", len(res.Findings), res.Packages, res.NotMatched)
+	}
+	if src.calls.Load() != 1 {
+		t.Errorf("lookups = %d, want 1 (the Go package is not looked up)", src.calls.Load())
 	}
 }

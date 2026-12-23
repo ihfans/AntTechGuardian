@@ -5,12 +5,14 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
 )
 
@@ -217,5 +219,78 @@ func TestScanUnresolvedDependencyIsNotCompared(t *testing.T) {
 	r = scanIn(t, dir, "scan", "--db-path", db)
 	if !strings.Contains(r.stdout, `requests >=2.0 (requirements.txt:1): 1 advisories (GHSA-j8r2-6x86-q33q)`) {
 		t.Errorf("text:\n%s", r.stdout)
+	}
+}
+
+// addTestKEV stores a KEV catalog in the database at path. The entries are
+// synthetic: they put real CVE identifiers into a made-up catalog to test
+// the risk rules, and do not describe the real CISA catalog.
+func addTestKEV(t *testing.T, path string, entries ...storage.KEVEntry) {
+	t.Helper()
+	st, err := storage.Open(t.Context(), path, storage.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	now := time.Now().UTC()
+	err = st.Update(t.Context(), func(tx *storage.Tx) error {
+		if err := tx.ReplaceKEV(t.Context(), storage.KEVCatalog{
+			Version: "test", Released: now, Count: int64(len(entries)), Title: "test", URL: "https://example.invalid/kev.json", FetchedAt: now,
+		}, entries); err != nil {
+			return err
+		}
+		return tx.SetSourceFreshness(t.Context(), storage.SourceFreshness{Source: "cisa-kev", FetchedAt: now, Origin: "test"})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func testKEVEntry(cve string, ransomware domain.RansomwareUse) storage.KEVEntry {
+	return storage.KEVEntry{
+		CVE: domain.AdvisoryID(cve), VendorProject: "test", Product: "test", VulnerabilityName: "test",
+		DateAdded: time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC), ShortDescription: "synthetic", RequiredAction: "test",
+		DueDate: time.Date(2026, 1, 23, 0, 0, 0, 0, time.UTC), RansomwareUse: ransomware,
+	}
+}
+
+func TestScanRiskAndKEV(t *testing.T) {
+	dir := temprepo.New(t, npmLock("7.5.1"), temprepo.Options{})
+
+	// Without a KEV catalog: the CVSS rating decides, and the result says
+	// that KEV could not be checked.
+	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
+	rep := decodeScan(t, scanIn(t, dir, "scan", "--db-path", db, "--output", "json"))
+	f := rep.Findings[0]
+	if f.Risk.Level != domain.RiskHigh || f.Risk.Rating != domain.RatingHigh || f.Risk.KEV != nil ||
+		f.Risk.Model != "risk-model/v0" || !slices.Contains(f.Risk.Rules, "kev-unavailable") || rep.Summary.ByRisk["high"] != 1 {
+		t.Errorf("no catalog: risk %+v summary %+v", f.Risk, rep.Summary)
+	}
+
+	// In the catalog, with known ransomware use: critical.
+	addTestKEV(t, db, testKEVEntry("CVE-2022-25883", domain.RansomwareKnown))
+	rep = decodeScan(t, scanIn(t, dir, "scan", "--db-path", db, "--output", "json"))
+	f = rep.Findings[0]
+	if f.Risk.Level != domain.RiskCritical || f.Risk.KEV == nil || f.Risk.KEV.RansomwareUse != "Known" || f.Risk.KEV.DateAdded != "2026-01-02" ||
+		!slices.Contains(f.Risk.Rules, "kev-ransomware") {
+		t.Errorf("kev: risk %+v", f.Risk)
+	}
+	var sources []string
+	for _, s := range rep.Database.Sources {
+		sources = append(sources, s.Source)
+	}
+	if !slices.Contains(sources, "cisa-kev") {
+		t.Errorf("KEV freshness not judged: %v", sources)
+	}
+
+	r := scanIn(t, dir, "scan", "--db-path", db)
+	for _, s := range []string{"[CRITICAL] GHSA-c2qf-rxjj-qqgw", "KEV, USED BY RANSOMWARE (since 2026-01-02)", "CVSS rating: high", "1 critical"} {
+		if !strings.Contains(r.stdout, s) {
+			t.Errorf("text lacks %q:\n%s", s, r.stdout)
+		}
+	}
+	r = scanIn(t, dir, "--lang", "id", "scan", "--db-path", db)
+	if !strings.Contains(r.stdout, "[KRITIS]") || !strings.Contains(r.stdout, "DIPAKAI RANSOMWARE") {
+		t.Errorf("id:\n%s", r.stdout)
 	}
 }

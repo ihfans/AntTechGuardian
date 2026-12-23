@@ -20,7 +20,9 @@
     "findings": 0,
     "malicious": 0,
     "undetermined": 0,
-    "not_checked": 0
+    "not_checked": 0,
+    "not_matched": 0,
+    "by_risk": {}
   },
   "coverage": {
     "complete": false,
@@ -78,6 +80,7 @@
   "findings": [],
   "undetermined": [],
   "not_checked": [],
+  "not_matched": [],
   "exit": {
     "code": 3,
     "reasons": [

@@ -53,8 +53,11 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/risk"
+	"github.com/ihfans/AntTechGuardian/internal/engine/severity"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 	"github.com/ihfans/AntTechGuardian/internal/version/osvrange"
 )
@@ -77,11 +80,36 @@ const MaxPaths = 5
 // defaultConcurrency bounds the parallel database lookups.
 const defaultConcurrency = 8
 
+// KEVSource looks up CISA KEV entries. *storage.Store is adapted to it by
+// the caller.
+type KEVSource interface {
+	// KEVFor returns the KEV entries listed under id, an advisory
+	// identifier or a CVE ID, directly or through the advisory's CVE
+	// aliases.
+	KEVFor(ctx context.Context, id domain.AdvisoryID) ([]KEVEntry, error)
+}
+
+// KEVEntry is a KEV catalog entry for a CVE.
+type KEVEntry struct {
+	CVE domain.AdvisoryID
+	KEV domain.KEV
+}
+
 // Options configures [Match].
 type Options struct {
 	// Concurrency is the number of packages looked up in parallel; zero or
 	// less means a small default.
 	Concurrency int
+	// Ecosystems restricts matching to these ecosystems, the ones the
+	// database has advisories for. Packages of other ecosystems are not
+	// looked up and are listed in [Result.NotMatched]. Nil matches every
+	// ecosystem.
+	Ecosystems []domain.Ecosystem
+	// KEV provides the CISA KEV catalog; nil when the database has none,
+	// which the risk of every finding records.
+	KEV KEVSource
+	// Now is the evaluation time of the risk model; nil means time.Now.
+	Now func() time.Time
 }
 
 // Undetermined is an advisory group for which the scan could not decide
@@ -125,6 +153,9 @@ type Result struct {
 	// NotChecked lists dependencies with unknown versions, sorted by
 	// location and name.
 	NotChecked []NotChecked
+	// NotMatched lists the packages of ecosystems without an advisory
+	// source, sorted by key. They were not compared with anything.
+	NotMatched []domain.Package
 	// Packages is the number of packages compared by version.
 	Packages int
 	// Advisories is the number of distinct advisory records that were
@@ -150,6 +181,10 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 	if opts.Concurrency <= 0 {
 		opts.Concurrency = defaultConcurrency
 	}
+	if opts.Now == nil {
+		opts.Now = time.Now
+	}
+	now := opts.Now()
 	l := &lookup{src: src, cache: map[lookupKey]*lookupEntry{}}
 
 	nodes := g.Nodes()
@@ -157,6 +192,7 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 		findings     []domain.Finding
 		undetermined []Undetermined
 		notChecked   *NotChecked
+		notMatched   *domain.Package
 		compared     bool
 		ids          []domain.AdvisoryID
 		err          error
@@ -169,6 +205,11 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 			for i := range jobs {
 				o := &outs[i]
 				n := nodes[i]
+				if opts.Ecosystems != nil && !slices.Contains(opts.Ecosystems, n.Package.Ecosystem) {
+					p := n.Package
+					o.notMatched = &p
+					continue
+				}
 				advs, err := l.get(ctx, n.Package.Ecosystem, n.Package.Name)
 				if err != nil {
 					o.err = fmt.Errorf("look up %s: %w", n.Key, err)
@@ -182,7 +223,7 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 				for _, a := range advs {
 					o.ids = append(o.ids, a.ID)
 				}
-				o.findings, o.undetermined, o.err = matchPackage(n, advs, g)
+				o.findings, o.undetermined, o.err = matchPackage(ctx, n, advs, g, opts.KEV, now)
 			}
 		})
 	}
@@ -213,6 +254,9 @@ feed:
 		if o.notChecked != nil {
 			res.NotChecked = append(res.NotChecked, *o.notChecked)
 		}
+		if o.notMatched != nil {
+			res.NotMatched = append(res.NotMatched, *o.notMatched)
+		}
 		if o.compared {
 			res.Packages++
 		}
@@ -232,6 +276,9 @@ feed:
 		if q.Resolved() || q.Name == "" {
 			continue
 		}
+		if opts.Ecosystems != nil && !slices.Contains(opts.Ecosystems, q.Ecosystem) {
+			continue
+		}
 		nc, err := l.notCheckedRequirement(ctx, q)
 		if err != nil {
 			return nil, err
@@ -241,6 +288,8 @@ feed:
 
 	slices.SortFunc(res.Findings, func(a, b domain.Finding) int { return strings.Compare(string(a.ID), string(b.ID)) })
 	res.Findings = slices.CompactFunc(res.Findings, func(a, b domain.Finding) bool { return a.ID == b.ID })
+	// Most urgent first, then by ID.
+	domain.SortFindings(res.Findings)
 	slices.SortFunc(res.Undetermined, func(a, b Undetermined) int {
 		return cmp.Or(strings.Compare(a.Package.Key(), b.Package.Key()), strings.Compare(string(a.AdvisoryID), string(b.AdvisoryID)))
 	})
@@ -304,7 +353,7 @@ func evaluate(adv *domain.Advisory, p *domain.Package) (record, bool) {
 }
 
 // matchPackage evaluates the advisories of one resolved package.
-func matchPackage(n graph.Node, advs []*domain.Advisory, g *graph.Graph) ([]domain.Finding, []Undetermined, error) {
+func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, kev KEVSource, now time.Time) ([]domain.Finding, []Undetermined, error) {
 	p := n.Package
 	var recs []record
 	for _, a := range advs {
@@ -330,7 +379,14 @@ func matchPackage(n graph.Node, advs []*domain.Advisory, g *graph.Graph) ([]doma
 		}
 		switch {
 		case len(affected) > 0:
-			fs, err := buildFindings(n, affected, ids, g)
+			var kevs []KEVEntry
+			if kev != nil {
+				var err error
+				if kevs, err = lookupKEV(ctx, kev, ids); err != nil {
+					return nil, nil, err
+				}
+			}
+			fs, err := buildFindings(n, affected, ids, g, kev != nil, kevs, now)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -421,12 +477,14 @@ func without(ids []domain.AdvisoryID, drop domain.AdvisoryID) []domain.AdvisoryI
 
 // buildFindings creates one finding per location of the package for an
 // affected group.
-func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *graph.Graph) ([]domain.Finding, error) {
+func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *graph.Graph,
+	kevKnown bool, kevs []KEVEntry, now time.Time) ([]domain.Finding, error) {
 	p := n.Package
 	canonical := canonicalRecordID(affected)
 	kind := domain.FindingVulnerability
 	var fixed []string
 	var evidence []domain.Evidence
+	var scored []severity.Scored
 	for _, r := range affected {
 		if r.adv.IsMalicious() {
 			kind = domain.FindingMalicious
@@ -437,7 +495,33 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 			}
 		}
 		evidence = append(evidence, recordEvidence(r, &p)...)
+		for _, sv := range r.adv.Severity {
+			sc := severity.Score(sv)
+			scored = append(scored, sc)
+			evidence = append(evidence, severityEvidence(r.adv, sc))
+		}
 	}
+	in := risk.Input{
+		Rating:       severity.Highest(scored),
+		Malicious:    kind == domain.FindingMalicious,
+		KEVKnown:     kevKnown,
+		FixAvailable: len(fixed) > 0,
+	}
+	if k := strongestKEV(kevs); k != nil {
+		in.KEV = &k.KEV
+		evidence = append(evidence, domain.Evidence{
+			Kind:   domain.EvidenceExploitation,
+			Source: "cisa-kev",
+			Facts: map[string]string{
+				"signal":     "kev",
+				"cve":        string(k.CVE),
+				"kev_added":  k.KEV.DateAdded.UTC().Format(time.DateOnly),
+				"due_date":   k.KEV.DueDate.UTC().Format(time.DateOnly),
+				"ransomware": string(k.KEV.RansomwareUse),
+			},
+		})
+	}
+	riskResult := risk.Evaluate(in, now)
 	paths := g.Paths(n.Key, MaxPaths)
 
 	var out []domain.Finding
@@ -477,6 +561,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 			Paths:         clonePaths(paths),
 			FixedVersions: slices.Clone(fixed),
 			Evidence:      ev,
+			Risk:          riskResult,
 			Confidence: domain.Confidence{
 				// The version comes from a lockfile or an exact pin, and
 				// the advisory names this ecosystem and package.
@@ -662,4 +747,73 @@ func (l *lookup) get(ctx context.Context, eco domain.Ecosystem, name string) ([]
 	l.mu.Unlock()
 	e.once.Do(func() { e.advs, e.err = l.src.AdvisoriesByPackage(ctx, eco, name) })
 	return e.advs, e.err
+}
+
+// severityEvidence records one severity entry of a record.
+func severityEvidence(adv *domain.Advisory, sc severity.Scored) domain.Evidence {
+	src := adv.Provenance.Source
+	if src == "" {
+		src = "unknown"
+	}
+	facts := map[string]string{
+		"advisory": string(adv.ID),
+		"type":     string(sc.Severity.Type),
+		"vector":   sc.Severity.Vector,
+		"rating":   sc.Rating.String(),
+	}
+	if sc.Severity.Source != "" {
+		facts["source"] = sc.Severity.Source
+	}
+	if sc.Version != "" {
+		facts["version"] = sc.Version
+	}
+	if sc.Score != nil {
+		facts["score"] = strconv.FormatFloat(*sc.Score, 'f', 1, 64)
+		facts["computed"] = strconv.FormatBool(sc.Computed)
+	}
+	if sc.Err != nil {
+		facts["error"] = oneLine(sc.Err.Error())
+	}
+	return domain.Evidence{Kind: domain.EvidenceSeverity, Source: src, Facts: facts}
+}
+
+// lookupKEV returns the KEV entries of the identifiers of a group,
+// deduplicated by CVE and sorted.
+func lookupKEV(ctx context.Context, src KEVSource, ids []domain.AdvisoryID) ([]KEVEntry, error) {
+	seen := map[domain.AdvisoryID]bool{}
+	var out []KEVEntry
+	for _, id := range ids {
+		es, err := src.KEVFor(ctx, id)
+		if err != nil {
+			return nil, fmt.Errorf("KEV lookup %s: %w", id, err)
+		}
+		for _, e := range es {
+			if !seen[e.CVE] {
+				seen[e.CVE] = true
+				out = append(out, e)
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b KEVEntry) int { return strings.Compare(string(a.CVE), string(b.CVE)) })
+	return out, nil
+}
+
+// strongestKEV picks the entry that weighs most: known ransomware use
+// first, then the earliest addition to the catalog.
+func strongestKEV(es []KEVEntry) *KEVEntry {
+	var best *KEVEntry
+	for i := range es {
+		e := &es[i]
+		switch {
+		case best == nil:
+			best = e
+		case (e.KEV.RansomwareUse == domain.RansomwareKnown) != (best.KEV.RansomwareUse == domain.RansomwareKnown):
+			if e.KEV.RansomwareUse == domain.RansomwareKnown {
+				best = e
+			}
+		case e.KEV.DateAdded.Before(best.KEV.DateAdded):
+			best = e
+		}
+	}
+	return best
 }

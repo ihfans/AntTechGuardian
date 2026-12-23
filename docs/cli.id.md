@@ -70,6 +70,18 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   yang sama yang menyatakannya terdampak (`MATCH_INCOMPLETE`), misalnya
   range yang hanya berupa commit git. Hanya sumber untuk ekosistem yang
   dipakai project yang dinilai.
+- **Risiko.** Setiap temuan mendapat level risiko (`critical`, `high`,
+  `medium`, `low`, `informational`, `unknown`) dari aturan
+  [`risk-model/v0`](risk-model.md) (dalam bahasa Inggris): rating CVSS
+  paling parah dari record advisory-nya (dihitung dari vector yang
+  dipublikasikan), dinaikkan ke `critical` untuk paket berbahaya, minimal
+  `high` untuk kerentanan di katalog CISA KEV, dan `critical` bila dipakai
+  kampanye ransomware. Tanpa katalog KEV di database, temuan mencatat
+  bahwa KEV tidak bisa dicek. Temuan diurutkan dari yang paling mendesak.
+- **Ekosistem tanpa data advisory.** Paket dari ekosistem yang belum
+  punya sumber advisory (misalnya referensi image container) tidak
+  dicocokkan dan dicantumkan di `not_matched`; ekosistem itu tidak
+  membutuhkan data di database.
 - **Temuan.** Sampai policy bisa diatur, setiap temuan (kerentanan atau
   paket berbahaya) menggagalkan scan dengan kode exit `1` (`POLICY_FAIL`,
   satu alasan per temuan).
@@ -198,10 +210,11 @@ atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
 | --- | --- |
 | `tool` | `name` dan `version` antguard. |
 | `target` | Path seperti yang diberikan di baris perintah. |
-| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `findings`, `malicious`, `undetermined`, `not_checked`. |
+| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (jumlah temuan per level risiko). |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `missing_ecosystems`, `enforced`, `max_age_override`. |
-| `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (sesuai publikasi), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`), dan `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`). |
+| `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (sesuai publikasi), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), dan `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
+| `not_matched[]` | Paket dari ekosistem tanpa data advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependency tanpa versi pasti yang punya advisory: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |

@@ -22,6 +22,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0014](0014-cargo-dependency-graph.md) | Cargo dependency graph | Accepted |
 | [0015](0015-pnpm-lockfile.md) | pnpm lockfile | Accepted |
 | [0016](0016-cisa-kev-provider.md) | CISA KEV catalog provider | Accepted |
+| [0017](0017-severity-and-phase-one-risk.md) | Severity scores and the first risk model | Accepted |
 
 ## Adding an ADR
 
