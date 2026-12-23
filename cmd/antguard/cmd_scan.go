@@ -445,7 +445,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 		})},
 		{a.loc.T("scan_label_coverage"), coverage},
 	}
-	fields = append(fields, field{a.loc.T("scan_label_database"), a.databaseText(rep.Database)})
+	fields = append(fields, field{a.loc.T("scan_label_database"), a.databaseText(rep.Database, s.NotMatched)})
 	if rep.Database.Status != dbNotNeeded && rep.Database.Status != dbMissing {
 		fields = append(fields, field{a.loc.T("scan_label_matching"), a.loc.T("scan_matching_value", map[string]any{
 			"Packages": s.Compared, "Advisories": s.Advisories, "Findings": s.Findings, "Undetermined": s.Undetermined,

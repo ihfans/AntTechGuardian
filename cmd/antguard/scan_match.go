@@ -424,9 +424,12 @@ func (rep *scanReport) addMatch(mo *matchOutcome) {
 }
 
 // databaseText is the "Database" line of the text summary.
-func (a *app) databaseText(db scanDatabase) string {
+func (a *app) databaseText(db scanDatabase, notMatched int) string {
 	switch db.Status {
 	case dbNotNeeded:
+		if notMatched > 0 {
+			return a.loc.T("scan_db_not_needed_unmatched")
+		}
 		return a.loc.T("scan_db_not_needed")
 	case dbMissing:
 		return a.loc.T("scan_db_missing", map[string]any{"Path": quote(db.Path)})
@@ -569,6 +572,9 @@ func (a *app) matchVerdict(rep scanReport) string {
 	s := rep.Summary
 	switch rep.Database.Status {
 	case dbNotNeeded:
+		if s.NotMatched > 0 {
+			return a.loc.T("scan_verdict_only_unmatched", map[string]any{"Count": s.NotMatched})
+		}
 		return a.loc.T("scan_verdict_no_packages")
 	case dbMissing:
 		return a.loc.T("scan_verdict_no_database")

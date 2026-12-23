@@ -127,3 +127,5 @@ scan_finding_risk = "CVSS rating: {{.Rating}}; risk rules ({{.Model}}): {{.Rules
 scan_finding_kev = "KEV (since {{.Added}})"
 scan_finding_kev_ransomware = "KEV, USED BY RANSOMWARE (since {{.Added}})"
 scan_not_matched_heading = "Not matched (no advisory data exists for these ecosystems yet):"
+scan_db_not_needed_unmatched = "not used (no package belongs to an ecosystem with advisory data)"
+scan_verdict_only_unmatched = "No vulnerability matching was done: the {{.Count}} packages found belong to ecosystems without advisory data (listed above). This is not a security verdict."

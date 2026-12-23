@@ -294,3 +294,22 @@ func TestScanRiskAndKEV(t *testing.T) {
 		t.Errorf("id:\n%s", r.stdout)
 	}
 }
+
+// TestScanImagesOnlyAreNotMatched: container image references have no
+// advisory data. They need no database, are listed as not matched, and the
+// summary does not claim that nothing was found.
+func TestScanImagesOnlyAreNotMatched(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"Dockerfile": "FROM golang:1.22-alpine\n"}, temprepo.Options{})
+	r := execIn(t, t.Context(), dir, nil, "scan", "--output", "json")
+	if r.code != domain.ExitOK {
+		t.Fatalf("exit %d, want 0 without any database; stderr: %s", r.code, r.stderr)
+	}
+	rep := decodeScan(t, r)
+	if rep.Database.Status != dbNotNeeded || len(rep.NotMatched) != 1 || rep.NotMatched[0].Ecosystem != "container-image" {
+		t.Errorf("database %+v not matched %+v", rep.Database, rep.NotMatched)
+	}
+	r = execIn(t, t.Context(), dir, nil, "scan")
+	if strings.Contains(r.stdout, "No packages were found") || !strings.Contains(r.stdout, "belong to ecosystems without advisory data") {
+		t.Errorf("text:\n%s", r.stdout)
+	}
+}

@@ -127,3 +127,5 @@ scan_finding_risk = "Rating CVSS: {{.Rating}}; aturan risiko ({{.Model}}): {{.Ru
 scan_finding_kev = "KEV (sejak {{.Added}})"
 scan_finding_kev_ransomware = "KEV, DIPAKAI RANSOMWARE (sejak {{.Added}})"
 scan_not_matched_heading = "Tidak dicocokkan (belum ada data advisory untuk ekosistem ini):"
+scan_db_not_needed_unmatched = "tidak dipakai (tidak ada paket dari ekosistem yang punya data advisory)"
+scan_verdict_only_unmatched = "Tidak ada pencocokan kerentanan: {{.Count}} paket yang ditemukan berasal dari ekosistem tanpa data advisory (tercantum di atas). Ini bukan putusan keamanan."
