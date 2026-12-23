@@ -1,0 +1,8 @@
+{
+  "name": "@antguard-fixture/v0-root",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "devDependencies": {
+    "@antguard-fixture/x": "^1.0.0"
+  }
+}

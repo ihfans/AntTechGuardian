@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "description": "Bun lockfile whose root declares a production dependency that no packages entry describes. Only optional and peer dependencies may stay unresolved, so the scan fails closed with a parse error.",
+  "ecosystem": "bun",
+  "synthetic": true,
+  "inputs": [
+    "bun.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "bun.lock"
+    ]
+  },
+  "tags": [
+    "bun",
+    "malformed",
+    "fail-closed"
+  ]
+}

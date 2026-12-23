@@ -1,0 +1,8 @@
+{
+  "name": "@antguard-fixture/lib",
+  "version": "1.0.0",
+  "dependencies": {
+    "@antguard-fixture/x": "^2.0.0",
+    "@antguard-fixture/y": "^1.0.0"
+  }
+}

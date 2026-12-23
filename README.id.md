@@ -26,6 +26,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 - `antguard version` (teks atau `--output json`), `antguard completion`, dan `antguard help`.
 - `antguard scan` untuk npm: `package-lock.json` dan `npm-shrinkwrap.json` (lockfile versi 1-3, workspace) serta, tanpa lockfile, dependency langsung di `package.json` (belum ter-resolve, confidence rendah).
 - pnpm: `pnpm-lock.yaml` (lockfileVersion 5.4, 6.0, dan 9.0), termasuk workspace, varian peer dependency, alias, dan dependency git atau tarball.
+- Bun: `bun.lock` (lockfileVersion 0 sampai 3), termasuk workspace, salinan bersarang, alias, dan dependency git, GitHub, atau tarball; lockfile biner `bun.lockb` dilaporkan tidak didukung.
 - Python: `requirements*.txt`, `poetry.lock`, `uv.lock`, `Pipfile.lock`, dan `pdm.lock`, dengan informasi langsung/transitif dan dev/prod; requirement yang tidak di-pin dilaporkan dengan confidence rendah, versinya tidak pernah ditebak.
 - Rust: `Cargo.lock` (versi 1-4) dan `Cargo.toml`, dengan workspace, informasi langsung/transitif dan dev/prod; `Cargo.toml` tanpa lockfile dilaporkan sebagai requirement unresolved, versinya tidak pernah ditebak.
 - Konfigurasi berlapis (`.antguard.yaml`, variabel lingkungan `ANTGUARD_*`, flag), exit code stabil 0/1/2/3, dan antarmuka bahasa Inggris serta Bahasa Indonesia (`--lang`).

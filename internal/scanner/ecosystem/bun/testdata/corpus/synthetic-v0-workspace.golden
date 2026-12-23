@@ -1,0 +1,11 @@
+== bun.lock
+packages:
+  pkg:npm/%40antguard-fixture/x@1.0.0 name="@antguard-fixture/x" scope=dev root integrity=sha1-u04keiCHWDH... at=bun.lock:22
+  pkg:npm/%40antguard-fixture/x@2.0.0 name="@antguard-fixture/x" scope=prod root integrity=sha512-ExgrWA7iK... at=bun.lock:26
+  pkg:npm/%40antguard-fixture/y@1.0.0 name="@antguard-fixture/y" scope=prod root at=bun.lock:24
+edges:
+  pkg:npm/%40antguard-fixture/y@1.0.0 -> pkg:npm/%40antguard-fixture/x@1.0.0 [prod]
+== classified graph
+  pkg:npm/%40antguard-fixture/x@1.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/x@2.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/y@1.0.0 direct prod depth=1

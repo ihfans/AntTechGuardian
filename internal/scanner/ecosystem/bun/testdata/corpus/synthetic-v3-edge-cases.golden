@@ -1,0 +1,31 @@
+== bun.lock
+packages:
+  pkg:npm/%40antguard-fixture/a@1.0.0 name="@antguard-fixture/a" scope=prod root integrity=sha512-37UjVKY10... at=bun.lock:63
+  pkg:npm/%40antguard-fixture/a@2.0.0 name="@antguard-fixture/a" scope=prod root integrity=sha512-QcuUx8PM/... at=bun.lock:89
+  pkg:npm/%40antguard-fixture/b@1.1.0 name="@antguard-fixture/b" scope=dev integrity=sha512-hIsHef9BX... at=bun.lock:67
+  pkg:npm/%40antguard-fixture/bundled@1.0.0 name="@antguard-fixture/bundled" scope=dev bundled at=bun.lock:87
+  pkg:npm/%40antguard-fixture/c@1.0.0 name="@antguard-fixture/c" scope=dev integrity=sha512-PWN65j1ZU... at=bun.lock:69
+  pkg:npm/%40antguard-fixture/d@1.0.0 name="@antguard-fixture/d" scope=dev root integrity=sha512-KslodS9iS... at=bun.lock:71
+  pkg:npm/%40antguard-fixture/e@https:%2F%2Fexample.com%2Fe-1.0.0.tgz name="@antguard-fixture/e" scope=dev root unresolved resolved=https://example.com/e-1.0.0.tgz integrity=sha512-mcQmzAvzx... at=bun.lock:75
+  pkg:npm/%40antguard-fixture/member@1.0.0 name="@antguard-fixture/member" scope=prod root integrity=sha512-lvEcSJVYi... at=bun.lock:79
+  pkg:npm/%40antguard-fixture/opt-native@1.0.0 name="@antguard-fixture/opt-native" scope=optional root integrity=sha512-hVrSCJHg2... at=bun.lock:81
+  pkg:npm/%40antguard-fixture/real@2.0.0 name="@antguard-fixture/real" scope=prod root resolved=https://npm.example.com/@antguard-fixture/real/-/real-2.0.0.tgz integrity=sha512-WhqyaNfh1... at=bun.lock:65
+  pkg:npm/%40antguard-fixture/tool@git%2Bhttps:%2F%2Fexample.com%2Ftool.git%23v1 name="@antguard-fixture/tool" scope=dev root unresolved resolved=git+https://example.com/tool.git#0123456789abcdef0123456789abcdef01234567 at=bun.lock:85
+edges:
+  pkg:npm/%40antguard-fixture/a@1.0.0 -> pkg:npm/%40antguard-fixture/b@1.1.0 [prod]
+  pkg:npm/%40antguard-fixture/a@1.0.0 -> pkg:npm/%40antguard-fixture/bundled@1.0.0 [prod]
+  pkg:npm/%40antguard-fixture/a@1.0.0 -> pkg:npm/%40antguard-fixture/member@1.0.0 [peer]
+  pkg:npm/%40antguard-fixture/b@1.1.0 -> pkg:npm/%40antguard-fixture/c@1.0.0 [prod]
+  pkg:npm/%40antguard-fixture/c@1.0.0 -> pkg:npm/%40antguard-fixture/b@1.1.0 [prod]
+== classified graph
+  pkg:npm/%40antguard-fixture/a@1.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/a@2.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/b@1.1.0 transitive prod depth=2
+  pkg:npm/%40antguard-fixture/bundled@1.0.0 transitive prod depth=2
+  pkg:npm/%40antguard-fixture/c@1.0.0 transitive prod depth=3
+  pkg:npm/%40antguard-fixture/d@1.0.0 direct dev depth=1
+  pkg:npm/%40antguard-fixture/e@https:%2F%2Fexample.com%2Fe-1.0.0.tgz direct dev depth=1
+  pkg:npm/%40antguard-fixture/member@1.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/opt-native@1.0.0 direct optional depth=1
+  pkg:npm/%40antguard-fixture/real@2.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/tool@git%2Bhttps:%2F%2Fexample.com%2Ftool.git%23v1 direct dev depth=1

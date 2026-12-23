@@ -1,0 +1,63 @@
+== bun.lock
+packages:
+  pkg:npm/ansi-styles@4.3.0 name="ansi-styles" scope=dev resolved=http://localhost:4873/ansi-styles/-/ansi-styles-4.3.0.tgz integrity=sha512-zbB9rCJAT... at=bun.lock:101
+  pkg:npm/aube-test-builds-marker-2@1.0.0 name="aube-test-builds-marker-2" scope=prod root resolved=http://localhost:4873/aube-test-builds-marker-2/-/aube-test-builds-marker-2-1.0.0.tgz integrity=sha512-SsJXsN2yS... at=bun.lock:105
+  pkg:npm/aube-test-builds-marker@1.0.0 name="aube-test-builds-marker" scope=prod root resolved=http://localhost:4873/aube-test-builds-marker/-/aube-test-builds-marker-1.0.0.tgz integrity=sha512-wVe7jGLKQ... at=bun.lock:103
+  pkg:npm/chalk@4.1.2 name="chalk" scope=prod root resolved=http://localhost:4873/chalk/-/chalk-4.1.2.tgz integrity=sha512-oKnbhFyRI... at=bun.lock:107
+  pkg:npm/color-convert@2.0.1 name="color-convert" scope=dev resolved=http://localhost:4873/color-convert/-/color-convert-2.0.1.tgz integrity=sha512-RRECPsj7i... at=bun.lock:109
+  pkg:npm/color-name@1.1.4 name="color-name" scope=dev resolved=http://localhost:4873/color-name/-/color-name-1.1.4.tgz integrity=sha512-dOy+3AuW3... at=bun.lock:111
+  pkg:npm/has-flag@4.0.0 name="has-flag" scope=dev resolved=http://localhost:4873/has-flag/-/has-flag-4.0.0.tgz integrity=sha512-EykJT/Q1K... at=bun.lock:121
+  pkg:npm/is-buffer@1.1.6 name="is-buffer" scope=dev resolved=http://localhost:4873/is-buffer/-/is-buffer-1.1.6.tgz integrity=sha512-NcdALwpXk... at=bun.lock:123
+  pkg:npm/is-even@1.0.0 name="is-even" scope=prod root resolved=http://localhost:4873/is-even/-/is-even-1.0.0.tgz integrity=sha512-LEhnkAdJq... at=bun.lock:125
+  pkg:npm/is-number@3.0.0 name="is-number" scope=dev resolved=http://localhost:4873/is-number/-/is-number-3.0.0.tgz integrity=sha512-4cboCqIpl... at=bun.lock:155
+  pkg:npm/is-number@6.0.0 name="is-number" scope=prod root resolved=http://localhost:4873/is-number/-/is-number-6.0.0.tgz integrity=sha512-Wu1VHeILB... at=bun.lock:127
+  pkg:npm/is-number@7.0.0 name="is-number" scope=prod root resolved=http://localhost:4873/is-number/-/is-number-7.0.0.tgz integrity=sha512-41Cifkg6e... at=bun.lock:147
+  pkg:npm/is-odd@0.1.2 name="is-odd" scope=dev resolved=http://localhost:4873/is-odd/-/is-odd-0.1.2.tgz integrity=sha512-Ri7C2K7o5... at=bun.lock:153
+  pkg:npm/is-odd@3.0.1 name="is-odd" scope=prod root resolved=http://localhost:4873/is-odd/-/is-odd-3.0.1.tgz integrity=sha512-CQpnWPrDw... at=bun.lock:129
+  pkg:npm/is-odd@https:%2F%2Fregistry.npmjs.org%2Fis-odd%2F-%2Fis-odd-3.0.1.tgz name="is-odd" scope=prod root unresolved resolved=https://registry.npmjs.org/is-odd/-/is-odd-3.0.1.tgz integrity=sha512-CQpnWPrDw... at=bun.lock:139
+  pkg:npm/kind-of@3.2.2 name="kind-of" scope=prod root resolved=http://localhost:4873/kind-of/-/kind-of-3.2.2.tgz integrity=sha512-NOW9QQXMo... at=bun.lock:151
+  pkg:npm/kind-of@6.0.3 name="kind-of" scope=prod root resolved=http://localhost:4873/kind-of/-/kind-of-6.0.3.tgz integrity=sha512-dcS1ul+9t... at=bun.lock:131
+  pkg:npm/local-tar@.%2Fvendor%2Flocal-tar-1.0.0.tgz name="local-tar" scope=prod root unresolved resolved=./vendor/local-tar-1.0.0.tgz integrity=sha512-7eXhSZO6r... at=bun.lock:135
+  pkg:npm/local-tar@..%2F..%2Fvendor%2Flocal-tar-1.0.0.tgz name="local-tar" scope=prod root unresolved resolved=../../vendor/local-tar-1.0.0.tgz integrity=sha512-7eXhSZO6r... at=bun.lock:145
+  pkg:npm/supports-color@7.2.0 name="supports-color" scope=dev resolved=http://localhost:4873/supports-color/-/supports-color-7.2.0.tgz integrity=sha512-qpCAvRl9s... at=bun.lock:141
+  pkg:npm/term-canvas@github:tj%2Fterm-canvas%2307215c7 name="term-canvas" scope=prod root unresolved resolved=github:tj/term-canvas#07215c7 integrity=sha512-zekl76mGH... at=bun.lock:115
+  pkg:npm/term-canvas@github:tj%2Fterm-canvas%232c16b43 name="term-canvas" scope=prod root unresolved resolved=github:tj/term-canvas#2c16b43 integrity=sha512-cGdjsaKOS... at=bun.lock:117
+  pkg:npm/term-canvas@github:tj%2Fterm-canvas%23a6d65f9 name="term-canvas" scope=prod root unresolved resolved=github:tj/term-canvas#a6d65f9 integrity=sha512-NAkIBdNS/... at=bun.lock:119
+  pkg:npm/term-canvas@github:tj%2Fterm-canvas%23be390fe name="term-canvas" scope=prod root unresolved resolved=github:tj/term-canvas#be390fe integrity=sha512-gYcsiLbmf... at=bun.lock:113
+edges:
+  pkg:npm/ansi-styles@4.3.0 -> pkg:npm/color-convert@2.0.1 [prod]
+  pkg:npm/chalk@4.1.2 -> pkg:npm/ansi-styles@4.3.0 [prod]
+  pkg:npm/chalk@4.1.2 -> pkg:npm/supports-color@7.2.0 [prod]
+  pkg:npm/color-convert@2.0.1 -> pkg:npm/color-name@1.1.4 [prod]
+  pkg:npm/is-even@1.0.0 -> pkg:npm/is-odd@0.1.2 [prod]
+  pkg:npm/is-number@3.0.0 -> pkg:npm/kind-of@3.2.2 [prod]
+  pkg:npm/is-odd@0.1.2 -> pkg:npm/is-number@3.0.0 [prod]
+  pkg:npm/is-odd@3.0.1 -> pkg:npm/is-number@6.0.0 [prod]
+  pkg:npm/is-odd@https:%2F%2Fregistry.npmjs.org%2Fis-odd%2F-%2Fis-odd-3.0.1.tgz -> pkg:npm/is-number@6.0.0 [prod]
+  pkg:npm/kind-of@3.2.2 -> pkg:npm/is-buffer@1.1.6 [prod]
+  pkg:npm/supports-color@7.2.0 -> pkg:npm/has-flag@4.0.0 [prod]
+== classified graph
+  pkg:npm/ansi-styles@4.3.0 transitive prod depth=2
+  pkg:npm/aube-test-builds-marker-2@1.0.0 direct prod depth=1
+  pkg:npm/aube-test-builds-marker@1.0.0 direct prod depth=1
+  pkg:npm/chalk@4.1.2 direct prod depth=1
+  pkg:npm/color-convert@2.0.1 transitive prod depth=3
+  pkg:npm/color-name@1.1.4 transitive prod depth=4
+  pkg:npm/has-flag@4.0.0 transitive prod depth=3
+  pkg:npm/is-buffer@1.1.6 transitive prod depth=2
+  pkg:npm/is-even@1.0.0 direct prod depth=1
+  pkg:npm/is-number@3.0.0 transitive prod depth=3
+  pkg:npm/is-number@6.0.0 direct prod depth=1
+  pkg:npm/is-number@7.0.0 direct prod depth=1
+  pkg:npm/is-odd@0.1.2 transitive prod depth=2
+  pkg:npm/is-odd@3.0.1 direct prod depth=1
+  pkg:npm/is-odd@https:%2F%2Fregistry.npmjs.org%2Fis-odd%2F-%2Fis-odd-3.0.1.tgz direct prod depth=1
+  pkg:npm/kind-of@3.2.2 direct prod depth=1
+  pkg:npm/kind-of@6.0.3 direct prod depth=1
+  pkg:npm/local-tar@.%2Fvendor%2Flocal-tar-1.0.0.tgz direct prod depth=1
+  pkg:npm/local-tar@..%2F..%2Fvendor%2Flocal-tar-1.0.0.tgz direct prod depth=1
+  pkg:npm/supports-color@7.2.0 transitive prod depth=2
+  pkg:npm/term-canvas@github:tj%2Fterm-canvas%2307215c7 direct prod depth=1
+  pkg:npm/term-canvas@github:tj%2Fterm-canvas%232c16b43 direct prod depth=1
+  pkg:npm/term-canvas@github:tj%2Fterm-canvas%23a6d65f9 direct prod depth=1
+  pkg:npm/term-canvas@github:tj%2Fterm-canvas%23be390fe direct prod depth=1

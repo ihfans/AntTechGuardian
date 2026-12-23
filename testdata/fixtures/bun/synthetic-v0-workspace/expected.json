@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Bun lockfileVersion 0 workspace lockfile: the workspace entry in packages still repeats the member's dependencies, and a malformed integrity hash is ignored as Bun does for versions before 2. The member's package.json adds nothing.",
+  "ecosystem": "bun",
+  "synthetic": true,
+  "inputs": [
+    "bun.lock",
+    "package.json",
+    "packages/lib/package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/x",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/x",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/y",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "bun.lock",
+      "package.json",
+      "packages/lib/package.json"
+    ]
+  },
+  "tags": [
+    "bun",
+    "workspaces",
+    "synthetic"
+  ]
+}

@@ -26,6 +26,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 - `antguard version` (text or `--output json`), `antguard completion` and `antguard help`.
 - `antguard scan` for npm: `package-lock.json` and `npm-shrinkwrap.json` (lockfile versions 1-3, workspaces) and, without a lockfile, the direct dependencies of `package.json` (unresolved, low confidence).
 - pnpm: `pnpm-lock.yaml` (lockfileVersion 5.4, 6.0 and 9.0), including workspaces, peer dependency variants, aliases and git or tarball dependencies.
+- Bun: `bun.lock` (lockfileVersion 0 to 3), including workspaces, nested copies, aliases and git, GitHub or tarball dependencies; the binary `bun.lockb` is reported as unsupported.
 - Python: `requirements*.txt`, `poetry.lock`, `uv.lock`, `Pipfile.lock` and `pdm.lock`, with direct/transitive and dev/prod information; unpinned requirements are reported with low confidence, never given a guessed version.
 - Rust: `Cargo.lock` (versions 1-4) and `Cargo.toml`, with workspaces, direct/transitive and dev/prod information; a `Cargo.toml` without a lockfile is reported as unresolved requirements, never given a guessed version.
 - Layered configuration (`.antguard.yaml`, `ANTGUARD_*` environment variables, flags), stable exit codes 0/1/2/3, and an English and Bahasa Indonesia interface (`--lang`).

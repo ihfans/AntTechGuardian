@@ -1,0 +1,6 @@
+{
+  "name": "@antguard-fixture/binary",
+  "dependencies": {
+    "@antguard-fixture/x": "^1.0.0"
+  }
+}

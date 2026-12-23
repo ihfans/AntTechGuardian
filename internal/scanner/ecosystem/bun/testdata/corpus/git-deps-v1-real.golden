@@ -1,0 +1,29 @@
+== bun.lock
+packages:
+  pkg:npm/%40gitlab-examples/semantic-release-npm@git%2Bhttps:%2F%2Fgitlab.com%2Fgitlab-examples%2Fsemantic-release-npm%23ee100d81f12ae315a81c2a664979a6cc1bce99a2 name="@gitlab-examples/semantic-release-npm" scope=prod root unresolved resolved=git+https://gitlab.com/gitlab-examples/semantic-release-npm#ee100d81f12ae315a81c2a664979a6cc1bce99a2 at=bun.lock:21
+  pkg:npm/%40types/bun@1.3.2 name="@types/bun" scope=dev root integrity=sha512-t15P7k5UI... at=bun.lock:23
+  pkg:npm/%40types/node@22.13.5 name="@types/node" scope=dev integrity=sha512-+lTU0PxZX... at=bun.lock:25
+  pkg:npm/%40types/react@19.2.6 name="@types/react" scope=dev integrity=sha512-p/jUvulfg... at=bun.lock:27
+  pkg:npm/bun-types@1.3.2 name="bun-types" scope=dev integrity=sha512-i/Gln4tbz... at=bun.lock:29
+  pkg:npm/csstype@3.2.3 name="csstype" scope=dev integrity=sha512-z1HGKcYy2... at=bun.lock:31
+  pkg:npm/dayjs@github:iamkun%2Fdayjs%2345bf6a3 name="dayjs" scope=prod root unresolved resolved=github:iamkun/dayjs#45bf6a3 at=bun.lock:33
+  pkg:npm/typescript@5.9.3 name="typescript" scope=peer root integrity=sha512-jl1vZzPDi... at=bun.lock:35
+  pkg:npm/undici-types@6.20.0 name="undici-types" scope=dev integrity=sha512-Ny6QZ2Nju... at=bun.lock:37
+  pkg:npm/zod@github:colinhacks%2Fzod%235bfc8f2 name="zod" scope=prod root unresolved resolved=github:colinhacks/zod#5bfc8f2 at=bun.lock:39
+edges:
+  pkg:npm/%40types/bun@1.3.2 -> pkg:npm/bun-types@1.3.2 [prod]
+  pkg:npm/%40types/node@22.13.5 -> pkg:npm/undici-types@6.20.0 [prod]
+  pkg:npm/%40types/react@19.2.6 -> pkg:npm/csstype@3.2.3 [prod]
+  pkg:npm/bun-types@1.3.2 -> pkg:npm/%40types/node@22.13.5 [prod]
+  pkg:npm/bun-types@1.3.2 -> pkg:npm/%40types/react@19.2.6 [peer]
+== classified graph
+  pkg:npm/%40gitlab-examples/semantic-release-npm@git%2Bhttps:%2F%2Fgitlab.com%2Fgitlab-examples%2Fsemantic-release-npm%23ee100d81f12ae315a81c2a664979a6cc1bce99a2 direct prod depth=1
+  pkg:npm/%40types/bun@1.3.2 direct dev depth=1
+  pkg:npm/%40types/node@22.13.5 transitive dev depth=3
+  pkg:npm/%40types/react@19.2.6 transitive dev depth=3
+  pkg:npm/bun-types@1.3.2 transitive dev depth=2
+  pkg:npm/csstype@3.2.3 transitive dev depth=4
+  pkg:npm/dayjs@github:iamkun%2Fdayjs%2345bf6a3 direct prod depth=1
+  pkg:npm/typescript@5.9.3 direct peer depth=1
+  pkg:npm/undici-types@6.20.0 transitive dev depth=4
+  pkg:npm/zod@github:colinhacks%2Fzod%235bfc8f2 direct prod depth=1

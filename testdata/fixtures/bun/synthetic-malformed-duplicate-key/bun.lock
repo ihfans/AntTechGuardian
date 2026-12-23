@@ -1,0 +1,16 @@
+{
+  "lockfileVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@antguard-fixture/broken",
+      "dependencies": {
+        "@antguard-fixture/x": "^1.0.0",
+      },
+    },
+  },
+  "packages": {
+    "@antguard-fixture/x": ["@antguard-fixture/x@1.0.0", "", {}, "sha512-MXPwVkq5RisJeKdlwSg/lvBayen4Nh7hAG3JBcFT2Fvw5MRWIuXpkKvPSPtRkq00ci6NanIyeLOf755Pn8YjeA=="],
+
+    "@antguard-fixture/x": ["@antguard-fixture/x@1.0.1", "", {}, "sha512-HJopusN36Jzdr2gQ5BxDp6jwSkQ7pa9ieatYDPsLydakyp7cJci70mZi5ESH7DRyIPR+mmtLNAS9E+luBb2nvA=="],
+  }
+}

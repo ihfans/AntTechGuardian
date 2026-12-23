@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "description": "Bun lockfile that lists the same package key twice. A JSON reader that keeps the last value would hide the first entry, so the scan must fail closed with a parse error.",
+  "ecosystem": "bun",
+  "synthetic": true,
+  "inputs": [
+    "bun.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "bun.lock"
+    ]
+  },
+  "tags": [
+    "bun",
+    "malformed",
+    "fail-closed"
+  ]
+}

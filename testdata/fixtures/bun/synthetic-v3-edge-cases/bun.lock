@@ -1,0 +1,91 @@
+{
+  "lockfileVersion": 3,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@antguard-fixture/root",
+      "dependencies": {
+        "@antguard-fixture/a": "catalog:",
+        "@antguard-fixture/alias": "npm:@antguard-fixture/real@2.0.0",
+        "@antguard-fixture/member": "1.0.0",
+      },
+      "devDependencies": {
+        "@antguard-fixture/dir": "file:./local/dir",
+        "@antguard-fixture/tool": "git+https://example.com/tool.git#v1",
+      },
+      "optionalDependencies": {
+        "@antguard-fixture/opt-missing": "^1.0.0",
+        "@antguard-fixture/opt-native": "1.0.0",
+      },
+      "peerDependencies": {
+        "@antguard-fixture/peer-absent": "^1.0.0",
+      },
+      "unresolved": [
+        "@antguard-fixture/opt-missing",
+      ],
+    },
+    "packages/member": {
+      "name": "@antguard-fixture/member",
+      "version": "0.1.0",
+      "dependencies": {
+        "@antguard-fixture/a": "^2.0.0",
+      },
+      "devDependencies": {
+        "@antguard-fixture/linked": "link:@antguard-fixture/linked",
+      },
+    },
+  },
+  "trustedDependencies": [
+    "@antguard-fixture/opt-native",
+  ],
+  "patchedDependencies": {
+    "@antguard-fixture/a@1.0.0": "patches/a.patch",
+  },
+  "overrides": {
+    "@antguard-fixture/a@^1.0.0": {
+      ".": "1.0.0",
+      "@antguard-fixture/b@^1.0.0": "1.1.0",
+    },
+    "@antguard-fixture/c": "1.0.0",
+  },
+  "catalog": {
+    "@antguard-fixture/a": "^1.0.0",
+  },
+  "catalogs": {
+    "tools": {
+      "@antguard-fixture/tool": "1.0.0",
+    },
+  },
+  "packageExtensions": {
+    "@antguard-fixture/b@*": { "dependencies": { "@antguard-fixture/c": "^1.0.0" } },
+  },
+  "packages": {
+    "@antguard-fixture/a": ["@antguard-fixture/a@1.0.0", "", { "dependencies": { "@antguard-fixture/b": "^1.0.0", "@antguard-fixture/bundled": "1.0.0" }, "peerDependencies": { "@antguard-fixture/member": "*", "@antguard-fixture/peer-opt": "*" }, "optionalPeers": ["@antguard-fixture/peer-opt"] }, "sha512-37UjVKY10jOVZMMYV8sfVx3N1srXnEXPrFKKfx0moBQgntQJXhHfrN1E0zdCIKgUHSbCK49QzjN4EF1h7dnj1A=="],
+
+    "@antguard-fixture/alias": ["@antguard-fixture/real@2.0.0", "https://npm.example.com/@antguard-fixture/real/-/real-2.0.0.tgz", {}, "sha512-WhqyaNfh1uDfq5fJ/teTcNCDdpY5RczjbAItv3rANK3lqi6/UGfR4WFpQYugTswNVxXhUqHnnijVQd80+3TmKg=="],
+
+    "@antguard-fixture/b": ["@antguard-fixture/b@1.1.0", "", { "dependencies": { "@antguard-fixture/c": "^1.0.0" } }, "sha512-hIsHef9BXwr06hTfndHTwprEHYNseAiJbE66GcUaxApDnK9eYeyIwwfH1hkZUilBLqpz+ypeog0jzIap2PhqDw=="],
+
+    "@antguard-fixture/c": ["@antguard-fixture/c@1.0.0", "", { "dependencies": { "@antguard-fixture/b": "^1.0.0" } }, "sha512-PWN65j1ZUi3TyxuBwa1n5W1GGFsJceC8fdLYrTsmCQrLY0wlL8amOzdmk0MU6hpuWfoMjCvAJ6e2pGCykc1N+w=="],
+
+    "@antguard-fixture/d": ["@antguard-fixture/d@1.0.0", "", { "os": ["darwin", "linux"], "cpu": "arm64", "hasInstallScript": true, "bin": { "d": "bin/d.js" } }, "sha512-KslodS9iS+Pj30Z2S1G3gx/rcNQDB99dWH1Hk7/+r4tAQqH9bUZd8qrMMwQyjUMe8Q4IO69pC4zFNUgKT+8JLw=="],
+
+    "@antguard-fixture/dir": ["@antguard-fixture/dir@file:local/dir", { "dependencies": { "@antguard-fixture/d": "^1.0.0" } }],
+
+    "@antguard-fixture/e": ["@antguard-fixture/e@https://example.com/e-1.0.0.tgz", {}, "sha512-mcQmzAvzxGX5xKSeWmw9CaQ8T5VjF3azVL4HJ/P2VWeuk1fF1VAV4s+7J+rZjhu1TyoPJgQq0meiefDjqMWy6Q=="],
+
+    "@antguard-fixture/linked": ["@antguard-fixture/linked@link:@antguard-fixture/linked", { "dependencies": { "@antguard-fixture/e": "https://example.com/e-1.0.0.tgz" } }],
+
+    "@antguard-fixture/member": ["@antguard-fixture/member@1.0.0", "", {}, "sha512-lvEcSJVYibQ2B0w1rpGhrfzguL5AlZJ3W4haKZ7xCLOAgto/BIy4aitdm+7AXde8m1PgFrQFx3vY8G9dkw1cGA=="],
+
+    "@antguard-fixture/opt-native": ["@antguard-fixture/opt-native@1.0.0", "", { "os": "darwin", "libc": "glibc" }, "sha512-hVrSCJHg2BAnpSES8fxAcsT59ntrd1AkaPTOUErm1tE2xTBLN2D+aCqw71JO0lC6OuXo1mKsuShT6aRkY3Yxeg=="],
+
+    "@antguard-fixture/root": ["@antguard-fixture/root@root:", {}],
+
+    "@antguard-fixture/tool": ["@antguard-fixture/tool@git+https://example.com/tool.git#v1", { "binDir": "bin" }, "0123456789abcdef0123456789abcdef01234567"],
+
+    "@antguard-fixture/a/@antguard-fixture/bundled": ["@antguard-fixture/bundled@1.0.0", "", { "bundled": true }, ""],
+
+    "./@antguard-fixture/member/@antguard-fixture/a": ["@antguard-fixture/a@2.0.0", "", {}, "sha512-QcuUx8PM/tYn/EO/+BS3G/jl72Edv2hZU6A8VluNKND1xexVdPFeqqQUkEo5JtWqEyjnoMNI6SKdD/BKQcHIsw=="],
+  }
+}

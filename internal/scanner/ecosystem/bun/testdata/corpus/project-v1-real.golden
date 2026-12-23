@@ -1,0 +1,952 @@
+== bun.lock
+packages:
+  pkg:npm/%40ark/schema@0.55.0 name="@ark/schema" scope=dev integrity=sha512-IlSIc0FmL... at=bun.lock:52
+  pkg:npm/%40ark/util@0.55.0 name="@ark/util" scope=dev integrity=sha512-aWFNK7aqS... at=bun.lock:54
+  pkg:npm/%40borewit/text-codec@0.1.1 name="@borewit/text-codec" scope=dev integrity=sha512-5L/uBxmja... at=bun.lock:56
+  pkg:npm/%40elysiajs/openapi@1.4.11 name="@elysiajs/openapi" scope=dev root integrity=sha512-d75bMxYJp... at=bun.lock:58
+  pkg:npm/%40emnapi/core@1.7.1 name="@emnapi/core" scope=dev integrity=sha512-o1uhUASyo... at=bun.lock:60
+  pkg:npm/%40emnapi/runtime@1.7.1 name="@emnapi/runtime" scope=dev integrity=sha512-PVtJr5CmL... at=bun.lock:62
+  pkg:npm/%40emnapi/wasi-threads@1.1.0 name="@emnapi/wasi-threads" scope=dev integrity=sha512-WI0DdZ8xF... at=bun.lock:64
+  pkg:npm/%40esbuild/aix-ppc64@0.25.4 name="@esbuild/aix-ppc64" scope=dev integrity=sha512-1VCICWype... at=bun.lock:66
+  pkg:npm/%40esbuild/android-arm64@0.25.4 name="@esbuild/android-arm64" scope=dev integrity=sha512-bBy69pgfh... at=bun.lock:70
+  pkg:npm/%40esbuild/android-arm@0.25.4 name="@esbuild/android-arm" scope=dev integrity=sha512-QNdQEps7D... at=bun.lock:68
+  pkg:npm/%40esbuild/android-x64@0.25.4 name="@esbuild/android-x64" scope=dev integrity=sha512-TVhdVtQIF... at=bun.lock:72
+  pkg:npm/%40esbuild/darwin-arm64@0.25.4 name="@esbuild/darwin-arm64" scope=dev integrity=sha512-Y1giCfM4n... at=bun.lock:74
+  pkg:npm/%40esbuild/darwin-x64@0.25.4 name="@esbuild/darwin-x64" scope=dev integrity=sha512-CJsry8ZGM... at=bun.lock:76
+  pkg:npm/%40esbuild/freebsd-arm64@0.25.4 name="@esbuild/freebsd-arm64" scope=dev integrity=sha512-yYq+39NlT... at=bun.lock:78
+  pkg:npm/%40esbuild/freebsd-x64@0.25.4 name="@esbuild/freebsd-x64" scope=dev integrity=sha512-0FgvOJ6UU... at=bun.lock:80
+  pkg:npm/%40esbuild/linux-arm64@0.25.4 name="@esbuild/linux-arm64" scope=dev integrity=sha512-+89UsQTfX... at=bun.lock:84
+  pkg:npm/%40esbuild/linux-arm@0.25.4 name="@esbuild/linux-arm" scope=dev integrity=sha512-kro4c0P85... at=bun.lock:82
+  pkg:npm/%40esbuild/linux-ia32@0.25.4 name="@esbuild/linux-ia32" scope=dev integrity=sha512-yTEjoapy8... at=bun.lock:86
+  pkg:npm/%40esbuild/linux-loong64@0.25.4 name="@esbuild/linux-loong64" scope=dev integrity=sha512-NeqqYkrcG... at=bun.lock:88
+  pkg:npm/%40esbuild/linux-mips64el@0.25.4 name="@esbuild/linux-mips64el" scope=dev integrity=sha512-IcvTlF9dt... at=bun.lock:90
+  pkg:npm/%40esbuild/linux-ppc64@0.25.4 name="@esbuild/linux-ppc64" scope=dev integrity=sha512-HOy0aLTJT... at=bun.lock:92
+  pkg:npm/%40esbuild/linux-riscv64@0.25.4 name="@esbuild/linux-riscv64" scope=dev integrity=sha512-i8JUDAufp... at=bun.lock:94
+  pkg:npm/%40esbuild/linux-s390x@0.25.4 name="@esbuild/linux-s390x" scope=dev integrity=sha512-jFnu+6UbL... at=bun.lock:96
+  pkg:npm/%40esbuild/linux-x64@0.25.4 name="@esbuild/linux-x64" scope=dev integrity=sha512-6e0cvXwzO... at=bun.lock:98
+  pkg:npm/%40esbuild/netbsd-arm64@0.25.4 name="@esbuild/netbsd-arm64" scope=dev integrity=sha512-vUnkBYxZW... at=bun.lock:100
+  pkg:npm/%40esbuild/netbsd-x64@0.25.4 name="@esbuild/netbsd-x64" scope=dev integrity=sha512-XAg8pIQn5... at=bun.lock:102
+  pkg:npm/%40esbuild/openbsd-arm64@0.25.4 name="@esbuild/openbsd-arm64" scope=dev integrity=sha512-Ct2WcFEAN... at=bun.lock:104
+  pkg:npm/%40esbuild/openbsd-x64@0.25.4 name="@esbuild/openbsd-x64" scope=dev integrity=sha512-xAGGhyOQ9... at=bun.lock:106
+  pkg:npm/%40esbuild/sunos-x64@0.25.4 name="@esbuild/sunos-x64" scope=dev integrity=sha512-Mw+tzy4pp... at=bun.lock:108
+  pkg:npm/%40esbuild/win32-arm64@0.25.4 name="@esbuild/win32-arm64" scope=dev integrity=sha512-AVUP428VQ... at=bun.lock:110
+  pkg:npm/%40esbuild/win32-ia32@0.25.4 name="@esbuild/win32-ia32" scope=dev integrity=sha512-i1sW+1i+o... at=bun.lock:112
+  pkg:npm/%40esbuild/win32-x64@0.25.4 name="@esbuild/win32-x64" scope=dev integrity=sha512-nOT2vZNw6... at=bun.lock:114
+  pkg:npm/%40eslint-community/eslint-utils@4.9.0 name="@eslint-community/eslint-utils" scope=dev integrity=sha512-ayVFHdtZ+... at=bun.lock:116
+  pkg:npm/%40eslint-community/regexpp@4.12.1 name="@eslint-community/regexpp" scope=dev integrity=sha512-CCZCDJudu... at=bun.lock:620
+  pkg:npm/%40eslint-community/regexpp@4.12.2 name="@eslint-community/regexpp" scope=dev integrity=sha512-EriSTlt5O... at=bun.lock:118
+  pkg:npm/%40eslint/config-array@0.21.1 name="@eslint/config-array" scope=dev integrity=sha512-aw1gNayWp... at=bun.lock:120
+  pkg:npm/%40eslint/config-helpers@0.4.2 name="@eslint/config-helpers" scope=dev integrity=sha512-gBrxN88gO... at=bun.lock:122
+  pkg:npm/%40eslint/core@0.17.0 name="@eslint/core" scope=dev integrity=sha512-yL/sLrpmt... at=bun.lock:124
+  pkg:npm/%40eslint/eslintrc@3.3.1 name="@eslint/eslintrc" scope=dev integrity=sha512-gtF186CXh... at=bun.lock:126
+  pkg:npm/%40eslint/js@9.39.1 name="@eslint/js" scope=dev integrity=sha512-S26Stp4zC... at=bun.lock:128
+  pkg:npm/%40eslint/object-schema@2.1.7 name="@eslint/object-schema" scope=dev integrity=sha512-VtAOaymWV... at=bun.lock:130
+  pkg:npm/%40eslint/plugin-kit@0.4.1 name="@eslint/plugin-kit" scope=dev integrity=sha512-43/qtrDUo... at=bun.lock:132
+  pkg:npm/%40humanfs/core@0.19.1 name="@humanfs/core" scope=dev integrity=sha512-5DyQ4+1JE... at=bun.lock:134
+  pkg:npm/%40humanfs/node@0.16.7 name="@humanfs/node" scope=dev integrity=sha512-/zUx+yOsI... at=bun.lock:136
+  pkg:npm/%40humanwhocodes/module-importer@1.0.1 name="@humanwhocodes/module-importer" scope=dev integrity=sha512-bxveV4V8v... at=bun.lock:138
+  pkg:npm/%40humanwhocodes/retry@0.4.3 name="@humanwhocodes/retry" scope=dev integrity=sha512-bV0Tgo9K4... at=bun.lock:140
+  pkg:npm/%40jridgewell/gen-mapping@0.3.13 name="@jridgewell/gen-mapping" scope=dev integrity=sha512-2kkt/7niJ... at=bun.lock:142
+  pkg:npm/%40jridgewell/resolve-uri@3.1.2 name="@jridgewell/resolve-uri" scope=dev integrity=sha512-bRISgCIjP... at=bun.lock:144
+  pkg:npm/%40jridgewell/sourcemap-codec@1.5.5 name="@jridgewell/sourcemap-codec" scope=dev integrity=sha512-cYQ9310gr... at=bun.lock:146
+  pkg:npm/%40jridgewell/trace-mapping@0.3.31 name="@jridgewell/trace-mapping" scope=dev integrity=sha512-zzNR+SdQS... at=bun.lock:148
+  pkg:npm/%40napi-rs/wasm-runtime@1.0.7 name="@napi-rs/wasm-runtime" scope=dev integrity=sha512-SeDnOO0Tk... at=bun.lock:150
+  pkg:npm/%40nodelib/fs.scandir@2.1.5 name="@nodelib/fs.scandir" scope=dev integrity=sha512-vq24Bq3ym... at=bun.lock:152
+  pkg:npm/%40nodelib/fs.stat@2.0.5 name="@nodelib/fs.stat" scope=dev integrity=sha512-RkhPPp2zr... at=bun.lock:154
+  pkg:npm/%40nodelib/fs.walk@1.2.8 name="@nodelib/fs.walk" scope=dev integrity=sha512-oGB+UxlgW... at=bun.lock:156
+  pkg:npm/%40oxc-resolver/binding-android-arm-eabi@11.14.0 name="@oxc-resolver/binding-android-arm-eabi" scope=dev integrity=sha512-jB47iZ/th... at=bun.lock:158
+  pkg:npm/%40oxc-resolver/binding-android-arm64@11.14.0 name="@oxc-resolver/binding-android-arm64" scope=dev integrity=sha512-XFJ9t7d/C... at=bun.lock:160
+  pkg:npm/%40oxc-resolver/binding-darwin-arm64@11.14.0 name="@oxc-resolver/binding-darwin-arm64" scope=dev integrity=sha512-gwehBS9sm... at=bun.lock:162
+  pkg:npm/%40oxc-resolver/binding-darwin-x64@11.14.0 name="@oxc-resolver/binding-darwin-x64" scope=dev integrity=sha512-5wwJvfuoa... at=bun.lock:164
+  pkg:npm/%40oxc-resolver/binding-freebsd-x64@11.14.0 name="@oxc-resolver/binding-freebsd-x64" scope=dev integrity=sha512-MWTt+LOQN... at=bun.lock:166
+  pkg:npm/%40oxc-resolver/binding-linux-arm-gnueabihf@11.14.0 name="@oxc-resolver/binding-linux-arm-gnueabihf" scope=dev integrity=sha512-b6/IBqYrS... at=bun.lock:168
+  pkg:npm/%40oxc-resolver/binding-linux-arm-musleabihf@11.14.0 name="@oxc-resolver/binding-linux-arm-musleabihf" scope=dev integrity=sha512-o2Qh5+y5Y... at=bun.lock:170
+  pkg:npm/%40oxc-resolver/binding-linux-arm64-gnu@11.14.0 name="@oxc-resolver/binding-linux-arm64-gnu" scope=dev integrity=sha512-lk8mCSg0T... at=bun.lock:172
+  pkg:npm/%40oxc-resolver/binding-linux-arm64-musl@11.14.0 name="@oxc-resolver/binding-linux-arm64-musl" scope=dev integrity=sha512-KykeIVhCM... at=bun.lock:174
+  pkg:npm/%40oxc-resolver/binding-linux-ppc64-gnu@11.14.0 name="@oxc-resolver/binding-linux-ppc64-gnu" scope=dev integrity=sha512-QqPPWAcZU... at=bun.lock:176
+  pkg:npm/%40oxc-resolver/binding-linux-riscv64-gnu@11.14.0 name="@oxc-resolver/binding-linux-riscv64-gnu" scope=dev integrity=sha512-DunWA+waf... at=bun.lock:178
+  pkg:npm/%40oxc-resolver/binding-linux-riscv64-musl@11.14.0 name="@oxc-resolver/binding-linux-riscv64-musl" scope=dev integrity=sha512-4SRvwKTTk... at=bun.lock:180
+  pkg:npm/%40oxc-resolver/binding-linux-s390x-gnu@11.14.0 name="@oxc-resolver/binding-linux-s390x-gnu" scope=dev integrity=sha512-hZKvkbsur... at=bun.lock:182
+  pkg:npm/%40oxc-resolver/binding-linux-x64-gnu@11.14.0 name="@oxc-resolver/binding-linux-x64-gnu" scope=dev integrity=sha512-hABxQXFXJ... at=bun.lock:184
+  pkg:npm/%40oxc-resolver/binding-linux-x64-musl@11.14.0 name="@oxc-resolver/binding-linux-x64-musl" scope=dev integrity=sha512-Ln73wUB5m... at=bun.lock:186
+  pkg:npm/%40oxc-resolver/binding-wasm32-wasi@11.14.0 name="@oxc-resolver/binding-wasm32-wasi" scope=dev integrity=sha512-z+NbELmCO... at=bun.lock:188
+  pkg:npm/%40oxc-resolver/binding-win32-arm64-msvc@11.14.0 name="@oxc-resolver/binding-win32-arm64-msvc" scope=dev integrity=sha512-Ft0+qd7HS... at=bun.lock:190
+  pkg:npm/%40oxc-resolver/binding-win32-ia32-msvc@11.14.0 name="@oxc-resolver/binding-win32-ia32-msvc" scope=dev integrity=sha512-o54jYNSfG... at=bun.lock:192
+  pkg:npm/%40oxc-resolver/binding-win32-x64-msvc@11.14.0 name="@oxc-resolver/binding-win32-x64-msvc" scope=dev integrity=sha512-j97icaORy... at=bun.lock:194
+  pkg:npm/%40rollup/rollup-android-arm-eabi@4.53.3 name="@rollup/rollup-android-arm-eabi" scope=dev integrity=sha512-mRSi+4cBj... at=bun.lock:196
+  pkg:npm/%40rollup/rollup-android-arm64@4.53.3 name="@rollup/rollup-android-arm64" scope=dev integrity=sha512-CbDGaMpdE... at=bun.lock:198
+  pkg:npm/%40rollup/rollup-darwin-arm64@4.53.3 name="@rollup/rollup-darwin-arm64" scope=dev integrity=sha512-Nr7SlQeqI... at=bun.lock:200
+  pkg:npm/%40rollup/rollup-darwin-x64@4.53.3 name="@rollup/rollup-darwin-x64" scope=dev integrity=sha512-DZ8N4CSNf... at=bun.lock:202
+  pkg:npm/%40rollup/rollup-freebsd-arm64@4.53.3 name="@rollup/rollup-freebsd-arm64" scope=dev integrity=sha512-yMTrCrK92... at=bun.lock:204
+  pkg:npm/%40rollup/rollup-freebsd-x64@4.53.3 name="@rollup/rollup-freebsd-x64" scope=dev integrity=sha512-lMfF8X7Qh... at=bun.lock:206
+  pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@4.53.3 name="@rollup/rollup-linux-arm-gnueabihf" scope=dev integrity=sha512-k9oD15soC... at=bun.lock:208
+  pkg:npm/%40rollup/rollup-linux-arm-musleabihf@4.53.3 name="@rollup/rollup-linux-arm-musleabihf" scope=dev integrity=sha512-vTNlKq+N6... at=bun.lock:210
+  pkg:npm/%40rollup/rollup-linux-arm64-gnu@4.53.3 name="@rollup/rollup-linux-arm64-gnu" scope=dev integrity=sha512-RGrFLWgMh... at=bun.lock:212
+  pkg:npm/%40rollup/rollup-linux-arm64-musl@4.53.3 name="@rollup/rollup-linux-arm64-musl" scope=dev integrity=sha512-kASyvfBEW... at=bun.lock:214
+  pkg:npm/%40rollup/rollup-linux-loong64-gnu@4.53.3 name="@rollup/rollup-linux-loong64-gnu" scope=dev integrity=sha512-JiuKcp2te... at=bun.lock:216
+  pkg:npm/%40rollup/rollup-linux-ppc64-gnu@4.53.3 name="@rollup/rollup-linux-ppc64-gnu" scope=dev integrity=sha512-EoGSa8nd6... at=bun.lock:218
+  pkg:npm/%40rollup/rollup-linux-riscv64-gnu@4.53.3 name="@rollup/rollup-linux-riscv64-gnu" scope=dev integrity=sha512-4s+Wped2I... at=bun.lock:220
+  pkg:npm/%40rollup/rollup-linux-riscv64-musl@4.53.3 name="@rollup/rollup-linux-riscv64-musl" scope=dev integrity=sha512-68k2g7+0v... at=bun.lock:222
+  pkg:npm/%40rollup/rollup-linux-s390x-gnu@4.53.3 name="@rollup/rollup-linux-s390x-gnu" scope=dev integrity=sha512-VYsFMpULA... at=bun.lock:224
+  pkg:npm/%40rollup/rollup-linux-x64-gnu@4.53.3 name="@rollup/rollup-linux-x64-gnu" scope=dev integrity=sha512-3EhFi1FU6... at=bun.lock:226
+  pkg:npm/%40rollup/rollup-linux-x64-musl@4.53.3 name="@rollup/rollup-linux-x64-musl" scope=dev integrity=sha512-eoROhjcc6... at=bun.lock:228
+  pkg:npm/%40rollup/rollup-openharmony-arm64@4.53.3 name="@rollup/rollup-openharmony-arm64" scope=dev integrity=sha512-OueLAWgrN... at=bun.lock:230
+  pkg:npm/%40rollup/rollup-win32-arm64-msvc@4.53.3 name="@rollup/rollup-win32-arm64-msvc" scope=dev integrity=sha512-GOFuKpsxR... at=bun.lock:232
+  pkg:npm/%40rollup/rollup-win32-ia32-msvc@4.53.3 name="@rollup/rollup-win32-ia32-msvc" scope=dev integrity=sha512-iah+THLcB... at=bun.lock:234
+  pkg:npm/%40rollup/rollup-win32-x64-gnu@4.53.3 name="@rollup/rollup-win32-x64-gnu" scope=dev integrity=sha512-J9QDiOIZl... at=bun.lock:236
+  pkg:npm/%40rollup/rollup-win32-x64-msvc@4.53.3 name="@rollup/rollup-win32-x64-msvc" scope=dev integrity=sha512-UhTd8u31d... at=bun.lock:238
+  pkg:npm/%40sinclair/typebox@0.34.41 name="@sinclair/typebox" scope=peer root integrity=sha512-6gS8pZzSX... at=bun.lock:240
+  pkg:npm/%40tokenizer/inflate@0.2.7 name="@tokenizer/inflate" scope=dev integrity=sha512-MADQgmZT1... at=bun.lock:242
+  pkg:npm/%40tokenizer/token@0.3.0 name="@tokenizer/token" scope=dev integrity=sha512-OvjF+z51L... at=bun.lock:244
+  pkg:npm/%40tybys/wasm-util@0.10.1 name="@tybys/wasm-util" scope=dev integrity=sha512-9tTaPJLSi... at=bun.lock:246
+  pkg:npm/%40types/bun@1.3.5 name="@types/bun" scope=peer root integrity=sha512-RnygCqNrd... at=bun.lock:248
+  pkg:npm/%40types/cookie@1.0.0 name="@types/cookie" scope=dev root integrity=sha512-mGFXbkDQJ... at=bun.lock:250
+  pkg:npm/%40types/estree@1.0.8 name="@types/estree" scope=dev integrity=sha512-dWHzHa2Wq... at=bun.lock:252
+  pkg:npm/%40types/fast-decode-uri-component@1.0.0 name="@types/fast-decode-uri-component" scope=dev root integrity=sha512-xhTFpMook... at=bun.lock:254
+  pkg:npm/%40types/json-schema@7.0.15 name="@types/json-schema" scope=dev integrity=sha512-5+fP8P8MF... at=bun.lock:256
+  pkg:npm/%40types/node@24.10.1 name="@types/node" scope=dev integrity=sha512-GNWcUTRBg... at=bun.lock:258
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 name="@typescript-eslint/eslint-plugin" scope=dev root integrity=sha512-XxXP5tL1t... at=bun.lock:260
+  pkg:npm/%40typescript-eslint/parser@8.48.0 name="@typescript-eslint/parser" scope=dev root integrity=sha512-jCzKdm/QK... at=bun.lock:262
+  pkg:npm/%40typescript-eslint/project-service@8.48.0 name="@typescript-eslint/project-service" scope=dev integrity=sha512-Ne4CTZyRh... at=bun.lock:264
+  pkg:npm/%40typescript-eslint/scope-manager@8.48.0 name="@typescript-eslint/scope-manager" scope=dev integrity=sha512-uGSSsbrtJ... at=bun.lock:266
+  pkg:npm/%40typescript-eslint/tsconfig-utils@8.48.0 name="@typescript-eslint/tsconfig-utils" scope=dev integrity=sha512-WNebjBdFd... at=bun.lock:268
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 name="@typescript-eslint/type-utils" scope=dev integrity=sha512-zbeVaVqeX... at=bun.lock:270
+  pkg:npm/%40typescript-eslint/types@8.48.0 name="@typescript-eslint/types" scope=dev integrity=sha512-cQMcGQQH7... at=bun.lock:272
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 name="@typescript-eslint/typescript-estree" scope=dev integrity=sha512-ljHab1CSO... at=bun.lock:274
+  pkg:npm/%40typescript-eslint/utils@8.48.0 name="@typescript-eslint/utils" scope=dev integrity=sha512-yTJO1XuGx... at=bun.lock:276
+  pkg:npm/%40typescript-eslint/visitor-keys@8.48.0 name="@typescript-eslint/visitor-keys" scope=dev integrity=sha512-T0XJMaRPO... at=bun.lock:278
+  pkg:npm/acorn-jsx@5.3.2 name="acorn-jsx" scope=dev integrity=sha512-rq9s+JNhf... at=bun.lock:282
+  pkg:npm/acorn@8.15.0 name="acorn" scope=dev integrity=sha512-NZyJarBfL... at=bun.lock:280
+  pkg:npm/ajv@6.12.6 name="ajv" scope=dev integrity=sha512-j3fVLgvTo... at=bun.lock:284
+  pkg:npm/ansi-styles@4.3.0 name="ansi-styles" scope=dev integrity=sha512-zbB9rCJAT... at=bun.lock:286
+  pkg:npm/any-promise@1.3.0 name="any-promise" scope=dev integrity=sha512-7UvmKalWR... at=bun.lock:288
+  pkg:npm/argparse@2.0.1 name="argparse" scope=dev integrity=sha512-8+9WqebbF... at=bun.lock:290
+  pkg:npm/arkregex@0.0.3 name="arkregex" scope=dev integrity=sha512-bU21QJOJE... at=bun.lock:292
+  pkg:npm/arktype@2.1.27 name="arktype" scope=dev root integrity=sha512-enctOHxI4... at=bun.lock:294
+  pkg:npm/balanced-match@1.0.2 name="balanced-match" scope=dev integrity=sha512-3oSeUO0TM... at=bun.lock:296
+  pkg:npm/brace-expansion@1.1.12 name="brace-expansion" scope=dev integrity=sha512-9T9UjW3r0... at=bun.lock:298
+  pkg:npm/brace-expansion@2.0.2 name="brace-expansion" scope=dev integrity=sha512-Jt0vHyM+j... at=bun.lock:630
+  pkg:npm/braces@3.0.3 name="braces" scope=dev integrity=sha512-yQbXgO/OS... at=bun.lock:300
+  pkg:npm/builtin-modules@3.3.0 name="builtin-modules" scope=dev integrity=sha512-zhaCDicdL... at=bun.lock:302
+  pkg:npm/bun-types@1.3.5 name="bun-types" scope=dev integrity=sha512-inmAYe2PF... at=bun.lock:304
+  pkg:npm/bundle-require@5.1.0 name="bundle-require" scope=dev integrity=sha512-3WrrOuZiy... at=bun.lock:306
+  pkg:npm/bytes@3.1.2 name="bytes" scope=dev integrity=sha512-/Nf7TyzTx... at=bun.lock:308
+  pkg:npm/cac@6.7.14 name="cac" scope=dev integrity=sha512-b6Ilus+c3... at=bun.lock:310
+  pkg:npm/callsites@3.1.0 name="callsites" scope=dev integrity=sha512-P8BjAsXvZ... at=bun.lock:312
+  pkg:npm/chalk@4.1.2 name="chalk" scope=dev integrity=sha512-oKnbhFyRI... at=bun.lock:314
+  pkg:npm/chokidar@4.0.3 name="chokidar" scope=dev integrity=sha512-Qgzu8kfBv... at=bun.lock:316
+  pkg:npm/color-convert@2.0.1 name="color-convert" scope=dev integrity=sha512-RRECPsj7i... at=bun.lock:318
+  pkg:npm/color-name@1.1.4 name="color-name" scope=dev integrity=sha512-dOy+3AuW3... at=bun.lock:320
+  pkg:npm/commander@4.1.1 name="commander" scope=dev integrity=sha512-NOKm8xhkz... at=bun.lock:322
+  pkg:npm/concat-map@0.0.1 name="concat-map" scope=dev integrity=sha512-/Srv4dswy... at=bun.lock:324
+  pkg:npm/confbox@0.1.8 name="confbox" scope=dev integrity=sha512-RMtmw0iFk... at=bun.lock:326
+  pkg:npm/consola@3.4.2 name="consola" scope=dev integrity=sha512-5IKcdX0nn... at=bun.lock:328
+  pkg:npm/cookie@1.1.0 name="cookie" scope=dev integrity=sha512-vXiThu1/r... at=bun.lock:610
+  pkg:npm/cookie@1.1.1 name="cookie" scope=prod root integrity=sha512-ei8Aos7ja... at=bun.lock:330
+  pkg:npm/cross-spawn@7.0.6 name="cross-spawn" scope=dev integrity=sha512-uV2QOWP2n... at=bun.lock:332
+  pkg:npm/debug@4.4.3 name="debug" scope=dev integrity=sha512-RGwwWnwQv... at=bun.lock:334
+  pkg:npm/deep-is@0.1.4 name="deep-is" scope=dev integrity=sha512-oIPzksmTg... at=bun.lock:336
+  pkg:npm/elysia@1.4.16 name="elysia" scope=dev integrity=sha512-KZtKN160/... at=bun.lock:338
+  pkg:npm/esbuild-fix-imports-plugin@1.0.23 name="esbuild-fix-imports-plugin" scope=dev root integrity=sha512-zDn2Mq3On... at=bun.lock:342
+  pkg:npm/esbuild@0.25.4 name="esbuild" scope=dev integrity=sha512-8pgjLUcUj... at=bun.lock:340
+  pkg:npm/escape-string-regexp@4.0.0 name="escape-string-regexp" scope=dev integrity=sha512-TtpcNJ3XA... at=bun.lock:344
+  pkg:npm/eslint-plugin-security@3.0.1 name="eslint-plugin-security" scope=dev root integrity=sha512-XjVGBhtDZ... at=bun.lock:348
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 name="eslint-plugin-sonarjs" scope=dev root integrity=sha512-dI62Ff3zM... at=bun.lock:350
+  pkg:npm/eslint-scope@8.4.0 name="eslint-scope" scope=dev integrity=sha512-sNXOfKCn7... at=bun.lock:352
+  pkg:npm/eslint-visitor-keys@3.4.3 name="eslint-visitor-keys" scope=dev integrity=sha512-wpc+LXeiy... at=bun.lock:604
+  pkg:npm/eslint-visitor-keys@4.2.1 name="eslint-visitor-keys" scope=dev integrity=sha512-Uhdk5sfqc... at=bun.lock:354
+  pkg:npm/eslint@9.39.1 name="eslint" scope=dev root integrity=sha512-BhHmn2yNO... at=bun.lock:346
+  pkg:npm/espree@10.4.0 name="espree" scope=dev integrity=sha512-j6PAQ2uUr... at=bun.lock:356
+  pkg:npm/esquery@1.6.0 name="esquery" scope=dev integrity=sha512-ca9pw9fom... at=bun.lock:358
+  pkg:npm/esrecurse@4.3.0 name="esrecurse" scope=dev integrity=sha512-KmfKL3b6G... at=bun.lock:360
+  pkg:npm/estraverse@5.3.0 name="estraverse" scope=dev integrity=sha512-MMdARuVEQ... at=bun.lock:362
+  pkg:npm/esutils@2.0.3 name="esutils" scope=dev integrity=sha512-kVscqXk4O... at=bun.lock:364
+  pkg:npm/exact-mirror@0.2.3 name="exact-mirror" scope=dev integrity=sha512-aLdARfO0W... at=bun.lock:616
+  pkg:npm/exact-mirror@0.2.9 name="exact-mirror" scope=prod root integrity=sha512-7+ecLdWdl... at=bun.lock:366
+  pkg:npm/expect-type@1.2.2 name="expect-type" scope=dev root integrity=sha512-JhFGDVJ7t... at=bun.lock:368
+  pkg:npm/fast-decode-uri-component@1.0.1 name="fast-decode-uri-component" scope=prod root integrity=sha512-WKgKWg5eU... at=bun.lock:370
+  pkg:npm/fast-deep-equal@3.1.3 name="fast-deep-equal" scope=dev integrity=sha512-f3qQ9oQy9... at=bun.lock:372
+  pkg:npm/fast-glob@3.3.3 name="fast-glob" scope=dev integrity=sha512-7MptL8U0c... at=bun.lock:374
+  pkg:npm/fast-json-stable-stringify@2.1.0 name="fast-json-stable-stringify" scope=dev integrity=sha512-lhd/wF+Lk... at=bun.lock:376
+  pkg:npm/fast-levenshtein@2.0.6 name="fast-levenshtein" scope=dev integrity=sha512-DCXu6Ifhq... at=bun.lock:378
+  pkg:npm/fastq@1.19.1 name="fastq" scope=dev integrity=sha512-GwLTyxkCX... at=bun.lock:380
+  pkg:npm/fd-package-json@2.0.0 name="fd-package-json" scope=dev integrity=sha512-jKmm9YtsN... at=bun.lock:382
+  pkg:npm/fdir@6.5.0 name="fdir" scope=dev integrity=sha512-tIbYtZbuc... at=bun.lock:384
+  pkg:npm/fflate@0.8.2 name="fflate" scope=dev integrity=sha512-cPJU47OaA... at=bun.lock:386
+  pkg:npm/file-entry-cache@8.0.0 name="file-entry-cache" scope=dev integrity=sha512-XXTUwCvis... at=bun.lock:388
+  pkg:npm/file-type@20.5.0 name="file-type" scope=peer root integrity=sha512-BfHZtG/l9... at=bun.lock:390
+  pkg:npm/fill-range@7.1.1 name="fill-range" scope=dev integrity=sha512-YsGpe3WHL... at=bun.lock:392
+  pkg:npm/find-up@5.0.0 name="find-up" scope=dev integrity=sha512-78/PXT1wl... at=bun.lock:394
+  pkg:npm/fix-dts-default-cjs-exports@1.0.1 name="fix-dts-default-cjs-exports" scope=dev integrity=sha512-pVIECanWF... at=bun.lock:396
+  pkg:npm/flat-cache@4.0.1 name="flat-cache" scope=dev integrity=sha512-f7ccFPK3S... at=bun.lock:398
+  pkg:npm/flatted@3.3.3 name="flatted" scope=dev integrity=sha512-GX+ysw4PB... at=bun.lock:400
+  pkg:npm/formatly@0.3.0 name="formatly" scope=dev integrity=sha512-9XNj/o4wr... at=bun.lock:402
+  pkg:npm/fsevents@2.3.3 name="fsevents" scope=dev integrity=sha512-5xoDfX+fL... at=bun.lock:404
+  pkg:npm/functional-red-black-tree@1.0.1 name="functional-red-black-tree" scope=dev integrity=sha512-dsKNQNdj6... at=bun.lock:406
+  pkg:npm/glob-parent@5.1.2 name="glob-parent" scope=dev integrity=sha512-AOIgSQCep... at=bun.lock:624
+  pkg:npm/glob-parent@6.0.2 name="glob-parent" scope=dev integrity=sha512-XxwI8EOhV... at=bun.lock:408
+  pkg:npm/globals@14.0.0 name="globals" scope=dev integrity=sha512-oahGvuMGQ... at=bun.lock:410
+  pkg:npm/graphemer@1.4.0 name="graphemer" scope=dev integrity=sha512-EtKwoO6kx... at=bun.lock:412
+  pkg:npm/has-flag@4.0.0 name="has-flag" scope=dev integrity=sha512-EykJT/Q1K... at=bun.lock:414
+  pkg:npm/ieee754@1.2.1 name="ieee754" scope=dev integrity=sha512-dcyqhDvX1... at=bun.lock:416
+  pkg:npm/ignore@5.3.2 name="ignore" scope=dev integrity=sha512-hsBTNUqQT... at=bun.lock:606
+  pkg:npm/ignore@7.0.5 name="ignore" scope=dev integrity=sha512-Hs59xBNfU... at=bun.lock:418
+  pkg:npm/import-fresh@3.3.1 name="import-fresh" scope=dev integrity=sha512-TR3KfrTZT... at=bun.lock:420
+  pkg:npm/imurmurhash@0.1.4 name="imurmurhash" scope=dev integrity=sha512-JmXMZ6wuv... at=bun.lock:422
+  pkg:npm/is-extglob@2.1.1 name="is-extglob" scope=dev integrity=sha512-SbKbANkN6... at=bun.lock:424
+  pkg:npm/is-glob@4.0.3 name="is-glob" scope=dev integrity=sha512-xelSayHH3... at=bun.lock:426
+  pkg:npm/is-number@7.0.0 name="is-number" scope=dev integrity=sha512-41Cifkg6e... at=bun.lock:428
+  pkg:npm/isexe@2.0.0 name="isexe" scope=dev integrity=sha512-RHxMLp9ln... at=bun.lock:430
+  pkg:npm/jiti@2.6.1 name="jiti" scope=dev integrity=sha512-ekilCSN1j... at=bun.lock:432
+  pkg:npm/joycon@3.1.1 name="joycon" scope=dev integrity=sha512-34wB/Y7MW... at=bun.lock:434
+  pkg:npm/js-yaml@4.1.1 name="js-yaml" scope=dev integrity=sha512-qQKT4zQxX... at=bun.lock:436
+  pkg:npm/json-buffer@3.0.1 name="json-buffer" scope=dev integrity=sha512-4bV5BfR2m... at=bun.lock:438
+  pkg:npm/json-schema-traverse@0.4.1 name="json-schema-traverse" scope=dev integrity=sha512-xbbCH5dCY... at=bun.lock:440
+  pkg:npm/json-stable-stringify-without-jsonify@1.0.1 name="json-stable-stringify-without-jsonify" scope=dev integrity=sha512-Bdboy+l7t... at=bun.lock:442
+  pkg:npm/jsx-ast-utils-x@0.1.0 name="jsx-ast-utils-x" scope=dev integrity=sha512-eQQBjBnsV... at=bun.lock:444
+  pkg:npm/keyv@4.5.4 name="keyv" scope=dev integrity=sha512-oxVHkHR/E... at=bun.lock:446
+  pkg:npm/knip@5.70.2 name="knip" scope=dev root integrity=sha512-LI7DbeVnk... at=bun.lock:448
+  pkg:npm/levn@0.4.1 name="levn" scope=dev integrity=sha512-+bT2uH4E5... at=bun.lock:450
+  pkg:npm/lilconfig@3.1.3 name="lilconfig" scope=dev integrity=sha512-/vlFKAoH5... at=bun.lock:452
+  pkg:npm/lines-and-columns@1.2.4 name="lines-and-columns" scope=dev integrity=sha512-7ylylesZQ... at=bun.lock:454
+  pkg:npm/load-tsconfig@0.2.5 name="load-tsconfig" scope=dev integrity=sha512-IXO6OCs9y... at=bun.lock:456
+  pkg:npm/locate-path@6.0.0 name="locate-path" scope=dev integrity=sha512-iPZK6eYjb... at=bun.lock:458
+  pkg:npm/lodash.merge@4.6.2 name="lodash.merge" scope=dev integrity=sha512-0KpjqXRVv... at=bun.lock:460
+  pkg:npm/magic-string@0.30.21 name="magic-string" scope=dev integrity=sha512-vd2F4YUyE... at=bun.lock:462
+  pkg:npm/memoirist@0.4.0 name="memoirist" scope=prod root integrity=sha512-zxTgA0mSY... at=bun.lock:464
+  pkg:npm/merge2@1.4.1 name="merge2" scope=dev integrity=sha512-8q7VEgMJW... at=bun.lock:466
+  pkg:npm/micromatch@4.0.8 name="micromatch" scope=dev integrity=sha512-PXwfBhYu0... at=bun.lock:468
+  pkg:npm/minimatch@3.1.2 name="minimatch" scope=dev integrity=sha512-J7p63hRiA... at=bun.lock:470
+  pkg:npm/minimatch@9.0.5 name="minimatch" scope=dev integrity=sha512-G6T0ZX48x... at=bun.lock:612
+  pkg:npm/minimist@1.2.8 name="minimist" scope=dev integrity=sha512-2yyAR8qBk... at=bun.lock:472
+  pkg:npm/mlly@1.8.0 name="mlly" scope=dev integrity=sha512-l8D9ODSRW... at=bun.lock:474
+  pkg:npm/ms@2.1.3 name="ms" scope=dev integrity=sha512-6FlzubTLZ... at=bun.lock:476
+  pkg:npm/mz@2.7.0 name="mz" scope=dev integrity=sha512-z81GNO7nn... at=bun.lock:478
+  pkg:npm/natural-compare@1.4.0 name="natural-compare" scope=dev integrity=sha512-OWND8ei3V... at=bun.lock:480
+  pkg:npm/object-assign@4.1.1 name="object-assign" scope=dev integrity=sha512-rJgTQnkUn... at=bun.lock:482
+  pkg:npm/openapi-types@12.1.3 name="openapi-types" scope=peer root integrity=sha512-N4YtSYJqg... at=bun.lock:484
+  pkg:npm/optionator@0.9.4 name="optionator" scope=dev integrity=sha512-6IpQ7mKUx... at=bun.lock:486
+  pkg:npm/oxc-resolver@11.14.0 name="oxc-resolver" scope=dev integrity=sha512-i4wNrqhOd... at=bun.lock:488
+  pkg:npm/p-limit@3.1.0 name="p-limit" scope=dev integrity=sha512-TYOanM3wG... at=bun.lock:490
+  pkg:npm/p-locate@5.0.0 name="p-locate" scope=dev integrity=sha512-LaNjtRWUB... at=bun.lock:492
+  pkg:npm/parent-module@1.0.1 name="parent-module" scope=dev integrity=sha512-GQ2EWRpQV... at=bun.lock:494
+  pkg:npm/path-exists@4.0.0 name="path-exists" scope=dev integrity=sha512-ak9Qy5Q7j... at=bun.lock:496
+  pkg:npm/path-key@3.1.1 name="path-key" scope=dev integrity=sha512-ojmeN0qd+... at=bun.lock:498
+  pkg:npm/pathe@2.0.3 name="pathe" scope=dev integrity=sha512-WUjGcAqP1... at=bun.lock:500
+  pkg:npm/picocolors@1.1.1 name="picocolors" scope=dev integrity=sha512-xceH2snht... at=bun.lock:502
+  pkg:npm/picomatch@2.3.1 name="picomatch" scope=dev integrity=sha512-JU3teHTNj... at=bun.lock:628
+  pkg:npm/picomatch@4.0.3 name="picomatch" scope=dev integrity=sha512-5gTmgEY/s... at=bun.lock:504
+  pkg:npm/pirates@4.0.7 name="pirates" scope=dev integrity=sha512-TfySrs/5n... at=bun.lock:506
+  pkg:npm/pkg-types@1.3.1 name="pkg-types" scope=dev integrity=sha512-/Jm5M4Rvt... at=bun.lock:508
+  pkg:npm/postcss-load-config@6.0.1 name="postcss-load-config" scope=dev integrity=sha512-oPtTM4oer... at=bun.lock:510
+  pkg:npm/prelude-ls@1.2.1 name="prelude-ls" scope=dev integrity=sha512-vkcDPrRZo... at=bun.lock:512
+  pkg:npm/prettier@3.6.2 name="prettier" scope=dev root integrity=sha512-I7AIg5boA... at=bun.lock:514
+  pkg:npm/punycode@2.3.1 name="punycode" scope=dev integrity=sha512-vYt7UD1U9... at=bun.lock:516
+  pkg:npm/queue-microtask@1.2.3 name="queue-microtask" scope=dev integrity=sha512-NuaNSa6fl... at=bun.lock:518
+  pkg:npm/readdirp@4.1.2 name="readdirp" scope=dev integrity=sha512-GDhwkLfyw... at=bun.lock:520
+  pkg:npm/refa@0.12.1 name="refa" scope=dev integrity=sha512-J8rn6v4DB... at=bun.lock:522
+  pkg:npm/regexp-ast-analysis@0.7.1 name="regexp-ast-analysis" scope=dev integrity=sha512-sZuz1dYW/... at=bun.lock:524
+  pkg:npm/regexp-tree@0.1.27 name="regexp-tree" scope=dev integrity=sha512-iETxpjK6Y... at=bun.lock:526
+  pkg:npm/resolve-from@4.0.0 name="resolve-from" scope=dev integrity=sha512-pb/MYmXst... at=bun.lock:626
+  pkg:npm/resolve-from@5.0.0 name="resolve-from" scope=dev integrity=sha512-qYg9KP24d... at=bun.lock:528
+  pkg:npm/reusify@1.1.0 name="reusify" scope=dev integrity=sha512-g6QUff04o... at=bun.lock:530
+  pkg:npm/rollup@4.53.3 name="rollup" scope=dev integrity=sha512-w8GmOxZfB... at=bun.lock:532
+  pkg:npm/run-parallel@1.2.0 name="run-parallel" scope=dev integrity=sha512-5l4VyZR86... at=bun.lock:534
+  pkg:npm/safe-regex@2.1.1 name="safe-regex" scope=dev integrity=sha512-rx+x8AMzK... at=bun.lock:536
+  pkg:npm/scslre@0.3.0 name="scslre" scope=dev integrity=sha512-3A6sD0WYP... at=bun.lock:538
+  pkg:npm/semver@7.7.2 name="semver" scope=dev integrity=sha512-RF0Fw+rO5... at=bun.lock:540
+  pkg:npm/shebang-command@2.0.0 name="shebang-command" scope=dev integrity=sha512-kHxr2zZpY... at=bun.lock:542
+  pkg:npm/shebang-regex@3.0.0 name="shebang-regex" scope=dev integrity=sha512-7++dFhtcx... at=bun.lock:544
+  pkg:npm/smol-toml@1.5.2 name="smol-toml" scope=dev integrity=sha512-QlaZEqcAH... at=bun.lock:546
+  pkg:npm/source-map@0.7.6 name="source-map" scope=dev integrity=sha512-i5uvt8C3i... at=bun.lock:548
+  pkg:npm/strip-json-comments@3.1.1 name="strip-json-comments" scope=dev integrity=sha512-6fPc+R4ih... at=bun.lock:608
+  pkg:npm/strip-json-comments@5.0.3 name="strip-json-comments" scope=dev integrity=sha512-1tB5mhVo7... at=bun.lock:550
+  pkg:npm/strtok3@10.3.4 name="strtok3" scope=dev integrity=sha512-KIy5nylvC... at=bun.lock:552
+  pkg:npm/sucrase@3.35.1 name="sucrase" scope=dev integrity=sha512-DhuTmvZWu... at=bun.lock:554
+  pkg:npm/supports-color@7.2.0 name="supports-color" scope=dev integrity=sha512-qpCAvRl9s... at=bun.lock:556
+  pkg:npm/thenify-all@1.6.0 name="thenify-all" scope=dev integrity=sha512-RNxQH/qI8... at=bun.lock:560
+  pkg:npm/thenify@3.3.1 name="thenify" scope=dev integrity=sha512-RVZSIV5IG... at=bun.lock:558
+  pkg:npm/tinyexec@0.3.2 name="tinyexec" scope=dev integrity=sha512-KQQR9yN7R... at=bun.lock:562
+  pkg:npm/tinyglobby@0.2.15 name="tinyglobby" scope=dev integrity=sha512-j2Zq4NyQY... at=bun.lock:564
+  pkg:npm/to-regex-range@5.0.1 name="to-regex-range" scope=dev integrity=sha512-65P7iz6X5... at=bun.lock:566
+  pkg:npm/token-types@6.1.1 name="token-types" scope=dev integrity=sha512-kh9LVIWH5... at=bun.lock:568
+  pkg:npm/tree-kill@1.2.2 name="tree-kill" scope=dev integrity=sha512-L0Orpi8qG... at=bun.lock:570
+  pkg:npm/ts-api-utils@2.1.0 name="ts-api-utils" scope=dev integrity=sha512-CUgTZL1ir... at=bun.lock:572
+  pkg:npm/ts-interface-checker@0.1.13 name="ts-interface-checker" scope=dev integrity=sha512-Y/arvbn+r... at=bun.lock:574
+  pkg:npm/tslib@2.8.1 name="tslib" scope=dev integrity=sha512-oJFu94HQb... at=bun.lock:576
+  pkg:npm/tsup@8.5.1 name="tsup" scope=dev root integrity=sha512-xtgkqwdhp... at=bun.lock:578
+  pkg:npm/type-check@0.4.0 name="type-check" scope=dev integrity=sha512-XleUoc9uw... at=bun.lock:580
+  pkg:npm/typescript@5.9.3 name="typescript" scope=peer root integrity=sha512-jl1vZzPDi... at=bun.lock:582
+  pkg:npm/ufo@1.6.1 name="ufo" scope=dev integrity=sha512-9a4/uxlTW... at=bun.lock:584
+  pkg:npm/uint8array-extras@1.5.0 name="uint8array-extras" scope=dev integrity=sha512-rvKSBiC5z... at=bun.lock:586
+  pkg:npm/undici-types@7.16.0 name="undici-types" scope=dev integrity=sha512-Zz+aZWSj8... at=bun.lock:588
+  pkg:npm/uri-js@4.4.1 name="uri-js" scope=dev integrity=sha512-7rKUyy33Q... at=bun.lock:590
+  pkg:npm/valibot@1.2.0 name="valibot" scope=dev root integrity=sha512-mm1rxUsmO... at=bun.lock:592
+  pkg:npm/walk-up-path@4.0.0 name="walk-up-path" scope=dev integrity=sha512-3hu+tD8Yz... at=bun.lock:594
+  pkg:npm/which@2.0.2 name="which" scope=dev integrity=sha512-BLI3Tl1TW... at=bun.lock:596
+  pkg:npm/word-wrap@1.2.5 name="word-wrap" scope=dev integrity=sha512-BN22B5eaM... at=bun.lock:598
+  pkg:npm/yocto-queue@0.1.0 name="yocto-queue" scope=dev integrity=sha512-rVksvsnNC... at=bun.lock:600
+  pkg:npm/zod@4.1.13 name="zod" scope=dev root integrity=sha512-Avvthqfqr... at=bun.lock:602
+edges:
+  pkg:npm/%40ark/schema@0.55.0 -> pkg:npm/%40ark/util@0.55.0 [prod]
+  pkg:npm/%40elysiajs/openapi@1.4.11 -> pkg:npm/elysia@1.4.16 [peer]
+  pkg:npm/%40emnapi/core@1.7.1 -> pkg:npm/%40emnapi/wasi-threads@1.1.0 [prod]
+  pkg:npm/%40emnapi/core@1.7.1 -> pkg:npm/tslib@2.8.1 [prod]
+  pkg:npm/%40emnapi/runtime@1.7.1 -> pkg:npm/tslib@2.8.1 [prod]
+  pkg:npm/%40emnapi/wasi-threads@1.1.0 -> pkg:npm/tslib@2.8.1 [prod]
+  pkg:npm/%40eslint-community/eslint-utils@4.9.0 -> pkg:npm/eslint-visitor-keys@3.4.3 [prod]
+  pkg:npm/%40eslint-community/eslint-utils@4.9.0 -> pkg:npm/eslint@9.39.1 [peer]
+  pkg:npm/%40eslint/config-array@0.21.1 -> pkg:npm/%40eslint/object-schema@2.1.7 [prod]
+  pkg:npm/%40eslint/config-array@0.21.1 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/%40eslint/config-array@0.21.1 -> pkg:npm/minimatch@3.1.2 [prod]
+  pkg:npm/%40eslint/config-helpers@0.4.2 -> pkg:npm/%40eslint/core@0.17.0 [prod]
+  pkg:npm/%40eslint/core@0.17.0 -> pkg:npm/%40types/json-schema@7.0.15 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/ajv@6.12.6 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/espree@10.4.0 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/globals@14.0.0 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/ignore@5.3.2 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/import-fresh@3.3.1 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/js-yaml@4.1.1 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/minimatch@3.1.2 [prod]
+  pkg:npm/%40eslint/eslintrc@3.3.1 -> pkg:npm/strip-json-comments@3.1.1 [prod]
+  pkg:npm/%40eslint/plugin-kit@0.4.1 -> pkg:npm/%40eslint/core@0.17.0 [prod]
+  pkg:npm/%40eslint/plugin-kit@0.4.1 -> pkg:npm/levn@0.4.1 [prod]
+  pkg:npm/%40humanfs/node@0.16.7 -> pkg:npm/%40humanfs/core@0.19.1 [prod]
+  pkg:npm/%40humanfs/node@0.16.7 -> pkg:npm/%40humanwhocodes/retry@0.4.3 [prod]
+  pkg:npm/%40jridgewell/gen-mapping@0.3.13 -> pkg:npm/%40jridgewell/sourcemap-codec@1.5.5 [prod]
+  pkg:npm/%40jridgewell/gen-mapping@0.3.13 -> pkg:npm/%40jridgewell/trace-mapping@0.3.31 [prod]
+  pkg:npm/%40jridgewell/trace-mapping@0.3.31 -> pkg:npm/%40jridgewell/resolve-uri@3.1.2 [prod]
+  pkg:npm/%40jridgewell/trace-mapping@0.3.31 -> pkg:npm/%40jridgewell/sourcemap-codec@1.5.5 [prod]
+  pkg:npm/%40napi-rs/wasm-runtime@1.0.7 -> pkg:npm/%40emnapi/core@1.7.1 [prod]
+  pkg:npm/%40napi-rs/wasm-runtime@1.0.7 -> pkg:npm/%40emnapi/runtime@1.7.1 [prod]
+  pkg:npm/%40napi-rs/wasm-runtime@1.0.7 -> pkg:npm/%40tybys/wasm-util@0.10.1 [prod]
+  pkg:npm/%40nodelib/fs.scandir@2.1.5 -> pkg:npm/%40nodelib/fs.stat@2.0.5 [prod]
+  pkg:npm/%40nodelib/fs.scandir@2.1.5 -> pkg:npm/run-parallel@1.2.0 [prod]
+  pkg:npm/%40nodelib/fs.walk@1.2.8 -> pkg:npm/%40nodelib/fs.scandir@2.1.5 [prod]
+  pkg:npm/%40nodelib/fs.walk@1.2.8 -> pkg:npm/fastq@1.19.1 [prod]
+  pkg:npm/%40oxc-resolver/binding-wasm32-wasi@11.14.0 -> pkg:npm/%40napi-rs/wasm-runtime@1.0.7 [prod]
+  pkg:npm/%40tokenizer/inflate@0.2.7 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/%40tokenizer/inflate@0.2.7 -> pkg:npm/fflate@0.8.2 [prod]
+  pkg:npm/%40tokenizer/inflate@0.2.7 -> pkg:npm/token-types@6.1.1 [prod]
+  pkg:npm/%40tybys/wasm-util@0.10.1 -> pkg:npm/tslib@2.8.1 [prod]
+  pkg:npm/%40types/bun@1.3.5 -> pkg:npm/bun-types@1.3.5 [prod]
+  pkg:npm/%40types/cookie@1.0.0 -> pkg:npm/cookie@1.1.0 [prod]
+  pkg:npm/%40types/node@24.10.1 -> pkg:npm/undici-types@7.16.0 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/%40eslint-community/regexpp@4.12.2 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/%40typescript-eslint/parser@8.48.0 [peer]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/%40typescript-eslint/scope-manager@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/%40typescript-eslint/type-utils@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/%40typescript-eslint/utils@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/%40typescript-eslint/visitor-keys@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/eslint@9.39.1 [peer]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/graphemer@1.4.0 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/ignore@7.0.5 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/natural-compare@1.4.0 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/ts-api-utils@2.1.0 [prod]
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/%40typescript-eslint/parser@8.48.0 -> pkg:npm/%40typescript-eslint/scope-manager@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/parser@8.48.0 -> pkg:npm/%40typescript-eslint/types@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/parser@8.48.0 -> pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/parser@8.48.0 -> pkg:npm/%40typescript-eslint/visitor-keys@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/parser@8.48.0 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/%40typescript-eslint/parser@8.48.0 -> pkg:npm/eslint@9.39.1 [peer]
+  pkg:npm/%40typescript-eslint/parser@8.48.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/%40typescript-eslint/project-service@8.48.0 -> pkg:npm/%40typescript-eslint/tsconfig-utils@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/project-service@8.48.0 -> pkg:npm/%40typescript-eslint/types@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/project-service@8.48.0 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/%40typescript-eslint/project-service@8.48.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/%40typescript-eslint/scope-manager@8.48.0 -> pkg:npm/%40typescript-eslint/types@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/scope-manager@8.48.0 -> pkg:npm/%40typescript-eslint/visitor-keys@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/tsconfig-utils@8.48.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 -> pkg:npm/%40typescript-eslint/types@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 -> pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 -> pkg:npm/%40typescript-eslint/utils@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 -> pkg:npm/eslint@9.39.1 [peer]
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 -> pkg:npm/ts-api-utils@2.1.0 [prod]
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/%40typescript-eslint/project-service@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/%40typescript-eslint/tsconfig-utils@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/%40typescript-eslint/types@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/%40typescript-eslint/visitor-keys@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/minimatch@9.0.5 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/semver@7.7.2 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/tinyglobby@0.2.15 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/ts-api-utils@2.1.0 [prod]
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/%40typescript-eslint/utils@8.48.0 -> pkg:npm/%40eslint-community/eslint-utils@4.9.0 [prod]
+  pkg:npm/%40typescript-eslint/utils@8.48.0 -> pkg:npm/%40typescript-eslint/scope-manager@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/utils@8.48.0 -> pkg:npm/%40typescript-eslint/types@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/utils@8.48.0 -> pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/utils@8.48.0 -> pkg:npm/eslint@9.39.1 [peer]
+  pkg:npm/%40typescript-eslint/utils@8.48.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/%40typescript-eslint/visitor-keys@8.48.0 -> pkg:npm/%40typescript-eslint/types@8.48.0 [prod]
+  pkg:npm/%40typescript-eslint/visitor-keys@8.48.0 -> pkg:npm/eslint-visitor-keys@4.2.1 [prod]
+  pkg:npm/acorn-jsx@5.3.2 -> pkg:npm/acorn@8.15.0 [peer]
+  pkg:npm/ajv@6.12.6 -> pkg:npm/fast-deep-equal@3.1.3 [prod]
+  pkg:npm/ajv@6.12.6 -> pkg:npm/fast-json-stable-stringify@2.1.0 [prod]
+  pkg:npm/ajv@6.12.6 -> pkg:npm/json-schema-traverse@0.4.1 [prod]
+  pkg:npm/ajv@6.12.6 -> pkg:npm/uri-js@4.4.1 [prod]
+  pkg:npm/ansi-styles@4.3.0 -> pkg:npm/color-convert@2.0.1 [prod]
+  pkg:npm/arkregex@0.0.3 -> pkg:npm/%40ark/util@0.55.0 [prod]
+  pkg:npm/arktype@2.1.27 -> pkg:npm/%40ark/schema@0.55.0 [prod]
+  pkg:npm/arktype@2.1.27 -> pkg:npm/%40ark/util@0.55.0 [prod]
+  pkg:npm/arktype@2.1.27 -> pkg:npm/arkregex@0.0.3 [prod]
+  pkg:npm/brace-expansion@1.1.12 -> pkg:npm/balanced-match@1.0.2 [prod]
+  pkg:npm/brace-expansion@1.1.12 -> pkg:npm/concat-map@0.0.1 [prod]
+  pkg:npm/brace-expansion@2.0.2 -> pkg:npm/balanced-match@1.0.2 [prod]
+  pkg:npm/braces@3.0.3 -> pkg:npm/fill-range@7.1.1 [prod]
+  pkg:npm/bun-types@1.3.5 -> pkg:npm/%40types/node@24.10.1 [prod]
+  pkg:npm/bundle-require@5.1.0 -> pkg:npm/esbuild@0.25.4 [peer]
+  pkg:npm/bundle-require@5.1.0 -> pkg:npm/load-tsconfig@0.2.5 [prod]
+  pkg:npm/chalk@4.1.2 -> pkg:npm/ansi-styles@4.3.0 [prod]
+  pkg:npm/chalk@4.1.2 -> pkg:npm/supports-color@7.2.0 [prod]
+  pkg:npm/chokidar@4.0.3 -> pkg:npm/readdirp@4.1.2 [prod]
+  pkg:npm/color-convert@2.0.1 -> pkg:npm/color-name@1.1.4 [prod]
+  pkg:npm/cross-spawn@7.0.6 -> pkg:npm/path-key@3.1.1 [prod]
+  pkg:npm/cross-spawn@7.0.6 -> pkg:npm/shebang-command@2.0.0 [prod]
+  pkg:npm/cross-spawn@7.0.6 -> pkg:npm/which@2.0.2 [prod]
+  pkg:npm/debug@4.4.3 -> pkg:npm/ms@2.1.3 [prod]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/%40sinclair/typebox@0.34.41 [peer]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/%40types/bun@1.3.5 [peer]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/cookie@1.1.0 [prod]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/exact-mirror@0.2.3 [prod]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/fast-decode-uri-component@1.0.1 [prod]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/file-type@20.5.0 [peer]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/memoirist@0.4.0 [prod]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/openapi-types@12.1.3 [peer]
+  pkg:npm/elysia@1.4.16 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/aix-ppc64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/android-arm64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/android-arm@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/android-x64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/darwin-arm64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/darwin-x64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/freebsd-arm64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/freebsd-x64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-arm64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-arm@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-ia32@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-loong64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-mips64el@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-ppc64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-riscv64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-s390x@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/linux-x64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/netbsd-arm64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/netbsd-x64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/openbsd-arm64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/openbsd-x64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/sunos-x64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/win32-arm64@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/win32-ia32@0.25.4 [optional]
+  pkg:npm/esbuild@0.25.4 -> pkg:npm/%40esbuild/win32-x64@0.25.4 [optional]
+  pkg:npm/eslint-plugin-security@3.0.1 -> pkg:npm/safe-regex@2.1.1 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/%40eslint-community/regexpp@4.12.1 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/builtin-modules@3.3.0 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/bytes@3.1.2 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/eslint@9.39.1 [peer]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/functional-red-black-tree@1.0.1 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/jsx-ast-utils-x@0.1.0 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/lodash.merge@4.6.2 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/minimatch@9.0.5 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/scslre@0.3.0 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/semver@7.7.2 [prod]
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 -> pkg:npm/typescript@5.9.3 [prod]
+  pkg:npm/eslint-scope@8.4.0 -> pkg:npm/esrecurse@4.3.0 [prod]
+  pkg:npm/eslint-scope@8.4.0 -> pkg:npm/estraverse@5.3.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40eslint-community/eslint-utils@4.9.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40eslint-community/regexpp@4.12.2 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40eslint/config-array@0.21.1 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40eslint/config-helpers@0.4.2 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40eslint/core@0.17.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40eslint/eslintrc@3.3.1 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40eslint/js@9.39.1 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40eslint/plugin-kit@0.4.1 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40humanfs/node@0.16.7 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40humanwhocodes/module-importer@1.0.1 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40humanwhocodes/retry@0.4.3 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/%40types/estree@1.0.8 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/ajv@6.12.6 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/chalk@4.1.2 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/cross-spawn@7.0.6 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/escape-string-regexp@4.0.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/eslint-scope@8.4.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/eslint-visitor-keys@4.2.1 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/espree@10.4.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/esquery@1.6.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/esutils@2.0.3 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/fast-deep-equal@3.1.3 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/file-entry-cache@8.0.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/find-up@5.0.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/glob-parent@6.0.2 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/ignore@5.3.2 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/imurmurhash@0.1.4 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/is-glob@4.0.3 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/jiti@2.6.1 [peer]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/json-stable-stringify-without-jsonify@1.0.1 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/lodash.merge@4.6.2 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/minimatch@3.1.2 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/natural-compare@1.4.0 [prod]
+  pkg:npm/eslint@9.39.1 -> pkg:npm/optionator@0.9.4 [prod]
+  pkg:npm/espree@10.4.0 -> pkg:npm/acorn-jsx@5.3.2 [prod]
+  pkg:npm/espree@10.4.0 -> pkg:npm/acorn@8.15.0 [prod]
+  pkg:npm/espree@10.4.0 -> pkg:npm/eslint-visitor-keys@4.2.1 [prod]
+  pkg:npm/esquery@1.6.0 -> pkg:npm/estraverse@5.3.0 [prod]
+  pkg:npm/esrecurse@4.3.0 -> pkg:npm/estraverse@5.3.0 [prod]
+  pkg:npm/exact-mirror@0.2.3 -> pkg:npm/%40sinclair/typebox@0.34.41 [peer]
+  pkg:npm/exact-mirror@0.2.9 -> pkg:npm/%40sinclair/typebox@0.34.41 [peer]
+  pkg:npm/fast-glob@3.3.3 -> pkg:npm/%40nodelib/fs.stat@2.0.5 [prod]
+  pkg:npm/fast-glob@3.3.3 -> pkg:npm/%40nodelib/fs.walk@1.2.8 [prod]
+  pkg:npm/fast-glob@3.3.3 -> pkg:npm/glob-parent@5.1.2 [prod]
+  pkg:npm/fast-glob@3.3.3 -> pkg:npm/merge2@1.4.1 [prod]
+  pkg:npm/fast-glob@3.3.3 -> pkg:npm/micromatch@4.0.8 [prod]
+  pkg:npm/fastq@1.19.1 -> pkg:npm/reusify@1.1.0 [prod]
+  pkg:npm/fd-package-json@2.0.0 -> pkg:npm/walk-up-path@4.0.0 [prod]
+  pkg:npm/fdir@6.5.0 -> pkg:npm/picomatch@4.0.3 [peer]
+  pkg:npm/file-entry-cache@8.0.0 -> pkg:npm/flat-cache@4.0.1 [prod]
+  pkg:npm/file-type@20.5.0 -> pkg:npm/%40tokenizer/inflate@0.2.7 [prod]
+  pkg:npm/file-type@20.5.0 -> pkg:npm/strtok3@10.3.4 [prod]
+  pkg:npm/file-type@20.5.0 -> pkg:npm/token-types@6.1.1 [prod]
+  pkg:npm/file-type@20.5.0 -> pkg:npm/uint8array-extras@1.5.0 [prod]
+  pkg:npm/fill-range@7.1.1 -> pkg:npm/to-regex-range@5.0.1 [prod]
+  pkg:npm/find-up@5.0.0 -> pkg:npm/locate-path@6.0.0 [prod]
+  pkg:npm/find-up@5.0.0 -> pkg:npm/path-exists@4.0.0 [prod]
+  pkg:npm/fix-dts-default-cjs-exports@1.0.1 -> pkg:npm/magic-string@0.30.21 [prod]
+  pkg:npm/fix-dts-default-cjs-exports@1.0.1 -> pkg:npm/mlly@1.8.0 [prod]
+  pkg:npm/fix-dts-default-cjs-exports@1.0.1 -> pkg:npm/rollup@4.53.3 [prod]
+  pkg:npm/flat-cache@4.0.1 -> pkg:npm/flatted@3.3.3 [prod]
+  pkg:npm/flat-cache@4.0.1 -> pkg:npm/keyv@4.5.4 [prod]
+  pkg:npm/formatly@0.3.0 -> pkg:npm/fd-package-json@2.0.0 [prod]
+  pkg:npm/glob-parent@5.1.2 -> pkg:npm/is-glob@4.0.3 [prod]
+  pkg:npm/glob-parent@6.0.2 -> pkg:npm/is-glob@4.0.3 [prod]
+  pkg:npm/import-fresh@3.3.1 -> pkg:npm/parent-module@1.0.1 [prod]
+  pkg:npm/import-fresh@3.3.1 -> pkg:npm/resolve-from@4.0.0 [prod]
+  pkg:npm/is-glob@4.0.3 -> pkg:npm/is-extglob@2.1.1 [prod]
+  pkg:npm/js-yaml@4.1.1 -> pkg:npm/argparse@2.0.1 [prod]
+  pkg:npm/keyv@4.5.4 -> pkg:npm/json-buffer@3.0.1 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/%40nodelib/fs.walk@1.2.8 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/%40types/node@24.10.1 [peer]
+  pkg:npm/knip@5.70.2 -> pkg:npm/fast-glob@3.3.3 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/formatly@0.3.0 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/jiti@2.6.1 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/js-yaml@4.1.1 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/minimist@1.2.8 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/oxc-resolver@11.14.0 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/picocolors@1.1.1 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/picomatch@4.0.3 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/smol-toml@1.5.2 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/strip-json-comments@5.0.3 [prod]
+  pkg:npm/knip@5.70.2 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/knip@5.70.2 -> pkg:npm/zod@4.1.13 [prod]
+  pkg:npm/levn@0.4.1 -> pkg:npm/prelude-ls@1.2.1 [prod]
+  pkg:npm/levn@0.4.1 -> pkg:npm/type-check@0.4.0 [prod]
+  pkg:npm/locate-path@6.0.0 -> pkg:npm/p-locate@5.0.0 [prod]
+  pkg:npm/magic-string@0.30.21 -> pkg:npm/%40jridgewell/sourcemap-codec@1.5.5 [prod]
+  pkg:npm/micromatch@4.0.8 -> pkg:npm/braces@3.0.3 [prod]
+  pkg:npm/micromatch@4.0.8 -> pkg:npm/picomatch@2.3.1 [prod]
+  pkg:npm/minimatch@3.1.2 -> pkg:npm/brace-expansion@1.1.12 [prod]
+  pkg:npm/minimatch@9.0.5 -> pkg:npm/brace-expansion@2.0.2 [prod]
+  pkg:npm/mlly@1.8.0 -> pkg:npm/acorn@8.15.0 [prod]
+  pkg:npm/mlly@1.8.0 -> pkg:npm/pathe@2.0.3 [prod]
+  pkg:npm/mlly@1.8.0 -> pkg:npm/pkg-types@1.3.1 [prod]
+  pkg:npm/mlly@1.8.0 -> pkg:npm/ufo@1.6.1 [prod]
+  pkg:npm/mz@2.7.0 -> pkg:npm/any-promise@1.3.0 [prod]
+  pkg:npm/mz@2.7.0 -> pkg:npm/object-assign@4.1.1 [prod]
+  pkg:npm/mz@2.7.0 -> pkg:npm/thenify-all@1.6.0 [prod]
+  pkg:npm/optionator@0.9.4 -> pkg:npm/deep-is@0.1.4 [prod]
+  pkg:npm/optionator@0.9.4 -> pkg:npm/fast-levenshtein@2.0.6 [prod]
+  pkg:npm/optionator@0.9.4 -> pkg:npm/levn@0.4.1 [prod]
+  pkg:npm/optionator@0.9.4 -> pkg:npm/prelude-ls@1.2.1 [prod]
+  pkg:npm/optionator@0.9.4 -> pkg:npm/type-check@0.4.0 [prod]
+  pkg:npm/optionator@0.9.4 -> pkg:npm/word-wrap@1.2.5 [prod]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-android-arm-eabi@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-android-arm64@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-darwin-arm64@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-darwin-x64@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-freebsd-x64@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-arm-gnueabihf@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-arm-musleabihf@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-arm64-gnu@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-arm64-musl@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-ppc64-gnu@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-riscv64-gnu@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-riscv64-musl@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-s390x-gnu@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-x64-gnu@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-linux-x64-musl@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-wasm32-wasi@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-win32-arm64-msvc@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-win32-ia32-msvc@11.14.0 [optional]
+  pkg:npm/oxc-resolver@11.14.0 -> pkg:npm/%40oxc-resolver/binding-win32-x64-msvc@11.14.0 [optional]
+  pkg:npm/p-limit@3.1.0 -> pkg:npm/yocto-queue@0.1.0 [prod]
+  pkg:npm/p-locate@5.0.0 -> pkg:npm/p-limit@3.1.0 [prod]
+  pkg:npm/parent-module@1.0.1 -> pkg:npm/callsites@3.1.0 [prod]
+  pkg:npm/pkg-types@1.3.1 -> pkg:npm/confbox@0.1.8 [prod]
+  pkg:npm/pkg-types@1.3.1 -> pkg:npm/mlly@1.8.0 [prod]
+  pkg:npm/pkg-types@1.3.1 -> pkg:npm/pathe@2.0.3 [prod]
+  pkg:npm/postcss-load-config@6.0.1 -> pkg:npm/jiti@2.6.1 [peer]
+  pkg:npm/postcss-load-config@6.0.1 -> pkg:npm/lilconfig@3.1.3 [prod]
+  pkg:npm/refa@0.12.1 -> pkg:npm/%40eslint-community/regexpp@4.12.2 [prod]
+  pkg:npm/regexp-ast-analysis@0.7.1 -> pkg:npm/%40eslint-community/regexpp@4.12.2 [prod]
+  pkg:npm/regexp-ast-analysis@0.7.1 -> pkg:npm/refa@0.12.1 [prod]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-android-arm-eabi@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-android-arm64@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-darwin-arm64@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-darwin-x64@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-freebsd-arm64@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-freebsd-x64@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-arm-musleabihf@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-arm64-gnu@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-arm64-musl@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-loong64-gnu@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-ppc64-gnu@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-riscv64-gnu@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-riscv64-musl@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-s390x-gnu@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-x64-gnu@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-linux-x64-musl@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-openharmony-arm64@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-win32-arm64-msvc@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-win32-ia32-msvc@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-win32-x64-gnu@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40rollup/rollup-win32-x64-msvc@4.53.3 [optional]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/%40types/estree@1.0.8 [prod]
+  pkg:npm/rollup@4.53.3 -> pkg:npm/fsevents@2.3.3 [optional]
+  pkg:npm/run-parallel@1.2.0 -> pkg:npm/queue-microtask@1.2.3 [prod]
+  pkg:npm/safe-regex@2.1.1 -> pkg:npm/regexp-tree@0.1.27 [prod]
+  pkg:npm/scslre@0.3.0 -> pkg:npm/%40eslint-community/regexpp@4.12.2 [prod]
+  pkg:npm/scslre@0.3.0 -> pkg:npm/refa@0.12.1 [prod]
+  pkg:npm/scslre@0.3.0 -> pkg:npm/regexp-ast-analysis@0.7.1 [prod]
+  pkg:npm/shebang-command@2.0.0 -> pkg:npm/shebang-regex@3.0.0 [prod]
+  pkg:npm/strtok3@10.3.4 -> pkg:npm/%40tokenizer/token@0.3.0 [prod]
+  pkg:npm/sucrase@3.35.1 -> pkg:npm/%40jridgewell/gen-mapping@0.3.13 [prod]
+  pkg:npm/sucrase@3.35.1 -> pkg:npm/commander@4.1.1 [prod]
+  pkg:npm/sucrase@3.35.1 -> pkg:npm/lines-and-columns@1.2.4 [prod]
+  pkg:npm/sucrase@3.35.1 -> pkg:npm/mz@2.7.0 [prod]
+  pkg:npm/sucrase@3.35.1 -> pkg:npm/pirates@4.0.7 [prod]
+  pkg:npm/sucrase@3.35.1 -> pkg:npm/tinyglobby@0.2.15 [prod]
+  pkg:npm/sucrase@3.35.1 -> pkg:npm/ts-interface-checker@0.1.13 [prod]
+  pkg:npm/supports-color@7.2.0 -> pkg:npm/has-flag@4.0.0 [prod]
+  pkg:npm/thenify-all@1.6.0 -> pkg:npm/thenify@3.3.1 [prod]
+  pkg:npm/thenify@3.3.1 -> pkg:npm/any-promise@1.3.0 [prod]
+  pkg:npm/tinyglobby@0.2.15 -> pkg:npm/fdir@6.5.0 [prod]
+  pkg:npm/tinyglobby@0.2.15 -> pkg:npm/picomatch@4.0.3 [prod]
+  pkg:npm/to-regex-range@5.0.1 -> pkg:npm/is-number@7.0.0 [prod]
+  pkg:npm/token-types@6.1.1 -> pkg:npm/%40borewit/text-codec@0.1.1 [prod]
+  pkg:npm/token-types@6.1.1 -> pkg:npm/%40tokenizer/token@0.3.0 [prod]
+  pkg:npm/token-types@6.1.1 -> pkg:npm/ieee754@1.2.1 [prod]
+  pkg:npm/ts-api-utils@2.1.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/bundle-require@5.1.0 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/cac@6.7.14 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/chokidar@4.0.3 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/consola@3.4.2 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/debug@4.4.3 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/esbuild@0.25.4 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/fix-dts-default-cjs-exports@1.0.1 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/joycon@3.1.1 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/picocolors@1.1.1 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/postcss-load-config@6.0.1 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/resolve-from@5.0.0 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/rollup@4.53.3 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/source-map@0.7.6 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/sucrase@3.35.1 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/tinyexec@0.3.2 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/tinyglobby@0.2.15 [prod]
+  pkg:npm/tsup@8.5.1 -> pkg:npm/tree-kill@1.2.2 [prod]
+  pkg:npm/type-check@0.4.0 -> pkg:npm/prelude-ls@1.2.1 [prod]
+  pkg:npm/uri-js@4.4.1 -> pkg:npm/punycode@2.3.1 [prod]
+  pkg:npm/valibot@1.2.0 -> pkg:npm/typescript@5.9.3 [peer]
+  pkg:npm/which@2.0.2 -> pkg:npm/isexe@2.0.0 [prod]
+== classified graph
+  pkg:npm/%40ark/schema@0.55.0 transitive dev depth=2
+  pkg:npm/%40ark/util@0.55.0 transitive dev depth=2
+  pkg:npm/%40borewit/text-codec@0.1.1 transitive peer depth=3
+  pkg:npm/%40elysiajs/openapi@1.4.11 direct dev depth=1
+  pkg:npm/%40emnapi/core@1.7.1 transitive dev depth=5
+  pkg:npm/%40emnapi/runtime@1.7.1 transitive dev depth=5
+  pkg:npm/%40emnapi/wasi-threads@1.1.0 transitive dev depth=6
+  pkg:npm/%40esbuild/aix-ppc64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/android-arm64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/android-arm@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/android-x64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/darwin-arm64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/darwin-x64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/freebsd-arm64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/freebsd-x64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-arm64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-arm@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-ia32@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-loong64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-mips64el@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-ppc64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-riscv64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-s390x@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-x64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/netbsd-arm64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/netbsd-x64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/openbsd-arm64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/openbsd-x64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/sunos-x64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/win32-arm64@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/win32-ia32@0.25.4 transitive dev depth=3
+  pkg:npm/%40esbuild/win32-x64@0.25.4 transitive dev depth=3
+  pkg:npm/%40eslint-community/eslint-utils@4.9.0 transitive dev depth=2
+  pkg:npm/%40eslint-community/regexpp@4.12.1 transitive dev depth=2
+  pkg:npm/%40eslint-community/regexpp@4.12.2 transitive dev depth=2
+  pkg:npm/%40eslint/config-array@0.21.1 transitive dev depth=2
+  pkg:npm/%40eslint/config-helpers@0.4.2 transitive dev depth=2
+  pkg:npm/%40eslint/core@0.17.0 transitive dev depth=2
+  pkg:npm/%40eslint/eslintrc@3.3.1 transitive dev depth=2
+  pkg:npm/%40eslint/js@9.39.1 transitive dev depth=2
+  pkg:npm/%40eslint/object-schema@2.1.7 transitive dev depth=3
+  pkg:npm/%40eslint/plugin-kit@0.4.1 transitive dev depth=2
+  pkg:npm/%40humanfs/core@0.19.1 transitive dev depth=3
+  pkg:npm/%40humanfs/node@0.16.7 transitive dev depth=2
+  pkg:npm/%40humanwhocodes/module-importer@1.0.1 transitive dev depth=2
+  pkg:npm/%40humanwhocodes/retry@0.4.3 transitive dev depth=2
+  pkg:npm/%40jridgewell/gen-mapping@0.3.13 transitive dev depth=3
+  pkg:npm/%40jridgewell/resolve-uri@3.1.2 transitive dev depth=5
+  pkg:npm/%40jridgewell/sourcemap-codec@1.5.5 transitive dev depth=4
+  pkg:npm/%40jridgewell/trace-mapping@0.3.31 transitive dev depth=4
+  pkg:npm/%40napi-rs/wasm-runtime@1.0.7 transitive dev depth=4
+  pkg:npm/%40nodelib/fs.scandir@2.1.5 transitive dev depth=3
+  pkg:npm/%40nodelib/fs.stat@2.0.5 transitive dev depth=3
+  pkg:npm/%40nodelib/fs.walk@1.2.8 transitive dev depth=2
+  pkg:npm/%40oxc-resolver/binding-android-arm-eabi@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-android-arm64@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-darwin-arm64@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-darwin-x64@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-freebsd-x64@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-arm-gnueabihf@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-arm-musleabihf@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-arm64-gnu@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-arm64-musl@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-ppc64-gnu@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-riscv64-gnu@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-riscv64-musl@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-s390x-gnu@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-x64-gnu@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-linux-x64-musl@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-wasm32-wasi@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-win32-arm64-msvc@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-win32-ia32-msvc@11.14.0 transitive dev depth=3
+  pkg:npm/%40oxc-resolver/binding-win32-x64-msvc@11.14.0 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-android-arm-eabi@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-android-arm64@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-darwin-arm64@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-darwin-x64@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-freebsd-arm64@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-freebsd-x64@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-arm-gnueabihf@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-arm-musleabihf@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-arm64-gnu@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-arm64-musl@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-loong64-gnu@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-ppc64-gnu@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-riscv64-gnu@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-riscv64-musl@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-s390x-gnu@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-x64-gnu@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-linux-x64-musl@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-openharmony-arm64@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-win32-arm64-msvc@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-win32-ia32-msvc@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-win32-x64-gnu@4.53.3 transitive dev depth=3
+  pkg:npm/%40rollup/rollup-win32-x64-msvc@4.53.3 transitive dev depth=3
+  pkg:npm/%40sinclair/typebox@0.34.41 direct peer depth=1
+  pkg:npm/%40tokenizer/inflate@0.2.7 transitive peer depth=2
+  pkg:npm/%40tokenizer/token@0.3.0 transitive peer depth=3
+  pkg:npm/%40tybys/wasm-util@0.10.1 transitive dev depth=5
+  pkg:npm/%40types/bun@1.3.5 direct peer depth=1
+  pkg:npm/%40types/cookie@1.0.0 direct dev depth=1
+  pkg:npm/%40types/estree@1.0.8 transitive dev depth=2
+  pkg:npm/%40types/fast-decode-uri-component@1.0.0 direct dev depth=1
+  pkg:npm/%40types/json-schema@7.0.15 transitive dev depth=3
+  pkg:npm/%40types/node@24.10.1 transitive peer depth=2
+  pkg:npm/%40typescript-eslint/eslint-plugin@8.48.0 direct dev depth=1
+  pkg:npm/%40typescript-eslint/parser@8.48.0 direct dev depth=1
+  pkg:npm/%40typescript-eslint/project-service@8.48.0 transitive dev depth=3
+  pkg:npm/%40typescript-eslint/scope-manager@8.48.0 transitive dev depth=2
+  pkg:npm/%40typescript-eslint/tsconfig-utils@8.48.0 transitive dev depth=3
+  pkg:npm/%40typescript-eslint/type-utils@8.48.0 transitive dev depth=2
+  pkg:npm/%40typescript-eslint/types@8.48.0 transitive dev depth=2
+  pkg:npm/%40typescript-eslint/typescript-estree@8.48.0 transitive dev depth=2
+  pkg:npm/%40typescript-eslint/utils@8.48.0 transitive dev depth=2
+  pkg:npm/%40typescript-eslint/visitor-keys@8.48.0 transitive dev depth=2
+  pkg:npm/acorn-jsx@5.3.2 transitive dev depth=3
+  pkg:npm/acorn@8.15.0 transitive dev depth=3
+  pkg:npm/ajv@6.12.6 transitive dev depth=2
+  pkg:npm/ansi-styles@4.3.0 transitive dev depth=3
+  pkg:npm/any-promise@1.3.0 transitive dev depth=4
+  pkg:npm/argparse@2.0.1 transitive dev depth=3
+  pkg:npm/arkregex@0.0.3 transitive dev depth=2
+  pkg:npm/arktype@2.1.27 direct dev depth=1
+  pkg:npm/balanced-match@1.0.2 transitive dev depth=4
+  pkg:npm/brace-expansion@1.1.12 transitive dev depth=3
+  pkg:npm/brace-expansion@2.0.2 transitive dev depth=3
+  pkg:npm/braces@3.0.3 transitive dev depth=4
+  pkg:npm/builtin-modules@3.3.0 transitive dev depth=2
+  pkg:npm/bun-types@1.3.5 transitive peer depth=2
+  pkg:npm/bundle-require@5.1.0 transitive dev depth=2
+  pkg:npm/bytes@3.1.2 transitive dev depth=2
+  pkg:npm/cac@6.7.14 transitive dev depth=2
+  pkg:npm/callsites@3.1.0 transitive dev depth=5
+  pkg:npm/chalk@4.1.2 transitive dev depth=2
+  pkg:npm/chokidar@4.0.3 transitive dev depth=2
+  pkg:npm/color-convert@2.0.1 transitive dev depth=4
+  pkg:npm/color-name@1.1.4 transitive dev depth=5
+  pkg:npm/commander@4.1.1 transitive dev depth=3
+  pkg:npm/concat-map@0.0.1 transitive dev depth=4
+  pkg:npm/confbox@0.1.8 transitive dev depth=5
+  pkg:npm/consola@3.4.2 transitive dev depth=2
+  pkg:npm/cookie@1.1.0 transitive dev depth=2
+  pkg:npm/cookie@1.1.1 direct prod depth=1
+  pkg:npm/cross-spawn@7.0.6 transitive dev depth=2
+  pkg:npm/debug@4.4.3 transitive peer depth=2
+  pkg:npm/deep-is@0.1.4 transitive dev depth=3
+  pkg:npm/elysia@1.4.16 transitive dev depth=2
+  pkg:npm/esbuild-fix-imports-plugin@1.0.23 direct dev depth=1
+  pkg:npm/esbuild@0.25.4 transitive dev depth=2
+  pkg:npm/escape-string-regexp@4.0.0 transitive dev depth=2
+  pkg:npm/eslint-plugin-security@3.0.1 direct dev depth=1
+  pkg:npm/eslint-plugin-sonarjs@3.0.5 direct dev depth=1
+  pkg:npm/eslint-scope@8.4.0 transitive dev depth=2
+  pkg:npm/eslint-visitor-keys@3.4.3 transitive dev depth=3
+  pkg:npm/eslint-visitor-keys@4.2.1 transitive dev depth=2
+  pkg:npm/eslint@9.39.1 direct dev depth=1
+  pkg:npm/espree@10.4.0 transitive dev depth=2
+  pkg:npm/esquery@1.6.0 transitive dev depth=2
+  pkg:npm/esrecurse@4.3.0 transitive dev depth=3
+  pkg:npm/estraverse@5.3.0 transitive dev depth=3
+  pkg:npm/esutils@2.0.3 transitive dev depth=2
+  pkg:npm/exact-mirror@0.2.3 transitive dev depth=3
+  pkg:npm/exact-mirror@0.2.9 direct prod depth=1
+  pkg:npm/expect-type@1.2.2 direct dev depth=1
+  pkg:npm/fast-decode-uri-component@1.0.1 direct prod depth=1
+  pkg:npm/fast-deep-equal@3.1.3 transitive dev depth=2
+  pkg:npm/fast-glob@3.3.3 transitive dev depth=2
+  pkg:npm/fast-json-stable-stringify@2.1.0 transitive dev depth=3
+  pkg:npm/fast-levenshtein@2.0.6 transitive dev depth=3
+  pkg:npm/fastq@1.19.1 transitive dev depth=3
+  pkg:npm/fd-package-json@2.0.0 transitive dev depth=3
+  pkg:npm/fdir@6.5.0 transitive dev depth=3
+  pkg:npm/fflate@0.8.2 transitive peer depth=3
+  pkg:npm/file-entry-cache@8.0.0 transitive dev depth=2
+  pkg:npm/file-type@20.5.0 direct peer depth=1
+  pkg:npm/fill-range@7.1.1 transitive dev depth=5
+  pkg:npm/find-up@5.0.0 transitive dev depth=2
+  pkg:npm/fix-dts-default-cjs-exports@1.0.1 transitive dev depth=2
+  pkg:npm/flat-cache@4.0.1 transitive dev depth=3
+  pkg:npm/flatted@3.3.3 transitive dev depth=4
+  pkg:npm/formatly@0.3.0 transitive dev depth=2
+  pkg:npm/fsevents@2.3.3 transitive dev depth=3
+  pkg:npm/functional-red-black-tree@1.0.1 transitive dev depth=2
+  pkg:npm/glob-parent@5.1.2 transitive dev depth=3
+  pkg:npm/glob-parent@6.0.2 transitive dev depth=2
+  pkg:npm/globals@14.0.0 transitive dev depth=3
+  pkg:npm/graphemer@1.4.0 transitive dev depth=2
+  pkg:npm/has-flag@4.0.0 transitive dev depth=4
+  pkg:npm/ieee754@1.2.1 transitive peer depth=3
+  pkg:npm/ignore@5.3.2 transitive dev depth=2
+  pkg:npm/ignore@7.0.5 transitive dev depth=2
+  pkg:npm/import-fresh@3.3.1 transitive dev depth=3
+  pkg:npm/imurmurhash@0.1.4 transitive dev depth=2
+  pkg:npm/is-extglob@2.1.1 transitive dev depth=3
+  pkg:npm/is-glob@4.0.3 transitive dev depth=2
+  pkg:npm/is-number@7.0.0 transitive dev depth=7
+  pkg:npm/isexe@2.0.0 transitive dev depth=4
+  pkg:npm/jiti@2.6.1 transitive dev depth=2
+  pkg:npm/joycon@3.1.1 transitive dev depth=2
+  pkg:npm/js-yaml@4.1.1 transitive dev depth=2
+  pkg:npm/json-buffer@3.0.1 transitive dev depth=5
+  pkg:npm/json-schema-traverse@0.4.1 transitive dev depth=3
+  pkg:npm/json-stable-stringify-without-jsonify@1.0.1 transitive dev depth=2
+  pkg:npm/jsx-ast-utils-x@0.1.0 transitive dev depth=2
+  pkg:npm/keyv@4.5.4 transitive dev depth=4
+  pkg:npm/knip@5.70.2 direct dev depth=1
+  pkg:npm/levn@0.4.1 transitive dev depth=3
+  pkg:npm/lilconfig@3.1.3 transitive dev depth=3
+  pkg:npm/lines-and-columns@1.2.4 transitive dev depth=3
+  pkg:npm/load-tsconfig@0.2.5 transitive dev depth=3
+  pkg:npm/locate-path@6.0.0 transitive dev depth=3
+  pkg:npm/lodash.merge@4.6.2 transitive dev depth=2
+  pkg:npm/magic-string@0.30.21 transitive dev depth=3
+  pkg:npm/memoirist@0.4.0 direct prod depth=1
+  pkg:npm/merge2@1.4.1 transitive dev depth=3
+  pkg:npm/micromatch@4.0.8 transitive dev depth=3
+  pkg:npm/minimatch@3.1.2 transitive dev depth=2
+  pkg:npm/minimatch@9.0.5 transitive dev depth=2
+  pkg:npm/minimist@1.2.8 transitive dev depth=2
+  pkg:npm/mlly@1.8.0 transitive dev depth=3
+  pkg:npm/ms@2.1.3 transitive peer depth=3
+  pkg:npm/mz@2.7.0 transitive dev depth=3
+  pkg:npm/natural-compare@1.4.0 transitive dev depth=2
+  pkg:npm/object-assign@4.1.1 transitive dev depth=4
+  pkg:npm/openapi-types@12.1.3 direct peer depth=1
+  pkg:npm/optionator@0.9.4 transitive dev depth=2
+  pkg:npm/oxc-resolver@11.14.0 transitive dev depth=2
+  pkg:npm/p-limit@3.1.0 transitive dev depth=5
+  pkg:npm/p-locate@5.0.0 transitive dev depth=4
+  pkg:npm/parent-module@1.0.1 transitive dev depth=4
+  pkg:npm/path-exists@4.0.0 transitive dev depth=3
+  pkg:npm/path-key@3.1.1 transitive dev depth=3
+  pkg:npm/pathe@2.0.3 transitive dev depth=4
+  pkg:npm/picocolors@1.1.1 transitive dev depth=2
+  pkg:npm/picomatch@2.3.1 transitive dev depth=4
+  pkg:npm/picomatch@4.0.3 transitive dev depth=2
+  pkg:npm/pirates@4.0.7 transitive dev depth=3
+  pkg:npm/pkg-types@1.3.1 transitive dev depth=4
+  pkg:npm/postcss-load-config@6.0.1 transitive dev depth=2
+  pkg:npm/prelude-ls@1.2.1 transitive dev depth=3
+  pkg:npm/prettier@3.6.2 direct dev depth=1
+  pkg:npm/punycode@2.3.1 transitive dev depth=4
+  pkg:npm/queue-microtask@1.2.3 transitive dev depth=5
+  pkg:npm/readdirp@4.1.2 transitive dev depth=3
+  pkg:npm/refa@0.12.1 transitive dev depth=3
+  pkg:npm/regexp-ast-analysis@0.7.1 transitive dev depth=3
+  pkg:npm/regexp-tree@0.1.27 transitive dev depth=3
+  pkg:npm/resolve-from@4.0.0 transitive dev depth=4
+  pkg:npm/resolve-from@5.0.0 transitive dev depth=2
+  pkg:npm/reusify@1.1.0 transitive dev depth=4
+  pkg:npm/rollup@4.53.3 transitive dev depth=2
+  pkg:npm/run-parallel@1.2.0 transitive dev depth=4
+  pkg:npm/safe-regex@2.1.1 transitive dev depth=2
+  pkg:npm/scslre@0.3.0 transitive dev depth=2
+  pkg:npm/semver@7.7.2 transitive dev depth=2
+  pkg:npm/shebang-command@2.0.0 transitive dev depth=3
+  pkg:npm/shebang-regex@3.0.0 transitive dev depth=4
+  pkg:npm/smol-toml@1.5.2 transitive dev depth=2
+  pkg:npm/source-map@0.7.6 transitive dev depth=2
+  pkg:npm/strip-json-comments@3.1.1 transitive dev depth=3
+  pkg:npm/strip-json-comments@5.0.3 transitive dev depth=2
+  pkg:npm/strtok3@10.3.4 transitive peer depth=2
+  pkg:npm/sucrase@3.35.1 transitive dev depth=2
+  pkg:npm/supports-color@7.2.0 transitive dev depth=3
+  pkg:npm/thenify-all@1.6.0 transitive dev depth=4
+  pkg:npm/thenify@3.3.1 transitive dev depth=5
+  pkg:npm/tinyexec@0.3.2 transitive dev depth=2
+  pkg:npm/tinyglobby@0.2.15 transitive dev depth=2
+  pkg:npm/to-regex-range@5.0.1 transitive dev depth=6
+  pkg:npm/token-types@6.1.1 transitive peer depth=2
+  pkg:npm/tree-kill@1.2.2 transitive dev depth=2
+  pkg:npm/ts-api-utils@2.1.0 transitive dev depth=2
+  pkg:npm/ts-interface-checker@0.1.13 transitive dev depth=3
+  pkg:npm/tslib@2.8.1 transitive dev depth=6
+  pkg:npm/tsup@8.5.1 direct dev depth=1
+  pkg:npm/type-check@0.4.0 transitive dev depth=3
+  pkg:npm/typescript@5.9.3 direct peer depth=1
+  pkg:npm/ufo@1.6.1 transitive dev depth=4
+  pkg:npm/uint8array-extras@1.5.0 transitive peer depth=2
+  pkg:npm/undici-types@7.16.0 transitive peer depth=3
+  pkg:npm/uri-js@4.4.1 transitive dev depth=3
+  pkg:npm/valibot@1.2.0 direct dev depth=1
+  pkg:npm/walk-up-path@4.0.0 transitive dev depth=4
+  pkg:npm/which@2.0.2 transitive dev depth=3
+  pkg:npm/word-wrap@1.2.5 transitive dev depth=3
+  pkg:npm/yocto-queue@0.1.0 transitive dev depth=6
+  pkg:npm/zod@4.1.13 direct dev depth=1

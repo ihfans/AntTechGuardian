@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "description": "Project with only the binary Bun lockfile bun.lockb, which is not supported. The scan reports it as unsupported and exits with code 3; the package.json next to it adds nothing because a lockfile is present.",
+  "ecosystem": "bun",
+  "synthetic": true,
+  "inputs": [
+    "bun.lockb",
+    "package.json"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "COVERAGE_UNSUPPORTED"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "unsupported",
+    "parsed": [
+      "package.json"
+    ],
+    "unsupported": [
+      "bun.lockb"
+    ]
+  },
+  "tags": [
+    "bun",
+    "unsupported",
+    "fail-closed"
+  ]
+}

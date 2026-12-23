@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "description": "Bun lockfile with lockfileVersion 4, newer than the versions the adapter knows. It must fail to parse instead of being read with the wrong rules.",
+  "ecosystem": "bun",
+  "synthetic": true,
+  "inputs": [
+    "bun.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "bun.lock"
+    ]
+  },
+  "tags": [
+    "bun",
+    "malformed",
+    "fail-closed"
+  ]
+}

@@ -1,0 +1,3 @@
+== bun.lock
+error: line 11: comments are not supported in bun.lock
+== classified graph

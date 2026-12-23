@@ -1,0 +1,28 @@
+{
+  "lockfileVersion": 0,
+  "workspaces": {
+    "": {
+      "name": "@antguard-fixture/v0-root",
+      "devDependencies": {
+        "@antguard-fixture/x": "^1.0.0",
+      },
+    },
+    "packages/lib": {
+      "name": "@antguard-fixture/lib",
+      "version": "1.0.0",
+      "dependencies": {
+        "@antguard-fixture/x": "^2.0.0",
+        "@antguard-fixture/y": "^1.0.0",
+      },
+    },
+  },
+  "packages": {
+    "@antguard-fixture/lib": ["@antguard-fixture/lib@workspace:packages/lib", { "dependencies": { "@antguard-fixture/x": "^2.0.0", "@antguard-fixture/y": "^1.0.0" } }],
+
+    "@antguard-fixture/x": ["@antguard-fixture/x@1.0.0", "", {}, "sha1-u04keiCHWDHjkYia+V9/Xk5uBhk="],
+
+    "@antguard-fixture/y": ["@antguard-fixture/y@1.0.0", "", { "dependencies": { "@antguard-fixture/x": "^1.0.0" } }, "md5-ignoredbylockfileversion0"],
+
+    "@antguard-fixture/lib/@antguard-fixture/x": ["@antguard-fixture/x@2.0.0", "", {}, "sha512-ExgrWA7iKWq0LlzcwJkqJC2zZ29y3dkWgRBjp7w+9OClE1r1ZF9kulKgsBkZXEuIecIcit0wkmyMaNhZeyIzWA=="],
+  }
+}

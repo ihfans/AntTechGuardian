@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Bun lockfileVersion 3 lockfile: scoped overrides, catalogs, packageExtensions, a bundled package, an optional dependency listed as unresolved, an optional and an absent peer, a link: and a file: directory whose dependencies become direct, a root dependency that takes the name of a workspace member (the member's dependencies are then keyed under ./name), an alias from a custom registry, a git dependency and a remote tarball.",
+  "ecosystem": "bun",
+  "synthetic": true,
+  "inputs": [
+    "bun.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/a",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/a",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/b",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/bundled",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/c",
+      "version": "1.0.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/d",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/e",
+      "version": "https://example.com/e-1.0.0.tgz",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/member",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/opt-native",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@antguard-fixture/tool",
+      "version": "git+https://example.com/tool.git#v1",
+      "direct": true,
+      "source": "bun.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "bun.lock"
+    ]
+  },
+  "tags": [
+    "bun",
+    "synthetic"
+  ]
+}

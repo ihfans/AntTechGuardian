@@ -1,0 +1,1297 @@
+{
+  "schema_version": 1,
+  "description": "Real Bun lockfileVersion 2 workspace lockfile taken from lukeed/seolint at commit 142aed7c9c1843dac69188574d4c0774a238321a (MIT). The root and the members bench, example and www are first-party; their dependencies are direct, packages nested under a member name or a package path resolve before the hoisted copy, and the package.json files add nothing because the lockfile lists their directories as workspaces.",
+  "ecosystem": "bun",
+  "inputs": [
+    "bench/package.json",
+    "bun.lock",
+    "example/package.json",
+    "package.json",
+    "www/package.json"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@bongo/bongo",
+      "version": "1.2.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@bongo/markdown",
+      "version": "1.2.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@cloudflare/kv-asset-handler",
+      "version": "0.5.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@cloudflare/unenv-preset",
+      "version": "2.16.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@cloudflare/workerd-darwin-64",
+      "version": "1.20261023.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@cloudflare/workerd-darwin-arm64",
+      "version": "1.20261023.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@cloudflare/workerd-linux-64",
+      "version": "1.20261023.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@cloudflare/workerd-linux-arm64",
+      "version": "1.20261023.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@cloudflare/workerd-windows-64",
+      "version": "1.20261023.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@cspotcode/source-map-support",
+      "version": "0.8.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@emnapi/runtime",
+      "version": "1.11.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-arm64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-ia32",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/sunos-x64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/win32-arm64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/colour",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-darwin-arm64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-freebsd-wasm32",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-arm",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-ppc64",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-riscv64",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-s390x",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-linux-arm",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-linux-ppc64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-linux-riscv64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-linux-s390x",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-linux-x64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-linuxmusl-arm64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-wasm32",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-webcontainers-wasm32",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-win32-ia32",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@img/sharp-win32-x64",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.9",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@lukeed/html",
+      "version": "1.0.1",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@oxc-project/types",
+      "version": "0.155.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@poppinss/colors",
+      "version": "4.1.6",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@poppinss/dumper",
+      "version": "0.6.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@poppinss/exception",
+      "version": "1.2.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-android-arm-eabi",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-android-arm64",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-darwin-arm64",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-darwin-x64",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-freebsd-x64",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-linux-arm-gnueabihf",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-linux-ppc64-gnu",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-linux-s390x-gnu",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-openharmony-arm64",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@rolldown/pluginutils",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@shikijs/core",
+      "version": "4.5.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@shikijs/engine-javascript",
+      "version": "4.5.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@shikijs/engine-oniguruma",
+      "version": "4.5.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@shikijs/langs",
+      "version": "4.5.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@shikijs/primitive",
+      "version": "4.5.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@shikijs/themes",
+      "version": "4.5.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@shikijs/types",
+      "version": "4.5.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@shikijs/vscode-textmate",
+      "version": "10.1.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@sindresorhus/is",
+      "version": "7.2.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@speed-highlight/core",
+      "version": "1.2.24",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@types/bun",
+      "version": "1.4.4",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@types/hast",
+      "version": "3.0.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@types/mdast",
+      "version": "4.0.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@types/node",
+      "version": "22.20.5",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@types/unist",
+      "version": "3.0.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-aix-ppc64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-darwin-arm64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-darwin-x64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-freebsd-arm64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-freebsd-x64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-linux-arm64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-linux-arm",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-linux-loong64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-linux-mips64el",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-linux-ppc64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-linux-riscv64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-linux-s390x",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-linux-x64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-netbsd-arm64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-netbsd-x64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-openbsd-arm64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-openbsd-x64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-sunos-x64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-win32-arm64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@typescript/typescript-win32-x64",
+      "version": "7.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "@ungap/structured-clone",
+      "version": "1.4.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "baseline-browser-mapping",
+      "version": "2.11.33",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "blake3-wasm",
+      "version": "2.1.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "browserslist",
+      "version": "4.29.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "bun-types",
+      "version": "1.4.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001819",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "ccount",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "character-entities-html4",
+      "version": "2.1.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "character-entities-legacy",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "comma-separated-tokens",
+      "version": "2.0.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "cookie",
+      "version": "1.1.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "crowne",
+      "version": "0.3.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "dequal",
+      "version": "2.0.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "devlop",
+      "version": "1.1.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "electron-to-chromium",
+      "version": "1.5.465",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "entities",
+      "version": "8.1.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "error-stack-parser-es",
+      "version": "1.0.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "escalade",
+      "version": "3.2.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "fsevents",
+      "version": "2.3.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "hast-util-to-html",
+      "version": "9.0.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "hast-util-whitespace",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "html-void-elements",
+      "version": "3.0.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "kleur",
+      "version": "4.1.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-android-arm64",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "md4x",
+      "version": "0.0.30",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "mdast-util-to-hast",
+      "version": "13.2.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "micromark-util-character",
+      "version": "2.1.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "micromark-util-encode",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "micromark-util-sanitize-uri",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "micromark-util-symbol",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "micromark-util-types",
+      "version": "2.0.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "miniflare",
+      "version": "5.20261023.1-beta",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "mitata",
+      "version": "1.0.34",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "mrmime",
+      "version": "2.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "node-releases",
+      "version": "2.0.60",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "oniguruma-parser",
+      "version": "0.12.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "oniguruma-to-es",
+      "version": "4.3.6",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "path-to-regexp",
+      "version": "6.3.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "pathe",
+      "version": "2.0.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "property-information",
+      "version": "7.2.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "regex-recursion",
+      "version": "6.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "regex-utilities",
+      "version": "2.3.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "regex",
+      "version": "6.1.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "resolve.exports",
+      "version": "2.0.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "rolldown",
+      "version": "1.2.15",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "semver",
+      "version": "7.8.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "sharp",
+      "version": "0.35.5",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "shiki",
+      "version": "4.5.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "space-separated-tokens",
+      "version": "2.0.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "stringify-entities",
+      "version": "4.0.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "supports-color",
+      "version": "10.2.2",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "tempura",
+      "version": "1.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "trim-lines",
+      "version": "3.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "tslib",
+      "version": "2.8.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "typescript",
+      "version": "7.0.2",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "undici-types",
+      "version": "6.21.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "undici-types",
+      "version": "8.9.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "undici",
+      "version": "7.30.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "unenv",
+      "version": "2.0.0-rc.24",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "unist-util-is",
+      "version": "6.0.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "unist-util-position",
+      "version": "5.0.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "unist-util-stringify-position",
+      "version": "4.0.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "unist-util-visit-parents",
+      "version": "6.1.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "unist-util-visit",
+      "version": "5.2.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "update-browserslist-db",
+      "version": "1.3.4",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "vfile-message",
+      "version": "4.0.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "vfile",
+      "version": "6.0.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "workerd",
+      "version": "1.20261023.1",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "wrangler",
+      "version": "4.154.0",
+      "direct": true,
+      "source": "bun.lock"
+    },
+    {
+      "name": "ws",
+      "version": "8.21.0",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "youch-core",
+      "version": "0.3.3",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "youch",
+      "version": "4.1.0-beta.10",
+      "direct": false,
+      "source": "bun.lock"
+    },
+    {
+      "name": "zwitch",
+      "version": "2.0.4",
+      "direct": false,
+      "source": "bun.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "bench/package.json",
+      "bun.lock",
+      "example/package.json",
+      "package.json",
+      "www/package.json"
+    ]
+  },
+  "tags": [
+    "bun",
+    "workspaces",
+    "real-world"
+  ]
+}

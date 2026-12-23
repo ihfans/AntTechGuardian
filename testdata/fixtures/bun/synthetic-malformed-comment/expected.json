@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "description": "Bun lockfile with a comment. Bun never writes comments, so a commented lockfile was edited by hand and fails to parse instead of being guessed at.",
+  "ecosystem": "bun",
+  "synthetic": true,
+  "inputs": [
+    "bun.lock"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "bun.lock"
+    ]
+  },
+  "tags": [
+    "bun",
+    "malformed",
+    "fail-closed"
+  ]
+}

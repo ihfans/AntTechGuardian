@@ -1,0 +1,678 @@
+== bun.lock
+packages:
+  pkg:npm/%40bongo/bongo@1.2.0 name="@bongo/bongo" scope=dev root integrity=sha512-chZtndwk5... at=bun.lock:296
+  pkg:npm/%40bongo/markdown@1.2.0 name="@bongo/markdown" scope=dev root integrity=sha512-Xb9pka29j... at=bun.lock:44
+  pkg:npm/%40cloudflare/kv-asset-handler@0.5.0 name="@cloudflare/kv-asset-handler" scope=dev integrity=sha512-jxQYkj8dS... at=bun.lock:46
+  pkg:npm/%40cloudflare/unenv-preset@2.16.2 name="@cloudflare/unenv-preset" scope=dev integrity=sha512-JBP1+Z7ZS... at=bun.lock:48
+  pkg:npm/%40cloudflare/workerd-darwin-64@1.20261023.1 name="@cloudflare/workerd-darwin-64" scope=dev integrity=sha512-lsEx0i7nR... at=bun.lock:50
+  pkg:npm/%40cloudflare/workerd-darwin-arm64@1.20261023.1 name="@cloudflare/workerd-darwin-arm64" scope=dev integrity=sha512-5e79fHgab... at=bun.lock:52
+  pkg:npm/%40cloudflare/workerd-linux-64@1.20261023.1 name="@cloudflare/workerd-linux-64" scope=dev integrity=sha512-VHQ6jKFSi... at=bun.lock:54
+  pkg:npm/%40cloudflare/workerd-linux-arm64@1.20261023.1 name="@cloudflare/workerd-linux-arm64" scope=dev integrity=sha512-ilpRHzfDN... at=bun.lock:56
+  pkg:npm/%40cloudflare/workerd-windows-64@1.20261023.1 name="@cloudflare/workerd-windows-64" scope=dev integrity=sha512-279WLVjNs... at=bun.lock:58
+  pkg:npm/%40cspotcode/source-map-support@0.8.1 name="@cspotcode/source-map-support" scope=dev integrity=sha512-IchNf6dN4... at=bun.lock:60
+  pkg:npm/%40emnapi/runtime@1.11.3 name="@emnapi/runtime" scope=dev integrity=sha512-Xz4Tpyki7... at=bun.lock:62
+  pkg:npm/%40esbuild/aix-ppc64@0.28.2 name="@esbuild/aix-ppc64" scope=dev integrity=sha512-XExcO+dvL... at=bun.lock:64
+  pkg:npm/%40esbuild/android-arm64@0.28.2 name="@esbuild/android-arm64" scope=dev integrity=sha512-5YfKeeI8q... at=bun.lock:68
+  pkg:npm/%40esbuild/android-arm@0.28.2 name="@esbuild/android-arm" scope=dev integrity=sha512-kXXoiPVVG... at=bun.lock:66
+  pkg:npm/%40esbuild/android-x64@0.28.2 name="@esbuild/android-x64" scope=dev integrity=sha512-O387ite7S... at=bun.lock:70
+  pkg:npm/%40esbuild/darwin-arm64@0.28.2 name="@esbuild/darwin-arm64" scope=dev integrity=sha512-n4KqkOQrr... at=bun.lock:72
+  pkg:npm/%40esbuild/darwin-x64@0.28.2 name="@esbuild/darwin-x64" scope=dev integrity=sha512-uq6suIWYP... at=bun.lock:74
+  pkg:npm/%40esbuild/freebsd-arm64@0.28.2 name="@esbuild/freebsd-arm64" scope=dev integrity=sha512-n+I0BTSRI... at=bun.lock:76
+  pkg:npm/%40esbuild/freebsd-x64@0.28.2 name="@esbuild/freebsd-x64" scope=dev integrity=sha512-78XJTJkvP... at=bun.lock:78
+  pkg:npm/%40esbuild/linux-arm64@0.28.2 name="@esbuild/linux-arm64" scope=dev integrity=sha512-pW4AC0P3i... at=bun.lock:82
+  pkg:npm/%40esbuild/linux-arm@0.28.2 name="@esbuild/linux-arm" scope=dev integrity=sha512-XlDnu2q5y... at=bun.lock:80
+  pkg:npm/%40esbuild/linux-ia32@0.28.2 name="@esbuild/linux-ia32" scope=dev integrity=sha512-CYbnj78Hs... at=bun.lock:84
+  pkg:npm/%40esbuild/linux-loong64@0.28.2 name="@esbuild/linux-loong64" scope=dev integrity=sha512-buwkd8nsp... at=bun.lock:86
+  pkg:npm/%40esbuild/linux-mips64el@0.28.2 name="@esbuild/linux-mips64el" scope=dev integrity=sha512-ZVykbDyk7... at=bun.lock:88
+  pkg:npm/%40esbuild/linux-ppc64@0.28.2 name="@esbuild/linux-ppc64" scope=dev integrity=sha512-CAXl+Dtd9... at=bun.lock:90
+  pkg:npm/%40esbuild/linux-riscv64@0.28.2 name="@esbuild/linux-riscv64" scope=dev integrity=sha512-GeXCej4IQ... at=bun.lock:92
+  pkg:npm/%40esbuild/linux-s390x@0.28.2 name="@esbuild/linux-s390x" scope=dev integrity=sha512-3H1weTYZP... at=bun.lock:94
+  pkg:npm/%40esbuild/linux-x64@0.28.2 name="@esbuild/linux-x64" scope=dev integrity=sha512-4xTZr1FUm... at=bun.lock:96
+  pkg:npm/%40esbuild/netbsd-arm64@0.28.2 name="@esbuild/netbsd-arm64" scope=dev integrity=sha512-sSATRjPeD... at=bun.lock:98
+  pkg:npm/%40esbuild/netbsd-x64@0.28.2 name="@esbuild/netbsd-x64" scope=dev integrity=sha512-lqnzCV+mM... at=bun.lock:100
+  pkg:npm/%40esbuild/openbsd-arm64@0.28.2 name="@esbuild/openbsd-arm64" scope=dev integrity=sha512-AL2qJILH7... at=bun.lock:102
+  pkg:npm/%40esbuild/openbsd-x64@0.28.2 name="@esbuild/openbsd-x64" scope=dev integrity=sha512-QtiuPytch... at=bun.lock:104
+  pkg:npm/%40esbuild/openharmony-arm64@0.28.2 name="@esbuild/openharmony-arm64" scope=dev integrity=sha512-WkhYDmpTj... at=bun.lock:106
+  pkg:npm/%40esbuild/sunos-x64@0.28.2 name="@esbuild/sunos-x64" scope=dev integrity=sha512-GPMSkTOtM... at=bun.lock:108
+  pkg:npm/%40esbuild/win32-arm64@0.28.2 name="@esbuild/win32-arm64" scope=dev integrity=sha512-PIhhEkE9u... at=bun.lock:110
+  pkg:npm/%40esbuild/win32-ia32@0.28.2 name="@esbuild/win32-ia32" scope=dev integrity=sha512-YmJbfTlvU... at=bun.lock:112
+  pkg:npm/%40esbuild/win32-x64@0.28.2 name="@esbuild/win32-x64" scope=dev integrity=sha512-5ebpxr3nW... at=bun.lock:114
+  pkg:npm/%40img/colour@1.1.0 name="@img/colour" scope=dev integrity=sha512-Td76q7j57... at=bun.lock:116
+  pkg:npm/%40img/sharp-darwin-arm64@0.35.5 name="@img/sharp-darwin-arm64" scope=dev integrity=sha512-QRUlFQ0Wx... at=bun.lock:118
+  pkg:npm/%40img/sharp-darwin-x64@0.35.5 name="@img/sharp-darwin-x64" scope=dev integrity=sha512-+BR255RhD... at=bun.lock:120
+  pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5 name="@img/sharp-freebsd-wasm32" scope=dev integrity=sha512-Y/z91nEZ4... at=bun.lock:122
+  pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4 name="@img/sharp-libvips-darwin-arm64" scope=dev integrity=sha512-5R89nBYiR... at=bun.lock:124
+  pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4 name="@img/sharp-libvips-darwin-x64" scope=dev integrity=sha512-iR2OKH80y... at=bun.lock:126
+  pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4 name="@img/sharp-libvips-linux-arm64" scope=dev integrity=sha512-Y3dgX/6lE... at=bun.lock:130
+  pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4 name="@img/sharp-libvips-linux-arm" scope=dev integrity=sha512-LmRtTsOHu... at=bun.lock:128
+  pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4 name="@img/sharp-libvips-linux-ppc64" scope=dev integrity=sha512-Le6boB8Ta... at=bun.lock:132
+  pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4 name="@img/sharp-libvips-linux-riscv64" scope=dev integrity=sha512-aHkkIEHPR... at=bun.lock:134
+  pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4 name="@img/sharp-libvips-linux-s390x" scope=dev integrity=sha512-ra/mB6Mik... at=bun.lock:136
+  pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4 name="@img/sharp-libvips-linux-x64" scope=dev integrity=sha512-GJ//SSXbn... at=bun.lock:138
+  pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4 name="@img/sharp-libvips-linuxmusl-arm64" scope=dev integrity=sha512-hvulFwtjU... at=bun.lock:140
+  pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4 name="@img/sharp-libvips-linuxmusl-x64" scope=dev integrity=sha512-6zXKeE/p3... at=bun.lock:142
+  pkg:npm/%40img/sharp-linux-arm64@0.35.5 name="@img/sharp-linux-arm64" scope=dev integrity=sha512-LYVx5JTsO... at=bun.lock:146
+  pkg:npm/%40img/sharp-linux-arm@0.35.5 name="@img/sharp-linux-arm" scope=dev integrity=sha512-LEaXK2WdX... at=bun.lock:144
+  pkg:npm/%40img/sharp-linux-ppc64@0.35.5 name="@img/sharp-linux-ppc64" scope=dev integrity=sha512-QVxAAq8ev... at=bun.lock:148
+  pkg:npm/%40img/sharp-linux-riscv64@0.35.5 name="@img/sharp-linux-riscv64" scope=dev integrity=sha512-LtdreXgua... at=bun.lock:150
+  pkg:npm/%40img/sharp-linux-s390x@0.35.5 name="@img/sharp-linux-s390x" scope=dev integrity=sha512-UZasTOFiY... at=bun.lock:152
+  pkg:npm/%40img/sharp-linux-x64@0.35.5 name="@img/sharp-linux-x64" scope=dev integrity=sha512-SxFtLTeJI... at=bun.lock:154
+  pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5 name="@img/sharp-linuxmusl-arm64" scope=dev integrity=sha512-9HbMclmI1... at=bun.lock:156
+  pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5 name="@img/sharp-linuxmusl-x64" scope=dev integrity=sha512-4KOphqB03... at=bun.lock:158
+  pkg:npm/%40img/sharp-wasm32@0.35.5 name="@img/sharp-wasm32" scope=dev integrity=sha512-Ptsga1su4... at=bun.lock:160
+  pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5 name="@img/sharp-webcontainers-wasm32" scope=dev integrity=sha512-hfhF/FmoQ... at=bun.lock:162
+  pkg:npm/%40img/sharp-win32-arm64@0.35.5 name="@img/sharp-win32-arm64" scope=dev integrity=sha512-X4t7g+7ZA... at=bun.lock:164
+  pkg:npm/%40img/sharp-win32-ia32@0.35.5 name="@img/sharp-win32-ia32" scope=dev integrity=sha512-5Zm82LoBc... at=bun.lock:166
+  pkg:npm/%40img/sharp-win32-x64@0.35.5 name="@img/sharp-win32-x64" scope=dev integrity=sha512-x76eH0vEi... at=bun.lock:168
+  pkg:npm/%40jridgewell/resolve-uri@3.1.2 name="@jridgewell/resolve-uri" scope=dev integrity=sha512-bRISgCIjP... at=bun.lock:170
+  pkg:npm/%40jridgewell/sourcemap-codec@1.6.0 name="@jridgewell/sourcemap-codec" scope=dev integrity=sha512-T7jf+5zgs... at=bun.lock:172
+  pkg:npm/%40jridgewell/trace-mapping@0.3.9 name="@jridgewell/trace-mapping" scope=dev integrity=sha512-3Belt6tdc... at=bun.lock:174
+  pkg:npm/%40lukeed/html@1.0.1 name="@lukeed/html" scope=prod root integrity=sha512-TrYirvQ7A... at=bun.lock:176
+  pkg:npm/%40oxc-project/types@0.155.0 name="@oxc-project/types" scope=dev integrity=sha512-SeE8JPwW1... at=bun.lock:178
+  pkg:npm/%40poppinss/colors@4.1.6 name="@poppinss/colors" scope=dev integrity=sha512-H9xkIdFsw... at=bun.lock:180
+  pkg:npm/%40poppinss/dumper@0.6.5 name="@poppinss/dumper" scope=dev integrity=sha512-NBdYIb90J... at=bun.lock:182
+  pkg:npm/%40poppinss/exception@1.2.3 name="@poppinss/exception" scope=dev integrity=sha512-dCED+QRCh... at=bun.lock:184
+  pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.15 name="@rolldown/binding-android-arm-eabi" scope=dev integrity=sha512-aLcgK9gIJ... at=bun.lock:186
+  pkg:npm/%40rolldown/binding-android-arm64@1.2.15 name="@rolldown/binding-android-arm64" scope=dev integrity=sha512-xD7DdZCrb... at=bun.lock:188
+  pkg:npm/%40rolldown/binding-darwin-arm64@1.2.15 name="@rolldown/binding-darwin-arm64" scope=dev integrity=sha512-m2WuQ6r0B... at=bun.lock:190
+  pkg:npm/%40rolldown/binding-darwin-x64@1.2.15 name="@rolldown/binding-darwin-x64" scope=dev integrity=sha512-5RtnsHM36... at=bun.lock:192
+  pkg:npm/%40rolldown/binding-freebsd-x64@1.2.15 name="@rolldown/binding-freebsd-x64" scope=dev integrity=sha512-g3l09pyFq... at=bun.lock:194
+  pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.2.15 name="@rolldown/binding-linux-arm-gnueabihf" scope=dev integrity=sha512-nIe3VugI9... at=bun.lock:196
+  pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.15 name="@rolldown/binding-linux-arm64-gnu" scope=dev integrity=sha512-iTBjXx+B5... at=bun.lock:198
+  pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.15 name="@rolldown/binding-linux-arm64-musl" scope=dev integrity=sha512-uN26XOnVR... at=bun.lock:200
+  pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.2.15 name="@rolldown/binding-linux-ppc64-gnu" scope=dev integrity=sha512-9nWkcdd+H... at=bun.lock:202
+  pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.2.15 name="@rolldown/binding-linux-s390x-gnu" scope=dev integrity=sha512-Ggh0ciFjL... at=bun.lock:204
+  pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.15 name="@rolldown/binding-linux-x64-gnu" scope=dev integrity=sha512-FHg60rS6D... at=bun.lock:206
+  pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.15 name="@rolldown/binding-linux-x64-musl" scope=dev integrity=sha512-/cvV/7v5V... at=bun.lock:208
+  pkg:npm/%40rolldown/binding-openharmony-arm64@1.2.15 name="@rolldown/binding-openharmony-arm64" scope=dev integrity=sha512-MyzC5Hrv/... at=bun.lock:210
+  pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.15 name="@rolldown/binding-win32-arm64-msvc" scope=dev integrity=sha512-+PgYiS+AH... at=bun.lock:212
+  pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.15 name="@rolldown/binding-win32-x64-msvc" scope=dev integrity=sha512-HFZd2QNQY... at=bun.lock:214
+  pkg:npm/%40rolldown/pluginutils@1.0.1 name="@rolldown/pluginutils" scope=dev integrity=sha512-2j9bGt5Jh... at=bun.lock:216
+  pkg:npm/%40shikijs/core@4.5.0 name="@shikijs/core" scope=dev integrity=sha512-6CIgwq+bt... at=bun.lock:218
+  pkg:npm/%40shikijs/engine-javascript@4.5.0 name="@shikijs/engine-javascript" scope=dev integrity=sha512-Ed6UdEj84... at=bun.lock:220
+  pkg:npm/%40shikijs/engine-oniguruma@4.5.0 name="@shikijs/engine-oniguruma" scope=dev integrity=sha512-dKVmbJecV... at=bun.lock:222
+  pkg:npm/%40shikijs/langs@4.5.0 name="@shikijs/langs" scope=dev integrity=sha512-wwBTqwduX... at=bun.lock:224
+  pkg:npm/%40shikijs/primitive@4.5.0 name="@shikijs/primitive" scope=dev integrity=sha512-UM7ShlA8o... at=bun.lock:226
+  pkg:npm/%40shikijs/themes@4.5.0 name="@shikijs/themes" scope=dev integrity=sha512-zGb87H3UB... at=bun.lock:228
+  pkg:npm/%40shikijs/types@4.5.0 name="@shikijs/types" scope=dev integrity=sha512-drtPrtD8N... at=bun.lock:230
+  pkg:npm/%40shikijs/vscode-textmate@10.1.0 name="@shikijs/vscode-textmate" scope=dev integrity=sha512-cVBuhDQjB... at=bun.lock:232
+  pkg:npm/%40sindresorhus/is@7.2.0 name="@sindresorhus/is" scope=dev integrity=sha512-P1Cz1dWaF... at=bun.lock:234
+  pkg:npm/%40speed-highlight/core@1.2.24 name="@speed-highlight/core" scope=dev integrity=sha512-qeW2e1l78... at=bun.lock:236
+  pkg:npm/%40types/bun@1.4.4 name="@types/bun" scope=dev root integrity=sha512-9wkRDXUXK... at=bun.lock:238
+  pkg:npm/%40types/hast@3.0.5 name="@types/hast" scope=dev integrity=sha512-rp/ezSWaD... at=bun.lock:240
+  pkg:npm/%40types/mdast@4.0.4 name="@types/mdast" scope=dev integrity=sha512-kGaNbPh1k... at=bun.lock:242
+  pkg:npm/%40types/node@22.20.5 name="@types/node" scope=dev root integrity=sha512-U2+DNr+wS... at=bun.lock:244
+  pkg:npm/%40types/node@26.6.5 name="@types/node" scope=dev integrity=sha512-uMzsv9stD... at=bun.lock:470
+  pkg:npm/%40types/unist@3.0.3 name="@types/unist" scope=dev integrity=sha512-ko/gIFJRv... at=bun.lock:246
+  pkg:npm/%40typescript/typescript-aix-ppc64@7.0.2 name="@typescript/typescript-aix-ppc64" scope=dev integrity=sha512-MTKKkWB7p... at=bun.lock:248
+  pkg:npm/%40typescript/typescript-darwin-arm64@7.0.2 name="@typescript/typescript-darwin-arm64" scope=dev integrity=sha512-gowzar9Mw... at=bun.lock:250
+  pkg:npm/%40typescript/typescript-darwin-x64@7.0.2 name="@typescript/typescript-darwin-x64" scope=dev integrity=sha512-SZ9xZInqA... at=bun.lock:252
+  pkg:npm/%40typescript/typescript-freebsd-arm64@7.0.2 name="@typescript/typescript-freebsd-arm64" scope=dev integrity=sha512-W5NH4y/J0... at=bun.lock:254
+  pkg:npm/%40typescript/typescript-freebsd-x64@7.0.2 name="@typescript/typescript-freebsd-x64" scope=dev integrity=sha512-UMGDx5sTp... at=bun.lock:256
+  pkg:npm/%40typescript/typescript-linux-arm64@7.0.2 name="@typescript/typescript-linux-arm64" scope=dev integrity=sha512-Qh4eU4/y3... at=bun.lock:260
+  pkg:npm/%40typescript/typescript-linux-arm@7.0.2 name="@typescript/typescript-linux-arm" scope=dev integrity=sha512-gffT3xPz9... at=bun.lock:258
+  pkg:npm/%40typescript/typescript-linux-loong64@7.0.2 name="@typescript/typescript-linux-loong64" scope=dev integrity=sha512-uEHck9i8h... at=bun.lock:262
+  pkg:npm/%40typescript/typescript-linux-mips64el@7.0.2 name="@typescript/typescript-linux-mips64el" scope=dev integrity=sha512-R4KvAMnE4... at=bun.lock:264
+  pkg:npm/%40typescript/typescript-linux-ppc64@7.0.2 name="@typescript/typescript-linux-ppc64" scope=dev integrity=sha512-DORx5b3sd... at=bun.lock:266
+  pkg:npm/%40typescript/typescript-linux-riscv64@7.0.2 name="@typescript/typescript-linux-riscv64" scope=dev integrity=sha512-wf0jqEDOj... at=bun.lock:268
+  pkg:npm/%40typescript/typescript-linux-s390x@7.0.2 name="@typescript/typescript-linux-s390x" scope=dev integrity=sha512-IkwJc3L7y... at=bun.lock:270
+  pkg:npm/%40typescript/typescript-linux-x64@7.0.2 name="@typescript/typescript-linux-x64" scope=dev integrity=sha512-EYdf2cNg7... at=bun.lock:272
+  pkg:npm/%40typescript/typescript-netbsd-arm64@7.0.2 name="@typescript/typescript-netbsd-arm64" scope=dev integrity=sha512-+polYF4MF... at=bun.lock:274
+  pkg:npm/%40typescript/typescript-netbsd-x64@7.0.2 name="@typescript/typescript-netbsd-x64" scope=dev integrity=sha512-8YIT0EHM/... at=bun.lock:276
+  pkg:npm/%40typescript/typescript-openbsd-arm64@7.0.2 name="@typescript/typescript-openbsd-arm64" scope=dev integrity=sha512-APT8+ClYn... at=bun.lock:278
+  pkg:npm/%40typescript/typescript-openbsd-x64@7.0.2 name="@typescript/typescript-openbsd-x64" scope=dev integrity=sha512-yX7s+Q0Dl... at=bun.lock:280
+  pkg:npm/%40typescript/typescript-sunos-x64@7.0.2 name="@typescript/typescript-sunos-x64" scope=dev integrity=sha512-dLJDGaLZ1... at=bun.lock:282
+  pkg:npm/%40typescript/typescript-win32-arm64@7.0.2 name="@typescript/typescript-win32-arm64" scope=dev integrity=sha512-Gyl1Vy6Os... at=bun.lock:284
+  pkg:npm/%40typescript/typescript-win32-x64@7.0.2 name="@typescript/typescript-win32-x64" scope=dev integrity=sha512-0BQ3HkAHH... at=bun.lock:286
+  pkg:npm/%40ungap/structured-clone@1.4.0 name="@ungap/structured-clone" scope=dev integrity=sha512-1mEZtMKPM... at=bun.lock:288
+  pkg:npm/baseline-browser-mapping@2.11.33 name="baseline-browser-mapping" scope=dev integrity=sha512-yiVKDX+qC... at=bun.lock:290
+  pkg:npm/blake3-wasm@2.1.5 name="blake3-wasm" scope=dev integrity=sha512-F1+K8EbfO... at=bun.lock:294
+  pkg:npm/browserslist@4.29.5 name="browserslist" scope=dev integrity=sha512-khTmKu5NG... at=bun.lock:298
+  pkg:npm/bun-types@1.4.4 name="bun-types" scope=dev integrity=sha512-yjrJh5oGX... at=bun.lock:300
+  pkg:npm/caniuse-lite@1.0.30001819 name="caniuse-lite" scope=dev integrity=sha512-LFUqIIAwp... at=bun.lock:302
+  pkg:npm/ccount@2.0.1 name="ccount" scope=dev integrity=sha512-eyrF0jiFp... at=bun.lock:304
+  pkg:npm/character-entities-html4@2.1.0 name="character-entities-html4" scope=dev integrity=sha512-1v7fgQRj6... at=bun.lock:306
+  pkg:npm/character-entities-legacy@3.0.0 name="character-entities-legacy" scope=dev integrity=sha512-RpPp0asT/... at=bun.lock:308
+  pkg:npm/comma-separated-tokens@2.0.3 name="comma-separated-tokens" scope=dev integrity=sha512-Fu4hJdvze... at=bun.lock:310
+  pkg:npm/cookie@1.1.1 name="cookie" scope=dev integrity=sha512-ei8Aos7ja... at=bun.lock:312
+  pkg:npm/crowne@0.3.0 name="crowne" scope=dev root integrity=sha512-DctLEYLav... at=bun.lock:314
+  pkg:npm/dequal@2.0.3 name="dequal" scope=dev integrity=sha512-0je+qPKHE... at=bun.lock:316
+  pkg:npm/detect-libc@2.1.2 name="detect-libc" scope=dev integrity=sha512-Btj2BOOO8... at=bun.lock:318
+  pkg:npm/devlop@1.1.0 name="devlop" scope=dev integrity=sha512-RWmIqhcFf... at=bun.lock:320
+  pkg:npm/electron-to-chromium@1.5.465 name="electron-to-chromium" scope=dev integrity=sha512-zg4iUpbeG... at=bun.lock:322
+  pkg:npm/entities@8.1.0 name="entities" scope=dev integrity=sha512-kxL7msIff... at=bun.lock:324
+  pkg:npm/error-stack-parser-es@1.0.5 name="error-stack-parser-es" scope=dev integrity=sha512-5qucVt2Xc... at=bun.lock:326
+  pkg:npm/esbuild@0.28.2 name="esbuild" scope=dev integrity=sha512-HKVLS8dvI... at=bun.lock:328
+  pkg:npm/escalade@3.2.0 name="escalade" scope=dev integrity=sha512-WUj2qlxaQ... at=bun.lock:330
+  pkg:npm/fsevents@2.3.3 name="fsevents" scope=dev integrity=sha512-5xoDfX+fL... at=bun.lock:334
+  pkg:npm/hast-util-to-html@9.0.5 name="hast-util-to-html" scope=dev integrity=sha512-OguPdidb+... at=bun.lock:336
+  pkg:npm/hast-util-whitespace@3.0.0 name="hast-util-whitespace" scope=dev integrity=sha512-88JUN06ip... at=bun.lock:338
+  pkg:npm/html-void-elements@3.0.0 name="html-void-elements" scope=dev integrity=sha512-bEqo66MRX... at=bun.lock:340
+  pkg:npm/kleur@4.1.5 name="kleur" scope=dev integrity=sha512-o+NO+8WrR... at=bun.lock:342
+  pkg:npm/lightningcss-android-arm64@1.33.0 name="lightningcss-android-arm64" scope=dev integrity=sha512-gEpRTalKd... at=bun.lock:346
+  pkg:npm/lightningcss-darwin-arm64@1.33.0 name="lightningcss-darwin-arm64" scope=dev integrity=sha512-Sciaz8een... at=bun.lock:348
+  pkg:npm/lightningcss-darwin-x64@1.33.0 name="lightningcss-darwin-x64" scope=dev integrity=sha512-Z5UPAxzrj... at=bun.lock:350
+  pkg:npm/lightningcss-freebsd-x64@1.33.0 name="lightningcss-freebsd-x64" scope=dev integrity=sha512-QQM/Ti/hQ... at=bun.lock:352
+  pkg:npm/lightningcss-linux-arm-gnueabihf@1.33.0 name="lightningcss-linux-arm-gnueabihf" scope=dev integrity=sha512-N7FVBe6iS... at=bun.lock:354
+  pkg:npm/lightningcss-linux-arm64-gnu@1.33.0 name="lightningcss-linux-arm64-gnu" scope=dev integrity=sha512-j2v/itmy4... at=bun.lock:356
+  pkg:npm/lightningcss-linux-arm64-musl@1.33.0 name="lightningcss-linux-arm64-musl" scope=dev integrity=sha512-yiO5ROMuY... at=bun.lock:358
+  pkg:npm/lightningcss-linux-x64-gnu@1.33.0 name="lightningcss-linux-x64-gnu" scope=dev integrity=sha512-ar+Ju7Lmc... at=bun.lock:360
+  pkg:npm/lightningcss-linux-x64-musl@1.33.0 name="lightningcss-linux-x64-musl" scope=dev integrity=sha512-RYiYbkokw... at=bun.lock:362
+  pkg:npm/lightningcss-win32-arm64-msvc@1.33.0 name="lightningcss-win32-arm64-msvc" scope=dev integrity=sha512-1K+MPfLSF... at=bun.lock:364
+  pkg:npm/lightningcss-win32-x64-msvc@1.33.0 name="lightningcss-win32-x64-msvc" scope=dev integrity=sha512-OlEICDx/X... at=bun.lock:366
+  pkg:npm/lightningcss@1.33.0 name="lightningcss" scope=dev integrity=sha512-WkUDrojuJ... at=bun.lock:344
+  pkg:npm/md4x@0.0.30 name="md4x" scope=dev integrity=sha512-N3Fab3VlK... at=bun.lock:368
+  pkg:npm/mdast-util-to-hast@13.2.1 name="mdast-util-to-hast" scope=dev integrity=sha512-cctsq2wp5... at=bun.lock:370
+  pkg:npm/micromark-util-character@2.1.1 name="micromark-util-character" scope=dev integrity=sha512-wv8tdUTJ3... at=bun.lock:372
+  pkg:npm/micromark-util-encode@2.0.1 name="micromark-util-encode" scope=dev integrity=sha512-c3cVx2y4K... at=bun.lock:374
+  pkg:npm/micromark-util-sanitize-uri@2.0.1 name="micromark-util-sanitize-uri" scope=dev integrity=sha512-9N9IomZ/Y... at=bun.lock:376
+  pkg:npm/micromark-util-symbol@2.0.1 name="micromark-util-symbol" scope=dev integrity=sha512-vs5t8Apau... at=bun.lock:378
+  pkg:npm/micromark-util-types@2.0.3 name="micromark-util-types" scope=dev integrity=sha512-oxB2Ik03h... at=bun.lock:380
+  pkg:npm/miniflare@5.20261023.1-beta name="miniflare" scope=dev integrity=sha512-hgm1AJhwC... at=bun.lock:382
+  pkg:npm/mitata@1.0.34 name="mitata" scope=dev root integrity=sha512-Mc3zrtNBK... at=bun.lock:384
+  pkg:npm/mrmime@2.0.1 name="mrmime" scope=dev integrity=sha512-Y3wQdFg2V... at=bun.lock:386
+  pkg:npm/node-releases@2.0.60 name="node-releases" scope=dev integrity=sha512-OmO8+GM1J... at=bun.lock:388
+  pkg:npm/oniguruma-parser@0.12.2 name="oniguruma-parser" scope=dev integrity=sha512-6HVa5oIrg... at=bun.lock:390
+  pkg:npm/oniguruma-to-es@4.3.6 name="oniguruma-to-es" scope=dev integrity=sha512-csuQ9x3Yr... at=bun.lock:392
+  pkg:npm/path-to-regexp@6.3.0 name="path-to-regexp" scope=dev integrity=sha512-Yhpw4T9C6... at=bun.lock:394
+  pkg:npm/pathe@2.0.3 name="pathe" scope=dev integrity=sha512-WUjGcAqP1... at=bun.lock:396
+  pkg:npm/picocolors@1.1.1 name="picocolors" scope=dev integrity=sha512-xceH2snht... at=bun.lock:398
+  pkg:npm/property-information@7.2.0 name="property-information" scope=dev integrity=sha512-IAtzIB6sU... at=bun.lock:400
+  pkg:npm/regex-recursion@6.0.2 name="regex-recursion" scope=dev integrity=sha512-0YCaSCq2V... at=bun.lock:404
+  pkg:npm/regex-utilities@2.3.0 name="regex-utilities" scope=dev integrity=sha512-8VhliFJAW... at=bun.lock:406
+  pkg:npm/regex@6.1.0 name="regex" scope=dev integrity=sha512-6VwtthbV4... at=bun.lock:402
+  pkg:npm/resolve.exports@2.0.4 name="resolve.exports" scope=dev integrity=sha512-zepuGL0ul... at=bun.lock:408
+  pkg:npm/rolldown@1.2.15 name="rolldown" scope=dev integrity=sha512-6odND+fel... at=bun.lock:410
+  pkg:npm/semver@7.8.5 name="semver" scope=dev integrity=sha512-Y7/KDsb8L... at=bun.lock:412
+  pkg:npm/sharp@0.35.5 name="sharp" scope=dev integrity=sha512-Ywn4OnzGu... at=bun.lock:416
+  pkg:npm/shiki@4.5.0 name="shiki" scope=dev root integrity=sha512-OcRW72ngQ... at=bun.lock:418
+  pkg:npm/space-separated-tokens@2.0.2 name="space-separated-tokens" scope=dev integrity=sha512-PEGlAwrG8... at=bun.lock:420
+  pkg:npm/stringify-entities@4.0.4 name="stringify-entities" scope=dev integrity=sha512-IwfBptatl... at=bun.lock:422
+  pkg:npm/supports-color@10.2.2 name="supports-color" scope=dev integrity=sha512-SS+jx45GF... at=bun.lock:424
+  pkg:npm/tempura@1.0.1 name="tempura" scope=dev integrity=sha512-e+UZLCLRy... at=bun.lock:426
+  pkg:npm/trim-lines@3.0.1 name="trim-lines" scope=dev integrity=sha512-kRj8B+YHZ... at=bun.lock:428
+  pkg:npm/tslib@2.8.1 name="tslib" scope=dev integrity=sha512-oJFu94HQb... at=bun.lock:430
+  pkg:npm/typescript@7.0.2 name="typescript" scope=dev root integrity=sha512-8FYau96o3... at=bun.lock:432
+  pkg:npm/undici-types@6.21.0 name="undici-types" scope=dev integrity=sha512-iwDZqg0QA... at=bun.lock:436
+  pkg:npm/undici-types@8.9.0 name="undici-types" scope=dev integrity=sha512-KTDyRTYX8... at=bun.lock:472
+  pkg:npm/undici@7.30.1 name="undici" scope=dev integrity=sha512-03KrMbjIF... at=bun.lock:434
+  pkg:npm/unenv@2.0.0-rc.24 name="unenv" scope=dev integrity=sha512-i7qRCmY42... at=bun.lock:438
+  pkg:npm/unist-util-is@6.0.1 name="unist-util-is" scope=dev integrity=sha512-LsiILbtBE... at=bun.lock:440
+  pkg:npm/unist-util-position@5.0.0 name="unist-util-position" scope=dev integrity=sha512-fucsC7HjX... at=bun.lock:442
+  pkg:npm/unist-util-stringify-position@4.0.0 name="unist-util-stringify-position" scope=dev integrity=sha512-0ASV06AAo... at=bun.lock:444
+  pkg:npm/unist-util-visit-parents@6.1.0 name="unist-util-visit-parents" scope=dev integrity=sha512-vKXxz6O38... at=bun.lock:448
+  pkg:npm/unist-util-visit@5.2.0 name="unist-util-visit" scope=dev integrity=sha512-fpsYs/VVo... at=bun.lock:446
+  pkg:npm/update-browserslist-db@1.3.4 name="update-browserslist-db" scope=dev integrity=sha512-t8wonIOdQ... at=bun.lock:450
+  pkg:npm/vfile-message@4.0.3 name="vfile-message" scope=dev integrity=sha512-QTHzsGd1E... at=bun.lock:454
+  pkg:npm/vfile@6.0.3 name="vfile" scope=dev integrity=sha512-KzIbH/9tX... at=bun.lock:452
+  pkg:npm/workerd@1.20261023.1 name="workerd" scope=dev integrity=sha512-NeofJFyaY... at=bun.lock:456
+  pkg:npm/wrangler@4.154.0 name="wrangler" scope=dev root integrity=sha512-duA4dckBE... at=bun.lock:458
+  pkg:npm/ws@8.21.0 name="ws" scope=dev integrity=sha512-Vsp28b7DR... at=bun.lock:460
+  pkg:npm/youch-core@0.3.3 name="youch-core" scope=dev integrity=sha512-ho7XuGjLa... at=bun.lock:466
+  pkg:npm/youch@4.1.0-beta.10 name="youch" scope=dev integrity=sha512-rLfVLB4Fg... at=bun.lock:464
+  pkg:npm/zwitch@2.0.4 name="zwitch" scope=dev integrity=sha512-bXE4cR/kV... at=bun.lock:468
+edges:
+  pkg:npm/%40bongo/bongo@1.2.0 -> pkg:npm/browserslist@4.29.5 [prod]
+  pkg:npm/%40bongo/bongo@1.2.0 -> pkg:npm/kleur@4.1.5 [prod]
+  pkg:npm/%40bongo/bongo@1.2.0 -> pkg:npm/lightningcss@1.33.0 [prod]
+  pkg:npm/%40bongo/bongo@1.2.0 -> pkg:npm/mrmime@2.0.1 [prod]
+  pkg:npm/%40bongo/bongo@1.2.0 -> pkg:npm/resolve.exports@2.0.4 [prod]
+  pkg:npm/%40bongo/bongo@1.2.0 -> pkg:npm/rolldown@1.2.15 [prod]
+  pkg:npm/%40bongo/bongo@1.2.0 -> pkg:npm/tempura@1.0.1 [prod]
+  pkg:npm/%40bongo/markdown@1.2.0 -> pkg:npm/md4x@0.0.30 [prod]
+  pkg:npm/%40cloudflare/unenv-preset@2.16.2 -> pkg:npm/unenv@2.0.0-rc.24 [peer]
+  pkg:npm/%40cloudflare/unenv-preset@2.16.2 -> pkg:npm/workerd@1.20261023.1 [peer]
+  pkg:npm/%40cspotcode/source-map-support@0.8.1 -> pkg:npm/%40jridgewell/trace-mapping@0.3.9 [prod]
+  pkg:npm/%40emnapi/runtime@1.11.3 -> pkg:npm/tslib@2.8.1 [prod]
+  pkg:npm/%40img/sharp-darwin-arm64@0.35.5 -> pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4 [optional]
+  pkg:npm/%40img/sharp-darwin-x64@0.35.5 -> pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4 [optional]
+  pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5 -> pkg:npm/%40img/sharp-wasm32@0.35.5 [prod]
+  pkg:npm/%40img/sharp-linux-arm64@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4 [optional]
+  pkg:npm/%40img/sharp-linux-arm@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4 [optional]
+  pkg:npm/%40img/sharp-linux-ppc64@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4 [optional]
+  pkg:npm/%40img/sharp-linux-riscv64@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4 [optional]
+  pkg:npm/%40img/sharp-linux-s390x@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4 [optional]
+  pkg:npm/%40img/sharp-linux-x64@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4 [optional]
+  pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5 -> pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4 [optional]
+  pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5 -> pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4 [optional]
+  pkg:npm/%40img/sharp-wasm32@0.35.5 -> pkg:npm/%40emnapi/runtime@1.11.3 [prod]
+  pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5 -> pkg:npm/%40img/sharp-wasm32@0.35.5 [prod]
+  pkg:npm/%40jridgewell/trace-mapping@0.3.9 -> pkg:npm/%40jridgewell/resolve-uri@3.1.2 [prod]
+  pkg:npm/%40jridgewell/trace-mapping@0.3.9 -> pkg:npm/%40jridgewell/sourcemap-codec@1.6.0 [prod]
+  pkg:npm/%40lukeed/html@1.0.1 -> pkg:npm/entities@8.1.0 [prod]
+  pkg:npm/%40poppinss/colors@4.1.6 -> pkg:npm/kleur@4.1.5 [prod]
+  pkg:npm/%40poppinss/dumper@0.6.5 -> pkg:npm/%40poppinss/colors@4.1.6 [prod]
+  pkg:npm/%40poppinss/dumper@0.6.5 -> pkg:npm/%40sindresorhus/is@7.2.0 [prod]
+  pkg:npm/%40poppinss/dumper@0.6.5 -> pkg:npm/supports-color@10.2.2 [prod]
+  pkg:npm/%40shikijs/core@4.5.0 -> pkg:npm/%40shikijs/primitive@4.5.0 [prod]
+  pkg:npm/%40shikijs/core@4.5.0 -> pkg:npm/%40shikijs/types@4.5.0 [prod]
+  pkg:npm/%40shikijs/core@4.5.0 -> pkg:npm/%40shikijs/vscode-textmate@10.1.0 [prod]
+  pkg:npm/%40shikijs/core@4.5.0 -> pkg:npm/%40types/hast@3.0.5 [prod]
+  pkg:npm/%40shikijs/core@4.5.0 -> pkg:npm/hast-util-to-html@9.0.5 [prod]
+  pkg:npm/%40shikijs/engine-javascript@4.5.0 -> pkg:npm/%40shikijs/types@4.5.0 [prod]
+  pkg:npm/%40shikijs/engine-javascript@4.5.0 -> pkg:npm/%40shikijs/vscode-textmate@10.1.0 [prod]
+  pkg:npm/%40shikijs/engine-javascript@4.5.0 -> pkg:npm/oniguruma-to-es@4.3.6 [prod]
+  pkg:npm/%40shikijs/engine-oniguruma@4.5.0 -> pkg:npm/%40shikijs/types@4.5.0 [prod]
+  pkg:npm/%40shikijs/engine-oniguruma@4.5.0 -> pkg:npm/%40shikijs/vscode-textmate@10.1.0 [prod]
+  pkg:npm/%40shikijs/langs@4.5.0 -> pkg:npm/%40shikijs/types@4.5.0 [prod]
+  pkg:npm/%40shikijs/primitive@4.5.0 -> pkg:npm/%40shikijs/types@4.5.0 [prod]
+  pkg:npm/%40shikijs/primitive@4.5.0 -> pkg:npm/%40shikijs/vscode-textmate@10.1.0 [prod]
+  pkg:npm/%40shikijs/primitive@4.5.0 -> pkg:npm/%40types/hast@3.0.5 [prod]
+  pkg:npm/%40shikijs/themes@4.5.0 -> pkg:npm/%40shikijs/types@4.5.0 [prod]
+  pkg:npm/%40shikijs/types@4.5.0 -> pkg:npm/%40shikijs/vscode-textmate@10.1.0 [prod]
+  pkg:npm/%40shikijs/types@4.5.0 -> pkg:npm/%40types/hast@3.0.5 [prod]
+  pkg:npm/%40types/bun@1.4.4 -> pkg:npm/bun-types@1.4.4 [prod]
+  pkg:npm/%40types/hast@3.0.5 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/%40types/mdast@4.0.4 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/%40types/node@22.20.5 -> pkg:npm/undici-types@6.21.0 [prod]
+  pkg:npm/%40types/node@26.6.5 -> pkg:npm/undici-types@8.9.0 [prod]
+  pkg:npm/browserslist@4.29.5 -> pkg:npm/baseline-browser-mapping@2.11.33 [prod]
+  pkg:npm/browserslist@4.29.5 -> pkg:npm/caniuse-lite@1.0.30001819 [prod]
+  pkg:npm/browserslist@4.29.5 -> pkg:npm/electron-to-chromium@1.5.465 [prod]
+  pkg:npm/browserslist@4.29.5 -> pkg:npm/node-releases@2.0.60 [prod]
+  pkg:npm/browserslist@4.29.5 -> pkg:npm/update-browserslist-db@1.3.4 [prod]
+  pkg:npm/bun-types@1.4.4 -> pkg:npm/%40types/node@26.6.5 [prod]
+  pkg:npm/bun-types@1.4.4 -> pkg:npm/undici-types@8.9.0 [prod]
+  pkg:npm/devlop@1.1.0 -> pkg:npm/dequal@2.0.3 [prod]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/aix-ppc64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/android-arm64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/android-arm@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/android-x64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/darwin-arm64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/darwin-x64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/freebsd-arm64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/freebsd-x64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-arm64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-arm@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-ia32@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-loong64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-mips64el@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-ppc64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-riscv64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-s390x@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/linux-x64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/netbsd-arm64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/netbsd-x64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/openbsd-arm64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/openbsd-x64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/openharmony-arm64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/sunos-x64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/win32-arm64@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/win32-ia32@0.28.2 [optional]
+  pkg:npm/esbuild@0.28.2 -> pkg:npm/%40esbuild/win32-x64@0.28.2 [optional]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/%40types/hast@3.0.5 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/ccount@2.0.1 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/comma-separated-tokens@2.0.3 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/hast-util-whitespace@3.0.0 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/html-void-elements@3.0.0 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/mdast-util-to-hast@13.2.1 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/property-information@7.2.0 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/space-separated-tokens@2.0.2 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/stringify-entities@4.0.4 [prod]
+  pkg:npm/hast-util-to-html@9.0.5 -> pkg:npm/zwitch@2.0.4 [prod]
+  pkg:npm/hast-util-whitespace@3.0.0 -> pkg:npm/%40types/hast@3.0.5 [prod]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/detect-libc@2.1.2 [prod]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-android-arm64@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-darwin-arm64@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-darwin-x64@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-freebsd-x64@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-linux-arm-gnueabihf@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-linux-arm64-gnu@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-linux-arm64-musl@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-linux-x64-gnu@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-linux-x64-musl@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-win32-arm64-msvc@1.33.0 [optional]
+  pkg:npm/lightningcss@1.33.0 -> pkg:npm/lightningcss-win32-x64-msvc@1.33.0 [optional]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/%40types/hast@3.0.5 [prod]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/%40types/mdast@4.0.4 [prod]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/%40ungap/structured-clone@1.4.0 [prod]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/devlop@1.1.0 [prod]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/micromark-util-sanitize-uri@2.0.1 [prod]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/trim-lines@3.0.1 [prod]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/unist-util-position@5.0.0 [prod]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/unist-util-visit@5.2.0 [prod]
+  pkg:npm/mdast-util-to-hast@13.2.1 -> pkg:npm/vfile@6.0.3 [prod]
+  pkg:npm/micromark-util-character@2.1.1 -> pkg:npm/micromark-util-symbol@2.0.1 [prod]
+  pkg:npm/micromark-util-character@2.1.1 -> pkg:npm/micromark-util-types@2.0.3 [prod]
+  pkg:npm/micromark-util-sanitize-uri@2.0.1 -> pkg:npm/micromark-util-character@2.1.1 [prod]
+  pkg:npm/micromark-util-sanitize-uri@2.0.1 -> pkg:npm/micromark-util-encode@2.0.1 [prod]
+  pkg:npm/micromark-util-sanitize-uri@2.0.1 -> pkg:npm/micromark-util-symbol@2.0.1 [prod]
+  pkg:npm/miniflare@5.20261023.1-beta -> pkg:npm/%40cspotcode/source-map-support@0.8.1 [prod]
+  pkg:npm/miniflare@5.20261023.1-beta -> pkg:npm/sharp@0.35.5 [prod]
+  pkg:npm/miniflare@5.20261023.1-beta -> pkg:npm/undici@7.30.1 [prod]
+  pkg:npm/miniflare@5.20261023.1-beta -> pkg:npm/workerd@1.20261023.1 [prod]
+  pkg:npm/miniflare@5.20261023.1-beta -> pkg:npm/ws@8.21.0 [prod]
+  pkg:npm/miniflare@5.20261023.1-beta -> pkg:npm/youch@4.1.0-beta.10 [prod]
+  pkg:npm/oniguruma-to-es@4.3.6 -> pkg:npm/oniguruma-parser@0.12.2 [prod]
+  pkg:npm/oniguruma-to-es@4.3.6 -> pkg:npm/regex-recursion@6.0.2 [prod]
+  pkg:npm/oniguruma-to-es@4.3.6 -> pkg:npm/regex@6.1.0 [prod]
+  pkg:npm/regex-recursion@6.0.2 -> pkg:npm/regex-utilities@2.3.0 [prod]
+  pkg:npm/regex@6.1.0 -> pkg:npm/regex-utilities@2.3.0 [prod]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40oxc-project/types@0.155.0 [prod]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-android-arm64@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-darwin-arm64@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-darwin-x64@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-freebsd-x64@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-openharmony-arm64@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.15 [optional]
+  pkg:npm/rolldown@1.2.15 -> pkg:npm/%40rolldown/pluginutils@1.0.1 [prod]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/colour@1.1.0 [prod]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-darwin-arm64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-darwin-x64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-linux-arm64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-linux-arm@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-linux-ppc64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-linux-riscv64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-linux-s390x@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-linux-x64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-win32-arm64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-win32-ia32@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40img/sharp-win32-x64@0.35.5 [optional]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/%40types/node@22.20.5 [peer]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/detect-libc@2.1.2 [prod]
+  pkg:npm/sharp@0.35.5 -> pkg:npm/semver@7.8.5 [prod]
+  pkg:npm/shiki@4.5.0 -> pkg:npm/%40shikijs/core@4.5.0 [prod]
+  pkg:npm/shiki@4.5.0 -> pkg:npm/%40shikijs/engine-javascript@4.5.0 [prod]
+  pkg:npm/shiki@4.5.0 -> pkg:npm/%40shikijs/engine-oniguruma@4.5.0 [prod]
+  pkg:npm/shiki@4.5.0 -> pkg:npm/%40shikijs/langs@4.5.0 [prod]
+  pkg:npm/shiki@4.5.0 -> pkg:npm/%40shikijs/themes@4.5.0 [prod]
+  pkg:npm/shiki@4.5.0 -> pkg:npm/%40shikijs/types@4.5.0 [prod]
+  pkg:npm/shiki@4.5.0 -> pkg:npm/%40shikijs/vscode-textmate@10.1.0 [prod]
+  pkg:npm/shiki@4.5.0 -> pkg:npm/%40types/hast@3.0.5 [prod]
+  pkg:npm/stringify-entities@4.0.4 -> pkg:npm/character-entities-html4@2.1.0 [prod]
+  pkg:npm/stringify-entities@4.0.4 -> pkg:npm/character-entities-legacy@3.0.0 [prod]
+  pkg:npm/tempura@1.0.1 -> pkg:npm/esbuild@0.28.2 [peer]
+  pkg:npm/tempura@1.0.1 -> pkg:npm/rolldown@1.2.15 [peer]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-aix-ppc64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-darwin-arm64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-darwin-x64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-freebsd-arm64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-freebsd-x64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-linux-arm64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-linux-arm@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-linux-loong64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-linux-mips64el@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-linux-ppc64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-linux-riscv64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-linux-s390x@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-linux-x64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-netbsd-arm64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-netbsd-x64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-openbsd-arm64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-openbsd-x64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-sunos-x64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-win32-arm64@7.0.2 [optional]
+  pkg:npm/typescript@7.0.2 -> pkg:npm/%40typescript/typescript-win32-x64@7.0.2 [optional]
+  pkg:npm/unenv@2.0.0-rc.24 -> pkg:npm/pathe@2.0.3 [prod]
+  pkg:npm/unist-util-is@6.0.1 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/unist-util-position@5.0.0 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/unist-util-stringify-position@4.0.0 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/unist-util-visit-parents@6.1.0 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/unist-util-visit-parents@6.1.0 -> pkg:npm/unist-util-is@6.0.1 [prod]
+  pkg:npm/unist-util-visit@5.2.0 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/unist-util-visit@5.2.0 -> pkg:npm/unist-util-is@6.0.1 [prod]
+  pkg:npm/unist-util-visit@5.2.0 -> pkg:npm/unist-util-visit-parents@6.1.0 [prod]
+  pkg:npm/update-browserslist-db@1.3.4 -> pkg:npm/browserslist@4.29.5 [peer]
+  pkg:npm/update-browserslist-db@1.3.4 -> pkg:npm/escalade@3.2.0 [prod]
+  pkg:npm/update-browserslist-db@1.3.4 -> pkg:npm/picocolors@1.1.1 [prod]
+  pkg:npm/vfile-message@4.0.3 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/vfile-message@4.0.3 -> pkg:npm/unist-util-stringify-position@4.0.0 [prod]
+  pkg:npm/vfile@6.0.3 -> pkg:npm/%40types/unist@3.0.3 [prod]
+  pkg:npm/vfile@6.0.3 -> pkg:npm/vfile-message@4.0.3 [prod]
+  pkg:npm/workerd@1.20261023.1 -> pkg:npm/%40cloudflare/workerd-darwin-64@1.20261023.1 [optional]
+  pkg:npm/workerd@1.20261023.1 -> pkg:npm/%40cloudflare/workerd-darwin-arm64@1.20261023.1 [optional]
+  pkg:npm/workerd@1.20261023.1 -> pkg:npm/%40cloudflare/workerd-linux-64@1.20261023.1 [optional]
+  pkg:npm/workerd@1.20261023.1 -> pkg:npm/%40cloudflare/workerd-linux-arm64@1.20261023.1 [optional]
+  pkg:npm/workerd@1.20261023.1 -> pkg:npm/%40cloudflare/workerd-windows-64@1.20261023.1 [optional]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/%40cloudflare/kv-asset-handler@0.5.0 [prod]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/%40cloudflare/unenv-preset@2.16.2 [prod]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/blake3-wasm@2.1.5 [prod]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/esbuild@0.28.2 [prod]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/fsevents@2.3.3 [optional]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/miniflare@5.20261023.1-beta [prod]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/path-to-regexp@6.3.0 [prod]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/unenv@2.0.0-rc.24 [prod]
+  pkg:npm/wrangler@4.154.0 -> pkg:npm/workerd@1.20261023.1 [prod]
+  pkg:npm/youch-core@0.3.3 -> pkg:npm/%40poppinss/exception@1.2.3 [prod]
+  pkg:npm/youch-core@0.3.3 -> pkg:npm/error-stack-parser-es@1.0.5 [prod]
+  pkg:npm/youch@4.1.0-beta.10 -> pkg:npm/%40poppinss/colors@4.1.6 [prod]
+  pkg:npm/youch@4.1.0-beta.10 -> pkg:npm/%40poppinss/dumper@0.6.5 [prod]
+  pkg:npm/youch@4.1.0-beta.10 -> pkg:npm/%40speed-highlight/core@1.2.24 [prod]
+  pkg:npm/youch@4.1.0-beta.10 -> pkg:npm/cookie@1.1.1 [prod]
+  pkg:npm/youch@4.1.0-beta.10 -> pkg:npm/youch-core@0.3.3 [prod]
+== classified graph
+  pkg:npm/%40bongo/bongo@1.2.0 direct dev depth=1
+  pkg:npm/%40bongo/markdown@1.2.0 direct dev depth=1
+  pkg:npm/%40cloudflare/kv-asset-handler@0.5.0 transitive dev depth=2
+  pkg:npm/%40cloudflare/unenv-preset@2.16.2 transitive dev depth=2
+  pkg:npm/%40cloudflare/workerd-darwin-64@1.20261023.1 transitive dev depth=3
+  pkg:npm/%40cloudflare/workerd-darwin-arm64@1.20261023.1 transitive dev depth=3
+  pkg:npm/%40cloudflare/workerd-linux-64@1.20261023.1 transitive dev depth=3
+  pkg:npm/%40cloudflare/workerd-linux-arm64@1.20261023.1 transitive dev depth=3
+  pkg:npm/%40cloudflare/workerd-windows-64@1.20261023.1 transitive dev depth=3
+  pkg:npm/%40cspotcode/source-map-support@0.8.1 transitive dev depth=3
+  pkg:npm/%40emnapi/runtime@1.11.3 transitive dev depth=6
+  pkg:npm/%40esbuild/aix-ppc64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/android-arm64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/android-arm@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/android-x64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/darwin-arm64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/darwin-x64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/freebsd-arm64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/freebsd-x64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-arm64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-arm@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-ia32@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-loong64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-mips64el@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-ppc64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-riscv64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-s390x@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/linux-x64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/netbsd-arm64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/netbsd-x64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/openbsd-arm64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/openbsd-x64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/openharmony-arm64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/sunos-x64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/win32-arm64@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/win32-ia32@0.28.2 transitive dev depth=3
+  pkg:npm/%40esbuild/win32-x64@0.28.2 transitive dev depth=3
+  pkg:npm/%40img/colour@1.1.0 transitive dev depth=4
+  pkg:npm/%40img/sharp-darwin-arm64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-darwin-x64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4 transitive dev depth=4
+  pkg:npm/%40img/sharp-linux-arm64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-linux-arm@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-linux-ppc64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-linux-riscv64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-linux-s390x@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-linux-x64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-wasm32@0.35.5 transitive dev depth=5
+  pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-win32-arm64@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-win32-ia32@0.35.5 transitive dev depth=4
+  pkg:npm/%40img/sharp-win32-x64@0.35.5 transitive dev depth=4
+  pkg:npm/%40jridgewell/resolve-uri@3.1.2 transitive dev depth=5
+  pkg:npm/%40jridgewell/sourcemap-codec@1.6.0 transitive dev depth=5
+  pkg:npm/%40jridgewell/trace-mapping@0.3.9 transitive dev depth=4
+  pkg:npm/%40lukeed/html@1.0.1 direct prod depth=1
+  pkg:npm/%40oxc-project/types@0.155.0 transitive dev depth=3
+  pkg:npm/%40poppinss/colors@4.1.6 transitive dev depth=4
+  pkg:npm/%40poppinss/dumper@0.6.5 transitive dev depth=4
+  pkg:npm/%40poppinss/exception@1.2.3 transitive dev depth=5
+  pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-android-arm64@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-darwin-arm64@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-darwin-x64@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-freebsd-x64@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-linux-arm-gnueabihf@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-linux-arm64-gnu@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-linux-arm64-musl@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-linux-ppc64-gnu@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-linux-s390x-gnu@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-linux-x64-gnu@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-linux-x64-musl@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-openharmony-arm64@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-win32-arm64-msvc@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/binding-win32-x64-msvc@1.2.15 transitive dev depth=3
+  pkg:npm/%40rolldown/pluginutils@1.0.1 transitive dev depth=3
+  pkg:npm/%40shikijs/core@4.5.0 transitive dev depth=2
+  pkg:npm/%40shikijs/engine-javascript@4.5.0 transitive dev depth=2
+  pkg:npm/%40shikijs/engine-oniguruma@4.5.0 transitive dev depth=2
+  pkg:npm/%40shikijs/langs@4.5.0 transitive dev depth=2
+  pkg:npm/%40shikijs/primitive@4.5.0 transitive dev depth=3
+  pkg:npm/%40shikijs/themes@4.5.0 transitive dev depth=2
+  pkg:npm/%40shikijs/types@4.5.0 transitive dev depth=2
+  pkg:npm/%40shikijs/vscode-textmate@10.1.0 transitive dev depth=2
+  pkg:npm/%40sindresorhus/is@7.2.0 transitive dev depth=5
+  pkg:npm/%40speed-highlight/core@1.2.24 transitive dev depth=4
+  pkg:npm/%40types/bun@1.4.4 direct dev depth=1
+  pkg:npm/%40types/hast@3.0.5 transitive dev depth=2
+  pkg:npm/%40types/mdast@4.0.4 transitive dev depth=5
+  pkg:npm/%40types/node@22.20.5 direct dev depth=1
+  pkg:npm/%40types/node@26.6.5 transitive dev depth=3
+  pkg:npm/%40types/unist@3.0.3 transitive dev depth=3
+  pkg:npm/%40typescript/typescript-aix-ppc64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-darwin-arm64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-darwin-x64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-freebsd-arm64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-freebsd-x64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-linux-arm64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-linux-arm@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-linux-loong64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-linux-mips64el@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-linux-ppc64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-linux-riscv64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-linux-s390x@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-linux-x64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-netbsd-arm64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-netbsd-x64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-openbsd-arm64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-openbsd-x64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-sunos-x64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-win32-arm64@7.0.2 transitive dev depth=2
+  pkg:npm/%40typescript/typescript-win32-x64@7.0.2 transitive dev depth=2
+  pkg:npm/%40ungap/structured-clone@1.4.0 transitive dev depth=5
+  pkg:npm/baseline-browser-mapping@2.11.33 transitive dev depth=3
+  pkg:npm/blake3-wasm@2.1.5 transitive dev depth=2
+  pkg:npm/browserslist@4.29.5 transitive dev depth=2
+  pkg:npm/bun-types@1.4.4 transitive dev depth=2
+  pkg:npm/caniuse-lite@1.0.30001819 transitive dev depth=3
+  pkg:npm/ccount@2.0.1 transitive dev depth=4
+  pkg:npm/character-entities-html4@2.1.0 transitive dev depth=5
+  pkg:npm/character-entities-legacy@3.0.0 transitive dev depth=5
+  pkg:npm/comma-separated-tokens@2.0.3 transitive dev depth=4
+  pkg:npm/cookie@1.1.1 transitive dev depth=4
+  pkg:npm/crowne@0.3.0 direct dev depth=1
+  pkg:npm/dequal@2.0.3 transitive dev depth=6
+  pkg:npm/detect-libc@2.1.2 transitive dev depth=3
+  pkg:npm/devlop@1.1.0 transitive dev depth=5
+  pkg:npm/electron-to-chromium@1.5.465 transitive dev depth=3
+  pkg:npm/entities@8.1.0 transitive prod depth=2
+  pkg:npm/error-stack-parser-es@1.0.5 transitive dev depth=5
+  pkg:npm/esbuild@0.28.2 transitive dev depth=2
+  pkg:npm/escalade@3.2.0 transitive dev depth=4
+  pkg:npm/fsevents@2.3.3 transitive dev depth=2
+  pkg:npm/hast-util-to-html@9.0.5 transitive dev depth=3
+  pkg:npm/hast-util-whitespace@3.0.0 transitive dev depth=4
+  pkg:npm/html-void-elements@3.0.0 transitive dev depth=4
+  pkg:npm/kleur@4.1.5 transitive dev depth=2
+  pkg:npm/lightningcss-android-arm64@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-darwin-arm64@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-darwin-x64@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-freebsd-x64@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-linux-arm-gnueabihf@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-linux-arm64-gnu@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-linux-arm64-musl@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-linux-x64-gnu@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-linux-x64-musl@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-win32-arm64-msvc@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss-win32-x64-msvc@1.33.0 transitive dev depth=3
+  pkg:npm/lightningcss@1.33.0 transitive dev depth=2
+  pkg:npm/md4x@0.0.30 transitive dev depth=2
+  pkg:npm/mdast-util-to-hast@13.2.1 transitive dev depth=4
+  pkg:npm/micromark-util-character@2.1.1 transitive dev depth=6
+  pkg:npm/micromark-util-encode@2.0.1 transitive dev depth=6
+  pkg:npm/micromark-util-sanitize-uri@2.0.1 transitive dev depth=5
+  pkg:npm/micromark-util-symbol@2.0.1 transitive dev depth=6
+  pkg:npm/micromark-util-types@2.0.3 transitive dev depth=7
+  pkg:npm/miniflare@5.20261023.1-beta transitive dev depth=2
+  pkg:npm/mitata@1.0.34 direct dev depth=1
+  pkg:npm/mrmime@2.0.1 transitive dev depth=2
+  pkg:npm/node-releases@2.0.60 transitive dev depth=3
+  pkg:npm/oniguruma-parser@0.12.2 transitive dev depth=4
+  pkg:npm/oniguruma-to-es@4.3.6 transitive dev depth=3
+  pkg:npm/path-to-regexp@6.3.0 transitive dev depth=2
+  pkg:npm/pathe@2.0.3 transitive dev depth=3
+  pkg:npm/picocolors@1.1.1 transitive dev depth=4
+  pkg:npm/property-information@7.2.0 transitive dev depth=4
+  pkg:npm/regex-recursion@6.0.2 transitive dev depth=4
+  pkg:npm/regex-utilities@2.3.0 transitive dev depth=5
+  pkg:npm/regex@6.1.0 transitive dev depth=4
+  pkg:npm/resolve.exports@2.0.4 transitive dev depth=2
+  pkg:npm/rolldown@1.2.15 transitive dev depth=2
+  pkg:npm/semver@7.8.5 transitive dev depth=4
+  pkg:npm/sharp@0.35.5 transitive dev depth=3
+  pkg:npm/shiki@4.5.0 direct dev depth=1
+  pkg:npm/space-separated-tokens@2.0.2 transitive dev depth=4
+  pkg:npm/stringify-entities@4.0.4 transitive dev depth=4
+  pkg:npm/supports-color@10.2.2 transitive dev depth=5
+  pkg:npm/tempura@1.0.1 transitive dev depth=2
+  pkg:npm/trim-lines@3.0.1 transitive dev depth=5
+  pkg:npm/tslib@2.8.1 transitive dev depth=7
+  pkg:npm/typescript@7.0.2 direct dev depth=1
+  pkg:npm/undici-types@6.21.0 transitive dev depth=2
+  pkg:npm/undici-types@8.9.0 transitive dev depth=3
+  pkg:npm/undici@7.30.1 transitive dev depth=3
+  pkg:npm/unenv@2.0.0-rc.24 transitive dev depth=2
+  pkg:npm/unist-util-is@6.0.1 transitive dev depth=6
+  pkg:npm/unist-util-position@5.0.0 transitive dev depth=5
+  pkg:npm/unist-util-stringify-position@4.0.0 transitive dev depth=7
+  pkg:npm/unist-util-visit-parents@6.1.0 transitive dev depth=6
+  pkg:npm/unist-util-visit@5.2.0 transitive dev depth=5
+  pkg:npm/update-browserslist-db@1.3.4 transitive dev depth=3
+  pkg:npm/vfile-message@4.0.3 transitive dev depth=6
+  pkg:npm/vfile@6.0.3 transitive dev depth=5
+  pkg:npm/workerd@1.20261023.1 transitive dev depth=2
+  pkg:npm/wrangler@4.154.0 direct dev depth=1
+  pkg:npm/ws@8.21.0 transitive dev depth=3
+  pkg:npm/youch-core@0.3.3 transitive dev depth=4
+  pkg:npm/youch@4.1.0-beta.10 transitive dev depth=3
+  pkg:npm/zwitch@2.0.4 transitive dev depth=4
