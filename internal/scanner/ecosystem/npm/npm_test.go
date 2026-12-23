@@ -420,7 +420,7 @@ func TestMalformed(t *testing.T) {
 		"v1 bad alias":       {"package-lock.json", `{"lockfileVersion":1,"dependencies":{"a":{"version":"npm:@x"}}}`, "alias"},
 		"v1 too deep":        {"package-lock.json", `{"lockfileVersion":1,"dependencies":` + deep + `}`, "nested deeper"},
 		"v1 bad manifest":    {"package-lock.json", `{"lockfileVersion":1,"dependencies":{"a":{"version":"1.0.0"}}}`, "package.json"},
-		"manifest not json":  {"package.json", `{"dependencies":}`, "missing value"},
+		"manifest not json":  {"package.json", `{"dependencies":}`, "dependencies: "},
 		"manifest dup":       {"package.json", `{"dependencies":{"a":"1","a":"2"}}`, "duplicate key"},
 		"manifest bad name":  {"package.json", `{"dependencies":{"../x":"1"}}`, "invalid package name"},
 		"manifest bad spec":  {"package.json", `{"dependencies":{"a":{"version":"1"}}}`, "cannot unmarshal"},

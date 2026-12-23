@@ -140,7 +140,7 @@ replace example.com/local => ./local
 	}
 	env := append(os.Environ(),
 		"CGO_ENABLED=0", "GOTOOLCHAIN=local", "GOFLAGS=-mod=mod -modcacherw",
-		"GOPROXY=file://"+filepath.ToSlash(proxy), "GOSUMDB=off", "GONOSUMDB=", "GOPRIVATE=",
+		"GOPROXY=file:///"+strings.TrimPrefix(filepath.ToSlash(proxy), "/"), "GOSUMDB=off", "GONOSUMDB=", "GOPRIVATE=",
 		"GOMODCACHE="+filepath.Join(root, "modcache"), "GOWORK=off",
 	)
 	out := filepath.Join(root, "app.bin")

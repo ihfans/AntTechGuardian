@@ -39,7 +39,9 @@ var _ fs.StatFS = (*safeFS)(nil)
 // check validates name and returns the Lstat information of the file it
 // names after making sure that no element of the path is a symbolic link.
 func (s *safeFS) check(op, name string) (fs.FileInfo, error) {
-	if !fs.ValidPath(name) {
+	// IsLocal also refuses what only some systems treat as absolute or
+	// special, such as "C:/x" or "NUL" on Windows.
+	if !fs.ValidPath(name) || !filepath.IsLocal(filepath.FromSlash(name)) {
 		return nil, &fs.PathError{Op: op, Path: name, Err: fs.ErrInvalid}
 	}
 	// Walk every prefix so that a symlinked parent directory is refused
