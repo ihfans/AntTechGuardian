@@ -19,7 +19,7 @@
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
 | `antguard db update --source cisa-kev` | Mengunduh katalog CISA Known Exploited Vulnerabilities ke database lokal dan mencetak berapa CVE KEV yang terpetakan ke advisory. Lihat [CISA KEV](#cisa-kev). |
-| `antguard db update --source release-index` | Membangun indeks versi Go dan PyPI yang baru dipublikasikan, yang dibaca cooldown rilis secara offline. Lihat [Indeks rilis](#indeks-rilis). |
+| `antguard db update --source release-index` | Membangun indeks versi Go, PyPI, dan crates.io yang baru dipublikasikan, yang dibaca cooldown rilis secara offline. Lihat [Indeks rilis](#indeks-rilis). |
 | `antguard db status` | Menampilkan lokasi, ukuran, jumlah advisory, kesegaran sumber, katalog KEV yang tersimpan beserta cakupan pemetaannya, dan lisensi data dari database lokal, lalu menerapkan [aturan kesegaran](#kesegaran). Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Mencetak skrip auto-complete shell. `--no-descriptions` menghilangkan deskripsi. |
 | `antguard help [perintah]` | Menampilkan bantuan perintah apa pun (sama dengan `--help`). |
@@ -558,7 +558,7 @@ tanda tangan untuk feed ini.
 ### Indeks rilis
 
 ```
-antguard db update --source release-index --ecosystem Go --ecosystem PyPI
+antguard db update --source release-index --ecosystem Go --ecosystem PyPI --ecosystem crates.io
 ```
 
 Membangun indeks versi yang baru dipublikasikan, yang dibaca oleh cooldown
@@ -569,7 +569,7 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
 
 | Flag | Arti |
 | --- | --- |
-| `--ecosystem <nama>` | Wajib, bisa diulang: `Go` atau `PyPI` (huruf besar/kecil diabaikan). Ekosistem lain adalah error penggunaan (exit `2`); npm dan crates.io belum menyediakan feed massal tanggal publikasi. |
+| `--ecosystem <nama>` | Wajib, bisa diulang: `Go`, `PyPI`, atau `crates.io` (huruf besar/kecil diabaikan). Ekosistem lain adalah error penggunaan (exit `2`); npm tidak menyediakan feed massal tanggal publikasi. |
 | `--window <umur>` | Seberapa jauh ke belakang indeks menjangkau, misalnya `7d`. Bawaan `30d`, maksimal `90d`. |
 
 - **Go** dibaca dari [module index](https://index.golang.org/), catatan
@@ -586,6 +586,16 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
   event `new release`-nya. Nama dinormalisasi dan versi diubah ke bentuk
   kanonis PEP 440, sama seperti scanner. Run pertama mencari titik awal
   dengan sekitar 25 request kecil.
+- **crates.io** dibaca dari
+  [dump database](https://crates.io/data-access) harian. Hanya file yang
+  diperlukan dari arsip itu yang diunduh, tetapi ukurannya besar: sekitar
+  1,7 GiB untuk setiap dump baru (kira-kira tiga menit pada 10 MB/detik,
+  memori 400 MB), berapa pun jendelanya. Jika dump masih sama dengan yang
+  tersimpan, update hanya butuh satu detik. Periode yang tercakup berakhir
+  saat dump dibuat, yang bisa lebih dari sehari lalu; jendela yang dimulai
+  setelah itu adalah error. Nama dibandingkan tanpa membedakan huruf
+  besar/kecil serta `-` dan `_`, sama seperti crates.io. Versi yang di-yank
+  tetap dimasukkan, karena yank tidak membatalkan publikasi.
 - Tidak ada request yang menyebut nama paket. Setiap respons divalidasi dan
   dibatasi; feed yang mundur waktunya, melaporkan rilis di masa depan, atau
   tidak bisa maju membuat update ditolak.
@@ -593,7 +603,8 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
   dilanjutkan dari posisi terakhir; selain itu (run pertama, jendela lebih
   panjang, ada celah) dibaca ulang. Versi yang lebih tua dari jendela
   dihapus.
-- Sumbernya dicatat sebagai `release-index/go` dan `release-index/pypi`
+- Sumbernya dicatat sebagai `release-index/go`, `release-index/pypi`, dan
+  `release-index/crates.io`
   dengan batas [kesegaran](#kesegaran) 24 jam, dan lisensinya
   `NOASSERTION` (registry tidak menerbitkan lisensi untuk feed ini). Scan
   tidak bergantung padanya; hanya cooldown yang bergantung.
@@ -604,7 +615,12 @@ dipublikasikan di dalam periode yang tercakup, jadi ia lebih tua dari
 periode itu hanya jika periodenya cukup jauh ke belakang; jika tidak,
 umurnya tidak diketahui dan cooldown wajib menyatakannya. Versi yang
 dipublikasikan setelah update terakhir tidak dikenal indeks, sama seperti
-advisory yang lebih baru tidak dikenal database.
+advisory yang lebih baru tidak dikenal database. Untuk crates.io indeksnya
+lebih lengkap: semua versi yang sudah ada saat dump dibuat ikut didaftar,
+sehingga versi yang terbit sesudahnya dilaporkan tidak diketahui dan tidak
+pernah dikira versi lama (`all_versions_listed` di output JSON). Karena
+itulah batas kesegaran 24 jam boleh dihitung sejak update terakhir yang
+berhasil, walaupun dump itu sendiri bisa berumur sampai sehari.
 
 Feed hanya dilindungi HTTPS; tidak ditandatangani.
 

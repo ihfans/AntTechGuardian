@@ -218,3 +218,15 @@ func TestCooldownLimitMatchesIndexWindow(t *testing.T) {
 		t.Errorf("config accepts %v, the index covers at most %v", config.MaxMinimumReleaseAge, maxReleaseWindow)
 	}
 }
+
+// TestCooldownReasonTexts: every reason has a message.
+func TestCooldownReasonTexts(t *testing.T) {
+	for _, r := range []cooldown.Reason{
+		cooldown.NoIndex, cooldown.OutOfScope, cooldown.WindowTooShort, cooldown.NotListed,
+		cooldown.IndexOutdated, cooldown.UnresolvedVersion, cooldown.OtherRegistry,
+	} {
+		if cooldownReasonKeys[r] == "" {
+			t.Errorf("reason %q has no message", r)
+		}
+	}
+}

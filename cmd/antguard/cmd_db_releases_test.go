@@ -99,6 +99,58 @@ func TestDBUpdateReleaseIndex(t *testing.T) {
 	}
 }
 
+func TestDBUpdateReleaseIndexCrates(t *testing.T) {
+	made := time.Now().UTC().Add(-20 * time.Hour)
+	d := releasestest.NewCratesDump(t, made,
+		releasestest.CrateVersion{Name: "synthetic_crate", Version: "1.0.0", Time: made.Add(-90 * 24 * time.Hour)},
+		releasestest.CrateVersion{Name: "synthetic_crate", Version: "1.1.0", Time: made.Add(-24 * time.Hour)},
+	)
+	old, oldBackoff := cratesURL, osvRetryBackoff
+	cratesURL, osvRetryBackoff = d.URL, time.Millisecond
+	t.Cleanup(func() { cratesURL, osvRetryBackoff = old, oldBackoff })
+	db := t.TempDir() + "/vulndb.sqlite"
+	to := made.Format(time.RFC3339)
+	for _, c := range []struct {
+		lang         string
+		update, stat []string
+	}{
+		{
+			"en",
+			[]string{"crates.io: release index built: 1 releases read, 1 in the index", " to " + to, "Versions published after it are reported as unknown"},
+			[]string{"crates.io: 1 releases published", to, "a later version has an unknown age", "NOASSERTION"},
+		},
+		{
+			"id",
+			[]string{"crates.io: indeks rilis dilanjutkan: 0 rilis baru, 1 ada di indeks", "Versi yang terbit sesudahnya dilaporkan tidak diketahui"},
+			[]string{"umur versi yang lebih baru tidak diketahui"},
+		},
+	} {
+		r := exec(t, nil, "db", "update", "--source", "release-index", "--ecosystem", "crates.io", "--db-path", db, "--lang", c.lang)
+		if r.code != domain.ExitOK {
+			t.Fatalf("exit %d: %s", r.code, r.stderr)
+		}
+		for _, want := range c.update {
+			if !strings.Contains(r.stdout, want) {
+				t.Errorf("%s: stdout lacks %q:\n%s", c.lang, want, r.stdout)
+			}
+		}
+		r = exec(t, nil, "db", "status", "--db-path", db, "--lang", c.lang)
+		for _, want := range c.stat {
+			if !strings.Contains(r.stdout, want) {
+				t.Errorf("%s: status lacks %q:\n%s", c.lang, want, r.stdout)
+			}
+		}
+	}
+	r := exec(t, nil, "db", "status", "--db-path", db, "-o", "json")
+	var st statusJSON
+	if err := json.Unmarshal([]byte(r.stdout), &st); err != nil {
+		t.Fatal(err)
+	}
+	if len(st.ReleaseIndex) != 1 || !st.ReleaseIndex[0].AllVersionsListed || st.ReleaseIndex[0].Source != "release-index/crates.io" {
+		t.Errorf("status release_index = %+v", st.ReleaseIndex)
+	}
+}
+
 func TestDBUpdateReleaseIndexUsage(t *testing.T) {
 	fakeReleaseFeeds(t)
 	db := t.TempDir() + "/vulndb.sqlite"
@@ -106,7 +158,7 @@ func TestDBUpdateReleaseIndexUsage(t *testing.T) {
 		args []string
 		want string
 	}{
-		"no ecosystem":    {[]string{"--source", "release-index"}, "needs at least one --ecosystem (Go, PyPI)"},
+		"no ecosystem":    {[]string{"--source", "release-index"}, "needs at least one --ecosystem (Go, PyPI, crates.io)"},
 		"unsupported":     {[]string{"--source", "release-index", "--ecosystem", "npm"}, `not available for ecosystem "npm"`},
 		"bad window":      {[]string{"--source", "release-index", "--ecosystem", "Go", "--window", "soon"}, `invalid --window "soon"`},
 		"window too long": {[]string{"--source", "release-index", "--ecosystem", "Go", "--window", "91d"}, `invalid --window "91d"`},

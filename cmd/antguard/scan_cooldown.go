@@ -404,6 +404,7 @@ var (
 		cooldown.NoIndex:           "cooldown_reason_no_index",
 		cooldown.OutOfScope:        "cooldown_reason_out_of_scope",
 		cooldown.WindowTooShort:    "cooldown_reason_window_too_short",
+		cooldown.NotListed:         "cooldown_reason_not_listed",
 		cooldown.IndexOutdated:     "cooldown_reason_index_outdated",
 		cooldown.UnresolvedVersion: "cooldown_reason_unresolved_version",
 		cooldown.OtherRegistry:     "cooldown_reason_other_registry",

@@ -323,3 +323,23 @@ func TestErrors(t *testing.T) {
 		t.Errorf("cancelled: %v", err)
 	}
 }
+
+// TestListedIndex: an index that lists every version knows that a listed
+// version is older however old the snapshot is, and nothing about a version
+// that is not listed.
+func TestListedIndex(t *testing.T) {
+	cov := &storage.ReleaseCoverage{Source: "release-index/test", From: now.Add(-30 * day), To: now.Add(-40 * time.Hour), Listed: true}
+	o := options(func(_ context.Context, _ domain.Ecosystem, name, _ string, _ time.Time) (releaseindex.Result, error) {
+		if name == "listed" {
+			return releaseindex.Result{Status: releaseindex.Older, Coverage: cov}, nil
+		}
+		return releaseindex.Result{Status: releaseindex.Unknown, Reason: releaseindex.NotListed, Coverage: cov}, nil
+	})
+	o.MinAge = day // the snapshot is older than the whole cooldown
+	if got := one(t, pkg(t, "pkg:cargo/listed@1.0.0", "listed", nil), o); got.Status != Older {
+		t.Errorf("listed: %s %s, want older", got.Status, got.Reason)
+	}
+	if got := one(t, pkg(t, "pkg:cargo/absent@1.0.0", "absent", nil), o); got.Status != Unknown || got.Reason != NotListed {
+		t.Errorf("absent: %s %s, want unknown not_listed", got.Status, got.Reason)
+	}
+}

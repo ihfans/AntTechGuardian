@@ -35,7 +35,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 - `antguard scan` parses Go modules (`go.mod`, `go.sum`).
 - Vulnerability matching: `antguard scan` compares every package with a known version against the OSV advisories in the local database (fill it with `antguard db update --source osv-direct --ecosystem <name>`), merges records of the same vulnerability through their aliases and explains each finding with its evidence. A missing or stale database and advisories that cannot be evaluated fail closed (exit code 3); until policies can be configured, any finding exits with code 1.
 - `antguard explain <id>` explains how an advisory (CVE, GHSA, PYSEC, GO, RUSTSEC or MAL) or a finding concerns the project: evidence, dependency paths, fixed versions, risk context and confidence, and why there is no match when there is none. `antguard why <package>` shows how a package enters the project.
-- [Release cooldown](docs/release-cooldown.md): `antguard scan` fails on package versions published less than `minimum_release_age` ago (default 3 days), using a local release index (Go and PyPI so far); versions whose age is unknown are listed as not checked.
+- [Release cooldown](docs/release-cooldown.md): `antguard scan` fails on package versions published less than `minimum_release_age` ago (default 3 days), using a local release index (Go, PyPI and crates.io so far); versions whose age is unknown are listed as not checked.
 - Build, test, lint and fuzz tooling (`make build test lint fuzz`).
 
 ## Roadmap (planned, not implemented)

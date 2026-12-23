@@ -12,6 +12,10 @@
 //   - PyPI: the changelog of the XML-RPC API, https://pypi.org/pypi
 //     (changelog_since_serial), whose "new release" events carry the time a
 //     version was first published.
+//   - crates.io: the daily database dump,
+//     https://static.crates.io/db-dump.zip, whose versions table carries
+//     the time of every version. Only the needed files of the archive are
+//     downloaded, with HTTP range requests.
 //
 // No request names a package: the feeds are read from a point in time
 // forward, and requests carry only a User-Agent of the form
@@ -26,6 +30,7 @@ package releases
 import (
 	"context"
 	"errors"
+	"iter"
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/inet"
@@ -45,7 +50,8 @@ var (
 type Release struct {
 	// Name and Version are in the form the index stores them (see
 	// releaseindex.Key): for PyPI the normalized name and the canonical
-	// version, for Go the module path and version as published.
+	// version, for crates.io the name in lower case with "-" for "_", for
+	// Go the module path and version as published.
 	Name      string
 	Version   string
 	Published time.Time
@@ -64,12 +70,17 @@ type Page struct {
 	Reached time.Time
 	// Done is set when the feed has no more events at this time.
 	Done bool
+	// Listed, when not nil, yields every package with all of its versions
+	// that existed at Reached, whatever their age, each package once and
+	// both in the form of [Release]. Only a source that reads complete
+	// snapshots can provide it.
+	Listed iter.Seq2[string, []string]
 }
 
 // Source is one ecosystem's release feed.
 type Source interface {
 	// Ecosystem is the ecosystem name as the rest of antguard spells it
-	// ("Go", "PyPI").
+	// ("Go", "PyPI", "crates.io").
 	Ecosystem() string
 	// Name is the source name in the database, "release-index/<eco>".
 	Name() string

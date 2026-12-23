@@ -48,6 +48,7 @@ Reasons for "not checked" (in JSON: `cooldown.not_checked[].reason`):
 | `no_index` | The database has no release index for the ecosystem |
 | `out_of_scope` | A kind of version the index leaves out: Go pseudo-versions and the Go standard library |
 | `window_too_short` | The index does not reach back as far as the cooldown |
+| `not_listed` | crates.io only: the version is not in the daily snapshot of the registry, so it was published later or does not exist there |
 | `index_outdated` | The version is absent from an index that was last fetched more than 24 hours ago, so it may be newer than the index |
 | `unresolved_version` | The scanned files do not determine the version |
 | `other_registry` | The lockfile names another registry than the public one the index describes, or the version is a local Python version such as `2.1.0+cu118` |

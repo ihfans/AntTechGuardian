@@ -147,6 +147,9 @@ type Request struct {
 	Header http.Header
 	// Body is the request body, if any.
 	Body []byte
+	// Partial is set for range requests: the answer must then be 206
+	// Partial Content, and a full 200 response is refused.
+	Partial bool
 }
 
 type transientError struct{ err error }
@@ -196,7 +199,7 @@ func retryLoop[T any](c *Client, ctx context.Context, what string, fn func() (T,
 }
 
 // Open sends the request and returns the response once the server answers
-// 200. Network errors and the statuses 408, 429 and 5xx are retried with
+// 200 (206 for a [Request.Partial] request). Network errors and the statuses 408, 429 and 5xx are retried with
 // backoff (honouring Retry-After); any other status fails at once. The
 // caller must close the body. The returned error wraps [ErrNetwork] unless
 // the context ended or the URL was refused.
@@ -236,7 +239,11 @@ func (c *Client) attempt(ctx context.Context, r Request, u *url.URL) (*http.Resp
 	if err != nil {
 		return nil, 0, &transientError{err}
 	}
-	if resp.StatusCode == http.StatusOK {
+	want := http.StatusOK
+	if r.Partial {
+		want = http.StatusPartialContent
+	}
+	if resp.StatusCode == want {
 		return resp, 0, nil
 	}
 	wait := retryAfter(resp.Header.Get("Retry-After"))

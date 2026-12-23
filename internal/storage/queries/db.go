@@ -47,6 +47,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.deleteReleaseCoverageStmt, err = db.PrepareContext(ctx, deleteReleaseCoverage); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteReleaseCoverage: %w", err)
 	}
+	if q.deleteReleaseListingsOfStmt, err = db.PrepareContext(ctx, deleteReleaseListingsOf); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteReleaseListingsOf: %w", err)
+	}
 	if q.deleteReleasesBeforeStmt, err = db.PrepareContext(ctx, deleteReleasesBefore); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteReleasesBefore: %w", err)
 	}
@@ -76,6 +79,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.getReleaseCoverageStmt, err = db.PrepareContext(ctx, getReleaseCoverage); err != nil {
 		return nil, fmt.Errorf("error preparing query GetReleaseCoverage: %w", err)
+	}
+	if q.getReleaseListingStmt, err = db.PrepareContext(ctx, getReleaseListing); err != nil {
+		return nil, fmt.Errorf("error preparing query GetReleaseListing: %w", err)
 	}
 	if q.insertAdvisoryStmt, err = db.PrepareContext(ctx, insertAdvisory); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertAdvisory: %w", err)
@@ -109,6 +115,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.insertReferenceStmt, err = db.PrepareContext(ctx, insertReference); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertReference: %w", err)
+	}
+	if q.insertReleaseListingStmt, err = db.PrepareContext(ctx, insertReleaseListing); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertReleaseListing: %w", err)
 	}
 	if q.insertSeverityStmt, err = db.PrepareContext(ctx, insertSeverity); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertSeverity: %w", err)
@@ -222,6 +231,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing deleteReleaseCoverageStmt: %w", cerr)
 		}
 	}
+	if q.deleteReleaseListingsOfStmt != nil {
+		if cerr := q.deleteReleaseListingsOfStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteReleaseListingsOfStmt: %w", cerr)
+		}
+	}
 	if q.deleteReleasesBeforeStmt != nil {
 		if cerr := q.deleteReleasesBeforeStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteReleasesBeforeStmt: %w", cerr)
@@ -270,6 +284,11 @@ func (q *Queries) Close() error {
 	if q.getReleaseCoverageStmt != nil {
 		if cerr := q.getReleaseCoverageStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing getReleaseCoverageStmt: %w", cerr)
+		}
+	}
+	if q.getReleaseListingStmt != nil {
+		if cerr := q.getReleaseListingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getReleaseListingStmt: %w", cerr)
 		}
 	}
 	if q.insertAdvisoryStmt != nil {
@@ -325,6 +344,11 @@ func (q *Queries) Close() error {
 	if q.insertReferenceStmt != nil {
 		if cerr := q.insertReferenceStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing insertReferenceStmt: %w", cerr)
+		}
+	}
+	if q.insertReleaseListingStmt != nil {
+		if cerr := q.insertReleaseListingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertReleaseListingStmt: %w", cerr)
 		}
 	}
 	if q.insertSeverityStmt != nil {
@@ -493,6 +517,7 @@ type Queries struct {
 	deleteAdvisoryStmt           *sql.Stmt
 	deleteKEVEntriesStmt         *sql.Stmt
 	deleteReleaseCoverageStmt    *sql.Stmt
+	deleteReleaseListingsOfStmt  *sql.Stmt
 	deleteReleasesBeforeStmt     *sql.Stmt
 	deleteReleasesOfStmt         *sql.Stmt
 	getAdvisoryStmt              *sql.Stmt
@@ -503,6 +528,7 @@ type Queries struct {
 	getProvenanceStmt            *sql.Stmt
 	getReleaseStmt               *sql.Stmt
 	getReleaseCoverageStmt       *sql.Stmt
+	getReleaseListingStmt        *sql.Stmt
 	insertAdvisoryStmt           *sql.Stmt
 	insertAffectedStmt           *sql.Stmt
 	insertAffectedVersionStmt    *sql.Stmt
@@ -514,6 +540,7 @@ type Queries struct {
 	insertRangeStmt              *sql.Stmt
 	insertRangeEventStmt         *sql.Stmt
 	insertReferenceStmt          *sql.Stmt
+	insertReleaseListingStmt     *sql.Stmt
 	insertSeverityStmt           *sql.Stmt
 	listAdvisoryIDsByAliasStmt   *sql.Stmt
 	listAdvisoryIDsByPackageStmt *sql.Stmt
@@ -551,6 +578,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		deleteAdvisoryStmt:           q.deleteAdvisoryStmt,
 		deleteKEVEntriesStmt:         q.deleteKEVEntriesStmt,
 		deleteReleaseCoverageStmt:    q.deleteReleaseCoverageStmt,
+		deleteReleaseListingsOfStmt:  q.deleteReleaseListingsOfStmt,
 		deleteReleasesBeforeStmt:     q.deleteReleasesBeforeStmt,
 		deleteReleasesOfStmt:         q.deleteReleasesOfStmt,
 		getAdvisoryStmt:              q.getAdvisoryStmt,
@@ -561,6 +589,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		getProvenanceStmt:            q.getProvenanceStmt,
 		getReleaseStmt:               q.getReleaseStmt,
 		getReleaseCoverageStmt:       q.getReleaseCoverageStmt,
+		getReleaseListingStmt:        q.getReleaseListingStmt,
 		insertAdvisoryStmt:           q.insertAdvisoryStmt,
 		insertAffectedStmt:           q.insertAffectedStmt,
 		insertAffectedVersionStmt:    q.insertAffectedVersionStmt,
@@ -572,6 +601,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		insertRangeStmt:              q.insertRangeStmt,
 		insertRangeEventStmt:         q.insertRangeEventStmt,
 		insertReferenceStmt:          q.insertReferenceStmt,
+		insertReleaseListingStmt:     q.insertReleaseListingStmt,
 		insertSeverityStmt:           q.insertSeverityStmt,
 		listAdvisoryIDsByAliasStmt:   q.listAdvisoryIDsByAliasStmt,
 		listAdvisoryIDsByPackageStmt: q.listAdvisoryIDsByPackageStmt,

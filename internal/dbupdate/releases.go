@@ -145,6 +145,7 @@ func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions
 	cover := storage.ReleaseCoverage{Ecosystem: eco, Source: src.Name(), From: from, To: from, Scope: scope}
 	if er.Resumed {
 		cover.To = cov.To
+		cover.Listed = cov.Listed
 	} else {
 		if cursor, err = src.Start(ctx, from); err != nil {
 			return er, err
@@ -169,6 +170,10 @@ func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions
 		if !page.Done && page.Next == cursor {
 			return er, fmt.Errorf("%w: the feed made no progress at %q", releases.ErrFeed, cursor)
 		}
+		if page.Listed != nil && page.Reached.Before(from) {
+			return er, fmt.Errorf("%w: the newest snapshot was made at %s, before the start of the requested window; use a longer window",
+				releases.ErrFeed, page.Reached.Format(time.RFC3339))
+		}
 		batch := make([]storage.Release, len(page.Releases))
 		for i, r := range page.Releases {
 			batch[i] = storage.Release{Name: r.Name, Version: r.Version, Published: r.Published}
@@ -177,7 +182,17 @@ func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions
 			cover.To = page.Reached.UTC()
 		}
 		cover.Cursor = page.Next
-		if err := st.Update(ctx, func(tx *storage.Tx) error { return tx.ApplyReleases(ctx, cover, batch) }); err != nil {
+		if page.Listed != nil {
+			cover.Listed = true
+		}
+		if err := st.Update(ctx, func(tx *storage.Tx) error {
+			if page.Listed != nil {
+				if err := tx.ReplaceReleaseListings(ctx, eco, page.Listed); err != nil {
+					return err
+				}
+			}
+			return tx.ApplyReleases(ctx, cover, batch)
+		}); err != nil {
 			return er, err
 		}
 		er.Pages++

@@ -31,6 +31,15 @@ func (q *Queries) DeleteReleaseCoverage(ctx context.Context, ecosystem string) e
 	return err
 }
 
+const deleteReleaseListingsOf = `-- name: DeleteReleaseListingsOf :exec
+DELETE FROM release_listings WHERE ecosystem = ?
+`
+
+func (q *Queries) DeleteReleaseListingsOf(ctx context.Context, ecosystem string) error {
+	_, err := q.exec(ctx, q.deleteReleaseListingsOfStmt, deleteReleaseListingsOf, ecosystem)
+	return err
+}
+
 const deleteReleasesBefore = `-- name: DeleteReleasesBefore :execrows
 DELETE FROM release_versions WHERE ecosystem = ? AND published_at < ?
 `
@@ -76,7 +85,7 @@ func (q *Queries) GetRelease(ctx context.Context, arg GetReleaseParams) (string,
 }
 
 const getReleaseCoverage = `-- name: GetReleaseCoverage :one
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed
 FROM release_coverage WHERE ecosystem = ?
 `
 
@@ -90,12 +99,44 @@ func (q *Queries) GetReleaseCoverage(ctx context.Context, ecosystem string) (Rel
 		&i.CoveredTo,
 		&i.Cursor,
 		&i.Scope,
+		&i.Listed,
 	)
 	return i, err
 }
 
+const getReleaseListing = `-- name: GetReleaseListing :one
+SELECT versions FROM release_listings WHERE ecosystem = ? AND name = ?
+`
+
+type GetReleaseListingParams struct {
+	Ecosystem string
+	Name      string
+}
+
+func (q *Queries) GetReleaseListing(ctx context.Context, arg GetReleaseListingParams) (string, error) {
+	row := q.queryRow(ctx, q.getReleaseListingStmt, getReleaseListing, arg.Ecosystem, arg.Name)
+	var versions string
+	err := row.Scan(&versions)
+	return versions, err
+}
+
+const insertReleaseListing = `-- name: InsertReleaseListing :exec
+INSERT INTO release_listings (ecosystem, name, versions) VALUES (?, ?, ?)
+`
+
+type InsertReleaseListingParams struct {
+	Ecosystem string
+	Name      string
+	Versions  string
+}
+
+func (q *Queries) InsertReleaseListing(ctx context.Context, arg InsertReleaseListingParams) error {
+	_, err := q.exec(ctx, q.insertReleaseListingStmt, insertReleaseListing, arg.Ecosystem, arg.Name, arg.Versions)
+	return err
+}
+
 const listReleaseCoverage = `-- name: ListReleaseCoverage :many
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed
 FROM release_coverage ORDER BY ecosystem
 `
 
@@ -115,6 +156,7 @@ func (q *Queries) ListReleaseCoverage(ctx context.Context) ([]ReleaseCoverage, e
 			&i.CoveredTo,
 			&i.Cursor,
 			&i.Scope,
+			&i.Listed,
 		); err != nil {
 			return nil, err
 		}
@@ -159,14 +201,15 @@ func (q *Queries) UpsertRelease(ctx context.Context, arg UpsertReleaseParams) er
 }
 
 const upsertReleaseCoverage = `-- name: UpsertReleaseCoverage :exec
-INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed)
+VALUES (?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (ecosystem) DO UPDATE SET
     source = excluded.source,
     covered_from = excluded.covered_from,
     covered_to = excluded.covered_to,
     cursor = excluded.cursor,
-    scope = excluded.scope
+    scope = excluded.scope,
+    listed = excluded.listed
 `
 
 type UpsertReleaseCoverageParams struct {
@@ -176,6 +219,7 @@ type UpsertReleaseCoverageParams struct {
 	CoveredTo   string
 	Cursor      string
 	Scope       string
+	Listed      int64
 }
 
 func (q *Queries) UpsertReleaseCoverage(ctx context.Context, arg UpsertReleaseCoverageParams) error {
@@ -186,6 +230,7 @@ func (q *Queries) UpsertReleaseCoverage(ctx context.Context, arg UpsertReleaseCo
 		arg.CoveredTo,
 		arg.Cursor,
 		arg.Scope,
+		arg.Listed,
 	)
 	return err
 }

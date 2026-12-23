@@ -17,6 +17,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/inet"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/releases"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/releases/releasestest"
+	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
 
@@ -202,5 +203,94 @@ func TestUpdateReleasesCancelled(t *testing.T) {
 	}
 	if _, err := UpdateReleases(context.Background(), ReleasesOptions{Path: path}); err == nil {
 		t.Error("update without sources accepted")
+	}
+}
+
+func TestUpdateReleasesCrates(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), storage.FileName)
+	day := 24 * time.Hour
+	made := relNow.Add(-22 * time.Hour)
+	versions := []releasestest.CrateVersion{
+		{Name: "Synthetic_One", Version: "1.0.0", Time: made.Add(-300 * day)},
+		{Name: "Synthetic_One", Version: "1.0.1", Time: made.Add(-2 * day)},
+	}
+	d := releasestest.NewCratesDump(t, made, versions...)
+	src, err := releases.NewCrates(releases.CratesOptions{URL: d.URL, Client: relClient()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lookup := func(name, version string) releaseindex.Result {
+		t.Helper()
+		st, err := storage.Open(ctx, path, storage.Options{ReadOnly: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer st.Close()
+		r, err := releaseindex.Lookup(ctx, st, domain.EcosystemCratesIO, name, version, relNow.Add(-3*day))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+
+	rep, err := updateRel(t, path, relNow, 0, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := rep.Ecosystems[0]
+	if e.Resumed || e.Releases != 1 || !e.Coverage.Listed || !e.Coverage.To.Equal(made) {
+		t.Fatalf("first = %+v", e)
+	}
+	if r := lookup("synthetic-one", "1.0.1"); r.Status != releaseindex.Published {
+		t.Errorf("recent version = %+v", r)
+	}
+	if r := lookup("Synthetic_One", "1.0.0"); r.Status != releaseindex.Older {
+		t.Errorf("old version = %+v", r)
+	}
+	// Published after the dump was made: not old.
+	if r := lookup("Synthetic_One", "1.0.2"); r.Status != releaseindex.Unknown || r.Reason != releaseindex.NotListed {
+		t.Errorf("version after the dump = %+v", r)
+	}
+
+	// The same dump an hour later: nothing is lost, and the coverage still
+	// ends when the dump was made.
+	rep, err = updateRel(t, path, relNow.Add(time.Hour), 0, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e = rep.Ecosystems[0]
+	if !e.Resumed || e.Added != 0 || e.Releases != 1 || !e.Coverage.Listed || !e.Coverage.To.Equal(made) {
+		t.Fatalf("unchanged = %+v", e)
+	}
+	if r := lookup("Synthetic_One", "1.0.0"); r.Status != releaseindex.Older {
+		t.Errorf("old version after an unchanged dump = %+v", r)
+	}
+
+	// The next dump lists the new version.
+	d.Set(t, releasestest.CratesDumpFiles(made.Add(day), append(versions,
+		releasestest.CrateVersion{Name: "Synthetic_One", Version: "1.0.2", Time: made.Add(time.Hour)})...)...)
+	rep, err = updateRel(t, path, relNow.Add(day), 0, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e = rep.Ecosystems[0]; !e.Resumed || e.Added != 1 || e.Releases != 2 || !e.Coverage.To.Equal(made.Add(day)) {
+		t.Fatalf("next dump = %+v", e)
+	}
+	if r := lookup("Synthetic_One", "1.0.2"); r.Status != releaseindex.Published {
+		t.Errorf("version in the next dump = %+v", r)
+	}
+
+	// A window that starts after the dump was made cannot be covered.
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = updateRel(t, path, relNow.Add(day), 6*time.Hour, src)
+	if r, ok := exitcode.ReasonOf(err); !ok || r != domain.ReasonDBUpdateFailed || !errors.Is(err, releases.ErrFeed) {
+		t.Fatalf("short window: err = %v", err)
+	}
+	if after, err := os.ReadFile(path); err != nil || !bytes.Equal(before, after) {
+		t.Errorf("the failed update changed the database (%v)", err)
 	}
 }

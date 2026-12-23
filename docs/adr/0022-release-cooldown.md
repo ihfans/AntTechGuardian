@@ -27,7 +27,7 @@ Without that condition, any new release of a package that ever had a critical ad
 
 ## Consequences
 
-- Positive: the cooldown works offline for every indexed ecosystem, and what it could not check is visible. A new index (for example for crates.io) needs no change here.
+- Positive: the cooldown works offline for every indexed ecosystem, and what it could not check is visible. [ADR-0025](0025-crates-io-release-index.md) adds crates.io, whose index lists every version: there an absent version is `not_listed`, and `index_outdated` does not apply.
 - Negative: until a provenance source exists, the only way to accept an emergency patch is to lower `minimum_release_age` for that run, which affects every package.
 - Negative: a private package that the lockfile does not mark as private is absent from the public index and counted as older. The report therefore says "older per the index".
 - Negative: a default scan without a release index shows every package as not checked.

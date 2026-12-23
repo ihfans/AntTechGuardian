@@ -35,7 +35,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 - `antguard scan` mem-parse Go modules (`go.mod`, `go.sum`).
 - Pencocokan kerentanan: `antguard scan` mencocokkan setiap paket yang versinya diketahui dengan advisory OSV di database lokal (isi dengan `antguard db update --source osv-direct --ecosystem <nama>`), menggabungkan record untuk kerentanan yang sama lewat aliasnya, dan menjelaskan setiap temuan beserta buktinya. Database yang tidak ada atau basi dan advisory yang tidak bisa dievaluasi bersifat fail-closed (kode exit 3); sampai policy bisa diatur, setiap temuan menghasilkan kode exit 1.
 - `antguard explain <id>` menjelaskan kaitan suatu advisory (CVE, GHSA, PYSEC, GO, RUSTSEC, atau MAL) atau temuan dengan project: bukti, dependency path, versi perbaikan, konteks risiko, dan confidence, serta alasannya bila tidak ada yang cocok. `antguard why <paket>` menampilkan bagaimana suatu paket masuk ke project.
-- [Cooldown rilis](docs/release-cooldown.id.md): `antguard scan` gagal untuk versi paket yang dipublikasikan kurang dari `minimum_release_age` lalu (default 3 hari), memakai indeks rilis lokal (sejauh ini Go dan PyPI); versi yang umurnya tidak diketahui ditampilkan sebagai tidak diperiksa.
+- [Cooldown rilis](docs/release-cooldown.id.md): `antguard scan` gagal untuk versi paket yang dipublikasikan kurang dari `minimum_release_age` lalu (default 3 hari), memakai indeks rilis lokal (sejauh ini Go, PyPI, dan crates.io); versi yang umurnya tidak diketahui ditampilkan sebagai tidak diperiksa.
 - Tooling build, test, lint, dan fuzz (`make build test lint fuzz`).
 
 ## Roadmap (direncanakan, belum tersedia)

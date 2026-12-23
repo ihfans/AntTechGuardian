@@ -131,6 +131,13 @@ type ReleaseCoverage struct {
 	CoveredTo   string
 	Cursor      string
 	Scope       string
+	Listed      int64
+}
+
+type ReleaseListing struct {
+	Ecosystem string
+	Name      string
+	Versions  string
 }
 
 type ReleaseVersion struct {

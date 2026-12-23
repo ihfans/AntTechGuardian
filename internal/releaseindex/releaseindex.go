@@ -12,6 +12,11 @@
 // published after that is unknown to the index, exactly as an advisory
 // published after the last update is unknown to the database; the
 // freshness limit of the release index sources bounds that gap.
+//
+// An index built from complete snapshots of the registry (crates.io) also
+// lists every version that existed when the snapshot was made. There, an
+// absent version is only older when it is listed; a version published after
+// the snapshot is of unknown age, however old the snapshot is.
 package releaseindex
 
 import (
@@ -27,8 +32,10 @@ import (
 
 // Key returns the form in which a package name and version are stored in
 // the index: for PyPI the normalized name (PEP 503) and the canonical
-// version (PEP 440, or the trimmed text of a legacy version), for other
-// ecosystems the values unchanged.
+// version (PEP 440, or the trimmed text of a legacy version); for crates.io
+// the name in lower case with "-" for "_", the form in which the registry
+// keeps names unique, and the version unchanged; for other ecosystems the
+// values unchanged.
 func Key(eco domain.Ecosystem, name, version string) (string, string) {
 	if eco == domain.EcosystemPyPI {
 		v := strings.TrimSpace(version)
@@ -36,6 +43,9 @@ func Key(eco domain.Ecosystem, name, version string) (string, string) {
 			v = n
 		}
 		return normalizePyPIName(name), v
+	}
+	if eco == domain.EcosystemCratesIO {
+		return strings.ReplaceAll(strings.ToLower(name), "_", "-"), version
 	}
 	return name, version
 }
@@ -66,7 +76,8 @@ const (
 	// its publication time.
 	Published Status = "published"
 	// Older means the version is not in the index and the index reaches
-	// back to Since: it was published before Result.Coverage.From.
+	// back to Since: it was published before Result.Coverage.From. When
+	// the index lists all versions, it is also known to have existed.
 	Older Status = "older"
 	// Unknown means the index cannot tell; Result.Reason says why.
 	Unknown Status = "unknown"
@@ -85,6 +96,10 @@ const (
 	// WindowTooShort: the version is absent, but the index does not reach
 	// back to the instant asked about.
 	WindowTooShort Reason = "window_too_short"
+	// NotListed: the index lists every version that existed at
+	// Result.Coverage.To, and this one is not among them. It was published
+	// later, was removed from the registry, or never existed there.
+	NotListed Reason = "not_listed"
 )
 
 // Result is the answer for one version.
@@ -119,9 +134,17 @@ func Lookup(ctx context.Context, st *storage.Store, eco domain.Ecosystem, name, 
 	if err != nil {
 		return Result{}, err
 	}
+	listed := true
+	if !found && cov.Listed {
+		if listed, err = st.ReleaseListed(ctx, string(eco), n, v); err != nil {
+			return Result{}, err
+		}
+	}
 	switch {
 	case found:
 		res.Status, res.Published = Published, published
+	case !listed:
+		res.Status, res.Reason = Unknown, NotListed
 	case cov.From.After(since):
 		res.Status, res.Reason = Unknown, WindowTooShort
 	default:

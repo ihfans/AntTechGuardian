@@ -19,7 +19,7 @@ English | [Bahasa Indonesia](cli.id.md)
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
 | `antguard db update --source cisa-kev` | Download the CISA Known Exploited Vulnerabilities catalog into the local database and print how many KEV CVEs map to advisories. See [CISA KEV](#cisa-kev). |
-| `antguard db update --source release-index` | Build the index of recently published Go and PyPI versions that the release cooldown reads offline. See [Release index](#release-index). |
+| `antguard db update --source release-index` | Build the index of recently published Go, PyPI and crates.io versions that the release cooldown reads offline. See [Release index](#release-index). |
 | `antguard db status` | Show the location, size, advisory count, source freshness, the stored KEV catalog with its mapping coverage and the data licenses of the local database, and apply the [freshness rules](#freshness). Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Print a shell completion script. `--no-descriptions` omits descriptions. |
 | `antguard help [command]` | Show help for any command (same as `--help`). |
@@ -552,7 +552,7 @@ signature for the feed.
 ### Release index
 
 ```
-antguard db update --source release-index --ecosystem Go --ecosystem PyPI
+antguard db update --source release-index --ecosystem Go --ecosystem PyPI --ecosystem crates.io
 ```
 
 Builds the index of recently published versions that the release cooldown
@@ -563,7 +563,7 @@ unchanged and exits with `3` (`DB_UPDATE_FAILED`).
 
 | Flag | Meaning |
 | --- | --- |
-| `--ecosystem <name>` | Required, repeatable: `Go` or `PyPI` (case is ignored). Other ecosystems are a usage error (exit `2`); npm and crates.io offer no bulk feed of publication times yet. |
+| `--ecosystem <name>` | Required, repeatable: `Go`, `PyPI` or `crates.io` (case is ignored). Other ecosystems are a usage error (exit `2`); npm offers no bulk feed of publication times. |
 | `--window <age>` | How far back the index reaches, for example `7d`. Default `30d`, at most `90d`. |
 
 - **Go** is read from the [module index](https://index.golang.org/), the
@@ -580,13 +580,24 @@ unchanged and exits with `3` (`DB_UPDATE_FAILED`).
   its `new release` event. Names are normalized and versions put in
   canonical PEP 440 form, as the scanner does. The first run searches the
   starting point with about 25 small requests.
+- **crates.io** is read from the daily
+  [database dump](https://crates.io/data-access). Only the needed files of
+  the archive are downloaded, but these are large: about 1.7 GiB for every
+  new dump (roughly three minutes at 10 MB/s, 400 MB of memory), whatever
+  the window. When the dump is still the stored one, an update takes a
+  second. The covered period ends when the dump was made, which can be more
+  than a day ago; a window that starts later than that is an error. Names
+  are compared without regard to case and to `-` or `_`, as crates.io does.
+  Yanked versions are included, because yanking does not unpublish a
+  version.
 - No request names a package. Every response is validated and bounded; a
   feed that goes backwards in time, reports a release in the future or
   cannot advance rejects the update.
 - An ecosystem whose stored index still covers the requested window
   continues from where it stopped; otherwise (first run, longer window, a
   gap) it is read again. Versions older than the window are removed.
-- The sources are recorded as `release-index/go` and `release-index/pypi`
+- The sources are recorded as `release-index/go`, `release-index/pypi` and
+  `release-index/crates.io`
   with the 24 hour [freshness](#freshness) limit, and their license as
   `NOASSERTION` (the registries publish no license for these feeds). A scan
   does not depend on them; only the cooldown does.
@@ -596,7 +607,12 @@ at the stored time. A version that is absent was not published inside the
 covered period, so it is older than the period only if the period reaches
 back far enough; otherwise its age is unknown and the cooldown must say so.
 A version published after the last update is unknown to the index, just as
-a newer advisory is unknown to the database.
+a newer advisory is unknown to the database. For crates.io the index goes
+further: it also lists every version that existed when the dump was made,
+so a version published after it is reported as unknown and never mistaken
+for an old one (`all_versions_listed` in the JSON output). This is why the
+24 hour freshness limit can count from the last successful update for a
+dump that is itself up to a day old.
 
 The feeds are protected by HTTPS only; they are not signed.
 

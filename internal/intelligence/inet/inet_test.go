@@ -151,3 +151,30 @@ func TestRedirectToHTTPRefused(t *testing.T) {
 		t.Error("too many redirects accepted")
 	}
 }
+
+func TestOpenPartial(t *testing.T) {
+	status := http.StatusPartialContent
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Range") != "bytes=0-1" {
+			t.Errorf("Range = %q", r.Header.Get("Range"))
+		}
+		w.WriteHeader(status)
+		_, _ = io.WriteString(w, "ok")
+	}))
+	defer srv.Close()
+	c := New(Options{Backoff: time.Millisecond})
+	req := Request{URL: srv.URL, Header: http.Header{"Range": {"bytes=0-1"}}, Partial: true}
+	resp, err := c.Open(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	// A server that ignores the range would send everything.
+	status = http.StatusOK
+	if resp, err := c.Open(context.Background(), req); !errors.Is(err, ErrNetwork) {
+		if err == nil {
+			_ = resp.Body.Close()
+		}
+		t.Fatalf("full response to a range request: err = %v", err)
+	}
+}

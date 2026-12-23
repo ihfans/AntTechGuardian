@@ -32,17 +32,19 @@ const sourceReleaseIndex = "release-index"
 const maxReleaseWindow = 90 * 24 * time.Hour
 
 // releaseEcosystems are the ecosystems the release index can be built for.
-var releaseEcosystems = []string{"Go", "PyPI"}
+var releaseEcosystems = []string{"Go", "PyPI", "crates.io"}
 
 // Test hooks for the release feeds.
 var (
 	goIndexURL = releases.GoIndexURL
 	pypiURL    = releases.PyPIURL
+	cratesURL  = releases.CratesDumpURL
 )
 
 // releaseSources builds the feeds for the requested ecosystems, ignoring
-// case and duplicates.
-func (a *app) releaseSources(cmdPath string, requested []string) ([]releases.Source, error) {
+// case and duplicates. downloaded is told about the progress of sources
+// that are one large download.
+func (a *app) releaseSources(cmdPath string, requested []string, downloaded func(eco string, received, total int64)) ([]releases.Source, error) {
 	client := inet.New(inet.Options{
 		UserAgent: "antguard/" + buildinfo.Get().Version,
 		Backoff:   osvRetryBackoff,
@@ -75,6 +77,11 @@ func (a *app) releaseSources(cmdPath string, requested []string) ([]releases.Sou
 			src, err = releases.NewGo(releases.GoOptions{BaseURL: goIndexURL, Client: client})
 		case "PyPI":
 			src, err = releases.NewPyPI(releases.PyPIOptions{URL: pypiURL, Client: client})
+		case "crates.io":
+			src, err = releases.NewCrates(releases.CratesOptions{
+				URL: cratesURL, Client: client,
+				Progress: func(received, total int64) { downloaded(eco, received, total) },
+			})
 		}
 		if err != nil {
 			return nil, err
@@ -96,18 +103,34 @@ func (a *app) dbUpdateReleases(ctx context.Context, cmd *cobra.Command, f dbUpda
 		}
 		window = w
 	}
-	sources, err := a.releaseSources(path, f.ecosystems)
+	progress := io.Discard
+	var lastShown time.Time
+	// At most one line every few seconds: a month of Go takes thousands of
+	// pages, and a dump arrives in small chunks.
+	due := func() bool {
+		now := time.Now()
+		if now.Sub(lastShown) < 5*time.Second {
+			return false
+		}
+		lastShown = now
+		return true
+	}
+	sources, err := a.releaseSources(path, f.ecosystems, func(eco string, received, total int64) {
+		if due() {
+			fmt.Fprintln(progress, a.loc.T("db_release_download_progress", map[string]any{
+				"Ecosystem": eco, "Received": humanBytes(received), "Total": humanBytes(total),
+			}))
+		}
+	})
 	if err != nil {
 		return err
 	}
-	progress := io.Discard
 	if a.cfg.LogLevel != config.LogError {
 		progress = cmd.ErrOrStderr()
 		for _, s := range sources {
 			fmt.Fprintln(progress, a.loc.T("db_progress_download", map[string]any{"Ecosystem": s.Ecosystem(), "URL": s.Origin()}))
 		}
 	}
-	var lastShown time.Time
 	rep, err := dbupdate.UpdateReleases(ctx, dbupdate.ReleasesOptions{
 		Path:    file,
 		Sources: sources,
@@ -117,10 +140,7 @@ func (a *app) dbUpdateReleases(ctx context.Context, cmd *cobra.Command, f dbUpda
 		Lock:    lock,
 		Now:     clock,
 		Progress: func(eco string, reached time.Time, stored int64) {
-			// At most one line every few seconds: a month of Go takes
-			// thousands of pages.
-			if now := time.Now(); now.Sub(lastShown) >= 5*time.Second {
-				lastShown = now
+			if due() {
 				fmt.Fprintln(progress, a.loc.T("db_release_progress", map[string]any{
 					"Ecosystem": eco, "Reached": reached.Format(time.RFC3339), "Stored": stored,
 				}))
@@ -156,6 +176,9 @@ func (a *app) printReleaseUpdate(w io.Writer, rep *dbupdate.ReleasesReport) erro
 		if e.Coverage.Scope == storage.ScopeTagged {
 			b.WriteString(a.loc.T("db_release_scope_tagged", map[string]any{"Ecosystem": e.Ecosystem}) + "\n")
 		}
+		if e.Coverage.Listed {
+			b.WriteString(a.loc.T("db_release_listed", map[string]any{"Ecosystem": e.Ecosystem}) + "\n")
+		}
 	}
 	b.WriteString(a.loc.T("db_release_done", map[string]any{
 		"Path": rep.Path, "Size": humanBytes(rep.SizeBytes), "Duration": rep.Duration.Round(100 * time.Millisecond).String(),
@@ -174,8 +197,11 @@ type releaseCoverageJSON struct {
 	To        time.Time `json:"covered_to"`
 	// Scope is "all", or "tagged" when untagged versions (Go
 	// pseudo-versions) are not indexed.
-	Scope    string `json:"scope"`
-	Releases int64  `json:"releases"`
+	Scope string `json:"scope"`
+	// AllVersionsListed is set when the index also lists every version
+	// that existed at To, so that later versions are told from old ones.
+	AllVersionsListed bool  `json:"all_versions_listed"`
+	Releases          int64 `json:"releases"`
 }
 
 type releaseEcosystemJSON struct {
@@ -202,7 +228,8 @@ func releaseCoverageReport(c storage.ReleaseCoverage, n int64) releaseCoverageJS
 		scope = string(storage.ScopeTagged)
 	}
 	return releaseCoverageJSON{
-		Ecosystem: c.Ecosystem, Source: c.Source, From: c.From.UTC(), To: c.To.UTC(), Scope: scope, Releases: n,
+		Ecosystem: c.Ecosystem, Source: c.Source, From: c.From.UTC(), To: c.To.UTC(), Scope: scope,
+		AllVersionsListed: c.Listed, Releases: n,
 	}
 }
 
@@ -257,6 +284,9 @@ func (a *app) writeReleaseStatus(b *strings.Builder, rs []releaseCoverageJSON) {
 		}) + "\n")
 		if r.Scope == string(storage.ScopeTagged) {
 			b.WriteString("    " + a.loc.T("db_status_release_tagged") + "\n")
+		}
+		if r.AllVersionsListed {
+			b.WriteString("    " + a.loc.T("db_status_release_listed") + "\n")
 		}
 	}
 }

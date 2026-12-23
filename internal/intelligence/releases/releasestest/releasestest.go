@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package releasestest provides local stand-ins for the Go module index
-// and the PyPI XML-RPC changelog, for tests only. Package names are
-// synthetic.
+// Package releasestest provides local stand-ins for the Go module index,
+// the PyPI XML-RPC changelog and the crates.io database dump, for tests
+// only. Package names are synthetic.
 package releasestest
 
 import (

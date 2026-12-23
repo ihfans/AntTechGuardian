@@ -80,6 +80,7 @@ const (
 	NoIndex        = Reason(releaseindex.NoIndex)
 	OutOfScope     = Reason(releaseindex.OutOfScope)
 	WindowTooShort = Reason(releaseindex.WindowTooShort)
+	NotListed      = Reason(releaseindex.NotListed)
 	// IndexOutdated: the version is absent from an index that has not been
 	// updated recently enough to know the newest releases.
 	IndexOutdated Reason = "index_outdated"
@@ -355,8 +356,12 @@ func (e *evaluator) age(ctx context.Context, eco domain.Ecosystem, name, version
 // outdated reports whether an index is too old for the absence of a
 // version to mean anything. The built-in limit applies even when
 // db.max_age relaxes it: relaxing a limit does not tell what was published
-// in the meantime.
+// in the meantime. An index that lists every version is never too old for
+// this: a listed version without a recent release time is known to be older.
 func (e *evaluator) outdated(cov *storage.ReleaseCoverage) bool {
+	if cov != nil && cov.Listed {
+		return false
+	}
 	if cov == nil || !cov.To.After(e.since) {
 		return true
 	}

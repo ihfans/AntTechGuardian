@@ -102,3 +102,67 @@ func TestApplyReleasesRejects(t *testing.T) {
 		t.Error("release without version accepted")
 	}
 }
+
+func TestReleaseListings(t *testing.T) {
+	ctx := t.Context()
+	st, _ := openTemp(t)
+	t0 := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	cov := ReleaseCoverage{Ecosystem: "crates.io", Source: "release-index/crates.io", From: t0, To: t0, Listed: true}
+	replace := func(names ...string) error {
+		return st.Update(ctx, func(tx *Tx) error {
+			if err := tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(string, []string) bool) {
+				for _, n := range names {
+					if !yield(n, []string{"1.0.0", "1.0.10"}) {
+						return
+					}
+				}
+			}); err != nil {
+				return err
+			}
+			return tx.ApplyReleases(ctx, cov, nil)
+		})
+	}
+	listed := func(name, version string) bool {
+		t.Helper()
+		ok, err := st.ReleaseListed(ctx, "crates.io", name, version)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ok
+	}
+	if err := replace("a", "b"); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok, err := st.ReleaseCoverage(ctx, "crates.io"); err != nil || !ok || !got.Listed {
+		t.Fatalf("coverage = %+v, %v, %v", got, ok, err)
+	}
+	if !listed("a", "1.0.0") || !listed("b", "1.0.10") || listed("a", "1.0.1") || listed("c", "1.0.0") {
+		t.Error("wrong listing")
+	}
+	if err := replace("c"); err != nil {
+		t.Fatal(err)
+	}
+	if listed("a", "1.0.0") || !listed("c", "1.0.0") {
+		t.Error("the listing was not replaced")
+	}
+	// Invalid listings change nothing.
+	if err := replace("d", "d"); err == nil {
+		t.Error("package listed twice accepted")
+	}
+	for _, bad := range [][]string{nil, {""}, {"1 0"}} {
+		if err := st.Update(ctx, func(tx *Tx) error {
+			return tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(string, []string) bool) { yield("e", bad) })
+		}); err == nil {
+			t.Errorf("versions %q accepted", bad)
+		}
+	}
+	if !listed("c", "1.0.0") {
+		t.Error("a failed replacement removed the listing")
+	}
+	if err := st.Update(ctx, func(tx *Tx) error { return tx.ClearReleases(ctx, "crates.io") }); err != nil {
+		t.Fatal(err)
+	}
+	if listed("c", "1.0.0") {
+		t.Error("listing left after ClearReleases")
+	}
+}

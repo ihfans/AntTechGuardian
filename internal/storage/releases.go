@@ -7,6 +7,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"iter"
+	"strings"
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/storage/queries"
@@ -37,6 +39,10 @@ type ReleaseCoverage struct {
 	// Cursor is the position the provider resumes from.
 	Cursor string
 	Scope  ReleaseScope
+	// Listed is set when every version that existed at To is listed (see
+	// [Store.ReleaseListed]), so that a version published after To can be
+	// told from one published before From.
+	Listed bool
 }
 
 func (c *ReleaseCoverage) validate() error {
@@ -89,17 +95,72 @@ func (tx *Tx) ApplyReleases(ctx context.Context, cov ReleaseCoverage, releases [
 	if _, err := tx.q.DeleteReleasesBefore(ctx, queries.DeleteReleasesBeforeParams{Ecosystem: cov.Ecosystem, PublishedAt: from}); err != nil {
 		return fmt.Errorf("prune releases of %s: %w", cov.Ecosystem, err)
 	}
+	var listed int64
+	if cov.Listed {
+		listed = 1
+	}
 	return tx.q.UpsertReleaseCoverage(ctx, queries.UpsertReleaseCoverageParams{
 		Ecosystem: cov.Ecosystem, Source: cov.Source,
 		CoveredFrom: from, CoveredTo: formatReleaseTime(cov.To),
-		Cursor: cov.Cursor, Scope: string(cov.Scope),
+		Cursor: cov.Cursor, Scope: string(cov.Scope), Listed: listed,
 	})
 }
 
-// ClearReleases removes the releases and the coverage of an ecosystem.
+// ReplaceReleaseListings replaces the listed versions of an ecosystem with
+// those that listed yields: each package once, with all of its versions.
+func (tx *Tx) ReplaceReleaseListings(ctx context.Context, ecosystem string, listed iter.Seq2[string, []string]) error {
+	if err := tx.q.DeleteReleaseListingsOf(ctx, ecosystem); err != nil {
+		return fmt.Errorf("clear release listings of %s: %w", ecosystem, err)
+	}
+	for name, versions := range listed {
+		if name == "" || len(versions) == 0 {
+			return fmt.Errorf("release listing of %s without name or versions", ecosystem)
+		}
+		for _, v := range versions {
+			if v == "" || strings.Contains(v, " ") {
+				return fmt.Errorf("release listing of %s %s: invalid version %q", ecosystem, name, v)
+			}
+		}
+		if err := tx.q.InsertReleaseListing(ctx, queries.InsertReleaseListingParams{
+			Ecosystem: ecosystem, Name: name, Versions: strings.Join(versions, " "),
+		}); err != nil {
+			return fmt.Errorf("store release listing %s %s: %w", ecosystem, name, err)
+		}
+	}
+	return nil
+}
+
+// ReleaseListed reports whether a version is among the listed versions of
+// its ecosystem. The answer means something only when the coverage of the
+// ecosystem has Listed set.
+func (s *Store) ReleaseListed(ctx context.Context, ecosystem, name, version string) (listed bool, err error) {
+	err = s.view(ctx, func(q *queries.Queries) error {
+		versions, err := q.GetReleaseListing(ctx, queries.GetReleaseListingParams{Ecosystem: ecosystem, Name: name})
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		for v := range strings.SplitSeq(versions, " ") {
+			if v == version {
+				listed = true
+				break
+			}
+		}
+		return nil
+	})
+	return listed, err
+}
+
+// ClearReleases removes the releases, the listed versions and the coverage
+// of an ecosystem.
 func (tx *Tx) ClearReleases(ctx context.Context, ecosystem string) error {
 	if err := tx.q.DeleteReleasesOf(ctx, ecosystem); err != nil {
 		return fmt.Errorf("clear releases of %s: %w", ecosystem, err)
+	}
+	if err := tx.q.DeleteReleaseListingsOf(ctx, ecosystem); err != nil {
+		return fmt.Errorf("clear release listings of %s: %w", ecosystem, err)
 	}
 	return tx.q.DeleteReleaseCoverage(ctx, ecosystem)
 }
@@ -130,7 +191,7 @@ func (s *Store) ReleaseCoverages(ctx context.Context) ([]ReleaseCoverage, error)
 			return err
 		}
 		for _, r := range rows {
-			c, err := coverageFromRow(r.Ecosystem, r.Source, r.CoveredFrom, r.CoveredTo, r.Cursor, r.Scope)
+			c, err := coverageFromRow(r.Ecosystem, r.Source, r.CoveredFrom, r.CoveredTo, r.Cursor, r.Scope, r.Listed)
 			if err != nil {
 				return err
 			}
@@ -149,12 +210,12 @@ func releaseCoverage(ctx context.Context, q *queries.Queries, ecosystem string) 
 	if err != nil {
 		return ReleaseCoverage{}, false, err
 	}
-	c, err := coverageFromRow(r.Ecosystem, r.Source, r.CoveredFrom, r.CoveredTo, r.Cursor, r.Scope)
+	c, err := coverageFromRow(r.Ecosystem, r.Source, r.CoveredFrom, r.CoveredTo, r.Cursor, r.Scope, r.Listed)
 	return c, err == nil, err
 }
 
-func coverageFromRow(ecosystem, source, from, to, cursor, scope string) (ReleaseCoverage, error) {
-	c := ReleaseCoverage{Ecosystem: ecosystem, Source: source, Cursor: cursor, Scope: ReleaseScope(scope)}
+func coverageFromRow(ecosystem, source, from, to, cursor, scope string, listed int64) (ReleaseCoverage, error) {
+	c := ReleaseCoverage{Ecosystem: ecosystem, Source: source, Cursor: cursor, Scope: ReleaseScope(scope), Listed: listed != 0}
 	var err error
 	if c.From, err = parseTime(from); err != nil {
 		return ReleaseCoverage{}, corruptf("release coverage %s covered_from: %w", ecosystem, err)

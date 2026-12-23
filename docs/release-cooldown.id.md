@@ -48,6 +48,7 @@ Alasan "tidak diperiksa" (di JSON: `cooldown.not_checked[].reason`):
 | `no_index` | Database tidak punya indeks rilis untuk ekosistem itu |
 | `out_of_scope` | Jenis versi yang tidak dimuat indeks: pseudo-version Go dan pustaka standar Go |
 | `window_too_short` | Indeks tidak menjangkau sejauh masa cooldown |
+| `not_listed` | Hanya crates.io: versi tidak ada di snapshot harian registry, jadi terbit sesudahnya atau memang tidak ada di sana |
 | `index_outdated` | Versi tidak ada di indeks yang terakhir diambil lebih dari 24 jam lalu, jadi bisa saja lebih baru daripada indeksnya |
 | `unresolved_version` | File yang dipindai tidak menentukan versinya |
 | `other_registry` | Lockfile menyebut registry selain registry publik yang dicakup indeks, atau versinya adalah versi lokal Python seperti `2.1.0+cu118` |
