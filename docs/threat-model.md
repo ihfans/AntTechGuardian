@@ -2,7 +2,7 @@
 
 This document describes what AntTechGuardian defends against, the assumptions it makes, and the controls it requires. It covers the whole planned product; each control is marked with its current state.
 
-> **Project status: pre-alpha.** Today the `antguard` binary prints build information, inventories the manifests and lockfiles of a project (`antguard scan`) and can download OSV advisory data into a local database (`antguard db update --source osv-direct`); it parses Go, npm and Python dependency files and matches them against the local OSV data. Most controls below are design requirements that new code must meet, not features that already exist. "Implemented" is only used for things that are in the repository now.
+> **Project status: pre-alpha.** Today the `antguard` binary prints build information, inventories the manifests and lockfiles of a project (`antguard scan`) and can download OSV advisory data and the CISA KEV catalog into a local database (`antguard db update --source osv-direct` / `--source cisa-kev`); it parses Go, npm and Python dependency files and matches them against the local OSV data. Most controls below are design requirements that new code must meet, not features that already exist. "Implemented" is only used for things that are in the repository now.
 
 ## 1. Core assumption
 
@@ -42,12 +42,12 @@ This document describes what AntTechGuardian defends against, the assumptions it
 
 | Threat | Required control | State |
 | --- | --- | --- |
-| Tampered database in transit or at rest | Verify signatures before use; HTTPS for all remote sources | Partly implemented: `db update --source osv-direct` uses HTTPS only (TLS 1.2+, verified certificates, HTTPS-only redirects) and checks the CRC32C/MD5 checksums reported by the storage service. These protect against transport errors and network attackers without a trusted certificate, not against a compromised source; the output states that the data is not signed. Signatures are planned ([ADR-0002](adr/0002-tuf-and-db-distribution.md)) |
-| Rollback (serving an old but validly signed database) | TUF metadata; the client refuses a database version lower than one already used | Planned |
+| Tampered database in transit or at rest | Verify signatures before use; HTTPS for all remote sources | Partly implemented: `db update --source osv-direct` uses HTTPS only (TLS 1.2+, verified certificates, HTTPS-only redirects) and checks the CRC32C/MD5 checksums reported by the storage service. These protect against transport errors and network attackers without a trusted certificate, not against a compromised source; the output states that the data is not signed. `db update --source cisa-kev` uses the same HTTPS client rules; CISA publishes no checksum, so HTTPS is the only protection and the output says so. Signatures are planned ([ADR-0002](adr/0002-tuf-and-db-distribution.md)) |
+| Rollback (serving an old but validly signed database) | TUF metadata; the client refuses a database version lower than one already used | Planned for the database. Implemented for the CISA KEV catalog only: a catalog whose `dateReleased` is older than the stored one is refused ([ADR-0016](adr/0016-cisa-kev-provider.md)) |
 | Freeze (withholding updates so new CVEs are never seen) | Short-lived TUF timestamp metadata (for example 24 hours); stale data is reported | Planned |
 | Compromise of one signing key | TUF roles with offline, threshold-signed root keys; online keys short-lived and rotatable | Planned |
 | Compromise of the database build pipeline (silently dropping advisories) | Separate signing identity, isolated runners, no long-lived secrets, transparency log entries for every build, automatic block and two-maintainer review when advisories disappear without an upstream withdrawal record, user-side cross-check by rebuilding from original sources | Planned |
-| Poisoned upstream advisory feeds | Validate advisory IDs and schema, record provenance per source, keep multiple sources | Partly implemented: OSV records are validated (IDs, timestamps, ranges, package URLs); a malformed record is skipped and counted, never stored partially; the original record, source URL, fetch time and data license are stored with every advisory. A single source so far |
+| Poisoned upstream advisory feeds | Validate advisory IDs and schema, record provenance per source, keep multiple sources | Partly implemented: OSV records are validated (IDs, timestamps, ranges, package URLs); a malformed record is skipped and counted, never stored partially; the original record, source URL, fetch time and data license are stored with every advisory. The CISA KEV catalog is validated as a whole (schema fields, count, unique CVE IDs, dates, ransomware flag, duplicate JSON keys) and rejected entirely on any violation. KEV text fields are stored as published and must be escaped by every report that prints them |
 | Corrupted local database | Integrity checks on open; refuse to use a database that fails them | Implemented: a corrupt or unsupported file fails with `DB_UNVERIFIED`/`DB_MISSING` (exit 3). Updates work on a copy that must pass `PRAGMA integrity_check` before it atomically replaces the file, so a failed or interrupted update never damages the database in use |
 | Missing data treated as "no risk" | Missing inputs produce `Unknown`, never `Low` ([risk model](risk-model.md)) | Planned |
 
@@ -63,8 +63,8 @@ This document describes what AntTechGuardian defends against, the assumptions it
 | Threat | Required control | State |
 | --- | --- | --- |
 | Hidden or unexpected network traffic | No telemetry; every outbound connection documented in [network.md](network.md); offline mode | Implemented for the current binary: the only connections are those of `antguard db update`, documented in [network.md](network.md). Offline mode is planned |
-| Leaking project identity or package lists to third parties | Database downloads carry no project data; features that send package names are off by default | Implemented for `db update`: requests name an ecosystem only and carry a generic `antguard/<version>` User-Agent |
-| Oversized or malicious responses from remote services | Response size limits, timeouts, schema validation | Implemented for the OSV exports (see [network.md](network.md) for the limits) |
+| Leaking project identity or package lists to third parties | Database downloads carry no project data; features that send package names are off by default | Implemented for `db update`: requests name an ecosystem (OSV) or nothing at all (KEV) and carry a generic `antguard/<version>` User-Agent |
+| Oversized or malicious responses from remote services | Response size limits, timeouts, schema validation | Implemented for the OSV exports and the CISA KEV feed (see [network.md](network.md) for the limits) |
 | SSRF through webhooks (planned server) | Block internal and cloud metadata addresses by default; HMAC-signed payloads | Planned |
 
 ### 3.5 Planned network-facing components

@@ -11,6 +11,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/kev"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
 
@@ -29,6 +30,22 @@ func TestFeedsOf(t *testing.T) {
 	}
 	if got := FeedsOf("something-new"); len(got) != 3 {
 		t.Errorf("unknown source must get every feed: %v", got)
+	}
+}
+
+// The source name the KEV provider records is the KEV feed with the 24
+// hour limit.
+func TestKEVSource(t *testing.T) {
+	if got := FeedsOf(kev.SourceName); len(got) != 1 || got[0] != FeedKEV {
+		t.Fatalf("FeedsOf(%q) = %v", kev.SourceName, got)
+	}
+	r := Evaluate([]storage.SourceFreshness{src(kev.SourceName, 23*time.Hour)}, Policy{CI: true}, now)
+	if s := r.Sources[0]; s.Stale || s.LimitFeed != FeedKEV || s.MaxAge != 24*time.Hour || r.Err() != nil {
+		t.Errorf("23h: %+v", s)
+	}
+	r = Evaluate([]storage.SourceFreshness{src(kev.SourceName, 25*time.Hour)}, Policy{CI: true}, now)
+	if !r.Sources[0].Stale || !errors.Is(r.Err(), ErrStale) {
+		t.Errorf("25h: %+v, %v", r.Sources[0], r.Err())
 	}
 }
 

@@ -4,7 +4,9 @@ version: "2"
 sql:
   - engine: sqlite
     schema: migrations
-    queries: queries/query.sql
+    queries:
+      - queries/query.sql
+      - queries/kev.sql
     gen:
       go:
         package: queries

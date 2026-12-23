@@ -24,21 +24,29 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
 	"github.com/ihfans/AntTechGuardian/internal/freshness"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/kev"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv"
 	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
 
-// sourceOSVDirect is the only update source available so far: the
-// official OSV exports, fetched directly.
-const sourceOSVDirect = "osv-direct"
+// Update sources: the official OSV exports, fetched directly, and the
+// CISA KEV catalog.
+const (
+	sourceOSVDirect = "osv-direct"
+	sourceCISAKEV   = kev.SourceName
+)
 
-// Test hooks: tests point the OSV provider at a local server, shorten the
+// supportedSources lists the --source values for messages.
+const supportedSources = sourceOSVDirect + ", " + sourceCISAKEV
+
+// Test hooks: tests point the providers at local servers, shorten the
 // retry backoff and move the clock. They are never set by the binary
 // itself.
 var (
 	osvBaseURL      = osv.DefaultBaseURL
 	osvRetryBackoff time.Duration
+	kevURL          = kev.DefaultURL
 	clock           = time.Now
 )
 
@@ -71,7 +79,7 @@ func newDBUpdateCmd(a *app) *cobra.Command {
 		Use:     "update",
 		Short:   a.loc.T("db_update_short"),
 		Long:    a.loc.T("db_update_long"),
-		Example: "  antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io",
+		Example: "  antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io\n  antguard db update --source cisa-kev",
 		Args:    a.noArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return a.dbUpdate(cmd.Context(), cmd, f)
@@ -84,7 +92,7 @@ func newDBUpdateCmd(a *app) *cobra.Command {
 	fl.BoolVar(&f.fresh, "fresh", false, a.loc.T("db_flag_fresh"))
 	fl.StringVarP(&f.output, "output", "o", outputText, a.loc.T("db_flag_output"))
 	_ = cmd.RegisterFlagCompletionFunc("source", cobra.FixedCompletions(
-		[]cobra.Completion{sourceOSVDirect}, cobra.ShellCompDirectiveNoFileComp))
+		[]cobra.Completion{sourceOSVDirect, sourceCISAKEV}, cobra.ShellCompDirectiveNoFileComp))
 	_ = cmd.RegisterFlagCompletionFunc("output", cobra.FixedCompletions(
 		[]cobra.Completion{outputText, outputJSON}, cobra.ShellCompDirectiveNoFileComp))
 	return cmd
@@ -136,15 +144,19 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 	path := cmd.CommandPath()
 	switch f.source {
 	case sourceOSVDirect:
+		if len(f.ecosystems) == 0 {
+			return newUsageError(path, a.loc.T("db_err_ecosystem_required"))
+		}
+	case sourceCISAKEV:
+		if len(f.ecosystems) > 0 || f.fresh {
+			return newUsageError(path, a.loc.T("db_err_kev_flags"))
+		}
 	case "":
-		return newUsageError(path, a.loc.T("db_err_source_required", map[string]any{"Supported": sourceOSVDirect}))
+		return newUsageError(path, a.loc.T("db_err_source_required", map[string]any{"Supported": supportedSources}))
 	default:
 		return newUsageError(path, a.loc.T("err_invalid_arg", map[string]any{
-			"Value": fmt.Sprintf("%q", f.source), "Supported": sourceOSVDirect,
+			"Value": fmt.Sprintf("%q", f.source), "Supported": supportedSources,
 		}))
-	}
-	if len(f.ecosystems) == 0 {
-		return newUsageError(path, a.loc.T("db_err_ecosystem_required"))
 	}
 	if err := a.checkOutput(path, f.output); err != nil {
 		return err
@@ -170,6 +182,10 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 		return err
 	}
 	defer func() { _ = lock.Unlock() }()
+
+	if f.source == sourceCISAKEV {
+		return a.dbUpdateKEV(ctx, cmd, file, lock, f.output)
+	}
 
 	provider, err := osv.New(osv.Options{
 		BaseURL:   osvBaseURL,
@@ -392,16 +408,19 @@ type licenseJSON struct {
 }
 
 type statusJSON struct {
-	Path          string               `json:"path"`
-	SchemaVersion int64                `json:"schema_version"`
-	BuiltAt       *time.Time           `json:"built_at,omitempty"`
-	Advisories    int64                `json:"advisories"`
-	SizeBytes     int64                `json:"size_bytes"`
-	Freshness     freshnessJSON        `json:"freshness"`
-	Sources       []sourceJSON         `json:"sources"`
-	DataLicenses  []licenseJSON        `json:"data_licenses"`
-	Exit          exitcode.Summary     `json:"exit"`
-	Attribution   attribution.Metadata `json:"attribution"`
+	Path          string        `json:"path"`
+	SchemaVersion int64         `json:"schema_version"`
+	BuiltAt       *time.Time    `json:"built_at,omitempty"`
+	Advisories    int64         `json:"advisories"`
+	SizeBytes     int64         `json:"size_bytes"`
+	Freshness     freshnessJSON `json:"freshness"`
+	Sources       []sourceJSON  `json:"sources"`
+	// KEV describes the stored CISA KEV catalog; absent when none is
+	// stored.
+	KEV          *kevStatusJSON       `json:"kev,omitempty"`
+	DataLicenses []licenseJSON        `json:"data_licenses"`
+	Exit         exitcode.Summary     `json:"exit"`
+	Attribution  attribution.Metadata `json:"attribution"`
 }
 
 // freshnessPolicy returns the freshness policy of this run.
@@ -433,6 +452,10 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 	if err != nil {
 		return err
 	}
+	kevInfo, err := kevStatus(ctx, st)
+	if err != nil {
+		return err
+	}
 	var size int64
 	if fi, err := os.Stat(file); err == nil {
 		size = fi.Size()
@@ -458,6 +481,7 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 			Relaxed:        policy.Relaxed(),
 		},
 		Sources:      []sourceJSON{},
+		KEV:          kevInfo,
 		DataLicenses: []licenseJSON{},
 		Exit:         exit.Summary(),
 		Attribution:  attribution.Meta(),
@@ -657,6 +681,8 @@ func (a *app) printStatus(w io.Writer, s statusJSON, fr freshness.Report) error 
 			b.WriteString("    " + f.Origin + "\n")
 		}
 	}
+
+	a.writeKEVStatus(&b, s.KEV)
 
 	b.WriteString("\n" + a.loc.T("db_status_licenses") + "\n")
 	if len(s.DataLicenses) == 0 {

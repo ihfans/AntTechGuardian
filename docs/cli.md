@@ -16,7 +16,8 @@ English | [Bahasa Indonesia](cli.id.md)
 | `antguard scan [path]` | Find the manifests and lockfiles of a project and report coverage, fail-closed. See [antguard scan](#antguard-scan). |
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
-| `antguard db status` | Show the location, size, advisory count, source freshness and data licenses of the local database, and apply the [freshness rules](#freshness). Offline. |
+| `antguard db update --source cisa-kev` | Download the CISA Known Exploited Vulnerabilities catalog into the local database and print how many KEV CVEs map to advisories. See [CISA KEV](#cisa-kev). |
+| `antguard db status` | Show the location, size, advisory count, source freshness, the stored KEV catalog with its mapping coverage and the data licenses of the local database, and apply the [freshness rules](#freshness). Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Print a shell completion script. `--no-descriptions` omits descriptions. |
 | `antguard help [command]` | Show help for any command (same as `--help`). |
 
@@ -334,8 +335,8 @@ antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
 
 | Flag | Meaning |
 | --- | --- |
-| `--source osv-direct` | Required. Read the official per-ecosystem exports of [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) directly. It is the only source so far; a signed database distribution is planned. |
-| `--ecosystem <name>` | Required, repeatable. An OSV ecosystem name as listed in [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), for example `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Case is ignored. An unknown name is a usage error (exit `2`). |
+| `--source osv-direct` | Read the official per-ecosystem exports of [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) directly. `--source` is required; the other value is `cisa-kev` (see [CISA KEV](#cisa-kev)). A signed database distribution is planned. |
+| `--ecosystem <name>` | Required with `osv-direct`, repeatable. An OSV ecosystem name as listed in [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), for example `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Case is ignored. An unknown name is a usage error (exit `2`). |
 | `--db-path <file>` | Database file to update. Created if it does not exist. |
 | `--fresh` | Build a new database instead of updating a copy of the current one. Use it to replace a database that cannot be read. |
 | `-o, --output text\|json` | Output format. |
@@ -383,17 +384,70 @@ Records already in the database stay there when they disappear from a later
 export (OSV marks retracted advisories as withdrawn instead of deleting
 them). Use `--fresh` to rebuild the database from the current exports.
 
+### CISA KEV
+
+```
+antguard db update --source cisa-kev
+```
+
+Downloads the [CISA Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+(the official JSON feed, about 2 MiB) and replaces the copy stored in the
+database. It works like `osv-direct`: on a copy of the database, under the
+update lock, refused in air-gapped mode, and a failure leaves the database
+unchanged and exits with `3` (`DB_UPDATE_FAILED`). `--ecosystem` and
+`--fresh` do not apply (exit `2`).
+
+- The catalog is validated strictly against its
+  [published schema](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities_schema.json):
+  a `count` that differs from the number of entries, a duplicate CVE ID, a
+  date that is not `YYYY-MM-DD`, a `knownRansomwareCampaignUse` other than
+  `Known` or `Unknown` (the field is required by antguard), a malformed CVE
+  or CWE identifier, duplicate JSON keys or invalid UTF-8 reject the whole
+  catalog. Nothing is filled in or guessed. Fields antguard does not know
+  are allowed, as the schema allows them, and logged.
+- Every entry is stored as published: CVE ID, vendor, product, name, date
+  added, description, required action, due date, ransomware use, forensic
+  triage (when present), notes and CWEs. Entries that left the catalog are
+  removed.
+- A catalog older than the stored one (by `dateReleased`) is refused, so a
+  stale or replayed copy cannot replace newer data.
+- An unchanged catalog (same ETag or Last-Modified) is not downloaded
+  again; the fetch time is still updated.
+- The source is recorded as `cisa-kev` with the 24 hour
+  [freshness](#freshness) limit, and its license as `CC0-1.0`.
+
+KEV lists vendors and products, not packages. Entries reach advisories
+through CVE IDs: an entry is **mapped** when at least one advisory in the
+database that is not withdrawn has the CVE as its ID or as an alias. After
+every update the command prints this coverage: mapped and unmapped KEV
+CVEs, the same for entries with known ransomware campaign use, and the
+mapped CVEs per ecosystem (in JSON: `coverage.entries`, `mapped`,
+`unmapped`, `ratio`, `ransomware_known`, `by_ecosystem`). The coverage
+depends on which ecosystems you imported, so import them before or after
+KEV; `db status` always shows the current value.
+
+Most KEV entries are vendor products and network devices, not open-source
+packages, so the coverage is low and a KEV flag on a dependency finding is
+rare. A finding without a KEV flag is not shown to be safe, and
+AntTechGuardian is not ransomware protection.
+
+The KEV data is protected by HTTPS only: CISA publishes no checksum or
+signature for the feed.
+
 ### `antguard db status`
 
 Prints the database path, schema version, time of the last update, number
-of advisories, file size, the freshness of every source (`osv-direct/<ecosystem>`)
-and the data license of every source with its attribution. For every source it
+of advisories, file size, the freshness of every source (`osv-direct/<ecosystem>`,
+`cisa-kev`), the stored KEV catalog (version, release time, entries,
+entries with known ransomware use, mapping coverage) and the data license
+of every source with its attribution. For every source it
 shows its age, the limit that applies and whether it is stale, plus the
 overall freshness and the policy in force (see [freshness](#freshness)).
 `-o json` prints the same as a stable JSON object with a `freshness` object
 (`state`: `fresh`, `stale` or `missing`; `mode`, `ci`, `enforced`,
 `max_age_override`, `relaxed`, `evaluated_at`), per source `age_seconds`,
-`max_age_seconds`, `limit_feed`, `feeds`, `stale` and `clock_skew`, an
+`max_age_seconds`, `limit_feed`, `feeds`, `stale` and `clock_skew`, a
+`kev` object (`catalog`, `coverage`; absent when no catalog is stored), an
 `exit` object with `code` and `reasons[]`, and an `attribution` object.
 
 Exit codes: a missing database exits with `3` (`DB_MISSING`), a damaged
@@ -477,6 +531,11 @@ else from the source license listed on the
 identifier prefix. Sources whose license is not a single SPDX license there
 are recorded as `NOASSERTION`. `antguard db status` lists every license with
 the attribution to show.
+
+The CISA KEV catalog is distributed by CISA under CC0 1.0
+([license statement](https://www.cisa.gov/sites/default/files/licenses/kev/license.txt)).
+Its use does not authorize use of the CISA logo or the DHS seal and does
+not imply an endorsement by CISA or DHS.
 
 ## Language
 

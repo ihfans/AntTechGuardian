@@ -29,14 +29,29 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.countAdvisoriesStmt, err = db.PrepareContext(ctx, countAdvisories); err != nil {
 		return nil, fmt.Errorf("error preparing query CountAdvisories: %w", err)
 	}
+	if q.countKEVEntriesStmt, err = db.PrepareContext(ctx, countKEVEntries); err != nil {
+		return nil, fmt.Errorf("error preparing query CountKEVEntries: %w", err)
+	}
+	if q.countKEVRansomwareStmt, err = db.PrepareContext(ctx, countKEVRansomware); err != nil {
+		return nil, fmt.Errorf("error preparing query CountKEVRansomware: %w", err)
+	}
 	if q.deleteAdvisoryStmt, err = db.PrepareContext(ctx, deleteAdvisory); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteAdvisory: %w", err)
+	}
+	if q.deleteKEVEntriesStmt, err = db.PrepareContext(ctx, deleteKEVEntries); err != nil {
+		return nil, fmt.Errorf("error preparing query DeleteKEVEntries: %w", err)
 	}
 	if q.getAdvisoryStmt, err = db.PrepareContext(ctx, getAdvisory); err != nil {
 		return nil, fmt.Errorf("error preparing query GetAdvisory: %w", err)
 	}
 	if q.getAdvisoryRawStmt, err = db.PrepareContext(ctx, getAdvisoryRaw); err != nil {
 		return nil, fmt.Errorf("error preparing query GetAdvisoryRaw: %w", err)
+	}
+	if q.getKEVCatalogStmt, err = db.PrepareContext(ctx, getKEVCatalog); err != nil {
+		return nil, fmt.Errorf("error preparing query GetKEVCatalog: %w", err)
+	}
+	if q.getKEVEntryStmt, err = db.PrepareContext(ctx, getKEVEntry); err != nil {
+		return nil, fmt.Errorf("error preparing query GetKEVEntry: %w", err)
 	}
 	if q.getMetadataStmt, err = db.PrepareContext(ctx, getMetadata); err != nil {
 		return nil, fmt.Errorf("error preparing query GetMetadata: %w", err)
@@ -58,6 +73,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.insertCWEStmt, err = db.PrepareContext(ctx, insertCWE); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertCWE: %w", err)
+	}
+	if q.insertKEVCWEStmt, err = db.PrepareContext(ctx, insertKEVCWE); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertKEVCWE: %w", err)
+	}
+	if q.insertKEVEntryStmt, err = db.PrepareContext(ctx, insertKEVEntry); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertKEVEntry: %w", err)
 	}
 	if q.insertProvenanceStmt, err = db.PrepareContext(ctx, insertProvenance); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertProvenance: %w", err)
@@ -95,6 +116,18 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.listDataLicensesStmt, err = db.PrepareContext(ctx, listDataLicenses); err != nil {
 		return nil, fmt.Errorf("error preparing query ListDataLicenses: %w", err)
 	}
+	if q.listKEVCWEsStmt, err = db.PrepareContext(ctx, listKEVCWEs); err != nil {
+		return nil, fmt.Errorf("error preparing query ListKEVCWEs: %w", err)
+	}
+	if q.listKEVIDsForAdvisoryStmt, err = db.PrepareContext(ctx, listKEVIDsForAdvisory); err != nil {
+		return nil, fmt.Errorf("error preparing query ListKEVIDsForAdvisory: %w", err)
+	}
+	if q.listKEVMappedStmt, err = db.PrepareContext(ctx, listKEVMapped); err != nil {
+		return nil, fmt.Errorf("error preparing query ListKEVMapped: %w", err)
+	}
+	if q.listKEVMappedEcosystemsStmt, err = db.PrepareContext(ctx, listKEVMappedEcosystems); err != nil {
+		return nil, fmt.Errorf("error preparing query ListKEVMappedEcosystems: %w", err)
+	}
 	if q.listRangeEventsStmt, err = db.PrepareContext(ctx, listRangeEvents); err != nil {
 		return nil, fmt.Errorf("error preparing query ListRangeEvents: %w", err)
 	}
@@ -116,6 +149,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.upsertDataLicenseStmt, err = db.PrepareContext(ctx, upsertDataLicense); err != nil {
 		return nil, fmt.Errorf("error preparing query UpsertDataLicense: %w", err)
 	}
+	if q.upsertKEVCatalogStmt, err = db.PrepareContext(ctx, upsertKEVCatalog); err != nil {
+		return nil, fmt.Errorf("error preparing query UpsertKEVCatalog: %w", err)
+	}
 	if q.upsertSourceFreshnessStmt, err = db.PrepareContext(ctx, upsertSourceFreshness); err != nil {
 		return nil, fmt.Errorf("error preparing query UpsertSourceFreshness: %w", err)
 	}
@@ -129,9 +165,24 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing countAdvisoriesStmt: %w", cerr)
 		}
 	}
+	if q.countKEVEntriesStmt != nil {
+		if cerr := q.countKEVEntriesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countKEVEntriesStmt: %w", cerr)
+		}
+	}
+	if q.countKEVRansomwareStmt != nil {
+		if cerr := q.countKEVRansomwareStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countKEVRansomwareStmt: %w", cerr)
+		}
+	}
 	if q.deleteAdvisoryStmt != nil {
 		if cerr := q.deleteAdvisoryStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteAdvisoryStmt: %w", cerr)
+		}
+	}
+	if q.deleteKEVEntriesStmt != nil {
+		if cerr := q.deleteKEVEntriesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deleteKEVEntriesStmt: %w", cerr)
 		}
 	}
 	if q.getAdvisoryStmt != nil {
@@ -142,6 +193,16 @@ func (q *Queries) Close() error {
 	if q.getAdvisoryRawStmt != nil {
 		if cerr := q.getAdvisoryRawStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing getAdvisoryRawStmt: %w", cerr)
+		}
+	}
+	if q.getKEVCatalogStmt != nil {
+		if cerr := q.getKEVCatalogStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getKEVCatalogStmt: %w", cerr)
+		}
+	}
+	if q.getKEVEntryStmt != nil {
+		if cerr := q.getKEVEntryStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing getKEVEntryStmt: %w", cerr)
 		}
 	}
 	if q.getMetadataStmt != nil {
@@ -177,6 +238,16 @@ func (q *Queries) Close() error {
 	if q.insertCWEStmt != nil {
 		if cerr := q.insertCWEStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing insertCWEStmt: %w", cerr)
+		}
+	}
+	if q.insertKEVCWEStmt != nil {
+		if cerr := q.insertKEVCWEStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertKEVCWEStmt: %w", cerr)
+		}
+	}
+	if q.insertKEVEntryStmt != nil {
+		if cerr := q.insertKEVEntryStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertKEVEntryStmt: %w", cerr)
 		}
 	}
 	if q.insertProvenanceStmt != nil {
@@ -239,6 +310,26 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing listDataLicensesStmt: %w", cerr)
 		}
 	}
+	if q.listKEVCWEsStmt != nil {
+		if cerr := q.listKEVCWEsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listKEVCWEsStmt: %w", cerr)
+		}
+	}
+	if q.listKEVIDsForAdvisoryStmt != nil {
+		if cerr := q.listKEVIDsForAdvisoryStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listKEVIDsForAdvisoryStmt: %w", cerr)
+		}
+	}
+	if q.listKEVMappedStmt != nil {
+		if cerr := q.listKEVMappedStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listKEVMappedStmt: %w", cerr)
+		}
+	}
+	if q.listKEVMappedEcosystemsStmt != nil {
+		if cerr := q.listKEVMappedEcosystemsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listKEVMappedEcosystemsStmt: %w", cerr)
+		}
+	}
 	if q.listRangeEventsStmt != nil {
 		if cerr := q.listRangeEventsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listRangeEventsStmt: %w", cerr)
@@ -272,6 +363,11 @@ func (q *Queries) Close() error {
 	if q.upsertDataLicenseStmt != nil {
 		if cerr := q.upsertDataLicenseStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing upsertDataLicenseStmt: %w", cerr)
+		}
+	}
+	if q.upsertKEVCatalogStmt != nil {
+		if cerr := q.upsertKEVCatalogStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing upsertKEVCatalogStmt: %w", cerr)
 		}
 	}
 	if q.upsertSourceFreshnessStmt != nil {
@@ -319,9 +415,14 @@ type Queries struct {
 	db                           DBTX
 	tx                           *sql.Tx
 	countAdvisoriesStmt          *sql.Stmt
+	countKEVEntriesStmt          *sql.Stmt
+	countKEVRansomwareStmt       *sql.Stmt
 	deleteAdvisoryStmt           *sql.Stmt
+	deleteKEVEntriesStmt         *sql.Stmt
 	getAdvisoryStmt              *sql.Stmt
 	getAdvisoryRawStmt           *sql.Stmt
+	getKEVCatalogStmt            *sql.Stmt
+	getKEVEntryStmt              *sql.Stmt
 	getMetadataStmt              *sql.Stmt
 	getProvenanceStmt            *sql.Stmt
 	insertAdvisoryStmt           *sql.Stmt
@@ -329,6 +430,8 @@ type Queries struct {
 	insertAffectedVersionStmt    *sql.Stmt
 	insertAliasStmt              *sql.Stmt
 	insertCWEStmt                *sql.Stmt
+	insertKEVCWEStmt             *sql.Stmt
+	insertKEVEntryStmt           *sql.Stmt
 	insertProvenanceStmt         *sql.Stmt
 	insertRangeStmt              *sql.Stmt
 	insertRangeEventStmt         *sql.Stmt
@@ -341,6 +444,10 @@ type Queries struct {
 	listAliasesStmt              *sql.Stmt
 	listCWEsStmt                 *sql.Stmt
 	listDataLicensesStmt         *sql.Stmt
+	listKEVCWEsStmt              *sql.Stmt
+	listKEVIDsForAdvisoryStmt    *sql.Stmt
+	listKEVMappedStmt            *sql.Stmt
+	listKEVMappedEcosystemsStmt  *sql.Stmt
 	listRangeEventsStmt          *sql.Stmt
 	listRangesStmt               *sql.Stmt
 	listReferencesStmt           *sql.Stmt
@@ -348,6 +455,7 @@ type Queries struct {
 	listSourceFreshnessStmt      *sql.Stmt
 	setMetadataStmt              *sql.Stmt
 	upsertDataLicenseStmt        *sql.Stmt
+	upsertKEVCatalogStmt         *sql.Stmt
 	upsertSourceFreshnessStmt    *sql.Stmt
 }
 
@@ -356,9 +464,14 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		db:                           tx,
 		tx:                           tx,
 		countAdvisoriesStmt:          q.countAdvisoriesStmt,
+		countKEVEntriesStmt:          q.countKEVEntriesStmt,
+		countKEVRansomwareStmt:       q.countKEVRansomwareStmt,
 		deleteAdvisoryStmt:           q.deleteAdvisoryStmt,
+		deleteKEVEntriesStmt:         q.deleteKEVEntriesStmt,
 		getAdvisoryStmt:              q.getAdvisoryStmt,
 		getAdvisoryRawStmt:           q.getAdvisoryRawStmt,
+		getKEVCatalogStmt:            q.getKEVCatalogStmt,
+		getKEVEntryStmt:              q.getKEVEntryStmt,
 		getMetadataStmt:              q.getMetadataStmt,
 		getProvenanceStmt:            q.getProvenanceStmt,
 		insertAdvisoryStmt:           q.insertAdvisoryStmt,
@@ -366,6 +479,8 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		insertAffectedVersionStmt:    q.insertAffectedVersionStmt,
 		insertAliasStmt:              q.insertAliasStmt,
 		insertCWEStmt:                q.insertCWEStmt,
+		insertKEVCWEStmt:             q.insertKEVCWEStmt,
+		insertKEVEntryStmt:           q.insertKEVEntryStmt,
 		insertProvenanceStmt:         q.insertProvenanceStmt,
 		insertRangeStmt:              q.insertRangeStmt,
 		insertRangeEventStmt:         q.insertRangeEventStmt,
@@ -378,6 +493,10 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listAliasesStmt:              q.listAliasesStmt,
 		listCWEsStmt:                 q.listCWEsStmt,
 		listDataLicensesStmt:         q.listDataLicensesStmt,
+		listKEVCWEsStmt:              q.listKEVCWEsStmt,
+		listKEVIDsForAdvisoryStmt:    q.listKEVIDsForAdvisoryStmt,
+		listKEVMappedStmt:            q.listKEVMappedStmt,
+		listKEVMappedEcosystemsStmt:  q.listKEVMappedEcosystemsStmt,
 		listRangeEventsStmt:          q.listRangeEventsStmt,
 		listRangesStmt:               q.listRangesStmt,
 		listReferencesStmt:           q.listReferencesStmt,
@@ -385,6 +504,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listSourceFreshnessStmt:      q.listSourceFreshnessStmt,
 		setMetadataStmt:              q.setMetadataStmt,
 		upsertDataLicenseStmt:        q.upsertDataLicenseStmt,
+		upsertKEVCatalogStmt:         q.upsertKEVCatalogStmt,
 		upsertSourceFreshnessStmt:    q.upsertSourceFreshnessStmt,
 	}
 }

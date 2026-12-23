@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package dbupdate updates the local vulnerability database from the OSV
-// exports ("osv-direct" mode).
+// exports ("osv-direct" mode, [Update]) and the CISA KEV catalog
+// ([UpdateKEV]).
 //
 // An update never modifies the database in use. It copies the current
 // database to a temporary file next to it, imports into the copy, checks the
@@ -104,7 +105,7 @@ type Report struct {
 // Update imports the requested ecosystems into the database at opts.Path,
 // creating it if needed. On error the existing database is unchanged.
 // Download and archive failures carry the reason [domain.ReasonDBUpdateFailed].
-func Update(ctx context.Context, opts Options) (_ *Report, retErr error) {
+func Update(ctx context.Context, opts Options) (*Report, error) {
 	if opts.Provider == nil {
 		return nil, errors.New("no provider")
 	}
@@ -118,27 +119,66 @@ func Update(ctx context.Context, opts Options) (_ *Report, retErr error) {
 		opts.Now = time.Now
 	}
 	start := opts.Now()
-	path, err := filepath.Abs(opts.Path)
+	rep := &Report{}
+	path, size, err := apply(ctx, copyOptions{
+		Path: opts.Path, Fresh: opts.Fresh, Lock: opts.Lock, Logger: opts.Logger, Now: opts.Now,
+	}, func(st *storage.Store, fresh bool) error {
+		for _, eco := range opts.Ecosystems {
+			res, err := importEcosystem(ctx, st, opts, eco, fresh)
+			if err != nil {
+				return err
+			}
+			rep.Archives = append(rep.Archives, res)
+		}
+		var err error
+		rep.Advisories, err = st.CountAdvisories(ctx)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
+	rep.Path = path
+	rep.SizeBytes = size
+	rep.Duration = opts.Now().Sub(start)
+	return rep, nil
+}
+
+// copyOptions configure [apply].
+type copyOptions struct {
+	Path   string
+	Fresh  bool
+	Lock   *storage.Lock
+	Logger *slog.Logger
+	Now    func() time.Time
+}
+
+// apply runs fn on a copy of the database at opts.Path (a new database if
+// it does not exist or opts.Fresh is set; fn learns which), records the
+// build time, checks the copy and renames it over the original. It
+// returns the absolute path and the size of the new database. On error
+// the original is unchanged and the copy is removed.
+func apply(ctx context.Context, opts copyOptions, fn func(st *storage.Store, fresh bool) error) (_ string, _ int64, retErr error) {
+	path, err := filepath.Abs(opts.Path)
+	if err != nil {
+		return "", 0, err
+	}
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return nil, fmt.Errorf("create database directory: %w", err)
+		return "", 0, fmt.Errorf("create database directory: %w", err)
 	}
 	if opts.Lock == nil {
 		l, err := AcquireLock(path)
 		if err != nil {
-			return nil, err
+			return "", 0, err
 		}
 		defer func() { _ = l.Unlock() }()
 	} else if opts.Lock.Path() != path {
-		return nil, fmt.Errorf("lock for %s does not cover %s", opts.Lock.Path(), path)
+		return "", 0, fmt.Errorf("lock for %s does not cover %s", opts.Lock.Path(), path)
 	}
 
 	tmp, err := tempName(dir)
 	if err != nil {
-		return nil, err
+		return "", 0, err
 	}
 	defer func() {
 		if retErr != nil {
@@ -155,14 +195,14 @@ func Update(ctx context.Context, opts Options) (_ *Report, retErr error) {
 		case errors.Is(err, storage.ErrMissing):
 			fresh = true
 		case err != nil:
-			return nil, fmt.Errorf("copy current database (use --fresh to rebuild it): %w", err)
+			return "", 0, fmt.Errorf("copy current database (use --fresh to rebuild it): %w", err)
 		}
 	}
 	opts.Logger.Debug("updating database copy", "path", path, "temp", tmp, "fresh", fresh)
 
 	st, err := storage.Open(ctx, tmp, storage.Options{})
 	if err != nil {
-		return nil, err
+		return "", 0, err
 	}
 	defer func() {
 		if st != nil {
@@ -170,41 +210,33 @@ func Update(ctx context.Context, opts Options) (_ *Report, retErr error) {
 		}
 	}()
 
-	rep := &Report{Path: path}
-	for _, eco := range opts.Ecosystems {
-		res, err := importEcosystem(ctx, st, opts, eco, fresh)
-		if err != nil {
-			return nil, err
-		}
-		rep.Archives = append(rep.Archives, res)
+	if err := fn(st, fresh); err != nil {
+		return "", 0, err
 	}
 	if err := st.Update(ctx, func(tx *storage.Tx) error {
 		return tx.SetBuiltAt(ctx, opts.Now())
 	}); err != nil {
-		return nil, err
+		return "", 0, err
 	}
 	if err := st.Check(ctx); err != nil {
-		return nil, err
-	}
-	if rep.Advisories, err = st.CountAdvisories(ctx); err != nil {
-		return nil, err
+		return "", 0, err
 	}
 	err = st.Close()
 	st = nil
 	if err != nil {
-		return nil, err
+		return "", 0, err
 	}
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return "", 0, err
 	}
 	if err := replace(ctx, tmp, path); err != nil {
-		return nil, err
+		return "", 0, err
 	}
+	var size int64
 	if fi, err := os.Stat(path); err == nil {
-		rep.SizeBytes = fi.Size()
+		size = fi.Size()
 	}
-	rep.Duration = opts.Now().Sub(start)
-	return rep, nil
+	return path, size, nil
 }
 
 // importEcosystem imports one export in one transaction.

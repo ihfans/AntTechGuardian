@@ -18,18 +18,28 @@ ekosistem yang ingin diimpor dengan --ecosystem, dengan ejaan seperti yang
 dipublikasikan OSV (misalnya Go, npm, PyPI, crates.io). Hanya data publik
 massal yang diunduh: tidak ada data project atau nama paket yang dikirim.
 
+--source cisa-kev mengunduh katalog CISA Known Exploited Vulnerabilities
+(https://www.cisa.gov/known-exploited-vulnerabilities-catalog) dan
+menggantikan salinan yang tersimpan. Entri KEV terhubung ke advisory lewat
+alias CVE-nya, jadi impor juga ekosistem OSV yang kamu pakai. Perintah ini
+mencetak berapa CVE KEV yang terpetakan ke minimal satu advisory di database.
+Katalog yang lebih tua dari yang tersimpan ditolak. --ecosystem dan --fresh
+tidak berlaku.
+
 Pembaruan dikerjakan pada salinan database dan baru menggantikan file setelah
 impor selesai, jadi pembaruan yang gagal atau dibatalkan tidak mengubah
 database sebelumnya. Hanya satu pembaruan per database yang berjalan pada satu
 waktu: pembaruan kedua langsung gagal. Data osv-direct hanya dilindungi HTTPS
-dan checksum yang dipublikasikan sumbernya; data ini tidak ditandatangani.
+dan checksum yang dipublikasikan sumbernya, katalog KEV hanya oleh HTTPS;
+keduanya tidak ditandatangani.
 
 Dalam mode air-gapped (--airgapped) perintah ini dinonaktifkan karena akan
 memakai jaringan.'''
 db_status_short = "Tampilkan keadaan database kerentanan"
 db_status_long = '''
-Tampilkan lokasi, ukuran, jumlah advisory, kesegaran setiap sumber, dan
-lisensi data dari database kerentanan lokal. Tidak memakai jaringan.
+Tampilkan lokasi, ukuran, jumlah advisory, kesegaran setiap sumber, katalog
+CISA KEV yang tersimpan beserta cakupan pemetaannya, dan lisensi data dari
+database kerentanan lokal. Tidak memakai jaringan.
 
 Sebuah sumber dianggap basi bila terakhir diambil lebih dari 24 jam lalu
 (sumber yang membawa laporan paket berbahaya atau katalog CISA KEV) atau
@@ -38,7 +48,7 @@ ini. Di CI (CI=true atau --ci) dan dalam mode air-gapped, database yang basi
 membuat perintah ini keluar dengan kode 3 (DB_STALE), sehingga bisa dipakai
 sebagai penjaga pipeline; selain itu hanya muncul peringatan.'''
 
-db_flag_source = "sumber advisory (didukung: osv-direct)"
+db_flag_source = "sumber data (didukung: osv-direct, cisa-kev)"
 db_flag_ecosystem = "ekosistem OSV yang diimpor, misalnya Go atau crates.io (bisa diulang)"
 db_flag_db_path = "file database (default: vulndb.sqlite di direktori cache antguard)"
 db_flag_fresh = "bangun database baru alih-alih memperbarui salinan database yang ada"
@@ -55,6 +65,7 @@ db_err_no_sources = "database kerentanan tidak berisi data dari sumber mana pun.
 db_err_stale = "database kerentanan lebih tua dari batas yang diizinkan: {{.Sources}}. Jalankan \"antguard db update\", atau longgarkan batasnya secara eksplisit dengan db.max_age (pelonggaran ini tercantum di setiap laporan)."
 db_err_stale_airgapped = "database kerentanan lebih tua dari batas db.max_age: {{.Sources}}. Impor file database yang lebih baru."
 db_warn_stale = "database kerentanan lebih tua dari batas yang diizinkan: {{.Sources}}. Jalankan \"antguard db update\". Di CI kondisi ini menggagalkan proses dengan kode keluar 3."
+db_err_kev_flags = "--ecosystem dan --fresh hanya berlaku untuk --source osv-direct; --source cisa-kev selalu mengunduh seluruh katalog"
 db_err_update_failed = "database kerentanan gagal diperbarui: {{.Error}}. Database sebelumnya tidak diubah."
 
 db_progress_download = "{{.Ecosystem}}: mengunduh {{.URL}}"
@@ -64,6 +75,13 @@ db_update_checksum_ok = "checksum cocok"
 db_update_checksum_none = "sumber tidak mempublikasikan checksum"
 db_update_done = "Database diperbarui: {{.Path}} ({{.Advisories}} advisory, {{.Size}}, {{.Duration}})"
 db_note_osv_direct = "Catatan: data osv-direct hanya dilindungi HTTPS dan checksum sumber; data ini tidak ditandatangani."
+db_kev_imported = "CISA KEV: katalog {{.Version}} (dirilis {{.Released}}) diimpor: {{.Entries}} entri, {{.Ransomware}} diketahui dipakai kampanye ransomware, {{.Size}} diunduh"
+db_kev_not_modified = "CISA KEV: tidak berubah sejak pembaruan terakhir (katalog {{.Version}}, {{.Entries}} entri)"
+db_kev_coverage = "Cakupan KEV: {{.Mapped}} dari {{.Entries}} CVE KEV ({{.Percent}}) terpetakan ke minimal satu advisory di database ini; {{.Unmapped}} tidak."
+db_kev_coverage_ransomware = "Diketahui dipakai kampanye ransomware: {{.Mapped}} dari {{.Entries}} terpetakan."
+db_kev_coverage_ecosystems = "CVE KEV terpetakan per ekosistem: {{.List}}"
+db_note_kev_scope = "Catatan: sebagian besar entri KEV adalah produk vendor dan perangkat, bukan paket open-source, jadi hanya sedikit yang bisa cocok dengan dependency. Temuan tanpa tanda KEV tidak berarti aman, dan AntTechGuardian bukan perlindungan anti-ransomware."
+db_note_kev_https = "Catatan: katalog KEV hanya dilindungi HTTPS; CISA tidak mempublikasikan checksum atau tanda tangan untuknya."
 db_note_licenses = "Data advisory tetap memakai lisensi masing-masing sumber; \"antguard db status\" menampilkannya beserta atribusi yang wajib."
 
 db_status_label_path = "Database"
@@ -87,6 +105,10 @@ db_policy_airgapped = "air-gapped, batas {{.Limit}} dari db.max_age; data basi m
 db_feed_advisories = "advisory"
 db_feed_malware = "paket berbahaya"
 db_feed_kev = "CISA KEV"
+db_status_kev = "CISA KEV:"
+db_status_kev_catalog = "katalog {{.Version}}, dirilis {{.Released}}: {{.Entries}} entri, {{.Ransomware}} diketahui dipakai kampanye ransomware"
+db_status_kev_coverage = "terpetakan ke advisory di database ini: {{.Mapped}} ({{.Percent}}), tidak terpetakan: {{.Unmapped}}; diketahui dipakai ransomware yang terpetakan: {{.MappedRansomware}} dari {{.Ransomware}}"
+db_status_kev_none = "belum diimpor; jalankan \"antguard db update --source cisa-kev\""
 db_status_licenses = "Lisensi data:"
 db_status_none = "tidak ada"
 db_status_unknown = "tidak diketahui"

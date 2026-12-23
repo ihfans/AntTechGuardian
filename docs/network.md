@@ -4,7 +4,7 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 
 ## Current state
 
-`antguard` makes outbound connections in exactly one situation: when you run `antguard db update` outside air-gapped mode. Every other command (`scan`, `version`, `db status`, `completion`, `help`) works entirely offline; checking the freshness of the database reads only the local file. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
+`antguard` makes outbound connections in exactly one situation: when you run `antguard db update` (with `--source osv-direct` or `--source cisa-kev`) outside air-gapped mode. Every other command (`scan`, `version`, `db status`, `completion`, `help`) works entirely offline; checking the freshness of the database reads only the local file. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
 
 ### `antguard db update --source osv-direct`
 
@@ -20,11 +20,25 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 | Failure | If a source cannot be reached, answers with an error or serves invalid data, the command exits with code `3` and reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
 | Concurrency | The update takes a lock on `<database>.lock` before its first request. A second update of the same database fails at once, before contacting the network. |
 
+### `antguard db update --source cisa-kev`
+
+| | |
+| --- | --- |
+| When | Only while `antguard db update --source cisa-kev` runs. Nothing runs in the background and nothing is scheduled. |
+| Host | `www.cisa.gov` (HTTPS, port 443): the official JSON feed of the CISA Known Exploited Vulnerabilities catalog, linked from <https://www.cisa.gov/known-exploited-vulnerabilities-catalog>. Standard proxy environment variables are honoured. |
+| Requests | One `GET https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json` per run. Failed requests and truncated responses are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s, or the server's `Retry-After`, at most 1 minute). |
+| Data sent | Only what any HTTP client sends: the URL above, `User-Agent: antguard/<version>`, `Accept: application/json`, and `If-None-Match` / `If-Modified-Since` with the validators of the previous download when a catalog is already stored. No project data, package names, file paths, cookies or credentials. |
+| Data received | One JSON document, at most 64 MiB (the catalog is about 2 MiB), read into memory and validated against the published schema before anything is stored. |
+| Integrity | HTTPS with certificate verification (TLS 1.2 or later); redirects are only followed to HTTPS URLs. CISA publishes no checksum or signature for the feed, so there is nothing else to verify; the output says so. A catalog older than the stored one (by its `dateReleased`) is refused. |
+| Timeouts | 15 s TLS handshake, 1 minute until response headers, 5 minutes for the whole request. Ctrl+C stops it immediately. |
+| Failure | Unreachable host, HTTP error, oversized or invalid catalog: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
+| Concurrency | The same update lock as `osv-direct`, taken before the request. |
+
 ### Air-gapped mode
 
 With `--airgapped`, `db.mode: airgapped` in the configuration or `ANTGUARD_DB_MODE=airgapped`, antguard makes **no** network connection for the vulnerability database: `antguard db update` is refused (exit code `2`) before the provider is even created, and there is no online freshness or delta check. The database is copied in as a file, and its age is enforced against the explicit `db.max_age` limit (see [cli.md](cli.md#air-gapped-mode)). An automated test runs `db update` in this mode against a local server and asserts that the server received no request.
 
-You can verify this yourself: `net/http` is only used by `internal/intelligence/osv`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
+You can verify this yourself: `net/http` is only used by `internal/intelligence/osv` and `internal/intelligence/kev`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
 
 ## Principles
 
@@ -40,12 +54,12 @@ These apply to all future network features:
 
 ## Planned connections
 
-None of the following exists yet. They are listed so that users and reviewers know what to expect and can hold the project to it. Hosts may change before release; this table will be updated when each feature lands. (Downloading the OSV exports directly is implemented, see above.)
+None of the following exists yet. They are listed so that users and reviewers know what to expect and can hold the project to it. Hosts may change before release; this table will be updated when each feature lands. (Downloading the OSV exports and the CISA KEV catalog directly is implemented, see above.)
 
 | Purpose | Destination (planned) | Data sent | Default |
 | --- | --- | --- | --- |
 | Vulnerability database download and update verification | OCI registry hosting the signed database (for example `ghcr.io`) and its TUF metadata, see [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Standard HTTPS/OCI requests; no project or package data | On when the user runs a scan or `db update`; disabled with `--airgapped` |
-| Building the database locally from original sources (`antguard db build`) | OSV data exports (as above), GitHub Security Advisories, CISA KEV catalog, FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
+| Building the database locally from original sources (`antguard db build`) | OSV data exports and the CISA KEV catalog (as above), GitHub Security Advisories, FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
 | Registry lookups for release age (cooldown) and provenance | Package registries (for example npm, PyPI) | Package names and versions | **Off**, explicit opt-in |
 | Container image scanning from a registry | The registry the user names | Image reference and the user's registry credentials (if configured) | Only when the user scans a remote image |
 | Third-party canary services | The service the user configures | Canary identifiers | **Off**, explicit opt-in |

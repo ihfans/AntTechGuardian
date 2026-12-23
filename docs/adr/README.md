@@ -20,6 +20,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0012](0012-acknowledged-coverage-gaps.md) | Acknowledged coverage gaps | Accepted |
 | [0013](0013-vulnerability-matching.md) | Vulnerability matching | Accepted |
 | [0014](0014-cargo-dependency-graph.md) | Cargo dependency graph | Accepted |
+| [0016](0016-cisa-kev-provider.md) | CISA KEV catalog provider | Accepted |
 
 ## Adding an ADR
 

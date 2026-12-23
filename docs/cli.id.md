@@ -16,7 +16,8 @@
 | `antguard scan [path]` | Menemukan manifest dan lockfile project lalu melaporkan cakupannya, fail-closed. Lihat [antguard scan](#antguard-scan). |
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
-| `antguard db status` | Menampilkan lokasi, ukuran, jumlah advisory, kesegaran sumber, dan lisensi data dari database lokal, lalu menerapkan [aturan kesegaran](#kesegaran). Offline. |
+| `antguard db update --source cisa-kev` | Mengunduh katalog CISA Known Exploited Vulnerabilities ke database lokal dan mencetak berapa CVE KEV yang terpetakan ke advisory. Lihat [CISA KEV](#cisa-kev). |
+| `antguard db status` | Menampilkan lokasi, ukuran, jumlah advisory, kesegaran sumber, katalog KEV yang tersimpan beserta cakupan pemetaannya, dan lisensi data dari database lokal, lalu menerapkan [aturan kesegaran](#kesegaran). Offline. |
 | `antguard completion bash\|zsh\|fish\|powershell` | Mencetak skrip auto-complete shell. `--no-descriptions` menghilangkan deskripsi. |
 | `antguard help [perintah]` | Menampilkan bantuan perintah apa pun (sama dengan `--help`). |
 
@@ -334,8 +335,8 @@ antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
 
 | Flag | Arti |
 | --- | --- |
-| `--source osv-direct` | Wajib. Membaca ekspor resmi [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) per ekosistem secara langsung. Saat ini satu-satunya sumber; distribusi database bertanda tangan direncanakan. |
-| `--ecosystem <nama>` | Wajib, bisa diulang. Nama ekosistem OSV seperti di [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), misalnya `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Huruf besar/kecil diabaikan. Nama yang tidak dikenal adalah error penggunaan (exit `2`). |
+| `--source osv-direct` | Membaca ekspor resmi [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) per ekosistem secara langsung. `--source` wajib diisi; nilai lainnya `cisa-kev` (lihat [CISA KEV](#cisa-kev)). Distribusi database bertanda tangan direncanakan. |
+| `--ecosystem <nama>` | Wajib untuk `osv-direct`, bisa diulang. Nama ekosistem OSV seperti di [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), misalnya `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Huruf besar/kecil diabaikan. Nama yang tidak dikenal adalah error penggunaan (exit `2`). |
 | `--db-path <file>` | File database yang diperbarui. Dibuat jika belum ada. |
 | `--fresh` | Bangun database baru alih-alih memperbarui salinan database yang ada. Pakai untuk mengganti database yang tidak bisa dibaca. |
 | `-o, --output text\|json` | Format output. |
@@ -387,18 +388,73 @@ berikutnya (OSV menandai advisory yang ditarik sebagai withdrawn, bukan
 menghapusnya). Pakai `--fresh` untuk membangun ulang database dari ekspor
 terbaru.
 
+### CISA KEV
+
+```
+antguard db update --source cisa-kev
+```
+
+Mengunduh [katalog CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+(feed JSON resmi, sekitar 2 MiB) dan menggantikan salinan yang tersimpan di
+database. Cara kerjanya sama dengan `osv-direct`: pada salinan database, di
+bawah lock pembaruan, ditolak dalam mode air-gapped, dan kegagalan tidak
+mengubah database serta keluar dengan `3` (`DB_UPDATE_FAILED`).
+`--ecosystem` dan `--fresh` tidak berlaku (exit `2`).
+
+- Katalog divalidasi ketat terhadap
+  [skema yang dipublikasikan](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities_schema.json):
+  `count` yang berbeda dari jumlah entri, ID CVE ganda, tanggal yang bukan
+  `YYYY-MM-DD`, `knownRansomwareCampaignUse` selain `Known` atau `Unknown`
+  (antguard mewajibkan field ini), ID CVE atau CWE yang salah bentuk, key
+  JSON ganda, atau UTF-8 yang tidak valid membuat seluruh katalog ditolak.
+  Tidak ada nilai yang diisi atau ditebak. Field yang tidak dikenal antguard
+  diizinkan, sesuai skema, dan dicatat di log.
+- Setiap entri disimpan apa adanya: ID CVE, vendor, produk, nama, tanggal
+  ditambahkan, deskripsi, tindakan yang diwajibkan, tenggat, penggunaan
+  ransomware, forensic triage (jika ada), catatan, dan CWE. Entri yang
+  sudah keluar dari katalog dihapus.
+- Katalog yang lebih tua dari yang tersimpan (menurut `dateReleased`)
+  ditolak, supaya salinan lama atau yang diputar ulang tidak bisa
+  menggantikan data yang lebih baru.
+- Katalog yang tidak berubah (ETag atau Last-Modified sama) tidak diunduh
+  lagi; waktu pengambilan tetap diperbarui.
+- Sumbernya dicatat sebagai `cisa-kev` dengan batas
+  [kesegaran](#kesegaran) 24 jam, dan lisensinya sebagai `CC0-1.0`.
+
+KEV mencantumkan vendor dan produk, bukan paket. Entri terhubung ke
+advisory lewat ID CVE: sebuah entri **terpetakan** bila minimal satu
+advisory di database yang tidak ditarik (withdrawn) memakai CVE itu sebagai
+ID atau alias. Setelah setiap pembaruan perintah ini mencetak cakupan
+tersebut: CVE KEV yang terpetakan dan tidak, hal yang sama untuk entri yang
+diketahui dipakai kampanye ransomware, dan CVE terpetakan per ekosistem (di
+JSON: `coverage.entries`, `mapped`, `unmapped`, `ratio`,
+`ransomware_known`, `by_ecosystem`). Cakupan bergantung pada ekosistem yang
+kamu impor, jadi impor ekosistem sebelum atau sesudah KEV; `db status`
+selalu menampilkan nilai terkini.
+
+Sebagian besar entri KEV adalah produk vendor dan perangkat jaringan, bukan
+paket open-source, jadi cakupannya rendah dan tanda KEV pada temuan
+dependency jarang muncul. Temuan tanpa tanda KEV tidak berarti aman, dan
+AntTechGuardian bukan perlindungan anti-ransomware.
+
+Data KEV hanya dilindungi HTTPS: CISA tidak mempublikasikan checksum atau
+tanda tangan untuk feed ini.
+
 ### `antguard db status`
 
 Menampilkan path database, versi skema, waktu pembaruan terakhir, jumlah
-advisory, ukuran file, kesegaran setiap sumber (`osv-direct/<ekosistem>`),
-dan lisensi data setiap sumber beserta atribusinya. Untuk setiap sumber
+advisory, ukuran file, kesegaran setiap sumber (`osv-direct/<ekosistem>`,
+`cisa-kev`), katalog KEV yang tersimpan (versi, waktu rilis, jumlah entri,
+entri yang diketahui dipakai ransomware, cakupan pemetaan), dan lisensi data
+setiap sumber beserta atribusinya. Untuk setiap sumber
 ditampilkan umurnya, batas yang berlaku, dan apakah sumber itu basi, serta
 kesegaran keseluruhan dan kebijakan yang berlaku (lihat
 [kesegaran](#kesegaran)). `-o json` mencetak isi yang sama sebagai objek
 JSON stabil dengan objek `freshness` (`state`: `fresh`, `stale`, atau
 `missing`; `mode`, `ci`, `enforced`, `max_age_override`, `relaxed`,
 `evaluated_at`), per sumber `age_seconds`, `max_age_seconds`, `limit_feed`,
-`feeds`, `stale`, dan `clock_skew`, objek `exit` dengan `code` dan
+`feeds`, `stale`, dan `clock_skew`, objek `kev` (`catalog`, `coverage`;
+tidak ada bila belum ada katalog yang tersimpan), objek `exit` dengan `code` dan
 `reasons[]`, serta objek `attribution`.
 
 Exit code: database yang tidak ada keluar dengan `3` (`DB_MISSING`),
@@ -485,6 +541,11 @@ itu sendiri, atau dari lisensi sumber yang tercantum di
 prefiks ID. Sumber yang lisensinya di sana bukan satu lisensi SPDX dicatat
 sebagai `NOASSERTION`. `antguard db status` menampilkan setiap lisensi
 beserta atribusi yang wajib ditampilkan.
+
+Katalog CISA KEV didistribusikan CISA dengan lisensi CC0 1.0
+([pernyataan lisensi](https://www.cisa.gov/sites/default/files/licenses/kev/license.txt)).
+Penggunaannya tidak memberi izin memakai logo CISA atau segel DHS dan tidak
+berarti ada dukungan dari CISA atau DHS.
 
 ## Bahasa
 

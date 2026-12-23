@@ -77,6 +77,36 @@ type DbMetadatum struct {
 	Value string
 }
 
+type KevCatalog struct {
+	ID             int64
+	CatalogVersion string
+	DateReleased   string
+	EntryCount     int64
+	Title          string
+	Url            string
+	FetchedAt      string
+}
+
+type KevCwe struct {
+	CveID string
+	Ord   int64
+	Cwe   string
+}
+
+type KevEntry struct {
+	CveID             string
+	VendorProject     string
+	Product           string
+	VulnerabilityName string
+	DateAdded         string
+	ShortDescription  string
+	RequiredAction    string
+	DueDate           string
+	RansomwareUse     string
+	ForensicTriage    string
+	Notes             string
+}
+
 type Provenance struct {
 	AdvisoryID       string
 	Source           string

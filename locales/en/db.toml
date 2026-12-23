@@ -18,19 +18,27 @@ to import with --ecosystem, spelled as OSV publishes it (for example Go,
 npm, PyPI, crates.io). Only bulk public data is downloaded: no project data
 or package names are sent.
 
+--source cisa-kev downloads the CISA Known Exploited Vulnerabilities
+catalog (https://www.cisa.gov/known-exploited-vulnerabilities-catalog) and
+replaces the stored copy. KEV entries reach advisories through their CVE
+aliases, so import the OSV ecosystems you use as well. The command prints
+how many KEV CVEs map to at least one advisory in the database. A catalog
+older than the stored one is refused. --ecosystem and --fresh do not apply.
+
 The update works on a copy of the database and replaces the file only when
 the import is complete, so a failed or interrupted update leaves the
 previous database unchanged. Only one update of a database runs at a time:
 a second one fails at once. osv-direct data is protected by HTTPS and the
-checksums the source publishes only; it is not signed.
+checksums the source publishes only, the KEV catalog by HTTPS only; neither
+is signed.
 
 In air-gapped mode (--airgapped) this command is disabled because it would
 use the network.'''
 db_status_short = "Show the state of the vulnerability database"
 db_status_long = '''
-Show the location, size, number of advisories, freshness of every source and
-the data licenses of the local vulnerability database. Does not use the
-network.
+Show the location, size, number of advisories, freshness of every source,
+the stored CISA KEV catalog with its mapping coverage, and the data licenses
+of the local vulnerability database. Does not use the network.
 
 A source is stale when it was last fetched more than 24 hours ago (sources
 that carry malicious package reports or the CISA KEV catalog) or 3 days ago
@@ -39,7 +47,7 @@ In CI (CI=true or --ci) and in air-gapped mode a stale database makes this
 command exit with code 3 (DB_STALE), so it can guard a pipeline; otherwise
 it prints a warning.'''
 
-db_flag_source = "where to get advisories from (supported: osv-direct)"
+db_flag_source = "where to get data from (supported: osv-direct, cisa-kev)"
 db_flag_ecosystem = "OSV ecosystem to import, for example Go or crates.io (repeatable)"
 db_flag_db_path = "database file (default: vulndb.sqlite in the antguard cache directory)"
 db_flag_fresh = "build a new database instead of updating a copy of the current one"
@@ -56,6 +64,7 @@ db_err_no_sources = "the vulnerability database contains no data from any source
 db_err_stale = "the vulnerability database is older than allowed: {{.Sources}}. Run \"antguard db update\", or relax the limit explicitly with db.max_age (the relaxation is shown in every report)."
 db_err_stale_airgapped = "the vulnerability database is older than db.max_age allows: {{.Sources}}. Import a newer database file."
 db_warn_stale = "the vulnerability database is older than allowed: {{.Sources}}. Run \"antguard db update\". In CI this fails the run with exit code 3."
+db_err_kev_flags = "--ecosystem and --fresh apply to --source osv-direct only; --source cisa-kev always downloads the whole catalog"
 db_err_update_failed = "could not update the vulnerability database: {{.Error}}. The previous database was left unchanged."
 
 db_progress_download = "{{.Ecosystem}}: downloading {{.URL}}"
@@ -65,6 +74,13 @@ db_update_checksum_ok = "checksum verified"
 db_update_checksum_none = "no checksum published by the source"
 db_update_done = "Database updated: {{.Path}} ({{.Advisories}} advisories, {{.Size}}, took {{.Duration}})"
 db_note_osv_direct = "Note: osv-direct data is protected by HTTPS and the source checksums only; it is not signed."
+db_kev_imported = "CISA KEV: catalog {{.Version}} (released {{.Released}}) imported: {{.Entries}} entries, {{.Ransomware}} with known ransomware campaign use, {{.Size}} downloaded"
+db_kev_not_modified = "CISA KEV: unchanged since the last update (catalog {{.Version}}, {{.Entries}} entries)"
+db_kev_coverage = "KEV coverage: {{.Mapped}} of {{.Entries}} KEV CVEs ({{.Percent}}) map to at least one advisory in this database; {{.Unmapped}} do not."
+db_kev_coverage_ransomware = "Known ransomware campaign use: {{.Mapped}} of {{.Entries}} mapped."
+db_kev_coverage_ecosystems = "Mapped KEV CVEs per ecosystem: {{.List}}"
+db_note_kev_scope = "Note: most KEV entries are vendor products and devices, not open-source packages, so few of them can match a dependency. A finding without a KEV flag is not shown to be safe, and AntTechGuardian is not ransomware protection."
+db_note_kev_https = "Note: the KEV catalog is protected by HTTPS only; CISA publishes no checksum or signature for it."
 db_note_licenses = "Advisory data keeps the license of each source; \"antguard db status\" lists them with the required attribution."
 
 db_status_label_path = "Database"
@@ -88,6 +104,10 @@ db_policy_airgapped = "air-gapped, limit {{.Limit}} from db.max_age; stale data 
 db_feed_advisories = "advisories"
 db_feed_malware = "malicious packages"
 db_feed_kev = "CISA KEV"
+db_status_kev = "CISA KEV:"
+db_status_kev_catalog = "catalog {{.Version}}, released {{.Released}}: {{.Entries}} entries, {{.Ransomware}} with known ransomware campaign use"
+db_status_kev_coverage = "mapped to advisories in this database: {{.Mapped}} ({{.Percent}}), not mapped: {{.Unmapped}}; known ransomware campaign use mapped: {{.MappedRansomware}} of {{.Ransomware}}"
+db_status_kev_none = "not imported; run \"antguard db update --source cisa-kev\""
 db_status_licenses = "Data licenses:"
 db_status_none = "none"
 db_status_unknown = "unknown"

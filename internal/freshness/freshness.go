@@ -85,6 +85,7 @@ var sourceFeeds = []struct {
 	{"osv-direct/", []Feed{FeedAdvisories, FeedMalware}},
 	{"osv/", []Feed{FeedAdvisories, FeedMalware}},
 	{"ghsa", []Feed{FeedAdvisories, FeedMalware}},
+	// Written by the KEV provider (internal/intelligence/kev SourceName).
 	{"cisa-kev", []Feed{FeedKEV}},
 }
 
