@@ -72,6 +72,8 @@ type matchOutcome struct {
 	// reasons are the database and matching reasons that fail the run,
 	// including the built-in rule that fails on any finding.
 	reasons []domain.ExitReason
+	// cooldown is the release cooldown, nil until it was evaluated.
+	cooldown *cooldownOutcome
 }
 
 // advisoryEcosystems are the ecosystems the vulnerability database can
@@ -235,7 +237,7 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 			Subject: string(f.AdvisoryID) + " " + f.Package.PURL.ToString(),
 		})
 	}
-	return out, nil
+	return out, a.scanCooldown(ctx, res, out, st)
 }
 
 // scanFinding is the JSON form of a finding.

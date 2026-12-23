@@ -85,6 +85,7 @@ func TestPrecedence(t *testing.T) {
 			}
 			tt.want.File = filepath.Join(dir, DefaultFile)
 			tt.want.DB = Defaults().DB
+			tt.want.MinimumReleaseAge = Defaults().MinimumReleaseAge
 			if !reflect.DeepEqual(cfg, tt.want) {
 				t.Errorf("cfg = %+v\nwant  %+v", cfg, tt.want)
 			}

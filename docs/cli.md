@@ -96,6 +96,20 @@ selects another database file. The scan never uses the network.
   advisories are matched.
 - A scan without any package does not open the database.
 
+### Release cooldown
+
+A package version published less than `minimum_release_age` ago (default
+`3d`) is a finding of rule `AG-REL-001` and fails the scan with exit code
+`1` (`POLICY_FAIL`). The publication times come from the local
+[release index](#release-index); the scan does not ask a registry.
+Versions whose age is unknown, for example because the ecosystem has no
+release index, are listed as not checked by the cooldown; they do not change
+the exit code and did not pass it. A release index older than 24 hours fails
+the scan in CI and air-gapped mode (`DB_STALE`). The JSON report has the
+details in the `cooldown` object. See [release cooldown](release-cooldown.md)
+for the outcomes, the emergency exemption and its current limitation, and
+the equivalent settings of package managers.
+
 ### Supported formats
 
 - Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
@@ -355,6 +369,7 @@ ones:
 | `log_level` (`error`, `warn`, `info`, `debug`) | `ANTGUARD_LOG_LEVEL` | `-q`, `-v`, `--debug` | `warn` |
 | `db.mode` (`online`, `airgapped`) | `ANTGUARD_DB_MODE` | `--airgapped` | `online` |
 | `db.max_age` (for example `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | none | not set: built-in limits |
+| `minimum_release_age` (for example `7d`, `36h`; `0` turns it off; at most `90d`; see [release cooldown](release-cooldown.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | none | `3d` |
 | `scope.acknowledge_unsupported` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 
 Example: with `CI=true` in the environment, `ANTGUARD_CI=false` or
@@ -624,6 +639,7 @@ unchanged for months and still be current.
 | --- | --- |
 | Advisories only | 3 days |
 | Malicious package reports (`MAL-*`) or the CISA KEV catalog | 24 hours |
+| Release index (judged only by the [release cooldown](#release-cooldown)) | 24 hours |
 | Unknown kind of source | 24 hours |
 
 Every OSV ecosystem export contains the malicious package reports of that

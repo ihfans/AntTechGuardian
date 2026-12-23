@@ -1,0 +1,29 @@
+AntTechGuardian: scan
+
+Target           : .
+Files            : 3 found (3 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 4 (direct 4, transitive 0)
+Coverage         : complete
+Database         : 2 sources, oldest fetched 2h00m ago
+Matching         : 4 packages compared with 0 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 1 too new, 0 exempt, 1 older per the index, 3 NOT CHECKED
+Unresolved       : 2 declared dependencies without a pinned version (low confidence)
+
+Release cooldown: versions published less than 3d ago (each one fails the scan):
+  [TOO NEW] AG-REL-001  demo-new 1.0 (PyPI)
+      published 2026-12-23T10:00:00Z, 1d2h ago
+      in requirements.txt:1
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  PyPI: 1, not from the public registry that the release index describes
+  PyPI: 1, the version is not determined by the scanned files
+  npm: 1, no release index for this ecosystem in the database
+
+Release cooldown does not apply to 1 git, URL or path dependencies: they are not registry releases.
+
+Declared dependencies without a pinned version (low confidence, no version is assumed):
+  registry demo-range >=1 (requirements.txt:4)
+  path     ./vendored (requirements.txt:5)
+
+Scan completed: every file found was parsed.
+No known advisory matched the 4 packages compared. This does not prove that they are safe.

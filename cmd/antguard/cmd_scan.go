@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -97,17 +98,24 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 		}
 		return err
 	}
+	if mo.cooldown == nil {
+		// Matching did not get as far as an open database.
+		if err := a.scanCooldown(ctx, res, mo, nil); err != nil {
+			return err
+		}
+	}
 	if mo.result != nil {
 		a.logger.Info("matching finished", "packages", mo.result.Packages, "advisories", mo.result.Advisories,
 			"findings", len(mo.result.Findings), "undetermined", len(mo.result.Undetermined))
 	}
 
 	now := time.Now()
-	reasons := domain.SortExitReasons(append(res.ExitReasons(now), mo.reasons...))
+	reasons := domain.SortExitReasons(slices.Concat(res.ExitReasons(now), mo.reasons, mo.cooldown.reasons))
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
 	rep := newScanReport(target, res, &exit, a.cfg.Scope.AcknowledgeUnsupported, now)
 	rep.addMatch(mo)
+	rep.Cooldown = newCooldownReport(mo.cooldown)
 
 	switch f.output {
 	case outputJSON:
@@ -130,6 +138,9 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	switch reasons[0].Code {
 	case domain.ReasonPolicyFail:
 		key = "scan_err_findings"
+		if rep.Summary.Findings == 0 && rep.Cooldown.Summary.Violations > 0 {
+			key = "cooldown_err_violations"
+		}
 	case domain.ReasonDBMissing, domain.ReasonDBStale:
 		key = "scan_err_database"
 	case domain.ReasonMatchIncomplete:
@@ -252,7 +263,9 @@ type scanReport struct {
 	NotChecked []scanNotChecked `json:"not_checked"`
 	// NotMatched lists packages of ecosystems that have no advisory data,
 	// such as container image references; they were not matched.
-	NotMatched  []scanNotMatched     `json:"not_matched"`
+	NotMatched []scanNotMatched `json:"not_matched"`
+	// Cooldown is the outcome of the release cooldown.
+	Cooldown    scanCooldownReport   `json:"cooldown"`
 	Exit        exitcode.Summary     `json:"exit"`
 	Attribution attribution.Metadata `json:"attribution"`
 }
@@ -463,6 +476,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 			"Packages": s.Compared, "Advisories": s.Advisories, "Findings": s.Findings, "Undetermined": s.Undetermined,
 		})})
 	}
+	fields = append(fields, field{a.loc.T("cooldown_label"), a.cooldownText(rep.Cooldown)})
 	if s.Unresolved > 0 {
 		fields = append(fields, field{a.loc.T("scan_label_unresolved"),
 			a.loc.T("scan_unresolved_value", map[string]any{"Count": s.Unresolved})})
@@ -552,6 +566,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	}
 
 	a.writeMatchText(&b, rep)
+	a.writeCooldownText(&b, rep.Cooldown)
 
 	if len(rep.Unresolved) > 0 {
 		b.WriteString("\n" + a.loc.T("scan_unresolved_heading") + "\n")

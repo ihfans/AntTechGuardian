@@ -1,0 +1,86 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
+# Cooldown rilis
+
+[English](release-cooldown.md) | Bahasa Indonesia
+
+Versi berbahaya dari paket populer biasanya ditemukan dan dihapus dalam hitungan jam atau hari. Cooldown rilis memanfaatkan hal itu: `antguard scan` melaporkan setiap versi paket yang dipublikasikan kurang dari umur minimum (default 3 hari) dan menggagalkan scan.
+
+## Pengaturan
+
+```yaml
+# .antguard.yaml
+minimum_release_age: 3d
+```
+
+| Nilai | Arti |
+| --- | --- |
+| tidak diisi, atau kosong | `3d` |
+| durasi seperti `7d`, `36h`, atau `1d12h` | Cooldown selama itu, maksimal `90d` (indeks rilis tidak pernah menjangkau lebih jauh) |
+| `0` | Cooldown mati. Laporan menyebutkannya |
+
+Angka tanpa satuan (`3`), nilai negatif, atau nilai lain adalah kesalahan konfigurasi (kode exit `2`). `ANTGUARD_MINIMUM_RELEASE_AGE` mengalahkan isi file.
+
+## Mengisi indeks rilis
+
+Scan tidak pernah bertanya ke registry. Waktu publikasi berasal dari indeks rilis di database lokal, yang harus dibangun dulu dan diperbarui setiap hari:
+
+```bash
+antguard db update --source release-index --ecosystem PyPI --ecosystem Go --window 7d
+```
+
+`--window` minimal harus sepanjang cooldown. Lihat [indeks rilis](cli.id.md#indeks-rilis) untuk ekosistem yang tersedia dan lamanya proses pertama.
+
+## Hasil
+
+| Hasil | Arti | Akibat |
+| --- | --- | --- |
+| Terlalu baru | Dipublikasikan kurang dari umur minimum | Temuan `AG-REL-001`, kode exit `1` (`POLICY_FAIL`) |
+| Dikecualikan | Terlalu baru, tetapi memenuhi [pengecualian darurat](#pengecualian-darurat) | Peringatan dengan label `cooldown-emergency-exempt` |
+| Lebih lama menurut indeks | Indeks mencakup seluruh masa cooldown dan tidak memuat versi itu di dalamnya | Tidak ada |
+| Tidak diperiksa | Umurnya tidak diketahui | Ditampilkan dengan jumlah per ekosistem dan alasan. Ini **bukan** berarti lolos cooldown |
+| Tidak berlaku | Dependency git, URL, atau path lokal, yang bukan rilis registry | Dihitung terpisah |
+
+Alasan "tidak diperiksa" (di JSON: `cooldown.not_checked[].reason`):
+
+| Alasan | Arti |
+| --- | --- |
+| `no_index` | Database tidak punya indeks rilis untuk ekosistem itu |
+| `out_of_scope` | Jenis versi yang tidak dimuat indeks: pseudo-version Go dan pustaka standar Go |
+| `window_too_short` | Indeks tidak menjangkau sejauh masa cooldown |
+| `index_outdated` | Versi tidak ada di indeks yang terakhir diambil lebih dari 24 jam lalu, jadi bisa saja lebih baru daripada indeksnya |
+| `unresolved_version` | File yang dipindai tidak menentukan versinya |
+| `other_registry` | Lockfile menyebut registry selain registry publik yang dicakup indeks, atau versinya adalah versi lokal Python seperti `2.1.0+cu118` |
+
+Versi yang tidak diperiksa tidak mengubah kode exit. Jika CI Anda mengandalkan cooldown, periksa `cooldown.summary.not_checked` di laporan JSON.
+
+Indeks rilis yang ada tetapi berumur lebih dari 24 jam mengikuti [aturan kesegaran](cli.id.md#kesegaran): menggagalkan scan di CI dan mode air-gapped (`DB_STALE`, kode exit `3`), dan hanya peringatan di luar itu. Yang dinilai hanya indeks untuk ekosistem yang dipakai project. Melonggarkan `db.max_age` menghentikan kegagalan itu, tetapi versi yang tidak ada di indeks tetap dilaporkan sebagai `index_outdated`.
+
+## Pengecualian darurat
+
+Cooldown tidak boleh menahan rilis yang memperbaiki kerentanan yang sedang diserang. Versi yang terlalu baru menjadi peringatan jika **semua** syarat ini terpenuhi:
+
+1. Versi itu memperbaiki kerentanan pada paket yang sama yang ada di katalog CISA KEV atau punya rating CVSS kritis. Ini diputuskan dari range yang dipublikasikan: versi sebelumnya terdampak dan versi ini tidak, di setiap record kerentanan itu.
+2. Versi perbaikan yang disebut advisory juga masih dalam masa cooldown. Jika perbaikannya sudah tersedia lebih lama, pakai rilis itu, bukan rilis terbaru.
+3. Data advisory lengkap dan masih segar, tidak ada advisory yang melaporkan versi itu berbahaya, dan tidak ada yang gagal diputuskan untuk versi itu.
+4. Provenance versi itu terverifikasi.
+
+> **Keterbatasan: saat ini pengecualian tidak pernah diberikan.** AntTechGuardian belum punya sumber data provenance, jadi syarat 4 selalu tidak diketahui dan patch darurat tetap menggagalkan scan. Laporan menyebut kerentanan yang diperbaiki dan setiap syarat yang belum terpenuhi, supaya Anda bisa memutuskan. Untuk menerima patch itu, periksa sendiri rilisnya lalu turunkan `minimum_release_age` untuk scan tersebut, misalnya `ANTGUARD_MINIMUM_RELEASE_AGE=12h antguard scan`. Ini berlaku untuk semua paket dalam scan; pengecualian untuk satu paket belum tersedia.
+
+## Batasan
+
+- Paket privat yang tidak ditandai di lockfile (misalnya module Go privat, atau `requirements.txt` yang dipakai dengan indeks privat) tidak ada di indeks publik dan dihitung sebagai "lebih lama menurut indeks".
+- Versi yang dipublikasikan setelah pembaruan indeks terakhir tidak dikenal indeks. Batas 24 jam membatasi celah ini.
+- Untuk Go, waktu publikasi adalah saat mirror module publik pertama kali menyajikan versi itu. Tag lama yang belum pernah diminta siapa pun terlihat baru.
+- Dependency git tidak tercakup: commit dari pagi ini tidak dilaporkan oleh aturan ini.
+
+## Perlindungan yang sama di package manager
+
+Scan baru melihat sebuah versi setelah versi itu tertulis di lockfile. Package manager bisa menolaknya saat resolusi. Pengaturan berikut diperiksa di dokumentasi resmi pada 2026-12-24:
+
+| Tool | Pengaturan untuk 3 hari | Catatan |
+| --- | --- | --- |
+| [pnpm](https://pnpm.io/settings/dependency-resolution) | `minimumReleaseAge: 4320` di `pnpm-workspace.yaml` | Dalam menit; default yang terdokumentasi `1440` (satu hari). `minimumReleaseAgeExclude` berisi pengecualian |
+| [npm](https://docs.npmjs.com/cli/v11/using-npm/config) | `min-release-age=3` di `.npmrc` | Dalam hari; default tidak diisi |
+| [uv](https://docs.astral.sh/uv/reference/settings/) | `exclude-newer = "3 days"` di bawah `[tool.uv]` pada `pyproject.toml` | Juga menerima tanggal atau durasi ISO 8601. `exclude-newer-package` mengatur pengecualian |
+| [Renovate](https://docs.renovatebot.com/key-concepts/minimum-release-age/) | `"minimumReleaseAge": "3 days"` di `renovate.json` | Update keamanan melewatinya |

@@ -73,7 +73,7 @@ const (
 	DBModeAirgapped = "airgapped"
 )
 
-var knownKeys = []string{KeyLang, KeyCI, KeyNoColor, KeyLogLevel, KeyDBMode, KeyDBMaxAge}
+var knownKeys = []string{KeyLang, KeyCI, KeyNoColor, KeyLogLevel, KeyDBMode, KeyDBMaxAge, KeyMinimumReleaseAge}
 
 // Config holds resolved global settings.
 type Config struct {
@@ -91,6 +91,8 @@ type Config struct {
 	// Scope configures what a scan covers. It is read from the
 	// configuration file only.
 	Scope Scope `koanf:"scope"`
+	// MinimumReleaseAge is the release cooldown.
+	MinimumReleaseAge ReleaseAge `koanf:"-"`
 
 	// File is the configuration file that was loaded, if any.
 	File string `koanf:"-"`
@@ -112,7 +114,10 @@ func (d DB) Airgapped() bool { return d.Mode == DBModeAirgapped }
 
 // Defaults returns the built-in configuration.
 func Defaults() Config {
-	return Config{LogLevel: LogWarn, DB: DB{Mode: DBModeOnline}}
+	return Config{
+		LogLevel: LogWarn, DB: DB{Mode: DBModeOnline},
+		MinimumReleaseAge: ReleaseAge{Text: DefaultMinimumReleaseAge, Age: 72 * time.Hour},
+	}
 }
 
 // Source describes where configuration is read from.
@@ -225,6 +230,11 @@ func Load(src Source) (Config, error) {
 	if err := cfg.Scope.resolve(); err != nil {
 		return Config{}, &Error{Source: describe(loadedFile), Err: err}
 	}
+	age, err := parseReleaseAge(k.Get(KeyMinimumReleaseAge))
+	if err != nil {
+		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+	}
+	cfg.MinimumReleaseAge = age
 	return cfg, nil
 }
 

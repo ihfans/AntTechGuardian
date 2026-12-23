@@ -95,6 +95,21 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   diketahui dan sudah dipublikasikan yang dicocokkan.
 - Scan tanpa paket sama sekali tidak membuka database.
 
+### Cooldown rilis
+
+Versi paket yang dipublikasikan kurang dari `minimum_release_age` lalu
+(default `3d`) adalah temuan aturan `AG-REL-001` dan menggagalkan scan dengan
+exit code `1` (`POLICY_FAIL`). Waktu publikasi berasal dari
+[indeks rilis](#indeks-rilis) lokal; scan tidak bertanya ke registry. Versi
+yang umurnya tidak diketahui, misalnya karena ekosistemnya belum punya indeks
+rilis, ditampilkan sebagai tidak diperiksa oleh cooldown; ini tidak mengubah
+exit code dan bukan berarti lolos. Indeks rilis yang lebih tua dari 24 jam
+menggagalkan scan di CI dan mode air-gapped (`DB_STALE`). Rinciannya ada di
+objek `cooldown` pada laporan JSON. Lihat
+[cooldown rilis](release-cooldown.id.md) untuk semua hasil, pengecualian
+darurat beserta keterbatasannya saat ini, dan pengaturan setara di package
+manager.
+
 ### Format yang didukung
 
 - Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
@@ -353,6 +368,7 @@ sumber di atasnya:
 | `log_level` (`error`, `warn`, `info`, `debug`) | `ANTGUARD_LOG_LEVEL` | `-q`, `-v`, `--debug` | `warn` |
 | `db.mode` (`online`, `airgapped`) | `ANTGUARD_DB_MODE` | `--airgapped` | `online` |
 | `db.max_age` (misalnya `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | tidak ada | tidak diisi: batas bawaan |
+| `minimum_release_age` (misalnya `7d`, `36h`; `0` mematikannya; maksimal `90d`; lihat [cooldown rilis](release-cooldown.id.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | tidak ada | `3d` |
 | `scope.acknowledge_unsupported` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
 
 Contoh: jika lingkungan berisi `CI=true`, `ANTGUARD_CI=false` atau
@@ -633,6 +649,7 @@ kecil bisa tidak berubah berbulan-bulan dan tetap mutakhir.
 | --- | --- |
 | Hanya advisory | 3 hari |
 | Laporan paket berbahaya (`MAL-*`) atau katalog CISA KEV | 24 jam |
+| Indeks rilis (hanya dinilai oleh [cooldown rilis](#cooldown-rilis)) | 24 jam |
 | Jenis sumber yang tidak dikenal | 24 jam |
 
 Setiap ekspor ekosistem OSV memuat laporan paket berbahaya ekosistem itu

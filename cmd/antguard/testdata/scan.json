@@ -81,6 +81,27 @@
   "undetermined": [],
   "not_checked": [],
   "not_matched": [],
+  "cooldown": {
+    "enabled": true,
+    "rule_id": "AG-REL-001",
+    "minimum_release_age": "3d",
+    "minimum_release_age_seconds": 259200,
+    "evaluated_at": "2026-12-24T12:00:00Z",
+    "enforced": false,
+    "indexes": [],
+    "summary": {
+      "violations": 0,
+      "exempt": 0,
+      "older": 0,
+      "not_checked": 0,
+      "not_applicable": 0
+    },
+    "violations": [],
+    "exempt": [],
+    "not_checked_counts": [],
+    "not_checked": [],
+    "not_applicable": []
+  },
   "exit": {
     "code": 3,
     "reasons": [

@@ -1,0 +1,325 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package cooldown
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
+	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
+)
+
+// All packages, dates and advisories in these tests are synthetic.
+
+const day = 24 * time.Hour
+
+var now = time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+
+// index is a release index over the last 30 days; the keys of the map are
+// "name@version" and the values the ages of the releases.
+func index(ages map[string]time.Duration) Lookup {
+	cov := &storage.ReleaseCoverage{Source: "release-index/test", From: now.Add(-30 * day), To: now.Add(-time.Hour)}
+	return func(_ context.Context, _ domain.Ecosystem, name, version string, _ time.Time) (releaseindex.Result, error) {
+		if a, ok := ages[name+"@"+version]; ok {
+			return releaseindex.Result{Status: releaseindex.Published, Published: now.Add(-a), Coverage: cov}, nil
+		}
+		return releaseindex.Result{Status: releaseindex.Older, Coverage: cov}, nil
+	}
+}
+
+func pkg(t *testing.T, purl, name string, edit func(*domain.Package)) *domain.Package {
+	t.Helper()
+	p, err := domain.NewPackage(purl, name, domain.ScopeProd, domain.RelationshipDirect,
+		domain.Location{Path: "a/lock", Line: 3}, domain.Location{Path: "b/lock", Line: 4})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if edit != nil {
+		edit(p)
+	}
+	return p
+}
+
+func buildGraph(t *testing.T, ps ...*domain.Package) *graph.Graph {
+	t.Helper()
+	dg := domain.NewDependencyGraph()
+	for _, p := range ps {
+		if _, err := dg.AddPackage(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	g, err := graph.Build(&domain.ParseResult{Graph: dg})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+func options(l Lookup) Options {
+	return Options{
+		MinAge: 3 * day, Now: now, Lookup: l, Match: &matching.Result{}, AdvisoriesCurrent: true,
+		FetchedAt: map[string]time.Time{"release-index/test": now.Add(-time.Hour)},
+	}
+}
+
+func one(t *testing.T, p *domain.Package, o Options) Check {
+	t.Helper()
+	r, err := Evaluate(t.Context(), buildGraph(t, p), nil, o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Checks) != 1 {
+		t.Fatalf("checks = %+v", r.Checks)
+	}
+	return r.Checks[0]
+}
+
+func TestAgeBoundaries(t *testing.T) {
+	for _, c := range []struct {
+		age  time.Duration
+		want Status
+	}{
+		{time.Hour, Violation},
+		{3*day - time.Second, Violation},
+		{3 * day, Older},
+		{4 * day, Older},
+		{-time.Minute, Violation}, // dated slightly in the future
+	} {
+		got := one(t, pkg(t, "pkg:pypi/demo@1.0", "demo", nil), options(index(map[string]time.Duration{"demo@1.0": c.age})))
+		if got.Status != c.want {
+			t.Errorf("age %v: %s, want %s", c.age, got.Status, c.want)
+		}
+	}
+}
+
+func TestViolationFindings(t *testing.T) {
+	o := options(index(map[string]time.Duration{"demo@1.0": day}))
+	r, err := Evaluate(t.Context(), buildGraph(t, pkg(t, "pkg:pypi/demo@1.0", "demo", nil)), nil, o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := r.Checks[0]
+	if len(c.Findings) != 2 || c.Findings[0].ID == c.Findings[1].ID {
+		t.Fatalf("want one finding per file with distinct IDs: %+v", c.Findings)
+	}
+	for _, f := range c.Findings {
+		if f.Kind != domain.FindingRule || f.RuleID != RuleID || f.Validate() != nil {
+			t.Errorf("finding %+v: %v", f, f.Validate())
+		}
+	}
+	got := r.ExitReasons()
+	if len(got) != 1 || got[0].Code != domain.ReasonPolicyFail || got[0].Subject != "AG-REL-001 pkg:pypi/demo@1.0" {
+		t.Errorf("reasons = %+v", got)
+	}
+}
+
+func TestUnknownIsNeverPassed(t *testing.T) {
+	fresh := index(nil)
+	unknown := func(r releaseindex.Reason) Lookup {
+		return func(context.Context, domain.Ecosystem, string, string, time.Time) (releaseindex.Result, error) {
+			return releaseindex.Result{Status: releaseindex.Unknown, Reason: r}, nil
+		}
+	}
+	resolved := func(s string) func(*domain.Package) { return func(p *domain.Package) { p.Resolved = s } }
+	unresolved := func(p *domain.Package) { p.Unresolved = true }
+	for _, c := range []struct {
+		name, purl, pkg string
+		edit            func(*domain.Package)
+		lookup          Lookup
+		status          Status
+		reason          Reason
+	}{
+		{"no index", "pkg:npm/demo@1.0.0", "demo", nil, nil, Unknown, NoIndex},
+		{"pseudo-version", "pkg:golang/example.com/a@v1.0.0", "example.com/a", nil, unknown(releaseindex.OutOfScope), Unknown, OutOfScope},
+		{"short window", "pkg:pypi/demo@1.0", "demo", nil, unknown(releaseindex.WindowTooShort), Unknown, WindowTooShort},
+		{"unresolved", "pkg:npm/demo@latest", "demo", unresolved, fresh, Unknown, UnresolvedVersion},
+		{"standard library", "pkg:golang/stdlib@1.25.0", "stdlib", nil, fresh, Unknown, OutOfScope},
+		{"private index", "pkg:pypi/demo@1.0?repository_url=https://pypi.example.com/simple", "demo", nil, fresh, Unknown, OtherRegistry},
+		{"pypi.org named", "pkg:pypi/demo@1.0?repository_url=https://pypi.org/simple", "demo", nil, fresh, Older, ""},
+		{"local version", "pkg:pypi/torch@2.1.0%2Bcu118", "torch", nil, fresh, Unknown, OtherRegistry},
+		{"git", "pkg:cargo/demo@1.0.0?vcs_url=git%2Bhttps://example.com/x@abc", "demo", nil, fresh, NotApplicable, NotARelease},
+		{"archive URL", "pkg:pypi/demo@1.0?download_url=https://example.com/d.whl", "demo", nil, fresh, NotApplicable, NotARelease},
+		{"npm registry", "pkg:npm/demo@1.0.0", "demo", resolved("https://registry.npmjs.org/demo/-/demo-1.0.0.tgz"), fresh, Older, ""},
+		{"yarn registry", "pkg:npm/demo@1.0.0", "demo", resolved("https://registry.yarnpkg.com/demo/-/demo-1.0.0.tgz#abc"), fresh, Older, ""},
+		{"yarn locator", "pkg:npm/demo@1.0.0", "demo", resolved("@acme/demo@npm:1.0.0"), fresh, Older, ""},
+		{"npm other host", "pkg:npm/demo@1.0.0", "demo", resolved("https://npm.example.com/demo/-/demo-1.0.0.tgz"), fresh, Unknown, OtherRegistry},
+		{"npm git", "pkg:npm/demo@1.0.0", "demo", resolved("git+ssh://git@github.com/a/demo.git#abc"), fresh, NotApplicable, NotARelease},
+		{"npm git over https", "pkg:npm/demo@1.0.0", "demo", resolved("https://github.com/a/demo.git#abc"), fresh, NotApplicable, NotARelease},
+		{"npm file", "pkg:npm/demo@1.0.0", "demo", resolved("file:demo-1.0.0.tgz"), fresh, NotApplicable, NotARelease},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			got := one(t, pkg(t, c.purl, c.pkg, c.edit), options(c.lookup))
+			if got.Status != c.status || got.Reason != c.reason {
+				t.Errorf("got %s %q, want %s %q", got.Status, got.Reason, c.status, c.reason)
+			}
+		})
+	}
+}
+
+// TestOutdatedIndex: absence from an old index says nothing, presence
+// still does.
+func TestOutdatedIndex(t *testing.T) {
+	l := index(map[string]time.Duration{"demo@2.0": day})
+	for name, fetched := range map[string]time.Time{
+		"old": now.Add(-25 * time.Hour), "future": now.Add(time.Hour), "never": {},
+	} {
+		o := options(l)
+		o.FetchedAt["release-index/test"] = fetched
+		if got := one(t, pkg(t, "pkg:pypi/demo@1.0", "demo", nil), o); got.Status != Unknown || got.Reason != IndexOutdated {
+			t.Errorf("%s: absent version: %s %s", name, got.Status, got.Reason)
+		}
+		if got := one(t, pkg(t, "pkg:pypi/demo@2.0", "demo", nil), o); got.Status != Violation {
+			t.Errorf("%s: recent version: %s", name, got.Status)
+		}
+	}
+}
+
+func TestRequirements(t *testing.T) {
+	loc := domain.Location{Path: "requirements.txt", Line: 1}
+	reqs := []domain.Requirement{
+		{Ecosystem: domain.EcosystemPyPI, Name: "a", Specifier: ">=1", Kind: domain.RequirementRegistry, Location: loc},
+		{Ecosystem: domain.EcosystemPyPI, Name: "b", Source: "../b", Kind: domain.RequirementPath, Location: loc},
+		{Ecosystem: domain.EcosystemPyPI, Name: "c", Kind: domain.RequirementRegistry, Location: loc, Package: "pkg:pypi/c@1"},
+	}
+	r, err := Evaluate(t.Context(), buildGraph(t), reqs, options(index(nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Checks) != 2 || r.Checks[0].Reason != UnresolvedVersion || r.Checks[1].Status != NotApplicable {
+		t.Errorf("checks = %+v", r.Checks)
+	}
+}
+
+type fakeProvenance struct {
+	status ProvenanceStatus
+	err    error
+}
+
+func (f fakeProvenance) Provenance(context.Context, domain.Package) (ProvenanceStatus, error) {
+	return f.status, f.err
+}
+
+func TestEmergencyExemption(t *testing.T) {
+	p := pkg(t, "pkg:pypi/demo@1.2.4", "demo", nil)
+	kev := matching.Fix{AdvisoryID: "TEST-1", FixedIn: "1.2.4", Rating: domain.RatingHigh, KEV: &matching.KEVEntry{CVE: "CVE-2026-0001"}}
+	critical := matching.Fix{AdvisoryID: "TEST-2", FixedIn: "1.2.3", Rating: domain.RatingCritical}
+	high := matching.Fix{AdvisoryID: "TEST-3", FixedIn: "1.2.4", Rating: domain.RatingHigh}
+	old := matching.Fix{AdvisoryID: "TEST-4", FixedIn: "0.9", Rating: domain.RatingCritical}
+	verified := fakeProvenance{status: ProvenanceVerified}
+
+	for _, c := range []struct {
+		name     string
+		fixes    []matching.Fix
+		edit     func(*Options)
+		status   Status
+		blockers []Blocker
+		advisory domain.AdvisoryID // empty: no exemption assessed
+	}{
+		{"kev fix", []matching.Fix{kev}, nil, Exempt, nil, "TEST-1"},
+		{"critical fix, one release later", []matching.Fix{critical}, nil, Exempt, nil, "TEST-2"},
+		{"qualifying fix preferred", []matching.Fix{old, kev}, nil, Exempt, nil, "TEST-1"},
+		{"only high", []matching.Fix{high}, nil, Violation, nil, ""},
+		{"no fix", nil, nil, Violation, nil, ""},
+		{"fixed long ago", []matching.Fix{old}, nil, Violation, []Blocker{BlockerOlderFix}, "TEST-4"},
+		{
+			"production provenance", []matching.Fix{kev}, func(o *Options) { o.Provenance = nil },
+			Violation, []Blocker{BlockerProvenanceUnknown}, "TEST-1",
+		},
+		{
+			"no attestation", []matching.Fix{kev}, func(o *Options) { o.Provenance = fakeProvenance{status: ProvenanceUnverified} },
+			Violation, []Blocker{BlockerProvenanceUnverified}, "TEST-1",
+		},
+		{
+			"undefined provenance answer", []matching.Fix{kev}, func(o *Options) { o.Provenance = fakeProvenance{} },
+			Violation, []Blocker{BlockerProvenanceUnknown}, "TEST-1",
+		},
+		{
+			"stale advisories", []matching.Fix{kev}, func(o *Options) { o.AdvisoriesCurrent = false },
+			Violation, []Blocker{BlockerAdvisoryData}, "TEST-1",
+		},
+		{
+			"matching did not run", []matching.Fix{kev}, func(o *Options) { o.Match = nil },
+			Violation, []Blocker{BlockerAdvisoryData}, "TEST-1",
+		},
+		{
+			"malicious", []matching.Fix{kev}, func(o *Options) {
+				o.Match = &matching.Result{Findings: []domain.Finding{{Kind: domain.FindingMalicious, Package: p}}}
+			}, Violation, []Blocker{BlockerMalicious}, "TEST-1",
+		},
+		{
+			"undetermined advisory", []matching.Fix{kev}, func(o *Options) {
+				o.Match = &matching.Result{Undetermined: []matching.Undetermined{{Package: *p}}}
+			}, Violation, []Blocker{BlockerUndetermined}, "TEST-1",
+		},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			o := options(index(map[string]time.Duration{"demo@1.2.4": day, "demo@1.2.3": 2 * day}))
+			o.Provenance = verified
+			o.Fixes = func(context.Context, domain.Package) ([]matching.Fix, error) { return c.fixes, nil }
+			if c.edit != nil {
+				c.edit(&o)
+			}
+			got := one(t, p, o)
+			if got.Status != c.status || (got.Exemption != nil) != (c.advisory != "") {
+				t.Fatalf("got %s, exemption %+v", got.Status, got.Exemption)
+			}
+			if x := got.Exemption; x != nil && (x.Fix.AdvisoryID != c.advisory || !slices.Equal(x.Blockers, c.blockers)) {
+				t.Errorf("fix %s blockers %v, want %s %v", x.Fix.AdvisoryID, x.Blockers, c.advisory, c.blockers)
+			}
+		})
+	}
+}
+
+// TestGoFixSpelling: advisories write Go versions without "v" and
+// "+incompatible", the index keeps both.
+func TestGoFixSpelling(t *testing.T) {
+	o := options(index(map[string]time.Duration{"example.com/a@v4.0.1+incompatible": day}))
+	o.Provenance = fakeProvenance{status: ProvenanceVerified}
+	o.Fixes = func(context.Context, domain.Package) ([]matching.Fix, error) {
+		return []matching.Fix{{AdvisoryID: "TEST-1", FixedIn: "4.0.1", Rating: domain.RatingCritical}}, nil
+	}
+	if got := one(t, pkg(t, "pkg:golang/example.com/a@v4.0.1%2Bincompatible", "example.com/a", nil), o); got.Status != Exempt {
+		t.Errorf("got %s %+v", got.Status, got.Exemption)
+	}
+}
+
+func TestErrors(t *testing.T) {
+	g := buildGraph(t, pkg(t, "pkg:pypi/demo@1.0", "demo", nil))
+	boom := errors.New("boom")
+	recent := index(map[string]time.Duration{"demo@1.0": day})
+	kev := func(context.Context, domain.Package) ([]matching.Fix, error) {
+		return []matching.Fix{{AdvisoryID: "TEST-1", FixedIn: "1.0", Rating: domain.RatingCritical}}, nil
+	}
+	for name, edit := range map[string]func(*Options){
+		"lookup": func(o *Options) {
+			o.Lookup = func(context.Context, domain.Ecosystem, string, string, time.Time) (releaseindex.Result, error) {
+				return releaseindex.Result{}, boom
+			}
+		},
+		"fixes": func(o *Options) {
+			o.Fixes = func(context.Context, domain.Package) ([]matching.Fix, error) { return nil, boom }
+		},
+		"provenance": func(o *Options) { o.Fixes, o.Provenance = kev, fakeProvenance{err: boom} },
+	} {
+		o := options(recent)
+		edit(&o)
+		if _, err := Evaluate(t.Context(), g, nil, o); !errors.Is(err, boom) {
+			t.Errorf("%s: err = %v", name, err)
+		}
+	}
+	if _, err := Evaluate(t.Context(), g, nil, Options{Now: now}); err == nil {
+		t.Error("zero minimum age accepted")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := Evaluate(ctx, g, nil, options(recent)); !errors.Is(err, context.Canceled) {
+		t.Errorf("cancelled: %v", err)
+	}
+}

@@ -1,0 +1,559 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package cooldown applies the release cooldown: a package version that
+// was published less than a minimum time ago violates rule [RuleID],
+// because malicious releases are usually found and removed within days.
+//
+// Publication times come from the local release index. Whatever the index
+// cannot tell is reported as [Unknown] with a reason and never counted as
+// having passed.
+//
+// # Emergency exemption
+//
+// The cooldown must not hold back the very release that repairs an
+// actively exploited or critical vulnerability. A violation becomes a
+// warning ([Exempt]) when all of the following are established:
+//
+//   - the version fixes an advisory that is in the CISA KEV catalog or
+//     rated critical (see [matching.Fixes]);
+//   - no older release could be used instead: the version named by the
+//     advisory as the fix is itself still inside the cooldown. Without
+//     this condition every new release of a package that ever had a
+//     critical advisory would be exempt;
+//   - the advisory data is complete and current, no advisory calls the
+//     version malicious, and none is undetermined for it;
+//   - the provenance of the version is verified.
+//
+// Anything that is not established blocks the exemption.
+package cooldown
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
+	"github.com/ihfans/AntTechGuardian/internal/freshness"
+	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
+	"github.com/ihfans/AntTechGuardian/internal/version/golang"
+	"github.com/ihfans/AntTechGuardian/internal/version/osvrange"
+)
+
+// RuleID identifies the cooldown rule in findings and exit reasons.
+const RuleID = "AG-REL-001"
+
+// ExemptLabel marks a violation that the emergency exemption turned into a
+// warning.
+const ExemptLabel = "cooldown-emergency-exempt"
+
+// Status is the outcome for one package version.
+type Status string
+
+// Statuses.
+const (
+	// Violation: published less than the minimum time ago.
+	Violation Status = "violation"
+	// Exempt: a violation that the emergency exemption covers.
+	Exempt Status = "exempt"
+	// Older: published before the cooldown period.
+	Older Status = "older"
+	// Unknown: the age could not be determined; Check.Reason says why.
+	Unknown Status = "unknown"
+	// NotApplicable: the dependency is not a registry release (git, URL or
+	// local path), so it has no publication time.
+	NotApplicable Status = "not_applicable"
+)
+
+// Reason explains an [Unknown] or [NotApplicable] status. The values of
+// [releaseindex.Reason] are used unchanged.
+type Reason string
+
+// Reasons added by this package.
+const (
+	NoIndex        = Reason(releaseindex.NoIndex)
+	OutOfScope     = Reason(releaseindex.OutOfScope)
+	WindowTooShort = Reason(releaseindex.WindowTooShort)
+	// IndexOutdated: the version is absent from an index that has not been
+	// updated recently enough to know the newest releases.
+	IndexOutdated Reason = "index_outdated"
+	// UnresolvedVersion: the scanned files do not determine the version.
+	UnresolvedVersion Reason = "unresolved_version"
+	// OtherRegistry: the package comes from another source than the public
+	// registry the index describes.
+	OtherRegistry Reason = "other_registry"
+	// NotARelease: a git, URL or path dependency.
+	NotARelease Reason = "not_a_registry_release"
+)
+
+// ProvenanceStatus is the outcome of a provenance check.
+type ProvenanceStatus string
+
+// Provenance statuses.
+const (
+	// ProvenanceUnknown: nothing could be established.
+	ProvenanceUnknown ProvenanceStatus = "unknown"
+	// ProvenanceVerified: an attestation links the version to its source
+	// repository and build, and its signature was verified.
+	ProvenanceVerified ProvenanceStatus = "verified"
+	// ProvenanceUnverified: there is no attestation, or it is not valid.
+	ProvenanceUnverified ProvenanceStatus = "unverified"
+)
+
+// ProvenanceSource verifies the provenance of a package version.
+type ProvenanceSource interface {
+	Provenance(ctx context.Context, p domain.Package) (ProvenanceStatus, error)
+}
+
+// NoProvenance is the source used while antguard has no provenance data:
+// it answers [ProvenanceUnknown] for every package.
+type NoProvenance struct{}
+
+// Provenance implements [ProvenanceSource].
+func (NoProvenance) Provenance(context.Context, domain.Package) (ProvenanceStatus, error) {
+	return ProvenanceUnknown, nil
+}
+
+// Blocker is a condition of the emergency exemption that is not met.
+type Blocker string
+
+// Blockers.
+const (
+	BlockerMalicious            Blocker = "malicious"
+	BlockerUndetermined         Blocker = "undetermined_advisories"
+	BlockerAdvisoryData         Blocker = "advisory_data_incomplete"
+	BlockerOlderFix             Blocker = "fix_not_in_cooldown"
+	BlockerProvenanceUnknown    Blocker = "provenance_unknown"
+	BlockerProvenanceUnverified Blocker = "provenance_unverified"
+)
+
+// Exemption is the assessment of the emergency exemption for a version
+// that fixes a KEV-listed or critical vulnerability.
+type Exemption struct {
+	// Fix is the vulnerability the version fixes.
+	Fix matching.Fix
+	// Blockers lists the unmet conditions; empty when the exemption
+	// applies.
+	Blockers []Blocker
+	// Provenance is the outcome of the provenance check.
+	Provenance ProvenanceStatus
+}
+
+// Check is the outcome for one package version or declared dependency.
+type Check struct {
+	Ecosystem domain.Ecosystem
+	Name      string
+	Version   string
+	// PURL is empty for a dependency without a resolved version.
+	PURL     string
+	Location domain.Location
+	Status   Status
+	Reason   Reason
+	// Published is set for [Violation] and [Exempt].
+	Published time.Time
+	// Findings holds one rule finding per file, for [Violation] and
+	// [Exempt].
+	Findings []domain.Finding
+	// Exemption is set when the version fixes an urgent vulnerability.
+	Exemption *Exemption
+}
+
+// Lookup finds a version in the release index; see [releaseindex.Lookup].
+type Lookup func(ctx context.Context, eco domain.Ecosystem, name, version string, since time.Time) (releaseindex.Result, error)
+
+// Options configures [Evaluate].
+type Options struct {
+	// MinAge is the cooldown. It must be positive.
+	MinAge time.Duration
+	// Now is the evaluation time.
+	Now time.Time
+	// Lookup reads the release index; nil means there is none.
+	Lookup Lookup
+	// FetchedAt maps the name of each release index source to its last
+	// successful fetch.
+	FetchedAt map[string]time.Time
+	// Fixes returns the vulnerabilities a version fixes; nil disables the
+	// exemption.
+	Fixes func(ctx context.Context, p domain.Package) ([]matching.Fix, error)
+	// Match is the result of matching the same packages, nil when matching
+	// did not run.
+	Match *matching.Result
+	// AdvisoriesCurrent is set when the advisory data covers every
+	// ecosystem in use and is fresh.
+	AdvisoriesCurrent bool
+	// Provenance verifies provenance; nil means [NoProvenance].
+	Provenance ProvenanceSource
+}
+
+// Result is the outcome of [Evaluate].
+type Result struct {
+	// Checks holds one entry per package, in graph order, followed by the
+	// unresolved requirements.
+	Checks []Check
+}
+
+// Count returns the number of checks with status s.
+func (r *Result) Count(s Status) int {
+	n := 0
+	for i := range r.Checks {
+		if r.Checks[i].Status == s {
+			n++
+		}
+	}
+	return n
+}
+
+// ExitReasons returns one POLICY_FAIL reason per violating version.
+func (r *Result) ExitReasons() []domain.ExitReason {
+	var out []domain.ExitReason
+	for i := range r.Checks {
+		if c := &r.Checks[i]; c.Status == Violation {
+			out = append(out, domain.ExitReason{Code: domain.ReasonPolicyFail, Subject: RuleID + " " + c.PURL})
+		}
+	}
+	return domain.SortExitReasons(out)
+}
+
+type evaluator struct {
+	Options
+	since     time.Time
+	malicious map[string]bool
+	open      map[string]bool
+}
+
+// Evaluate checks the packages of g and the unresolved requirements.
+func Evaluate(ctx context.Context, g *graph.Graph, requirements []domain.Requirement, opts Options) (*Result, error) {
+	if opts.MinAge <= 0 {
+		return nil, errors.New("cooldown: the minimum release age must be positive")
+	}
+	if opts.Lookup == nil {
+		opts.Lookup = func(context.Context, domain.Ecosystem, string, string, time.Time) (releaseindex.Result, error) {
+			return releaseindex.Result{Status: releaseindex.Unknown, Reason: releaseindex.NoIndex}, nil
+		}
+	}
+	if opts.Provenance == nil {
+		opts.Provenance = NoProvenance{}
+	}
+	e := &evaluator{Options: opts, since: opts.Now.Add(-opts.MinAge), malicious: map[string]bool{}, open: map[string]bool{}}
+	if opts.Match != nil {
+		for i := range opts.Match.Findings {
+			if f := &opts.Match.Findings[i]; f.Kind == domain.FindingMalicious {
+				e.malicious[f.Package.Key()] = true
+			}
+		}
+		for i := range opts.Match.Undetermined {
+			e.open[opts.Match.Undetermined[i].Package.Key()] = true
+		}
+	}
+	res := &Result{}
+	for _, n := range g.Nodes() {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		c, err := e.check(ctx, n, g)
+		if err != nil {
+			return nil, fmt.Errorf("release cooldown of %s: %w", n.Key, err)
+		}
+		res.Checks = append(res.Checks, c)
+	}
+	for i := range requirements {
+		q := &requirements[i]
+		if q.Resolved() {
+			continue
+		}
+		c := Check{
+			Ecosystem: q.Ecosystem, Name: q.Name, Version: q.Specifier, Location: q.Location,
+			Status: Unknown, Reason: UnresolvedVersion,
+		}
+		if q.Kind != domain.RequirementRegistry {
+			c.Status, c.Reason = NotApplicable, NotARelease
+			c.Version = q.Source
+		}
+		res.Checks = append(res.Checks, c)
+	}
+	return res, nil
+}
+
+func (e *evaluator) check(ctx context.Context, n graph.Node, g *graph.Graph) (Check, error) {
+	p := n.Package
+	c := Check{Ecosystem: p.Ecosystem, Name: p.Name, Version: p.Version, PURL: p.PURL.ToString(), Status: Unknown}
+	if len(p.Locations) > 0 {
+		c.Location = p.Locations[0]
+	}
+	switch origin := originOf(&p); {
+	case origin == originNotRegistry:
+		c.Status, c.Reason = NotApplicable, NotARelease
+		return c, nil
+	case p.Unresolved:
+		c.Reason = UnresolvedVersion
+		return c, nil
+	case origin == originOther:
+		c.Reason = OtherRegistry
+		return c, nil
+	case p.Ecosystem == domain.EcosystemGo && (p.Name == osvrange.GoStdlib || p.Name == osvrange.GoToolchain):
+		// Go releases are not modules and never in the module index.
+		c.Reason = OutOfScope
+		return c, nil
+	}
+	r, err := e.age(ctx, p.Ecosystem, p.Name, p.Version)
+	if err != nil {
+		return c, err
+	}
+	c.Status, c.Reason = r.status, r.reason
+	if c.Status != Violation {
+		return c, nil
+	}
+	c.Published = r.published
+	if c.Exemption, err = e.exemption(ctx, p); err != nil {
+		return c, err
+	}
+	if c.Exemption != nil && len(c.Exemption.Blockers) == 0 {
+		c.Status = Exempt
+	}
+	c.Findings, err = e.findings(n, g, r)
+	return c, err
+}
+
+type age struct {
+	status    Status
+	reason    Reason
+	published time.Time
+	coverage  *storage.ReleaseCoverage
+}
+
+// age compares the publication time of a version with the cooldown.
+func (e *evaluator) age(ctx context.Context, eco domain.Ecosystem, name, version string) (age, error) {
+	r, err := e.Lookup(ctx, eco, name, version, e.since)
+	if err != nil {
+		return age{}, err
+	}
+	a := age{status: Unknown, coverage: r.Coverage}
+	switch r.Status {
+	case releaseindex.Published:
+		a.published = r.Published
+		a.status = Older
+		if r.Published.After(e.since) {
+			a.status = Violation
+		}
+	case releaseindex.Older:
+		a.status = Older
+		if e.outdated(r.Coverage) {
+			a.status, a.reason = Unknown, IndexOutdated
+		}
+	default:
+		a.reason = Reason(r.Reason)
+	}
+	return a, nil
+}
+
+// outdated reports whether an index is too old for the absence of a
+// version to mean anything. The built-in limit applies even when
+// db.max_age relaxes it: relaxing a limit does not tell what was published
+// in the meantime.
+func (e *evaluator) outdated(cov *storage.ReleaseCoverage) bool {
+	if cov == nil || !cov.To.After(e.since) {
+		return true
+	}
+	fetched, ok := e.FetchedAt[cov.Source]
+	if !ok || fetched.IsZero() {
+		return true
+	}
+	d := e.Now.Sub(fetched)
+	return d > freshness.DefaultLimit(freshness.FeedReleases) || d < -freshness.ClockSkew
+}
+
+// exemption assesses the emergency exemption of a violating version. It
+// returns nil when the version fixes no urgent vulnerability.
+func (e *evaluator) exemption(ctx context.Context, p domain.Package) (*Exemption, error) {
+	if e.Fixes == nil {
+		return nil, nil
+	}
+	fixes, err := e.Fixes(ctx, p)
+	if err != nil {
+		return nil, err
+	}
+	var best *matching.Fix
+	bestRecent := false
+	for i := range fixes {
+		f := &fixes[i]
+		if f.KEV == nil && f.Rating != domain.RatingCritical {
+			continue
+		}
+		recent, err := e.fixInCooldown(ctx, p, f.FixedIn)
+		if err != nil {
+			return nil, err
+		}
+		// Prefer a fix that qualifies, then one that is exploited.
+		if best == nil || (recent && !bestRecent) || (recent == bestRecent && f.KEV != nil && best.KEV == nil) {
+			best, bestRecent = f, recent
+		}
+	}
+	if best == nil {
+		return nil, nil
+	}
+	x := &Exemption{Fix: *best, Provenance: ProvenanceUnknown}
+	if !bestRecent {
+		x.Blockers = append(x.Blockers, BlockerOlderFix)
+	}
+	if e.Match == nil || !e.AdvisoriesCurrent {
+		x.Blockers = append(x.Blockers, BlockerAdvisoryData)
+	}
+	if e.malicious[p.Key()] {
+		x.Blockers = append(x.Blockers, BlockerMalicious)
+	}
+	if e.open[p.Key()] {
+		x.Blockers = append(x.Blockers, BlockerUndetermined)
+	}
+	if x.Provenance, err = e.Provenance.Provenance(ctx, p); err != nil {
+		return nil, fmt.Errorf("provenance: %w", err)
+	}
+	switch x.Provenance {
+	case ProvenanceVerified:
+	case ProvenanceUnverified:
+		x.Blockers = append(x.Blockers, BlockerProvenanceUnverified)
+	default:
+		x.Provenance = ProvenanceUnknown
+		x.Blockers = append(x.Blockers, BlockerProvenanceUnknown)
+	}
+	return x, nil
+}
+
+// fixInCooldown reports whether the fixed version of an advisory is known
+// to be inside the cooldown itself.
+func (e *evaluator) fixInCooldown(ctx context.Context, p domain.Package, fixed string) (bool, error) {
+	candidates := []string{fixed}
+	if p.Ecosystem == domain.EcosystemGo {
+		// Advisories write Go versions without "v" and "+incompatible".
+		v, _ := golang.Canonical(fixed)
+		if v == "" {
+			return false, nil // not a version, so not known to be recent
+		}
+		candidates = []string{v}
+		if strings.HasSuffix(p.Version, "+incompatible") && !strings.HasSuffix(v, "+incompatible") {
+			candidates = append(candidates, v+"+incompatible")
+		}
+	}
+	for _, v := range candidates {
+		a, err := e.age(ctx, p.Ecosystem, p.Name, v)
+		if err != nil {
+			return false, err
+		}
+		if a.status == Violation {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// findings builds one rule finding per file that names the package.
+func (e *evaluator) findings(n graph.Node, g *graph.Graph, a age) ([]domain.Finding, error) {
+	p := n.Package
+	facts := map[string]string{
+		"published":           a.published.UTC().Format(time.RFC3339),
+		"minimum_release_age": e.MinAge.String(),
+	}
+	source := "release-index"
+	if cov := a.coverage; cov != nil {
+		source = cov.Source
+		facts["index_from"] = cov.From.UTC().Format(time.RFC3339)
+		facts["index_to"] = cov.To.UTC().Format(time.RFC3339)
+	}
+	paths := g.Paths(n.Key, matching.MaxPaths)
+	var out []domain.Finding
+	seen := map[string]bool{}
+	for _, loc := range p.Locations {
+		if seen[loc.Path] {
+			continue
+		}
+		seen[loc.Path] = true
+		f := domain.Finding{
+			Kind: domain.FindingRule, RuleID: RuleID, Package: &p, Location: loc, Paths: paths,
+			Evidence: []domain.Evidence{
+				{Kind: domain.EvidenceReleaseAge, Source: source, Facts: facts, ObservedAt: e.FetchedAt[source]},
+				{
+					Kind: domain.EvidenceVersionOrigin, Source: matching.EvidenceSourceScanner, Location: &loc,
+					Facts: map[string]string{"certainty": "exact", "version": p.Version},
+				},
+			},
+			Confidence: domain.Confidence{PackageIdentification: domain.ConfidenceHigh},
+		}
+		if err := f.AssignID(); err != nil {
+			return nil, err
+		}
+		if err := f.Validate(); err != nil {
+			return nil, err
+		}
+		out = append(out, f)
+	}
+	return out, nil
+}
+
+type origin int
+
+const (
+	originPublic origin = iota
+	originOther
+	originNotRegistry
+)
+
+// originOf tells whether a package was obtained from the public registry
+// of its ecosystem, as far as the scanned files record it. A file that
+// records no source is taken to mean the public registry.
+func originOf(p *domain.Package) origin {
+	q := p.PURL.Qualifiers.Map()
+	switch {
+	case q["vcs_url"] != "" || q["download_url"] != "":
+		return originNotRegistry
+	case p.Ecosystem == domain.EcosystemNPM:
+		return npmOrigin(p.Resolved)
+	case p.Ecosystem == domain.EcosystemPyPI && strings.Contains(p.Version, "+"):
+		// PyPI refuses local versions (PEP 440), so this is another index.
+		return originOther
+	case p.Ecosystem != domain.EcosystemContainerImage && q["repository_url"] != "":
+		if p.Ecosystem == domain.EcosystemPyPI {
+			if u, err := url.Parse(q["repository_url"]); err == nil && u.Scheme == "https" && u.Host == "pypi.org" {
+				return originPublic
+			}
+		}
+		return originOther
+	}
+	return originPublic
+}
+
+// npmHosts serve the public npm registry.
+var npmHosts = []string{"registry.npmjs.org", "registry.yarnpkg.com"}
+
+// npmOrigin classifies the source recorded by a JavaScript lockfile: a
+// tarball or registry URL, a git locator, a path, or a Yarn locator such
+// as "left-pad@npm:1.3.0".
+func npmOrigin(resolved string) origin {
+	if resolved == "" {
+		return originPublic
+	}
+	// Yarn locators carry the protocol after the package name.
+	if i := strings.LastIndex(resolved, "@npm:"); i > 0 {
+		if strings.Contains(resolved, "__archiveUrl=") {
+			return originOther
+		}
+		return originPublic
+	}
+	base, _, _ := strings.Cut(resolved, "#")
+	u, err := url.Parse(base)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
+		return originNotRegistry
+	}
+	switch {
+	case slices.Contains(npmHosts, u.Hostname()):
+		return originPublic
+	case strings.HasSuffix(u.Path, ".git"), u.Hostname() == "codeload.github.com":
+		return originNotRegistry
+	}
+	// Another registry or a plain tarball URL: the two look alike.
+	return originOther
+}

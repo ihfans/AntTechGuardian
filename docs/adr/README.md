@@ -27,6 +27,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0019](0019-bun-lockfile.md) | Bun lockfile | Accepted |
 | [0020](0020-container-image-references.md) | Container image references | Accepted |
 | [0021](0021-release-index.md) | Release index for the release cooldown | Accepted |
+| [0022](0022-release-cooldown.md) | Release cooldown and its emergency exemption | Accepted |
 | [0024](0024-explain-and-why.md) | The explain and why commands | Accepted |
 
 ## Adding an ADR

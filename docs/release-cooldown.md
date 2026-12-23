@@ -1,0 +1,86 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
+# Release cooldown
+
+English | [Bahasa Indonesia](release-cooldown.id.md)
+
+Malicious versions of popular packages are usually found and removed within hours or days. The release cooldown makes use of that: `antguard scan` reports every package version that was published less than a minimum time ago (3 days by default) and fails the scan.
+
+## Setting
+
+```yaml
+# .antguard.yaml
+minimum_release_age: 3d
+```
+
+| Value | Meaning |
+| --- | --- |
+| not set, or empty | `3d` |
+| a duration such as `7d`, `36h` or `1d12h` | That cooldown, at most `90d` (the release index never reaches further back) |
+| `0` | The cooldown is off. The report says so |
+
+A number without a unit (`3`), a negative value or anything else is a configuration error (exit code `2`). `ANTGUARD_MINIMUM_RELEASE_AGE` overrides the file.
+
+## Filling the release index
+
+The scan never asks a registry. Publication times come from the release index in the local database, which has to be built first and refreshed daily:
+
+```bash
+antguard db update --source release-index --ecosystem PyPI --ecosystem Go --window 7d
+```
+
+`--window` must be at least as long as the cooldown. See [release index](cli.md#release-index) for which ecosystems are available and how long the first run takes.
+
+## Outcomes
+
+| Outcome | Meaning | Effect |
+| --- | --- | --- |
+| Too new | Published less than the minimum age ago | Finding `AG-REL-001`, exit code `1` (`POLICY_FAIL`) |
+| Exempt | Too new, but covered by the [emergency exemption](#emergency-exemption) | Warning with the label `cooldown-emergency-exempt` |
+| Older per the index | The index covers the whole cooldown period and does not contain the version in it | None |
+| Not checked | The age is unknown | Listed with counts per ecosystem and reason. It did **not** pass the cooldown |
+| Not applicable | A git, URL or local path dependency, which is not a registry release | Counted separately |
+
+Reasons for "not checked" (in JSON: `cooldown.not_checked[].reason`):
+
+| Reason | Meaning |
+| --- | --- |
+| `no_index` | The database has no release index for the ecosystem |
+| `out_of_scope` | A kind of version the index leaves out: Go pseudo-versions and the Go standard library |
+| `window_too_short` | The index does not reach back as far as the cooldown |
+| `index_outdated` | The version is absent from an index that was last fetched more than 24 hours ago, so it may be newer than the index |
+| `unresolved_version` | The scanned files do not determine the version |
+| `other_registry` | The lockfile names another registry than the public one the index describes, or the version is a local Python version such as `2.1.0+cu118` |
+
+Versions that were not checked do not change the exit code. If you rely on the cooldown in CI, look at `cooldown.summary.not_checked` in the JSON report.
+
+A release index that exists but is older than 24 hours follows the [freshness rules](cli.md#freshness): it fails the scan in CI and in air-gapped mode (`DB_STALE`, exit code `3`) and is a warning otherwise. Only the indexes of ecosystems the project uses are judged. Relaxing `db.max_age` stops that failure, but absent versions are still reported as `index_outdated`.
+
+## Emergency exemption
+
+A cooldown must not hold back the release that repairs a vulnerability under attack. A version that is too new becomes a warning when **all** of these hold:
+
+1. It fixes a vulnerability of the same package that is in the CISA KEV catalog or has a critical CVSS rating. This is decided from the published ranges: earlier versions are affected and this version is not, in every record of the vulnerability.
+2. The fixed version named by the advisory is itself still inside the cooldown. If the fix has been available for longer, use that release instead of the newest one.
+3. The advisory data is complete and current, no advisory reports the version as malicious, and none is undetermined for it.
+4. The provenance of the version is verified.
+
+> **Limitation: the exemption is never granted today.** AntTechGuardian has no source of provenance data yet, so condition 4 is always unknown and an emergency patch still fails the scan. The report names the vulnerability that is fixed and every condition that is not met, so you can decide. To accept the patch, check the release yourself and lower `minimum_release_age` for that run, for example `ANTGUARD_MINIMUM_RELEASE_AGE=12h antguard scan`. This applies to every package of the scan; exceptions for a single package are not available yet.
+
+## Limits
+
+- A private package that the lockfile does not mark as such (for example a private Go module, or a `requirements.txt` used with a private index) is absent from the public index and counted as "older per the index".
+- A version published after the last index update is not known to the index. The 24 hour limit bounds that gap.
+- For Go, the publication time is when the public module mirror first served the version. An old tag that nobody requested before looks new.
+- Git dependencies are not covered: a commit from this morning is not reported by this rule.
+
+## The same protection in your package manager
+
+A scan sees a version after it was written to the lockfile. Package managers can refuse it while resolving. The following settings were checked against the official documentation on 2026-12-24:
+
+| Tool | Setting for 3 days | Notes |
+| --- | --- | --- |
+| [pnpm](https://pnpm.io/settings/dependency-resolution) | `minimumReleaseAge: 4320` in `pnpm-workspace.yaml` | In minutes; the documented default is `1440` (one day). `minimumReleaseAgeExclude` lists exceptions |
+| [npm](https://docs.npmjs.com/cli/v11/using-npm/config) | `min-release-age=3` in `.npmrc` | In days; not set by default |
+| [uv](https://docs.astral.sh/uv/reference/settings/) | `exclude-newer = "3 days"` under `[tool.uv]` in `pyproject.toml` | Also accepts a date or an ISO 8601 duration. `exclude-newer-package` sets exceptions |
+| [Renovate](https://docs.renovatebot.com/key-concepts/minimum-release-age/) | `"minimumReleaseAge": "3 days"` in `renovate.json` | Security updates bypass it |

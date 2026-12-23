@@ -41,6 +41,10 @@ const (
 	// computed), "rating", "computed" ("true" when antguard computed the
 	// score from the vector), "error" (why no score is available).
 	EvidenceSeverity EvidenceKind = "severity"
+	// EvidenceReleaseAge: when the version was published and how that
+	// compares with the release cooldown. Facts: "published",
+	// "minimum_release_age", "index_from", "index_to".
+	EvidenceReleaseAge EvidenceKind = "release_age"
 )
 
 // Valid reports whether k is a defined kind.
@@ -48,7 +52,7 @@ func (k EvidenceKind) Valid() bool {
 	switch k {
 	case EvidencePackageIdentity, EvidenceVersionInRange, EvidenceAdvisorySource,
 		EvidenceVersionOrigin, EvidenceDependencyPath, EvidenceReachability,
-		EvidenceExploitation, EvidenceSeverity:
+		EvidenceExploitation, EvidenceSeverity, EvidenceReleaseAge:
 		return true
 	}
 	return false

@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/buildinfo"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
@@ -194,6 +195,7 @@ func TestScanQuotesHostileFileNames(t *testing.T) {
 // several well-known files, an ignored dependency tree and unrelated
 // files.
 func TestScanGoldenJSON(t *testing.T) {
+	setClock(t, time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC))
 	dir := temprepo.New(t, map[string]string{
 		"go.mod":                          "module example.com/app\n",
 		"go.sum":                          "",
