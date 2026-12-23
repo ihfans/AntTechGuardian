@@ -1,0 +1,11 @@
+[package]
+name = "antguard-fixture-app"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+antguard-fixture-clean = "1"
+antguard-fixture-git = { git = "https://github.com/antguard-fixture/git", branch = "main" }
+antguard-fixture-http = "1"
+antguard-fixture-index = "1"
+antguard-fixture-nohash = "1"

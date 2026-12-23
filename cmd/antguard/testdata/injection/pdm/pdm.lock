@@ -1,0 +1,53 @@
+# Synthetic lockfile. Package names are fictitious.
+
+[metadata]
+groups = ["default"]
+strategy = ["inherit_metadata"]
+lock_version = "4.5.0"
+content_hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+[[metadata.targets]]
+requires_python = ">=3.9"
+
+[[package]]
+name = "antguard-fixture-clean"
+version = "1.0.0"
+summary = ""
+groups = ["default"]
+files = [
+    {file = "antguard_fixture_clean-1.0.0-py3-none-any.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000"},
+]
+
+[[package]]
+name = "antguard-fixture-git"
+version = "1.0.0"
+summary = ""
+groups = ["default"]
+git = "https://github.com/antguard-fixture/git.git"
+revision = "0123456789abcdef0123456789abcdef01234567"
+
+[[package]]
+name = "antguard-fixture-host"
+version = "1.0.0"
+summary = ""
+groups = ["default"]
+url = "https://example.invalid/antguard_fixture_host-1.0.0-py3-none-any.whl"
+files = [
+    {url = "https://example.invalid/antguard_fixture_host-1.0.0-py3-none-any.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000"},
+]
+
+[[package]]
+name = "antguard-fixture-nohash"
+version = "1.0.0"
+summary = ""
+groups = ["default"]
+files = []
+
+[[package]]
+name = "antguard-fixture-other"
+version = "1.0.0"
+summary = ""
+groups = ["default"]
+files = [
+    {file = "antguard_fixture_evil-1.0.0-py3-none-any.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000"},
+]

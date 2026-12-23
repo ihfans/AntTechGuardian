@@ -34,6 +34,9 @@ type ParseResult struct {
 	// dependency whose version is not determined by the scanned files,
 	// instead of inventing one. Lockfile adapters usually leave it empty.
 	Requirements []Requirement
+	// Registries lists the registries the file declares for all of its
+	// packages, for formats that do not record a registry per package.
+	Registries []RegistryRef
 }
 
 // VersionComparator orders versions of one ecosystem according to that

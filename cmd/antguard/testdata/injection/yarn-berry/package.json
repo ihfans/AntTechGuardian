@@ -1,0 +1,11 @@
+{
+  "name": "@antguard-fixture/app",
+  "version": "0.0.0",
+  "dependencies": {
+    "@antguard-fixture/archive": "1.0.0",
+    "@antguard-fixture/clean": "1.0.0",
+    "@antguard-fixture/git": "git@github.com:antguard-fixture/git.git",
+    "@antguard-fixture/nohash": "1.0.0",
+    "@antguard-fixture/tarball": "http://example.invalid/tarball.tgz"
+  }
+}

@@ -1,0 +1,56 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@antguard-fixture/clean':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@antguard-fixture/git':
+        specifier: github:antguard-fixture/git#0123456789abcdef0123456789abcdef01234567
+        version: https://codeload.github.com/antguard-fixture/git/tar.gz/0123456789abcdef0123456789abcdef01234567
+      '@antguard-fixture/nohash':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@antguard-fixture/redirect':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@antguard-fixture/tarball':
+        specifier: http://example.invalid/tarball.tgz
+        version: http://example.invalid/tarball.tgz
+
+packages:
+
+  '@antguard-fixture/clean@1.0.0':
+    resolution: {integrity: sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==}
+
+  '@antguard-fixture/git@https://codeload.github.com/antguard-fixture/git/tar.gz/0123456789abcdef0123456789abcdef01234567':
+    resolution: {tarball: https://codeload.github.com/antguard-fixture/git/tar.gz/0123456789abcdef0123456789abcdef01234567}
+    version: 1.0.0
+
+  '@antguard-fixture/nohash@1.0.0':
+    resolution: {tarball: https://registry.npmjs.org/@antguard-fixture/nohash/-/nohash-1.0.0.tgz}
+
+  '@antguard-fixture/redirect@1.0.0':
+    resolution: {integrity: sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==, tarball: https://example.invalid/@antguard-fixture/redirect/-/redirect-1.0.0.tgz}
+
+  '@antguard-fixture/tarball@http://example.invalid/tarball.tgz':
+    resolution: {integrity: sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==, tarball: http://example.invalid/tarball.tgz}
+    version: 1.0.0
+
+snapshots:
+
+  '@antguard-fixture/clean@1.0.0': {}
+
+  '@antguard-fixture/git@https://codeload.github.com/antguard-fixture/git/tar.gz/0123456789abcdef0123456789abcdef01234567': {}
+
+  '@antguard-fixture/nohash@1.0.0': {}
+
+  '@antguard-fixture/redirect@1.0.0': {}
+
+  '@antguard-fixture/tarball@http://example.invalid/tarball.tgz': {}

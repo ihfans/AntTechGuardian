@@ -137,6 +137,13 @@ type Package struct {
 	// version. The package identity is then uncertain and conclusions
 	// drawn from it must carry low confidence.
 	Unresolved bool
+	// Origins lists every distinct record of where the package is obtained
+	// from: one lockfile can hold several entries for the same version, and
+	// several files can hold the same package. Resolved, Integrity and
+	// Bundled above only describe the first one. Adapters may leave it
+	// empty; [DependencyGraph.AddPackage] then derives one record from the
+	// fields above and the first location.
+	Origins []Origin
 }
 
 // ParsePURL parses and normalizes a Package URL. Input longer than 4096 bytes
@@ -251,4 +258,9 @@ func (p *Package) merge(other *Package) {
 	// and one resolved version is enough to make it resolved.
 	p.Bundled = p.Bundled && other.Bundled
 	p.Unresolved = p.Unresolved && other.Unresolved
+	for _, o := range other.origins() {
+		if !slices.ContainsFunc(p.Origins, o.equal) {
+			p.Origins = append(p.Origins, o)
+		}
+	}
 }

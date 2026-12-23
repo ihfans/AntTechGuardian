@@ -110,6 +110,41 @@ details in the `cooldown` object. See [release cooldown](release-cooldown.md)
 for the outcomes, the emergency exemption and its current limitation, and
 the equivalent settings of package managers.
 
+### Lockfile integrity
+
+`scan` also checks what lockfiles record about the source and the hash of
+each package, to find a lockfile that was changed to install something
+else under a familiar name. The checks read files only.
+
+| Rule | Finding | Level |
+| --- | --- | --- |
+| `AG-LOCK-001` | downloaded from a host that is not a configured registry, or from a source that cannot be read with certainty | high |
+| `AG-LOCK-002` | installed from a version control repository | medium with a commit, otherwise high |
+| `AG-LOCK-003` | fetched without encryption (`http://`, `git://`) or without verifying the server (`--trusted-host`, `verify_ssl: false`) | high |
+| `AG-LOCK-004` | no usable hash although the format records one | medium |
+| `AG-LOCK-005` | the file names a registry that is not configured | medium; high when registries are configured |
+| `AG-LOCK-006` | the URL or file name belongs to another package or version | critical |
+
+- **Files.** `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
+  `pnpm-lock.yaml`, `bun.lock`, `poetry.lock`, `uv.lock`, `pdm.lock`,
+  `Pipfile.lock`, requirements files and `Cargo.lock`.
+- **Registries.** The public registries are allowed by default. List your
+  own under `registries` (see [configuration](#configuration)). The list
+  replaces the default of that ecosystem. `.npmrc` is not read: whoever can
+  change the lockfile can change it too.
+- **Not checkable.** Some formats do not record a source (pnpm, Yarn 2 and
+  later, Bun and poetry for the default registry) or a hash. Such entries
+  are counted under "Not checkable" (`not_checked` in JSON) with the
+  reason. They are not a pass and do not change the exit code.
+- **Exit code.** Until policies can be configured, any finding exits with
+  `1` (`POLICY_FAIL`), including a git dependency you intended.
+- **Report.** The JSON report has `lockfile_integrity` with `records`,
+  `findings` and `not_checked`. Credentials, query strings and fragments of
+  URLs are never shown.
+
+See [ADR-0023](adr/0023-lockfile-integrity.md) for what each format records
+and what the rules cannot detect.
+
 ### Supported formats
 
 - Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
@@ -371,6 +406,7 @@ ones:
 | `db.max_age` (for example `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | none | not set: built-in limits |
 | `minimum_release_age` (for example `7d`, `36h`; `0` turns it off; at most `90d`; see [release cooldown](release-cooldown.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | none | `3d` |
 | `scope.acknowledge_unsupported` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
+| `registries.npm`, `registries.pypi`, `registries.cargo` (lists of https URLs; see [lockfile integrity](#lockfile-integrity)) | none | none | the public registries |
 
 Example: with `CI=true` in the environment, `ANTGUARD_CI=false` or
 `--ci=false` turns CI mode off again. In the same way `--airgapped=false`
@@ -385,6 +421,22 @@ db:
 
 `db.max_age` accepts days (`d`) and the units `h`, `m`, `s`; it must be
 greater than zero and at most 366 days.
+
+```yaml
+# .antguard.yaml: packages may come from these registries only
+registries:
+  npm:
+    - https://registry.npmjs.org
+    - https://npm.example.com/repository/internal
+  pypi:
+    - https://pypi.example.com/simple
+    - https://pypi.example.com/packages # where the files are
+```
+
+A `registries` URL must use `https` and must not contain credentials, a
+query or a fragment. It allows every URL below its path. Index and file
+hosts are separate entries. An unknown ecosystem or an empty list is an
+error.
 
 Keys that are not listed above are ignored for now, so a file can already
 hold settings for features that are still being built. An invalid file or

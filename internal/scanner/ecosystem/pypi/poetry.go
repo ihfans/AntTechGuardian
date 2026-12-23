@@ -19,6 +19,9 @@ type poetryFile struct {
 	Package  []poetryPackage `toml:"package"`
 	Metadata struct {
 		LockVersion string `toml:"lock-version"`
+		// Files holds the release files by package name in lock-version
+		// 1.x; later versions keep them in the packages.
+		Files map[string][]lockFile `toml:"files"`
 	} `toml:"metadata"`
 }
 
@@ -29,6 +32,7 @@ type poetryPackage struct {
 	Category     string         `toml:"category"`
 	Groups       []string       `toml:"groups"`
 	Dependencies map[string]any `toml:"dependencies"`
+	Files        []lockFile     `toml:"files"`
 	Source       struct {
 		Type              string `toml:"type"`
 		URL               string `toml:"url"`
@@ -71,6 +75,21 @@ func parsePoetry(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult
 		return nil, err
 	}
 	b := newBuilder(ctx)
+	// The files of [metadata.files] belong to every version of the name.
+	versions := map[string]int{}
+	shared := map[string][]lockFile{}
+	for _, pk := range f.Package {
+		versions[normalizeName(pk.Name)]++
+	}
+	for _, name := range sortedKeys(f.Metadata.Files) {
+		n := normalizeName(name)
+		for _, lf := range f.Metadata.Files[name] {
+			if versions[n] > 1 {
+				lf.File = "" // of an unknown version
+			}
+			shared[n] = append(shared[n], lf)
+		}
+	}
 	lines := headerLines(data, "[[package]]")
 	nodes := make([]*lockNode, len(f.Package))
 	byName := map[string][]*lockNode{}
@@ -82,9 +101,11 @@ func parsePoetry(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult
 		n.scope = poetryScope(pk)
 		loc := domain.Location{Path: p, Line: n.line}
 		var q map[string]string
+		o := domain.Origin{Artifacts: artifacts(append(pk.Files, shared[n.norm]...))}
 		switch pk.Source.Type {
 		case "", "legacy":
 			if pk.Source.URL != "" {
+				o.Registry = pk.Source.URL
 				q = map[string]string{"repository_url": stripCredentials(pk.Source.URL)}
 			}
 		case "git":
@@ -93,7 +114,9 @@ func parsePoetry(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult
 				ref = pk.Source.Reference
 			}
 			q = map[string]string{"vcs_url": "git+" + stripCredentials(pk.Source.URL) + "@" + ref}
+			o.VCS, o.Resolved = true, "git+"+pk.Source.URL+"#"+ref
 		case "url":
+			o.Resolved = pk.Source.URL
 			q = map[string]string{"download_url": stripCredentials(pk.Source.URL)}
 		case "file", "directory":
 			n.local = true
@@ -109,7 +132,7 @@ func parsePoetry(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult
 			if proj.found {
 				rel = domain.RelationshipTransitive
 			}
-			key, err := b.add(pk.Name, n.version, q, n.scope, rel, loc)
+			key, err := b.addFrom(pk.Name, n.version, q, n.scope, rel, loc, o)
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", p, err)
 			}

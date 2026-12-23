@@ -89,16 +89,16 @@ func parseLockfile(ctx context.Context, fsys fs.FS, file string) (*domain.ParseR
 		if n.local() || n.target >= 0 {
 			continue
 		}
-		key, err := b.add(n.pkg.Name, n.pkg.Version, n.src.qualifiers(), domain.ScopeUnknown, rel, domain.Location{Path: file, Line: n.line})
+		integrity := ""
+		if n.pkg.Checksum != "" {
+			integrity = "sha256:" + n.pkg.Checksum
+		}
+		key, err := b.add(n.pkg.Name, n.pkg.Version, n.src.qualifiers(), domain.ScopeUnknown, rel,
+			domain.Location{Path: file, Line: n.line}, n.src.raw, integrity)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", file, err)
 		}
 		n.key = key
-		p, _ := b.g.Package(key)
-		p.Resolved = stripCredentials(n.src.raw, false)
-		if n.pkg.Checksum != "" {
-			p.Integrity = "sha256:" + n.pkg.Checksum
-		}
 	}
 	for _, n := range nodes {
 		if n.key == "" {

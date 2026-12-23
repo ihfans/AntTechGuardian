@@ -1,0 +1,53 @@
+{
+  "lockfileVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@antguard-fixture/app",
+      "dependencies": {
+        "@antguard-fixture/clean": "1.0.0",
+        "@antguard-fixture/git": "github:antguard-fixture/git",
+        "@antguard-fixture/host": "1.0.0",
+        "@antguard-fixture/http": "1.0.0",
+        "@antguard-fixture/nohash": "1.0.0",
+        "@antguard-fixture/other": "1.0.0"
+      }
+    }
+  },
+  "packages": {
+    "@antguard-fixture/clean": [
+      "@antguard-fixture/clean@1.0.0",
+      "",
+      {},
+      "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    ],
+    "@antguard-fixture/git": [
+      "@antguard-fixture/git@github:antguard-fixture/git#0123456",
+      {},
+      "antguard-fixture-git-0123456"
+    ],
+    "@antguard-fixture/host": [
+      "@antguard-fixture/host@1.0.0",
+      "https://example.invalid/@antguard-fixture/host/-/host-1.0.0.tgz",
+      {},
+      "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    ],
+    "@antguard-fixture/http": [
+      "@antguard-fixture/http@1.0.0",
+      "http://registry.npmjs.org/@antguard-fixture/http/-/http-1.0.0.tgz",
+      {},
+      "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    ],
+    "@antguard-fixture/nohash": [
+      "@antguard-fixture/nohash@1.0.0",
+      "",
+      {},
+      ""
+    ],
+    "@antguard-fixture/other": [
+      "@antguard-fixture/other@1.0.0",
+      "https://registry.npmjs.org/@antguard-fixture/evil/-/evil-1.0.0.tgz",
+      {},
+      "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    ]
+  }
+}

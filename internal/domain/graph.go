@@ -54,6 +54,7 @@ func (g *DependencyGraph) AddPackage(p *Package) (string, error) {
 	}
 	cp := *p
 	cp.Locations = slices.Clone(p.Locations)
+	cp.Origins = p.origins()
 	g.nodes[key] = &cp
 	return key, nil
 }

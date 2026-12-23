@@ -1,0 +1,71 @@
+# Synthetic lockfile. Package names are fictitious.
+
+version = 1
+requires-python = ">=3.12"
+
+[[package]]
+name = "antguard-fixture-app"
+version = "0.0.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "antguard-fixture-clean" },
+    { name = "antguard-fixture-git" },
+    { name = "antguard-fixture-host" },
+    { name = "antguard-fixture-http" },
+    { name = "antguard-fixture-index" },
+    { name = "antguard-fixture-nohash" },
+    { name = "antguard-fixture-other" },
+]
+
+[[package]]
+name = "antguard-fixture-clean"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/00/antguard_fixture_clean-1.0.0-py3-none-any.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000", size = 1 },
+]
+
+[[package]]
+name = "antguard-fixture-git"
+version = "1.0.0"
+source = { git = "https://github.com/antguard-fixture/git?rev=main#0123456789abcdef0123456789abcdef01234567" }
+
+[[package]]
+name = "antguard-fixture-host"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org.example.invalid/antguard_fixture_host-1.0.0-py3-none-any.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000", size = 1 },
+]
+
+[[package]]
+name = "antguard-fixture-http"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "http://files.pythonhosted.org/packages/00/00/antguard_fixture_http-1.0.0-py3-none-any.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000", size = 1 },
+]
+
+[[package]]
+name = "antguard-fixture-index"
+version = "1.0.0"
+source = { registry = "https://pypi.example.invalid/simple" }
+wheels = [
+    { url = "https://pypi.example.invalid/files/antguard_fixture_index-1.0.0-py3-none-any.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000", size = 1 },
+]
+
+[[package]]
+name = "antguard-fixture-nohash"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/00/antguard_fixture_nohash-1.0.0-py3-none-any.whl", size = 1 },
+]
+
+[[package]]
+name = "antguard-fixture-other"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/00/antguard_fixture_evil-1.0.0-py3-none-any.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000", size = 1 },
+]

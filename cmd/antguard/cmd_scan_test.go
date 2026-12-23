@@ -222,8 +222,10 @@ func TestScanNPMLockfile(t *testing.T) {
 		"package.json": `{"dependencies":{"@acme/a":"^1.0.0"}}`,
 		"package-lock.json": `{"lockfileVersion":3,"packages":{
 			"":{"dependencies":{"@acme/a":"^1.0.0"}},
-			"node_modules/@acme/a":{"version":"1.0.0","dependencies":{"b":"^2"}},
-			"node_modules/b":{"version":"2.1.0"}}}`,
+			"node_modules/@acme/a":{"version":"1.0.0","dependencies":{"b":"^2"},
+				"resolved":"https://registry.npmjs.org/@acme/a/-/a-1.0.0.tgz","integrity":"` + testIntegrity + `"},
+			"node_modules/b":{"version":"2.1.0",
+				"resolved":"https://registry.npmjs.org/b/-/b-2.1.0.tgz","integrity":"` + testIntegrity + `"}}}`,
 	}, temprepo.Options{})
 	r := scanIn(t, dir, "scan", "--output", "json")
 	if r.code != domain.ExitOK {

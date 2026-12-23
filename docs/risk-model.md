@@ -18,6 +18,8 @@ Not evaluated by `v0`: EPSS, public exploits, SSVC, reachability, exposure, end-
 
 Findings are listed most urgent first.
 
+The rules on [lockfile integrity](cli.md#lockfile-integrity) do not use this model: each has a fixed level, recorded as `lockfile-integrity/v1` ([ADR-0023](adr/0023-lockfile-integrity.md)).
+
 ## Goals
 
 Severity alone is not enough to prioritise work. AntTechGuardian will assign each finding a **risk level** using transparent, documented **decision rules** (similar in spirit to CISA's SSVC), not a weighted average of scores. Anyone must be able to see why a finding got its level.

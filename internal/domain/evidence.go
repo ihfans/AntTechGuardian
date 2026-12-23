@@ -45,6 +45,12 @@ const (
 	// compares with the release cooldown. Facts: "published",
 	// "minimum_release_age", "index_from", "index_to".
 	EvidenceReleaseAge EvidenceKind = "release_age"
+	// EvidenceLockfileSource: what a lockfile records about the source or
+	// the integrity of a package, and why that is reported. Facts:
+	// "issue" (stable reason identifier) and, as far as they apply,
+	// "source" (credentials, query and fragment removed), "host",
+	// "expected", "integrity", "commit", "allowed".
+	EvidenceLockfileSource EvidenceKind = "lockfile_source"
 )
 
 // Valid reports whether k is a defined kind.
@@ -52,7 +58,8 @@ func (k EvidenceKind) Valid() bool {
 	switch k {
 	case EvidencePackageIdentity, EvidenceVersionInRange, EvidenceAdvisorySource,
 		EvidenceVersionOrigin, EvidenceDependencyPath, EvidenceReachability,
-		EvidenceExploitation, EvidenceSeverity, EvidenceReleaseAge:
+		EvidenceExploitation, EvidenceSeverity, EvidenceReleaseAge,
+		EvidenceLockfileSource:
 		return true
 	}
 	return false

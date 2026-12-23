@@ -40,6 +40,15 @@ type reqParser struct {
 	fsys    fs.FS
 	visited map[string]bool
 	entries []*reqEntry
+	regs    []domain.RegistryRef
+}
+
+// registryOptions are the options that say where pip finds packages.
+var registryOptions = map[string]domain.RegistryKind{
+	"--index-url":       domain.RegistryIndex,
+	"--extra-index-url": domain.RegistryIndex,
+	"--find-links":      domain.RegistryFindLinks,
+	"--trusted-host":    domain.RegistryTrustedHost,
 }
 
 var (
@@ -282,6 +291,9 @@ func (rp *reqParser) line(p string, n int, text string, constraint bool, depth i
 	loc := domain.Location{Path: p, Line: n}
 	if args == "" {
 		for _, o := range opts {
+			if kind, ok := registryOptions[o.name]; ok {
+				rp.regs = append(rp.regs, domain.RegistryRef{Ecosystem: domain.EcosystemPyPI, Kind: kind, URL: o.value, Location: loc})
+			}
 			switch o.name {
 			case "--requirement", "--constraint":
 				target, err := includePath(p, o.value)
@@ -482,6 +494,7 @@ func fragment(u, key string) string {
 // build resolves the parsed entries into a parse result.
 func (rp *reqParser) build() (*domain.ParseResult, error) {
 	b := newBuilder(rp.ctx)
+	b.regs = rp.regs
 	// Constraints pin the version of a requirement that does not pin one
 	// itself, exactly like pip uses them.
 	pins := map[string][]*reqEntry{}
@@ -508,7 +521,8 @@ func (rp *reqParser) build() (*domain.ParseResult, error) {
 		if version == "" {
 			continue
 		}
-		key, err := b.add(e.req.Name, version, nil, domain.ScopeUnknown, domain.RelationshipUnknown, locs[0])
+		key, err := b.addFrom(e.req.Name, version, nil, domain.ScopeUnknown, domain.RelationshipUnknown, locs[0],
+			domain.Origin{Integrity: strings.Join(e.req.Hashes, " ")})
 		if err != nil {
 			return nil, err
 		}

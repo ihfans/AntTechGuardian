@@ -33,6 +33,10 @@ type pipfileLockEntry struct {
 
 type pipfileLockMeta struct {
 	PipfileSpec *int `json:"pipfile-spec"`
+	Sources     []struct {
+		URL       string `json:"url"`
+		VerifySSL *bool  `json:"verify_ssl"`
+	} `json:"sources"`
 }
 
 // pipfileSectionScope maps the Pipfile.lock sections to scopes. Other
@@ -77,6 +81,12 @@ func parsePipfileLock(ctx context.Context, fsys fs.FS, p string) (*domain.ParseR
 		return nil, err
 	}
 	b := newBuilder(ctx)
+	for _, s := range meta.Sources {
+		b.registry(domain.RegistryIndex, s.URL, domain.Location{Path: p})
+		if s.VerifySSL != nil && !*s.VerifySSL {
+			b.registry(domain.RegistryTrustedHost, s.URL, domain.Location{Path: p})
+		}
+	}
 	for _, section := range sortedKeys(raw) {
 		if section == "_meta" {
 			continue
@@ -126,7 +136,8 @@ func parsePipfileLock(ctx context.Context, fsys fs.FS, p string) (*domain.ParseR
 			if found {
 				rel = domain.RelationshipTransitive
 			}
-			key, err := b.add(name, normalizeVersion(version), nil, scope, rel, loc)
+			key, err := b.addFrom(name, normalizeVersion(version), nil, scope, rel, loc,
+				domain.Origin{Integrity: strings.Join(e.Hashes, " ")})
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", p, err)
 			}

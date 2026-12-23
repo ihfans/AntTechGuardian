@@ -35,12 +35,17 @@ func osvRecord(t *testing.T, id string) *domain.Advisory {
 	return n.Advisory
 }
 
+// testIntegrity is a well-formed but invented hash; no test downloads
+// anything.
+var testIntegrity = "sha512-" + strings.Repeat("A", 86) + "=="
+
 func npmLock(version string) map[string]string {
 	return map[string]string{
 		"package.json": `{"name":"app","dependencies":{"semver":"^7.0.0"}}`,
 		"package-lock.json": `{"name":"app","lockfileVersion":3,"packages":{
 			"":{"name":"app","dependencies":{"semver":"^7.0.0"}},
-			"node_modules/semver":{"version":"` + version + `"}}}`,
+			"node_modules/semver":{"version":"` + version + `",
+				"resolved":"https://registry.npmjs.org/semver/-/semver-` + version + `.tgz","integrity":"` + testIntegrity + `"}}}`,
 	}
 }
 

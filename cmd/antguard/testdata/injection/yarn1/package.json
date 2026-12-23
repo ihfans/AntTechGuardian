@@ -1,0 +1,12 @@
+{
+  "name": "@antguard-fixture/app",
+  "version": "0.0.0",
+  "dependencies": {
+    "@antguard-fixture/clean": "1.0.0",
+    "@antguard-fixture/git": "1.0.0",
+    "@antguard-fixture/host": "1.0.0",
+    "@antguard-fixture/http": "1.0.0",
+    "@antguard-fixture/nohash": "1.0.0",
+    "@antguard-fixture/other": "1.0.0"
+  }
+}

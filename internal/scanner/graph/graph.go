@@ -63,7 +63,8 @@ type Node struct {
 	// Key is the canonical PURL that identifies the package.
 	Key string
 	// Package is a copy of the merged package. Its Scope and Relationship
-	// hold the computed classification and its Locations are sorted.
+	// hold the computed classification and its Locations and Origins are
+	// sorted.
 	Package domain.Package
 	// Depth is the length of the shortest path from a root (1 for a direct
 	// dependency), or 0 if the package is not reachable from any root.
@@ -232,6 +233,8 @@ func (g *Graph) Node(key string) (Node, bool) {
 	slices.SortFunc(cp.Locations, func(a, b domain.Location) int {
 		return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.Line, b.Line))
 	})
+	cp.Origins = slices.Clone(p.Origins)
+	slices.SortStableFunc(cp.Origins, domain.CompareOrigins)
 	cp.PURL.Qualifiers = slices.Clone(p.PURL.Qualifiers)
 	return Node{Key: key, Package: cp, Depth: g.depth[key]}, true
 }

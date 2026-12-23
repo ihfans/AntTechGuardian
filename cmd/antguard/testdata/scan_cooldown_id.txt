@@ -21,6 +21,11 @@ Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berar
 
 Cooldown rilis tidak berlaku untuk 1 dependency git, URL, atau path: itu bukan rilis registry.
 
+Integritas lockfile (entri diperiksa: 4, temuan: 0):
+  Tidak bisa diperiksa (ini bukan berarti lolos):
+    requirements.txt: host registry: tidak dicatat di file (entri: 3)
+    requirements.txt: hash integritas: tidak dicatat di file (entri: 3)
+
 Dependency yang dideklarasikan tanpa versi yang di-pin (confidence rendah, tidak ada versi yang diasumsikan):
   registry demo-range >=1 (requirements.txt:4)
   path     ./vendored (requirements.txt:5)

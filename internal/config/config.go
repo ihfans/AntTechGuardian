@@ -93,6 +93,9 @@ type Config struct {
 	Scope Scope `koanf:"scope"`
 	// MinimumReleaseAge is the release cooldown.
 	MinimumReleaseAge ReleaseAge `koanf:"-"`
+	// Registries lists the registries packages may come from. It is read
+	// from the configuration file only.
+	Registries Registries `koanf:"registries"`
 
 	// File is the configuration file that was loaded, if any.
 	File string `koanf:"-"`
@@ -235,6 +238,9 @@ func Load(src Source) (Config, error) {
 		return Config{}, &Error{Source: describe(loadedFile), Err: err}
 	}
 	cfg.MinimumReleaseAge = age
+	if err := cfg.Registries.resolve(); err != nil {
+		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+	}
 	return cfg, nil
 }
 

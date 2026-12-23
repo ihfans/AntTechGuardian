@@ -162,7 +162,10 @@ func berryEntry(k, v *yaml.Node) (*entry, string, error) {
 			if err == nil && linkType != "hard" && linkType != "soft" {
 				err = fmt.Errorf("line %d: unknown linkType %q", line, linkType)
 			}
-		case "conditions", "languageName":
+		case "conditions":
+			_, err = scalar(f, key)
+			e.conditional = true
+		case "languageName":
 			_, err = scalar(f, key)
 		case "dependencies":
 			err = stringMap(f, key, func(name string, line int, rng string) error {

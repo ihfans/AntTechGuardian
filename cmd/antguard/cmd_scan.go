@@ -110,12 +110,17 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	}
 
 	now := time.Now()
-	reasons := domain.SortExitReasons(slices.Concat(res.ExitReasons(now), mo.reasons, mo.cooldown.reasons))
+	integrity, integrityReasons, err := a.checkIntegrity(res, now)
+	if err != nil {
+		return err
+	}
+	reasons := domain.SortExitReasons(slices.Concat(res.ExitReasons(now), mo.reasons, mo.cooldown.reasons, integrityReasons))
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
 	rep := newScanReport(target, res, &exit, a.cfg.Scope.AcknowledgeUnsupported, now)
 	rep.addMatch(mo)
 	rep.Cooldown = newCooldownReport(mo.cooldown)
+	rep.Integrity = integrity
 
 	switch f.output {
 	case outputJSON:
@@ -140,6 +145,8 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 		key = "scan_err_findings"
 		if rep.Summary.Findings == 0 && rep.Cooldown.Summary.Violations > 0 {
 			key = "cooldown_err_violations"
+		} else if rep.Summary.Findings == 0 && len(integrity.Findings) > 0 {
+			key = "integrity_err_findings"
 		}
 	case domain.ReasonDBMissing, domain.ReasonDBStale:
 		key = "scan_err_database"
@@ -265,7 +272,9 @@ type scanReport struct {
 	// such as container image references; they were not matched.
 	NotMatched []scanNotMatched `json:"not_matched"`
 	// Cooldown is the outcome of the release cooldown.
-	Cooldown    scanCooldownReport   `json:"cooldown"`
+	Cooldown scanCooldownReport `json:"cooldown"`
+	// Integrity is the result of the lockfile integrity rules.
+	Integrity   *scanIntegrity       `json:"lockfile_integrity"`
 	Exit        exitcode.Summary     `json:"exit"`
 	Attribution attribution.Metadata `json:"attribution"`
 }
@@ -567,6 +576,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 
 	a.writeMatchText(&b, rep)
 	a.writeCooldownText(&b, rep.Cooldown)
+	a.writeIntegrityText(&b, rep.Integrity)
 
 	if len(rep.Unresolved) > 0 {
 		b.WriteString("\n" + a.loc.T("scan_unresolved_heading") + "\n")

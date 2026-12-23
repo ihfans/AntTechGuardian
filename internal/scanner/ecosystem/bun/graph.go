@@ -136,6 +136,13 @@ func (b *builder) addPackage(e *entry) error {
 	default:
 		pkg.Resolved = e.res
 	}
+	pkg.Origins = []domain.Origin{{
+		Location:  domain.Location{Path: b.file, Line: e.line},
+		Resolved:  pkg.Resolved,
+		VCS:       e.kind == resGit || e.kind == resGitHub,
+		Integrity: pkg.Integrity,
+		Bundled:   pkg.Bundled,
+	}}
 	b.pkgs[e] = pkg
 	return nil
 }

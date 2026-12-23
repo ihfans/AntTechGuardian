@@ -21,6 +21,11 @@ Not checked by the release cooldown (the age of these versions is unknown; they 
 
 Release cooldown does not apply to 1 git, URL or path dependencies: they are not registry releases.
 
+Lockfile integrity (entries examined: 4, findings: 0):
+  Not checkable (this is not a pass):
+    requirements.txt: registry host: not recorded in the file (entries: 3)
+    requirements.txt: integrity hash: not recorded in the file (entries: 3)
+
 Declared dependencies without a pinned version (low confidence, no version is assumed):
   registry demo-range >=1 (requirements.txt:4)
   path     ./vendored (requirements.txt:5)

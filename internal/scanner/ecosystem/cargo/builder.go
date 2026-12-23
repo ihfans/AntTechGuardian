@@ -31,8 +31,10 @@ func (b *builder) tick() error {
 	return nil
 }
 
-// add adds a crate and returns its key.
-func (b *builder) add(name, version string, qualifiers map[string]string, scope domain.Scope, rel domain.Relationship, loc domain.Location) (string, error) {
+// add adds a crate and returns its key. source is the recorded source and may hold
+// credentials, which only the origin keeps; source and integrity are empty
+// for a manifest, which records neither.
+func (b *builder) add(name, version string, qualifiers map[string]string, scope domain.Scope, rel domain.Relationship, loc domain.Location, source, integrity string) (string, error) {
 	if err := b.tick(); err != nil {
 		return "", err
 	}
@@ -40,6 +42,8 @@ func (b *builder) add(name, version string, qualifiers map[string]string, scope 
 	if err != nil {
 		return "", fmt.Errorf("package %s %s: %w", name, version, err)
 	}
+	p.Resolved, p.Integrity = stripCredentials(source, false), integrity
+	p.Origins = []domain.Origin{{Location: loc, Resolved: source, Integrity: integrity}}
 	return b.g.AddPackage(p)
 }
 

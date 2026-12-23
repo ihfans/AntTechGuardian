@@ -1,0 +1,9 @@
+# Synthetic requirements file. Package names are fictitious.
+--index-url https://pypi.org/simple
+--extra-index-url http://pypi.example.invalid/simple
+--trusted-host pypi.example.invalid
+antguard-fixture-clean==1.0.0 \
+    --hash=sha256:0000000000000000000000000000000000000000000000000000000000000000
+antguard-fixture-nohash==1.0.0
+antguard-fixture-git @ git+https://github.com/antguard-fixture/git.git@main
+antguard-fixture-host @ https://example.invalid/antguard_fixture_host-1.0.0-py3-none-any.whl

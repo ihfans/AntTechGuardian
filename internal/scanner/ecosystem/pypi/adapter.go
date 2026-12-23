@@ -167,6 +167,11 @@ func stripCredentials(s string) string {
 			end = len(rest)
 		}
 		if at := strings.LastIndexByte(rest[:end], '@'); at >= 0 {
+			if strings.Contains(rest[:at], `\`) {
+				// Some parsers read a backslash as "/", so the host is the
+				// text before it. Keep the URL recognizably ambiguous.
+				return s[:i] + `\` + rest[at+1:]
+			}
 			return s[:i] + rest[at+1:]
 		}
 		return s

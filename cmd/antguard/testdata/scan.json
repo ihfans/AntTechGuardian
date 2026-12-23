@@ -102,6 +102,11 @@
     "not_checked": [],
     "not_applicable": []
   },
+  "lockfile_integrity": {
+    "records": 0,
+    "findings": [],
+    "not_checked": []
+  },
   "exit": {
     "code": 3,
     "reasons": [

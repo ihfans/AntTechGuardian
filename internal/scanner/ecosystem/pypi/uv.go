@@ -71,6 +71,25 @@ type uvPackage struct {
 	Dependencies         []uvDep            `toml:"dependencies"`
 	OptionalDependencies map[string][]uvDep `toml:"optional-dependencies"`
 	DevDependencies      map[string][]uvDep `toml:"dev-dependencies"`
+	Sdist                *lockFile          `toml:"sdist"`
+	Wheels               []lockFile         `toml:"wheels"`
+}
+
+// origin returns what the lockfile records about the source of a package.
+func (pk *uvPackage) origin() domain.Origin {
+	files := pk.Wheels
+	if pk.Sdist != nil {
+		files = append([]lockFile{*pk.Sdist}, files...)
+	}
+	o := domain.Origin{Registry: pk.Source.Registry, Artifacts: artifacts(files)}
+	switch {
+	case pk.Source.Registry != "":
+	case pk.Source.Git != "":
+		o.VCS, o.Resolved = true, "git+"+pk.Source.Git
+	default:
+		o.Resolved = pk.Source.URL
+	}
+	return o
 }
 
 // parseUV parses a uv lockfile (schema version 1, any revision). The
@@ -130,7 +149,7 @@ func parseUV(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, er
 		if hasRoots {
 			rel = domain.RelationshipTransitive
 		}
-		key, err := b.add(pk.Name, n.version, q, domain.ScopeUnknown, rel, loc)
+		key, err := b.addFrom(pk.Name, n.version, q, domain.ScopeUnknown, rel, loc, pk.origin())
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}

@@ -15,6 +15,7 @@ type builder struct {
 	ctx   context.Context
 	g     *domain.DependencyGraph
 	reqs  []domain.Requirement
+	regs  []domain.RegistryRef
 	steps int
 }
 
@@ -33,6 +34,12 @@ func (b *builder) tick() error {
 
 // add adds a PyPI package and returns its key.
 func (b *builder) add(name, version string, qualifiers map[string]string, scope domain.Scope, rel domain.Relationship, loc domain.Location) (string, error) {
+	return b.addFrom(name, version, qualifiers, scope, rel, loc, domain.Origin{})
+}
+
+// addFrom is like add, with what the file records about the source and the
+// hashes of the package. The location of o is set to loc.
+func (b *builder) addFrom(name, version string, qualifiers map[string]string, scope domain.Scope, rel domain.Relationship, loc domain.Location, o domain.Origin) (string, error) {
 	if err := b.tick(); err != nil {
 		return "", err
 	}
@@ -43,6 +50,8 @@ func (b *builder) add(name, version string, qualifiers map[string]string, scope 
 	if err != nil {
 		return "", fmt.Errorf("package %s %s: %w", name, version, err)
 	}
+	o.Location = loc
+	p.Origins = []domain.Origin{o}
 	return b.g.AddPackage(p)
 }
 
@@ -61,6 +70,35 @@ func (b *builder) edge(from, to string, scope domain.Scope) error {
 	return b.g.AddScopedEdge(from, to, scope)
 }
 
+// registry records a registry the file declares for all packages.
+func (b *builder) registry(kind domain.RegistryKind, url string, loc domain.Location) {
+	b.regs = append(b.regs, domain.RegistryRef{Ecosystem: domain.EcosystemPyPI, Kind: kind, URL: url, Location: loc})
+}
+
+// lockFile is one release file of a TOML lockfile: Poetry and PDM record
+// "file" or "url", uv "url", "path" or "filename".
+type lockFile struct {
+	File     string `toml:"file"`
+	Filename string `toml:"filename"`
+	Path     string `toml:"path"`
+	URL      string `toml:"url"`
+	Hash     string `toml:"hash"`
+}
+
+func artifacts(files []lockFile) []domain.Artifact {
+	var out []domain.Artifact
+	for _, f := range files {
+		name := f.File
+		for _, alt := range []string{f.Filename, f.Path} {
+			if name == "" {
+				name = alt
+			}
+		}
+		out = append(out, domain.Artifact{URL: f.URL, File: name, Integrity: f.Hash})
+	}
+	return out
+}
+
 // requirement records a declared dependency.
 func (b *builder) requirement(r domain.Requirement) {
 	r.Ecosystem = domain.EcosystemPyPI
@@ -76,7 +114,7 @@ func (b *builder) result() (*domain.ParseResult, error) {
 			return nil, fmt.Errorf("requirement %q: %w", b.reqs[i].Name, err)
 		}
 	}
-	return &domain.ParseResult{Graph: b.g, Requirements: b.reqs}, nil
+	return &domain.ParseResult{Graph: b.g, Requirements: b.reqs, Registries: b.regs}, nil
 }
 
 // setScope records a declared scope of an existing package, used for roots

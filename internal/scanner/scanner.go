@@ -190,6 +190,9 @@ type Result struct {
 	// unresolved ones have no determined version (low confidence); see
 	// [Result.Unresolved].
 	Requirements []domain.Requirement
+	// Registries lists the registries the files declare for all of their
+	// packages, deduplicated and ordered by location.
+	Registries []domain.RegistryRef
 }
 
 // Unresolved returns the requirements whose version is not determined by
@@ -314,6 +317,7 @@ feed:
 		Skipped:      skipped,
 		Graph:        g,
 		Requirements: collectRequirements(parsed),
+		Registries:   collectRegistries(parsed),
 	}
 	if err := res.Coverage.Validate(); err != nil {
 		return nil, fmt.Errorf("invalid coverage: %w", err)
@@ -394,6 +398,32 @@ func collectRequirements(parsed []*domain.ParseResult) []domain.Requirement {
 			cmp.Compare(a.Location.Line, b.Location.Line),
 			strings.Compare(a.Name, b.Name),
 			strings.Compare(a.Source, b.Source),
+		)
+	})
+	return out
+}
+
+// collectRegistries merges the declared registries of every result, like
+// [collectRequirements].
+func collectRegistries(parsed []*domain.ParseResult) []domain.RegistryRef {
+	var out []domain.RegistryRef
+	seen := make(map[domain.RegistryRef]bool)
+	for _, r := range parsed {
+		if r == nil {
+			continue
+		}
+		for _, ref := range r.Registries {
+			if !seen[ref] {
+				seen[ref] = true
+				out = append(out, ref)
+			}
+		}
+	}
+	slices.SortStableFunc(out, func(a, b domain.RegistryRef) int {
+		return cmp.Or(
+			strings.Compare(a.Location.Path, b.Location.Path),
+			cmp.Compare(a.Location.Line, b.Location.Line),
+			strings.Compare(a.URL, b.URL),
 		)
 	})
 	return out

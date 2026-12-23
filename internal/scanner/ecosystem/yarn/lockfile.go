@@ -43,6 +43,10 @@ type entry struct {
 	// (not an alias).
 	name, version       string
 	resolved, integrity string
+	// conditional is set for a package limited to some platforms by a
+	// "conditions" field; Yarn records no checksum for the ones it did not
+	// download.
+	conditional bool
 	// wsPath is the directory of a workspace, relative to the lockfile.
 	wsPath string
 	deps   []dep

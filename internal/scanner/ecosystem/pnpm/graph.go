@@ -124,6 +124,12 @@ func (b *builder) addNode(nd *node) error {
 	default:
 		pkg.Resolved = m.res.tarball
 	}
+	pkg.Origins = []domain.Origin{{
+		Location:  domain.Location{Path: b.file, Line: m.line},
+		Resolved:  pkg.Resolved,
+		VCS:       m.res.typ == "git",
+		Integrity: pkg.Integrity,
+	}}
 	pkg.Unresolved = unresolved
 	b.pkgs[nd.depPath] = pkg
 	return nil

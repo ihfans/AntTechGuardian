@@ -110,6 +110,43 @@ objek `cooldown` pada laporan JSON. Lihat
 darurat beserta keterbatasannya saat ini, dan pengaturan setara di package
 manager.
 
+### Integritas lockfile
+
+`scan` juga memeriksa apa yang dicatat lockfile tentang sumber dan hash
+setiap paket, untuk menemukan lockfile yang diubah supaya memasang sesuatu
+yang lain dengan nama yang sudah dikenal. Pemeriksaan ini hanya membaca
+file.
+
+| Aturan | Temuan | Level |
+| --- | --- | --- |
+| `AG-LOCK-001` | diunduh dari host yang bukan registry terkonfigurasi, atau dari sumber yang tidak bisa dibaca dengan pasti | tinggi |
+| `AG-LOCK-002` | dipasang dari repositori version control | sedang jika ada commit, selain itu tinggi |
+| `AG-LOCK-003` | diambil tanpa enkripsi (`http://`, `git://`) atau tanpa memverifikasi server (`--trusted-host`, `verify_ssl: false`) | tinggi |
+| `AG-LOCK-004` | tidak ada hash yang bisa dipakai, padahal formatnya mencatat hash | sedang |
+| `AG-LOCK-005` | file menyebut registry yang tidak dikonfigurasi | sedang; tinggi jika registry sudah dikonfigurasi |
+| `AG-LOCK-006` | URL atau nama file milik paket atau versi lain | kritis |
+
+- **File.** `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
+  `pnpm-lock.yaml`, `bun.lock`, `poetry.lock`, `uv.lock`, `pdm.lock`,
+  `Pipfile.lock`, file requirements, dan `Cargo.lock`.
+- **Registry.** Registry publik diizinkan secara bawaan. Cantumkan registry
+  milikmu di `registries` (lihat [konfigurasi](#konfigurasi)). Daftar itu
+  menggantikan nilai bawaan ekosistem tersebut. `.npmrc` tidak dibaca:
+  siapa pun yang bisa mengubah lockfile juga bisa mengubah file itu.
+- **Tidak bisa diperiksa.** Sebagian format tidak mencatat sumber (pnpm,
+  Yarn 2 ke atas, Bun dan poetry untuk registry bawaan) atau hash. Entri
+  seperti itu dihitung di bagian "Tidak bisa diperiksa" (`not_checked` di
+  JSON) beserta alasannya. Itu bukan berarti lolos, dan tidak mengubah exit
+  code.
+- **Exit code.** Sampai policy bisa diatur, setiap temuan menghasilkan `1`
+  (`POLICY_FAIL`), termasuk dependency git yang memang disengaja.
+- **Laporan.** Laporan JSON memuat `lockfile_integrity` dengan `records`,
+  `findings`, dan `not_checked`. Kredensial, query string, dan fragment
+  dari URL tidak pernah ditampilkan.
+
+Lihat [ADR-0023](adr/0023-lockfile-integrity.md) untuk apa yang dicatat
+setiap format dan apa yang tidak bisa dideteksi aturan ini.
+
 ### Format yang didukung
 
 - Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
@@ -370,6 +407,7 @@ sumber di atasnya:
 | `db.max_age` (misalnya `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | tidak ada | tidak diisi: batas bawaan |
 | `minimum_release_age` (misalnya `7d`, `36h`; `0` mematikannya; maksimal `90d`; lihat [cooldown rilis](release-cooldown.id.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | tidak ada | `3d` |
 | `scope.acknowledge_unsupported` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
+| `registries.npm`, `registries.pypi`, `registries.cargo` (daftar URL https; lihat [integritas lockfile](#integritas-lockfile)) | tidak ada | tidak ada | registry publik |
 
 Contoh: jika lingkungan berisi `CI=true`, `ANTGUARD_CI=false` atau
 `--ci=false` mematikan mode CI lagi. Dengan cara yang sama,
@@ -385,6 +423,22 @@ db:
 
 `db.max_age` menerima hari (`d`) serta satuan `h`, `m`, `s`; nilainya harus
 lebih dari nol dan paling lama 366 hari.
+
+```yaml
+# .antguard.yaml: paket hanya boleh berasal dari registry ini
+registries:
+  npm:
+    - https://registry.npmjs.org
+    - https://npm.example.com/repository/internal
+  pypi:
+    - https://pypi.example.com/simple
+    - https://pypi.example.com/packages # lokasi file paket
+```
+
+URL di `registries` harus memakai `https` dan tidak boleh memuat kredensial,
+query, atau fragment. Setiap URL di bawah path-nya diizinkan. Host indeks
+dan host file dicantumkan terpisah. Ekosistem yang tidak dikenal atau daftar
+kosong adalah error.
 
 Key yang tidak tercantum di atas saat ini diabaikan, sehingga file bisa
 sudah memuat pengaturan untuk fitur yang masih dibangun. File atau nilai

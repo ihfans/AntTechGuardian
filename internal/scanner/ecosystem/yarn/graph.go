@@ -119,6 +119,12 @@ func (b *builder) addNode(e *entry) error {
 	}
 	pkg.Resolved = e.resolved
 	pkg.Integrity = e.integrity
+	pkg.Origins = []domain.Origin{{
+		Location:    domain.Location{Path: b.file, Line: e.line},
+		Resolved:    e.resolved,
+		Integrity:   e.integrity,
+		Conditional: e.conditional,
+	}}
 	// A version that is not exact (a git or tarball dependency whose
 	// manifest has no proper version) is kept as recorded, never guessed.
 	pkg.Unresolved = !npm.ExactVersion(e.version)

@@ -1,0 +1,5 @@
+[project]
+name = "antguard-fixture-app"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = ["antguard-fixture-clean", "antguard-fixture-git", "antguard-fixture-host", "antguard-fixture-http", "antguard-fixture-index", "antguard-fixture-nohash", "antguard-fixture-other"]

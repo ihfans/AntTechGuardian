@@ -17,6 +17,9 @@ type pdmFile struct {
 	Metadata struct {
 		LockVersion string   `toml:"lock_version"`
 		Groups      []string `toml:"groups"`
+		// Files holds the release files by "name version" in older
+		// lockfiles; later versions keep them in the packages.
+		Files map[string][]lockFile `toml:"files"`
 	} `toml:"metadata"`
 	Package []pdmPackage `toml:"package"`
 }
@@ -33,6 +36,8 @@ type pdmPackage struct {
 	URL          string   `toml:"url"`
 	Path         string   `toml:"path"`
 	Editable     bool     `toml:"editable"`
+
+	Files []lockFile `toml:"files"`
 }
 
 // parsePDM parses a PDM lockfile (lock_version 3.x and 4.x). PDM does not
@@ -68,11 +73,18 @@ func parsePDM(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, e
 			return nil, fmt.Errorf("%s: package %d has an invalid name %q", p, i+1, pk.Name)
 		}
 		local := pk.Path != "" || (pk.Editable && pk.Git == "" && pk.URL == "")
+		q, o := pdmSource(pk)
+		o.Artifacts = artifacts(append(pk.Files, f.Metadata.Files[pk.Name+" "+pk.Version]...))
 		id := normalizeName(pk.Name) + "\x00" + normalizeVersion(pk.Version) + "\x00" + pk.Git + pk.URL + pk.Path
 		if n, ok := byID[id]; ok {
 			n.scope = bestScope(n.scope, pdmScope(pk.Groups, proj))
 			nodes[i] = n
 			if n.key != "" {
+				// The entry may record other files than the first one.
+				if _, err := b.addFrom(pk.Name, n.version, q, n.scope, domain.RelationshipUnknown,
+					domain.Location{Path: p, Line: n.line}, o); err != nil {
+					return nil, fmt.Errorf("%s: %w", p, err)
+				}
 				b.setScope(n.key, n.scope)
 			}
 			continue
@@ -92,26 +104,11 @@ func parsePDM(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, e
 			})
 			continue
 		}
-		var q map[string]string
-		switch {
-		case pk.Git != "":
-			ref := pk.Revision
-			if ref == "" {
-				ref = pk.Ref
-			}
-			u := "git+" + stripCredentials(pk.Git)
-			if ref != "" {
-				u += "@" + ref
-			}
-			q = map[string]string{"vcs_url": u}
-		case pk.URL != "":
-			q = map[string]string{"download_url": stripCredentials(pk.URL)}
-		}
 		rel := domain.RelationshipUnknown
 		if proj.found {
 			rel = domain.RelationshipTransitive
 		}
-		key, err := b.add(pk.Name, n.version, q, n.scope, rel, loc)
+		key, err := b.addFrom(pk.Name, n.version, q, n.scope, rel, loc, o)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
@@ -171,6 +168,27 @@ func parsePDM(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, e
 		}
 	}
 	return b.result()
+}
+
+// pdmSource returns the PURL qualifiers and the recorded source of a
+// package. PDM records the index of a package only in the URLs of its
+// files, and those only with the "static_urls" strategy.
+func pdmSource(pk pdmPackage) (map[string]string, domain.Origin) {
+	switch {
+	case pk.Git != "":
+		ref := pk.Revision
+		if ref == "" {
+			ref = pk.Ref
+		}
+		u := "git+" + stripCredentials(pk.Git)
+		if ref != "" {
+			u += "@" + ref
+		}
+		return map[string]string{"vcs_url": u}, domain.Origin{VCS: true, Resolved: "git+" + pk.Git + "#" + ref}
+	case pk.URL != "":
+		return map[string]string{"download_url": stripCredentials(pk.URL)}, domain.Origin{Resolved: pk.URL}
+	}
+	return nil, domain.Origin{}
 }
 
 // pdmScope derives a scope from the PDM groups of a package: "default" is

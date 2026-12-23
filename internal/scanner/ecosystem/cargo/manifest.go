@@ -541,7 +541,7 @@ func parseManifestFile(ctx context.Context, fsys fs.FS, file string) (*domain.Pa
 			}
 		case d.registry == "":
 			if v, ok := exactVersion(d.version); ok {
-				key, err := b.add(d.name, v, nil, r.Scope, domain.RelationshipDirect, domain.Location{Path: file})
+				key, err := b.add(d.name, v, nil, r.Scope, domain.RelationshipDirect, domain.Location{Path: file}, "", "")
 				if err != nil {
 					return nil, fmt.Errorf("%s: %w", file, err)
 				}
