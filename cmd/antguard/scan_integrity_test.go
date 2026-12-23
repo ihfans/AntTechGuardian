@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/testutil/golden"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
 )
 
@@ -131,19 +132,7 @@ func TestScanIntegrityTextGolden(t *testing.T) {
 	for _, lang := range []string{"en", "id"} {
 		t.Run(lang, func(t *testing.T) {
 			got := integrityText(t, dir, db, lang)
-			golden := filepath.Join("testdata", "scan_integrity."+lang+".txt")
-			if os.Getenv("ANTGUARD_UPDATE_GOLDEN") != "" {
-				if err := os.WriteFile(golden, []byte(got), 0o600); err != nil {
-					t.Fatal(err)
-				}
-			}
-			want, err := os.ReadFile(golden)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got != string(want) {
-				t.Errorf("got:\n%s\nwant:\n%s", got, want)
-			}
+			golden.AssertString(t, "scan_integrity."+lang+".txt", got)
 		})
 	}
 }
