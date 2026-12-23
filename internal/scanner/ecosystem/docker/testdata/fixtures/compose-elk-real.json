@@ -1,0 +1,44 @@
+{
+  "coverage": [
+    {
+      "path": "compose.yaml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/elasticsearch@9.5.5",
+      "name": "docker.io/library/elasticsearch",
+      "version": "9.5.5",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "compose.yaml:3"
+      ],
+      "resolved": "docker.io/library/elasticsearch:9.5.5"
+    },
+    {
+      "key": "pkg:docker/kibana@9.5.5",
+      "name": "docker.io/library/kibana",
+      "version": "9.5.5",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "compose.yaml:40"
+      ],
+      "resolved": "docker.io/library/kibana:9.5.5"
+    },
+    {
+      "key": "pkg:docker/logstash@9.5.5",
+      "name": "docker.io/library/logstash",
+      "version": "9.5.5",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "compose.yaml:21"
+      ],
+      "resolved": "docker.io/library/logstash:9.5.5"
+    }
+  ],
+  "requirements": []
+}

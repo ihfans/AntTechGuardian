@@ -1,0 +1,3 @@
+FROM registry.example/antguard-fixture/svc-base
+FROM scratch
+COPY --from=registry.example/antguard-fixture/svc-base /bin/svc /svc

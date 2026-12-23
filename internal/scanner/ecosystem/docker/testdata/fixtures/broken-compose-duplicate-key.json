@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": "compose.yaml",
+      "status": "parse_error",
+      "detail": "line 4: duplicate key \"image\" (first at line 3)"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

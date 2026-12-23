@@ -1,0 +1,22 @@
+{
+  "coverage": [
+    {
+      "path": "Dockerfile",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/golang@1-alpine",
+      "name": "docker.io/library/golang",
+      "version": "1-alpine",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:1"
+      ],
+      "resolved": "docker.io/library/golang:1-alpine"
+    }
+  ],
+  "requirements": []
+}

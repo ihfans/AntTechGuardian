@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "description": "Real awesome-compose sample: a Compose file whose backend service is built from source (first-party) and a multi-stage Dockerfile with a BuildKit frontend, here-documents and COPY --from an image.",
+  "ecosystem": "docker",
+  "inputs": [
+    "backend/Dockerfile",
+    "compose.yaml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "docker.io/docker/dockerfile",
+      "version": "1.4",
+      "direct": true,
+      "source": "backend/Dockerfile"
+    },
+    {
+      "name": "docker.io/gloursdocker/docker",
+      "version": "latest",
+      "direct": true,
+      "source": "backend/Dockerfile"
+    },
+    {
+      "name": "docker.io/library/golang",
+      "version": "1.27-alpine",
+      "direct": true,
+      "source": "backend/Dockerfile"
+    },
+    {
+      "name": "docker.io/library/nginx",
+      "version": "alpine",
+      "direct": true,
+      "source": "compose.yaml"
+    },
+    {
+      "name": "docker.io/library/postgres",
+      "version": "alpine",
+      "direct": true,
+      "source": "compose.yaml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "backend/Dockerfile",
+      "compose.yaml"
+    ]
+  },
+  "tags": [
+    "real",
+    "compose",
+    "multi-stage"
+  ],
+  "references": [
+    "https://github.com/docker/awesome-compose/tree/2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959/nginx-golang-postgres"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": "Dockerfile",
+      "status": "parse_error",
+      "detail": "line 2: --from Registry.Example/Antguard-Fixture/Tools:1: invalid image name \"Antguard-Fixture/Tools\": repository names must be lowercase"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

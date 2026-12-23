@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "description": "Real awesome-compose sample: a Compose file with three tagged Docker Hub images.",
+  "ecosystem": "docker",
+  "inputs": [
+    "compose.yaml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "docker.io/library/elasticsearch",
+      "version": "9.5.5",
+      "direct": true,
+      "source": "compose.yaml"
+    },
+    {
+      "name": "docker.io/library/kibana",
+      "version": "9.5.5",
+      "direct": true,
+      "source": "compose.yaml"
+    },
+    {
+      "name": "docker.io/library/logstash",
+      "version": "9.5.5",
+      "direct": true,
+      "source": "compose.yaml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "compose.yaml"
+    ]
+  },
+  "tags": [
+    "real",
+    "compose"
+  ],
+  "references": [
+    "https://github.com/docker/awesome-compose/tree/2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959/elasticsearch-logstash-kibana"
+  ]
+}

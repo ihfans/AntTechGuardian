@@ -40,6 +40,12 @@ func TestNewPackage(t *testing.T) {
 			name: "github action", purl: "pkg:github/actions/checkout@v4", pkgName: "actions/checkout",
 			wantKey: "pkg:github/actions/checkout@v4", wantEco: EcosystemGitHubActions, wantVer: "v4",
 		},
+		{
+			name: "container image digest", purl: "pkg:docker/customer/app@sha256%3A" + strings.Repeat("a", 64) + "?repository_url=gcr.io",
+			pkgName: "gcr.io/customer/app", scope: ScopeProd, rel: RelationshipDirect,
+			wantKey: "pkg:docker/customer/app@sha256:" + strings.Repeat("a", 64) + "?repository_url=gcr.io",
+			wantEco: EcosystemContainerImage, wantVer: "sha256:" + strings.Repeat("a", 64), wantScope: ScopeProd,
+		},
 		{name: "not a purl", purl: "npm/left-pad@1.0.0", pkgName: "left-pad", wantErr: "invalid purl"},
 		{name: "unknown type", purl: "pkg:hackage/aeson@2.0", pkgName: "aeson", wantErr: "known ecosystem"},
 		{name: "missing version", purl: "pkg:npm/left-pad", pkgName: "left-pad", wantErr: "version is empty"},

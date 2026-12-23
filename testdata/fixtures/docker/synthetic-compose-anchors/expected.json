@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Compose files with anchors, aliases and merge keys, the !reset tag, a service built from source, ${VAR:-default}, a tag and a whole image set only by the environment (unresolved), a digest and an implicit latest tag.",
+  "ecosystem": "docker",
+  "synthetic": true,
+  "inputs": [
+    "compose.override.yaml",
+    "docker-compose.yml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "registry.example/antguard-fixture/cache",
+      "version": "latest",
+      "direct": true,
+      "source": "docker-compose.yml"
+    },
+    {
+      "name": "registry.example/antguard-fixture/extra",
+      "version": "1",
+      "direct": true,
+      "source": "compose.override.yaml"
+    },
+    {
+      "name": "registry.example/antguard-fixture/shared",
+      "version": "4.1",
+      "direct": true,
+      "source": "docker-compose.yml"
+    },
+    {
+      "name": "registry.example/antguard-fixture/worker",
+      "version": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "direct": true,
+      "source": "docker-compose.yml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "compose.override.yaml",
+      "docker-compose.yml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "compose"
+  ],
+  "notes": "Unresolved references (no package, no invented tag): ${PROXY_IMAGE} in docker-compose.yml; registry.example/antguard-fixture/db:${DB_TAG} in docker-compose.yml."
+}

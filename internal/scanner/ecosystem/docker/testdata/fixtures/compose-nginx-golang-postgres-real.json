@@ -1,0 +1,71 @@
+{
+  "coverage": [
+    {
+      "path": "backend/Dockerfile",
+      "status": "scanned"
+    },
+    {
+      "path": "compose.yaml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/docker/dockerfile@1.4",
+      "name": "docker.io/docker/dockerfile",
+      "version": "1.4",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "backend/Dockerfile:1"
+      ],
+      "resolved": "docker.io/docker/dockerfile:1.4"
+    },
+    {
+      "key": "pkg:docker/gloursdocker/docker@latest",
+      "name": "docker.io/gloursdocker/docker",
+      "version": "latest",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "backend/Dockerfile:35"
+      ],
+      "resolved": "docker.io/gloursdocker/docker",
+      "unresolved": true
+    },
+    {
+      "key": "pkg:docker/golang@1.27-alpine",
+      "name": "docker.io/library/golang",
+      "version": "1.27-alpine",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "backend/Dockerfile:2"
+      ],
+      "resolved": "docker.io/library/golang:1.27-alpine"
+    },
+    {
+      "key": "pkg:docker/nginx@alpine",
+      "name": "docker.io/library/nginx",
+      "version": "alpine",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "compose.yaml:32"
+      ],
+      "resolved": "docker.io/library/nginx:alpine"
+    },
+    {
+      "key": "pkg:docker/postgres@alpine",
+      "name": "docker.io/library/postgres",
+      "version": "alpine",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "compose.yaml:13"
+      ],
+      "resolved": "docker.io/library/postgres:alpine"
+    }
+  ],
+  "requirements": []
+}

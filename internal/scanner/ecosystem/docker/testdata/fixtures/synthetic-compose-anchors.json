@@ -1,0 +1,75 @@
+{
+  "coverage": [
+    {
+      "path": "compose.override.yaml",
+      "status": "scanned"
+    },
+    {
+      "path": "docker-compose.yml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/antguard-fixture/cache@latest?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/cache",
+      "version": "latest",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "docker-compose.yml:24"
+      ],
+      "resolved": "registry.example/antguard-fixture/cache",
+      "unresolved": true
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/extra@1?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/extra",
+      "version": "1",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "compose.override.yaml:5"
+      ],
+      "resolved": "registry.example/antguard-fixture/extra:1"
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/shared@4.1?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/shared",
+      "version": "4.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "docker-compose.yml:3"
+      ],
+      "resolved": "registry.example/antguard-fixture/shared:4.1"
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/worker@sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/worker",
+      "version": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "docker-compose.yml:14"
+      ],
+      "resolved": "registry.example/antguard-fixture/worker@sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "integrity": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "registry.example/antguard-fixture/db",
+      "specifier": "registry.example/antguard-fixture/db:${DB_TAG}",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "docker-compose.yml:20"
+    },
+    {
+      "name": "${PROXY_IMAGE}",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "docker-compose.yml:22"
+    }
+  ]
+}

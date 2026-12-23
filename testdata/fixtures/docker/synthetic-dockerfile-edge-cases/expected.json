@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Dockerfile, Containerfile and *.Dockerfile: ARG defaults and substitutions, a tag only set by a build argument (unresolved), a digest, a stage nothing uses, comments inside continuations, here-documents, COPY --from by name, index and image, mounts, an implicit latest tag; the .dockerignore next to a Dockerfile is not scanned.",
+  "ecosystem": "docker",
+  "synthetic": true,
+  "inputs": [
+    "Dockerfile",
+    "svc/Containerfile",
+    "svc/api.Dockerfile"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "docker.io/docker/dockerfile",
+      "version": "1.10",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "registry.example/antguard-fixture/api",
+      "version": "latest",
+      "direct": true,
+      "source": "svc/api.Dockerfile"
+    },
+    {
+      "name": "registry.example/antguard-fixture/builder",
+      "version": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "registry.example/antguard-fixture/cache-seed",
+      "version": "2.0",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "registry.example/antguard-fixture/certs",
+      "version": "3",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "registry.example/antguard-fixture/debug",
+      "version": "1.0.0-slim",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "registry.example/antguard-fixture/runtime",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "registry.example/antguard-fixture/svc-base",
+      "version": "latest",
+      "direct": true,
+      "source": "svc/Containerfile"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Dockerfile",
+      "svc/Containerfile",
+      "svc/api.Dockerfile"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "multi-stage",
+    "arg"
+  ],
+  "notes": "Unresolved references (no package, no invented tag): registry.example/antguard-fixture/tools:${TOOLS_TAG} in Dockerfile."
+}

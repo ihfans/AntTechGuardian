@@ -1,0 +1,126 @@
+{
+  "coverage": [
+    {
+      "path": "Dockerfile",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/alpine@3.25",
+      "name": "docker.io/library/alpine",
+      "version": "3.25",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:182",
+        "Dockerfile:203",
+        "Dockerfile:230",
+        "Dockerfile:242",
+        "Dockerfile:504"
+      ],
+      "resolved": "docker.io/library/alpine:3.25"
+    },
+    {
+      "key": "pkg:docker/docker/buildx-bin@0.39.1",
+      "name": "docker.io/docker/buildx-bin",
+      "version": "0.39.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:57"
+      ],
+      "resolved": "docker.io/docker/buildx-bin:0.39.1"
+    },
+    {
+      "key": "pkg:docker/docker/dockerfile-upstream@master",
+      "name": "docker.io/docker/dockerfile-upstream",
+      "version": "master",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:1"
+      ],
+      "resolved": "docker.io/docker/dockerfile-upstream:master"
+    },
+    {
+      "key": "pkg:docker/dockereng/cli-bin@29.10",
+      "name": "docker.io/dockereng/cli-bin",
+      "version": "29.10",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:56"
+      ],
+      "resolved": "docker.io/dockereng/cli-bin:29.10"
+    },
+    {
+      "key": "pkg:docker/golang@1.27-alpine3.25",
+      "name": "docker.io/library/golang",
+      "version": "1.27-alpine3.25",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:64"
+      ],
+      "resolved": "docker.io/library/golang:1.27-alpine3.25"
+    },
+    {
+      "key": "pkg:docker/moby/moby-bin@29.10",
+      "name": "docker.io/moby/moby-bin",
+      "version": "29.10",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:55"
+      ],
+      "resolved": "docker.io/moby/moby-bin:29.10"
+    },
+    {
+      "key": "pkg:docker/pgsty/silo@RELEASE.2026-12-16T00-00-00Z",
+      "name": "docker.io/pgsty/silo",
+      "version": "RELEASE.2026-12-16T00-00-00Z",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:54"
+      ],
+      "resolved": "docker.io/pgsty/silo:RELEASE.2026-12-16T00-00-00Z"
+    },
+    {
+      "key": "pkg:docker/tonistiigi/binfmt@sha256:6014c1e52b8e51a67fbf76f691ffbe20ac0204c31c2f086df3e8ef3ce134b488",
+      "name": "docker.io/tonistiigi/binfmt",
+      "version": "sha256:6014c1e52b8e51a67fbf76f691ffbe20ac0204c31c2f086df3e8ef3ce134b488",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:58"
+      ],
+      "resolved": "docker.io/tonistiigi/binfmt:buildkit-v10.2.3-66@sha256:6014c1e52b8e51a67fbf76f691ffbe20ac0204c31c2f086df3e8ef3ce134b488",
+      "integrity": "sha256:6014c1e52b8e51a67fbf76f691ffbe20ac0204c31c2f086df3e8ef3ce134b488"
+    },
+    {
+      "key": "pkg:docker/tonistiigi/xx@1.10.0",
+      "name": "docker.io/tonistiigi/xx",
+      "version": "1.10.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:61"
+      ],
+      "resolved": "docker.io/tonistiigi/xx:1.10.0"
+    },
+    {
+      "key": "pkg:docker/ubuntu@26.04",
+      "name": "docker.io/library/ubuntu",
+      "version": "26.04",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:248"
+      ],
+      "resolved": "docker.io/library/ubuntu:26.04"
+    }
+  ],
+  "requirements": []
+}

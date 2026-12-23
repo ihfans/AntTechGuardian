@@ -24,6 +24,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0016](0016-cisa-kev-provider.md) | CISA KEV catalog provider | Accepted |
 | [0017](0017-severity-and-phase-one-risk.md) | Severity scores and the first risk model | Accepted |
 | [0019](0019-bun-lockfile.md) | Bun lockfile | Accepted |
+| [0020](0020-container-image-references.md) | Container image references | Accepted |
 
 ## Adding an ADR
 

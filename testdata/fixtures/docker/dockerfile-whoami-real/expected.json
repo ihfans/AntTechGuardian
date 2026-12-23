@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "description": "Real two-stage Dockerfile of traefik/whoami: a Go builder stage copied into scratch.",
+  "ecosystem": "docker",
+  "inputs": [
+    "Dockerfile"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "docker.io/library/golang",
+      "version": "1-alpine",
+      "direct": true,
+      "source": "Dockerfile"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Dockerfile"
+    ]
+  },
+  "tags": [
+    "real",
+    "multi-stage"
+  ],
+  "references": [
+    "https://github.com/traefik/whoami/blob/1ce75d01b6978863647da42557a707a479da3a51/Dockerfile"
+  ]
+}

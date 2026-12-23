@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "description": "COPY --from names an image reference with upper-case letters, which Docker rejects: the file fails to parse.",
+  "ecosystem": "docker",
+  "synthetic": true,
+  "inputs": [
+    "Dockerfile"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      "Dockerfile"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "broken"
+  ]
+}

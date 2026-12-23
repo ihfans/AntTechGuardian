@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "description": "Real multi-stage Dockerfile of BuildKit: global ARG defaults in FROM (including a digest in an ARG default), platform arguments, stages chosen through $TARGETOS, COPY --from and RUN --mount=from= on stages and images, here-documents and the dockerfile-upstream frontend.",
+  "ecosystem": "docker",
+  "inputs": [
+    "Dockerfile"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "docker.io/docker/buildx-bin",
+      "version": "0.39.1",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/docker/dockerfile-upstream",
+      "version": "master",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/dockereng/cli-bin",
+      "version": "29.10",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/library/alpine",
+      "version": "3.25",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/library/golang",
+      "version": "1.27-alpine3.25",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/library/ubuntu",
+      "version": "26.04",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/moby/moby-bin",
+      "version": "29.10",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/pgsty/silo",
+      "version": "RELEASE.2026-12-16T00-00-00Z",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/tonistiigi/binfmt",
+      "version": "sha256:6014c1e52b8e51a67fbf76f691ffbe20ac0204c31c2f086df3e8ef3ce134b488",
+      "direct": true,
+      "source": "Dockerfile"
+    },
+    {
+      "name": "docker.io/tonistiigi/xx",
+      "version": "1.10.0",
+      "direct": true,
+      "source": "Dockerfile"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Dockerfile"
+    ]
+  },
+  "tags": [
+    "real",
+    "multi-stage",
+    "arg"
+  ],
+  "references": [
+    "https://github.com/moby/buildkit/blob/6cb726f20eda9d3afb13a33d62cad0175aba21d9/Dockerfile"
+  ]
+}

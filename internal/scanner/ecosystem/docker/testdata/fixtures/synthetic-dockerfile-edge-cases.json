@@ -1,0 +1,118 @@
+{
+  "coverage": [
+    {
+      "path": "Dockerfile",
+      "status": "scanned"
+    },
+    {
+      "path": "svc/Containerfile",
+      "status": "scanned"
+    },
+    {
+      "path": "svc/api.Dockerfile",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/antguard-fixture/api@latest?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/api",
+      "version": "latest",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "svc/api.Dockerfile:1"
+      ],
+      "resolved": "registry.example/antguard-fixture/api:latest",
+      "unresolved": true
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/builder@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/builder",
+      "version": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:10"
+      ],
+      "resolved": "registry.example/antguard-fixture/builder:1.0.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "integrity": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/cache-seed@2.0?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/cache-seed",
+      "version": "2.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:11"
+      ],
+      "resolved": "registry.example/antguard-fixture/cache-seed:2.0"
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/certs@3?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/certs",
+      "version": "3",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:28"
+      ],
+      "resolved": "registry.example/antguard-fixture/certs:3"
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/debug@1.0.0-slim?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/debug",
+      "version": "1.0.0-slim",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:19"
+      ],
+      "resolved": "registry.example/antguard-fixture/debug:1.0.0-slim"
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/runtime@1.0.0?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/runtime",
+      "version": "1.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:24"
+      ],
+      "resolved": "registry.example/antguard-fixture/runtime:1.0.0"
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/svc-base@latest?repository_url=registry.example",
+      "name": "registry.example/antguard-fixture/svc-base",
+      "version": "latest",
+      "scope": "prod",
+      "relationship": "direct",
+      "locations": [
+        "svc/Containerfile:1",
+        "svc/Containerfile:3"
+      ],
+      "resolved": "registry.example/antguard-fixture/svc-base",
+      "unresolved": true
+    },
+    {
+      "key": "pkg:docker/docker/dockerfile@1.10",
+      "name": "docker.io/docker/dockerfile",
+      "version": "1.10",
+      "scope": "dev",
+      "relationship": "direct",
+      "locations": [
+        "Dockerfile:1"
+      ],
+      "resolved": "docker.io/docker/dockerfile:1.10"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "registry.example/antguard-fixture/tools",
+      "specifier": "registry.example/antguard-fixture/tools:${TOOLS_TAG}",
+      "kind": "registry",
+      "location": "Dockerfile:22"
+    }
+  ]
+}

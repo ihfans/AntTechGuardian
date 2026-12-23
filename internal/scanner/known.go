@@ -30,8 +30,24 @@ type knownRule struct {
 	fold bool
 	// dir, when set, is the required parent directory (the last path
 	// elements before the base name, for example ".github/workflows").
-	dir    string
+	dir string
+	// except lists base name suffixes (compared like base) that exclude a
+	// name the rule would otherwise match.
+	except []string
 	format Format
+}
+
+// notContainerfile lists the suffixes that make "Dockerfile.<suffix>" or
+// "Containerfile.<suffix>" something other than a Dockerfile: the ignore
+// files BuildKit and Buildah read next to a Dockerfile of the same name,
+// and source code or documentation (for example "dockerfile.go", the
+// source of a Dockerfile parser).
+var notContainerfile = []string{
+	".dockerignore", ".containerignore",
+	".go", ".py", ".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx",
+	".rb", ".rs", ".java", ".kt", ".scala", ".cs", ".c", ".h", ".cc", ".cpp",
+	".php", ".swift", ".lua", ".pl", ".sh", ".ps1", ".md", ".rst", ".adoc",
+	".html", ".json", ".toml",
 }
 
 func exact(base string, eco domain.Ecosystem, label string) knownRule {
@@ -109,15 +125,22 @@ var knownRules = []knownRule{
 	exact("action.yml", domain.EcosystemGitHubActions, "GitHub Actions action metadata"),
 	exact("action.yaml", domain.EcosystemGitHubActions, "GitHub Actions action metadata"),
 
-	// Container base image references.
-	{base: "dockerfile", fold: true, format: Format{Label: "Dockerfile"}},
-	{base: "dockerfile.*", glob: true, fold: true, format: Format{Label: "Dockerfile"}},
-	{base: "*.dockerfile", glob: true, fold: true, format: Format{Label: "Dockerfile"}},
-	{base: "containerfile", fold: true, format: Format{Label: "Containerfile"}},
-	glob("docker-compose*.yml", "", "Docker Compose file"),
-	glob("docker-compose*.yaml", "", "Docker Compose file"),
-	exact("compose.yml", "", "Compose file"),
-	exact("compose.yaml", "", "Compose file"),
+	// Container image references. "Dockerfile.<variant>" names a
+	// Dockerfile, but not the per-Dockerfile ignore files of BuildKit
+	// ("Dockerfile.dockerignore") and not source or documentation files
+	// that happen to be named after Dockerfiles ("dockerfile.go").
+	{base: "dockerfile", fold: true, format: Format{Ecosystem: domain.EcosystemContainerImage, Label: "Dockerfile"}},
+	{base: "dockerfile.*", glob: true, fold: true, except: notContainerfile, format: Format{Ecosystem: domain.EcosystemContainerImage, Label: "Dockerfile"}},
+	{base: "*.dockerfile", glob: true, fold: true, format: Format{Ecosystem: domain.EcosystemContainerImage, Label: "Dockerfile"}},
+	{base: "containerfile", fold: true, format: Format{Ecosystem: domain.EcosystemContainerImage, Label: "Containerfile"}},
+	{base: "containerfile.*", glob: true, fold: true, except: notContainerfile, format: Format{Ecosystem: domain.EcosystemContainerImage, Label: "Containerfile"}},
+	{base: "*.containerfile", glob: true, fold: true, format: Format{Ecosystem: domain.EcosystemContainerImage, Label: "Containerfile"}},
+	glob("docker-compose*.yml", domain.EcosystemContainerImage, "Docker Compose file"),
+	glob("docker-compose*.yaml", domain.EcosystemContainerImage, "Docker Compose file"),
+	exact("compose.yml", domain.EcosystemContainerImage, "Compose file"),
+	exact("compose.yaml", domain.EcosystemContainerImage, "Compose file"),
+	glob("compose.*.yml", domain.EcosystemContainerImage, "Compose file"),
+	glob("compose.*.yaml", domain.EcosystemContainerImage, "Compose file"),
 
 	// Other CI systems and tool configuration that pin third-party code.
 	exact(".gitlab-ci.yml", "", "GitLab CI configuration"),
@@ -154,6 +177,9 @@ func Classify(p string) (Format, bool) {
 		if r.fold {
 			name = lower
 		}
+		if excluded(name, r.except) {
+			continue
+		}
 		if r.glob {
 			if ok, err := path.Match(r.base, name); err == nil && ok {
 				return r.format, true
@@ -165,4 +191,14 @@ func Classify(p string) (Format, bool) {
 		}
 	}
 	return Format{}, false
+}
+
+// excluded reports whether name ends with one of the suffixes.
+func excluded(name string, suffixes []string) bool {
+	for _, s := range suffixes {
+		if strings.HasSuffix(name, s) {
+			return true
+		}
+	}
+	return false
 }

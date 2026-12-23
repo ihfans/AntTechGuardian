@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": "Dockerfile",
+      "status": "parse_error",
+      "detail": "line 1: FROM build refers to a build stage that is only defined later"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

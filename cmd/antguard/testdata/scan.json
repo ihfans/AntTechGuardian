@@ -6,10 +6,10 @@
   "target": ".",
   "summary": {
     "files": 6,
-    "scanned": 3,
-    "unsupported": 2,
+    "scanned": 4,
+    "unsupported": 1,
     "parse_errors": 1,
-    "gaps": 3,
+    "gaps": 2,
     "packages": 0,
     "direct": 0,
     "transitive": 0,
@@ -36,8 +36,8 @@
       },
       {
         "path": "Dockerfile",
-        "status": "unsupported",
-        "detail": "Dockerfile: no adapter supports this format yet"
+        "ecosystem": "container-image",
+        "status": "scanned"
       },
       {
         "path": "go.mod",
@@ -88,11 +88,6 @@
         "code": "COVERAGE_UNSUPPORTED",
         "exit_code": 3,
         "message": ".github/workflows/ci.yml"
-      },
-      {
-        "code": "COVERAGE_UNSUPPORTED",
-        "exit_code": 3,
-        "message": "Dockerfile"
       },
       {
         "code": "PARSE_ERROR",

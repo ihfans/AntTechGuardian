@@ -1,0 +1,5 @@
+services:
+  web:
+    image: !reset null
+  extra:
+    image: registry.example/antguard-fixture/extra:1

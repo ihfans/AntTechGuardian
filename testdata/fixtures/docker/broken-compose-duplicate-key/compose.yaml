@@ -1,0 +1,4 @@
+services:
+  web:
+    image: registry.example/antguard-fixture/web:1
+    image: registry.example/antguard-fixture/web:2

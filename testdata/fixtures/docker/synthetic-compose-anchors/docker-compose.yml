@@ -1,0 +1,24 @@
+x-defaults: &defaults
+  restart: unless-stopped
+  image: registry.example/antguard-fixture/shared:${SHARED_TAG:-4.1}
+
+x-logging: &logging
+  logging:
+    driver: json-file
+
+services:
+  web:
+    <<: [*defaults, *logging]
+  worker:
+    <<: *defaults
+    image: registry.example/antguard-fixture/worker@sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+  app:
+    build:
+      context: .
+    image: registry.example/antguard-fixture/app:dev
+  db:
+    image: registry.example/antguard-fixture/db:${DB_TAG}
+  proxy:
+    image: "${PROXY_IMAGE}"
+  cache:
+    image: registry.example/antguard-fixture/cache
