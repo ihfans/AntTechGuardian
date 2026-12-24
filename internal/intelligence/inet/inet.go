@@ -8,9 +8,10 @@
 // bytes on the wire), and retries with exponential backoff for failures
 // that are worth retrying.
 //
-// Only the start of a response is retried: once a 200 response is handed
-// to the caller, reading the body is the caller's job, including resuming
-// after a truncated stream.
+// [Client.Open] retries only the start of a response: once a 200 response
+// is handed to the caller, reading the body is the caller's job, including
+// resuming after a truncated stream. [Client.Do] is for documents that are
+// read as a whole: request and body share one set of attempts.
 package inet
 
 import (
@@ -44,7 +45,8 @@ func (e *StatusError) Error() string {
 }
 
 const (
-	maxRedirects  = 5
+	// MaxRedirects is how many redirects one request may follow.
+	MaxRedirects  = 5
 	maxRetryAfter = time.Minute
 	// DefaultHeaderTimeout is how long the server may take to start
 	// answering.
@@ -111,8 +113,8 @@ func NewHTTPClient() *http.Client {
 	return &http.Client{
 		Transport: tr,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if len(via) >= maxRedirects {
-				return fmt.Errorf("stopped after %d redirects", maxRedirects)
+			if len(via) >= MaxRedirects {
+				return fmt.Errorf("stopped after %d redirects", MaxRedirects)
 			}
 			return CheckURL(req.URL)
 		},
@@ -150,6 +152,22 @@ type Request struct {
 	// Partial is set for range requests: the answer must then be 206
 	// Partial Content, and a full 200 response is refused.
 	Partial bool
+	// Conditional hands a 304 Not Modified answer to the caller too. It
+	// has an effect only when Header carries If-None-Match or
+	// If-Modified-Since: a 304 to any other request stays an error, so
+	// that it never stands in for missing data.
+	Conditional bool
+}
+
+// accepts reports whether status is an answer the caller asked for.
+func (r *Request) accepts(status int) bool {
+	switch {
+	case r.Partial:
+		return status == http.StatusPartialContent
+	case status == http.StatusNotModified:
+		return r.Conditional && (r.Header.Get("If-None-Match") != "" || r.Header.Get("If-Modified-Since") != "")
+	}
+	return status == http.StatusOK
 }
 
 type transientError struct{ err error }
@@ -199,21 +217,55 @@ func retryLoop[T any](c *Client, ctx context.Context, what string, fn func() (T,
 }
 
 // Open sends the request and returns the response once the server answers
-// 200 (206 for a [Request.Partial] request). Network errors and the statuses 408, 429 and 5xx are retried with
-// backoff (honouring Retry-After); any other status fails at once. The
+// 200 (206 for a [Request.Partial] request, also 304 for a
+// [Request.Conditional] one). Network errors and the statuses 408, 429 and
+// 5xx are retried with backoff (honouring Retry-After); any other status fails at once. The
 // caller must close the body. The returned error wraps [ErrNetwork] unless
 // the context ended or the URL was refused.
 func (c *Client) Open(ctx context.Context, r Request) (*http.Response, error) {
-	u, err := url.Parse(r.URL)
+	u, err := parseURL(r.URL)
 	if err != nil {
-		return nil, fmt.Errorf("url: %w", err)
-	}
-	if err := CheckURL(u); err != nil {
 		return nil, err
 	}
 	return retryLoop(c, ctx, u.Redacted(), func() (*http.Response, time.Duration, error) {
 		return c.attempt(ctx, r, u)
 	})
+}
+
+// Do sends the request like [Client.Open] and passes the response to
+// handle, which reads the body. An error of handle that is marked
+// [Transient] repeats the request within the same number of attempts, so
+// handle may run more than once; any other error is returned as it is. Do
+// closes the body.
+func (c *Client) Do(ctx context.Context, r Request, handle func(*http.Response) error) error {
+	u, err := parseURL(r.URL)
+	if err != nil {
+		return err
+	}
+	_, err = retryLoop(c, ctx, u.Redacted(), func() (struct{}, time.Duration, error) {
+		resp, wait, err := c.attempt(ctx, r, u)
+		if err != nil {
+			return struct{}{}, wait, err
+		}
+		defer discard(resp)
+		return struct{}{}, 0, handle(resp)
+	})
+	return err
+}
+
+func parseURL(raw string) (*url.URL, error) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return nil, fmt.Errorf("url: %w", err)
+	}
+	return u, CheckURL(u)
+}
+
+// discard closes the body after reading a small rest of it, so that the
+// connection can be used again.
+func discard(resp *http.Response) {
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+	_ = resp.Body.Close()
 }
 
 func (c *Client) attempt(ctx context.Context, r Request, u *url.URL) (*http.Response, time.Duration, error) {
@@ -239,16 +291,11 @@ func (c *Client) attempt(ctx context.Context, r Request, u *url.URL) (*http.Resp
 	if err != nil {
 		return nil, 0, &transientError{err}
 	}
-	want := http.StatusOK
-	if r.Partial {
-		want = http.StatusPartialContent
-	}
-	if resp.StatusCode == want {
+	if r.accepts(resp.StatusCode) {
 		return resp, 0, nil
 	}
 	wait := retryAfter(resp.Header.Get("Retry-After"))
-	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
-	_ = resp.Body.Close()
+	discard(resp)
 	se := &StatusError{URL: u.Redacted(), Status: resp.StatusCode}
 	switch {
 	case resp.StatusCode == http.StatusRequestTimeout, resp.StatusCode == http.StatusTooManyRequests, resp.StatusCode >= 500:

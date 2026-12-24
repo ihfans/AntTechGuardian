@@ -30,6 +30,8 @@ import (
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/inet"
 )
 
 // Catalog source facts.
@@ -89,8 +91,9 @@ type Options struct {
 
 // Provider fetches the KEV catalog.
 type Provider struct {
-	url  *url.URL
-	opts Options
+	url    *url.URL
+	client *inet.Client
+	opts   Options
 }
 
 // New returns a provider.
@@ -102,11 +105,8 @@ func New(opts Options) (*Provider, error) {
 	if err != nil {
 		return nil, fmt.Errorf("kev url: %w", err)
 	}
-	if err := checkURL(u); err != nil {
+	if err := inet.CheckURL(u); err != nil {
 		return nil, err
-	}
-	if opts.UserAgent == "" {
-		opts.UserAgent = "antguard"
 	}
 	if opts.Client == nil {
 		opts.Client = newHTTPClient()
@@ -114,22 +114,16 @@ func New(opts Options) (*Provider, error) {
 	if opts.MaxSize <= 0 {
 		opts.MaxSize = DefaultMaxSize
 	}
-	switch {
-	case opts.Retries == 0:
-		opts.Retries = 3
-	case opts.Retries < 0:
-		opts.Retries = 0
-	}
-	if opts.Backoff <= 0 {
-		opts.Backoff = time.Second
-	}
 	if opts.Logger == nil {
 		opts.Logger = slog.New(slog.DiscardHandler)
 	}
 	if opts.Now == nil {
 		opts.Now = time.Now
 	}
-	return &Provider{url: u, opts: opts}, nil
+	return &Provider{url: u, opts: opts, client: inet.New(inet.Options{
+		UserAgent: opts.UserAgent, HTTP: opts.Client,
+		Retries: opts.Retries, Backoff: opts.Backoff, Logger: opts.Logger,
+	})}, nil
 }
 
 // Name returns the source name, [SourceName].

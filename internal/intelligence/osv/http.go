@@ -6,20 +6,18 @@ import (
 	"bytes"
 	"context"
 	"crypto/md5" // #nosec G501 -- integrity check against the checksum the server publishes, not a security boundary
-	"crypto/tls"
 	"encoding/base64"
 	"errors"
 	"fmt"
 	"hash"
 	"hash/crc32"
 	"io"
-	"net"
 	"net/http"
-	"net/url"
 	"os"
-	"strconv"
 	"strings"
 	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/inet"
 )
 
 // ErrNetwork reports that a source could not be reached or answered with an
@@ -27,67 +25,18 @@ import (
 var ErrNetwork = errors.New("OSV export download failed")
 
 // StatusError is an unexpected HTTP status.
-type StatusError struct {
-	URL    string
-	Status int
-}
+type StatusError = inet.StatusError
 
-func (e *StatusError) Error() string {
-	return fmt.Sprintf("GET %s: HTTP %d %s", e.URL, e.Status, http.StatusText(e.Status))
-}
+// requestTimeout bounds one attempt, including reading the archive.
+const requestTimeout = 30 * time.Minute
 
-const (
-	maxRedirects   = 5
-	maxRetryAfter  = time.Minute
-	requestTimeout = 30 * time.Minute
-)
-
-// newHTTPClient returns a client with TLS verification (the default), a
-// minimum of TLS 1.2, bounded handshake and header waits, an overall limit
-// for one request and HTTPS-only redirects.
+// newHTTPClient returns the shared HTTP client with an overall limit for
+// one request.
 func newHTTPClient() *http.Client {
-	tr := http.DefaultTransport.(*http.Transport).Clone()
-	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12}
-	tr.TLSHandshakeTimeout = 15 * time.Second
-	tr.ResponseHeaderTimeout = time.Minute
-	tr.MaxResponseHeaderBytes = 1 << 20
-	// Checksums refer to the stored bytes; transparent decompression
-	// would get in the way.
-	tr.DisableCompression = true
-	return &http.Client{
-		Transport: tr,
-		Timeout:   requestTimeout,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if len(via) >= maxRedirects {
-				return fmt.Errorf("stopped after %d redirects", maxRedirects)
-			}
-			return checkURL(req.URL)
-		},
-	}
+	c := inet.NewHTTPClient()
+	c.Timeout = requestTimeout
+	return c
 }
-
-// checkURL accepts HTTPS URLs, and plain HTTP only for loopback hosts.
-func checkURL(u *url.URL) error {
-	switch u.Scheme {
-	case "https":
-		return nil
-	case "http":
-		host := u.Hostname()
-		if host == "localhost" {
-			return nil
-		}
-		if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
-			return nil
-		}
-	}
-	return fmt.Errorf("refusing %q: OSV exports must be fetched over HTTPS", u.Redacted())
-}
-
-// transientError marks a failure worth retrying.
-type transientError struct{ err error }
-
-func (e *transientError) Error() string { return e.err.Error() }
-func (e *transientError) Unwrap() error { return e.err }
 
 // response summarizes a completed request.
 type response struct {
@@ -96,76 +45,32 @@ type response struct {
 	LastModified time.Time
 }
 
-// get performs a GET with retries and exponential backoff. Network errors,
-// HTTP 408, 429 and 5xx, and errors from handle marked transient are
-// retried; handle runs for a 200 response and may be called once per
-// attempt.
+// get performs a GET, conditional when etag is set. handle runs for a 200
+// response and may be called once per attempt: its errors marked
+// [inet.Transient] are retried like network errors.
 func (p *Provider) get(ctx context.Context, u, etag string, handle func(*http.Response) error) (response, error) {
-	var lastErr error
-	delay := p.opts.Backoff
-	for attempt := 0; attempt <= p.opts.Retries; attempt++ {
-		if attempt > 0 {
-			p.opts.Logger.Info("retrying OSV request", "url", u, "attempt", attempt+1, "delay", delay, "error", lastErr)
-			if err := sleep(ctx, delay); err != nil {
-				return response{}, err
-			}
-			delay *= 2
-		}
-		res, wait, err := p.attempt(ctx, u, etag, handle)
-		if err == nil {
-			return res, nil
-		}
-		if ctxErr := ctx.Err(); ctxErr != nil {
-			return response{}, ctxErr
-		}
-		var te *transientError
-		if !errors.As(err, &te) {
-			return response{}, err
-		}
-		lastErr = te.err
-		if wait > delay {
-			delay = wait
-		}
-	}
-	return response{}, fmt.Errorf("%w: %w", ErrNetwork, lastErr)
-}
-
-func (p *Provider) attempt(ctx context.Context, u, etag string, handle func(*http.Response) error) (response, time.Duration, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, http.NoBody)
-	if err != nil {
-		return response{}, 0, err
-	}
-	req.Header.Set("User-Agent", p.opts.UserAgent)
+	req := inet.Request{URL: u, Header: http.Header{}, Conditional: true}
 	if etag != "" {
 		req.Header.Set("If-None-Match", etag)
 	}
-	resp, err := p.opts.Client.Do(req)
-	if err != nil {
-		return response{}, 0, &transientError{err}
-	}
-	defer func() {
-		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
-		_ = resp.Body.Close()
-	}()
-	res := response{ETag: resp.Header.Get("ETag")}
-	if lm, err := http.ParseTime(resp.Header.Get("Last-Modified")); err == nil {
-		res.LastModified = lm.UTC()
-	}
-	switch {
-	case resp.StatusCode == http.StatusNotModified && etag != "":
-		res.NotModified = true
-		return res, 0, nil
-	case resp.StatusCode == http.StatusOK:
-		if err := handle(resp); err != nil {
-			return response{}, 0, err
+	var res response
+	err := p.client.Do(ctx, req, func(resp *http.Response) error {
+		res = response{ETag: resp.Header.Get("ETag"), NotModified: resp.StatusCode == http.StatusNotModified}
+		if lm, err := http.ParseTime(resp.Header.Get("Last-Modified")); err == nil {
+			res.LastModified = lm.UTC()
 		}
-		return res, 0, nil
-	case resp.StatusCode == http.StatusRequestTimeout, resp.StatusCode == http.StatusTooManyRequests,
-		resp.StatusCode >= 500:
-		return response{}, retryAfter(resp.Header.Get("Retry-After")), &transientError{&StatusError{URL: u, Status: resp.StatusCode}}
-	default:
-		return response{}, 0, fmt.Errorf("%w: %w", ErrNetwork, &StatusError{URL: u, Status: resp.StatusCode})
+		if res.NotModified {
+			return nil
+		}
+		return handle(resp)
+	})
+	if errors.Is(err, inet.ErrNetwork) {
+		err = fmt.Errorf("%w: %w", ErrNetwork, err)
 	}
+	if err != nil {
+		return response{}, err
+	}
+	return res, nil
 }
 
 // download copies an archive body into f, enforcing the download limit and
@@ -185,17 +90,17 @@ func (p *Provider) download(resp *http.Response, f *os.File, res *ArchiveResult)
 	sum := md5.New() // #nosec G401 -- see the import comment
 	n, err := io.Copy(io.MultiWriter(f, crc, sum), io.LimitReader(resp.Body, maxSize+1))
 	if err != nil {
-		return &transientError{fmt.Errorf("read %s: %w", resp.Request.URL.Redacted(), err)}
+		return inet.Transient(fmt.Errorf("read %s: %w", resp.Request.URL.Redacted(), err))
 	}
 	if n > maxSize {
 		return fmt.Errorf("%w: archive is larger than %d bytes", ErrArchive, maxSize)
 	}
 	if resp.ContentLength >= 0 && n != resp.ContentLength {
-		return &transientError{fmt.Errorf("read %s: got %d of %d bytes", resp.Request.URL.Redacted(), n, resp.ContentLength)}
+		return inet.Transient(fmt.Errorf("read %s: got %d of %d bytes", resp.Request.URL.Redacted(), n, resp.ContentLength))
 	}
 	verified, err := verifyGoogHash(resp.Header.Values("X-Goog-Hash"), map[string]hash.Hash{"crc32c": crc, "md5": sum})
 	if err != nil {
-		return &transientError{fmt.Errorf("%s: %w", resp.Request.URL.Redacted(), err)}
+		return inet.Transient(fmt.Errorf("%s: %w", resp.Request.URL.Redacted(), err))
 	}
 	res.Bytes = n
 	res.ChecksumVerified = verified
@@ -228,24 +133,4 @@ func verifyGoogHash(values []string, sums map[string]hash.Hash) (bool, error) {
 		}
 	}
 	return verified, nil
-}
-
-// retryAfter parses a Retry-After header in seconds, capped.
-func retryAfter(v string) time.Duration {
-	secs, err := strconv.Atoi(strings.TrimSpace(v))
-	if err != nil || secs <= 0 {
-		return 0
-	}
-	return min(time.Duration(secs)*time.Second, maxRetryAfter)
-}
-
-func sleep(ctx context.Context, d time.Duration) error {
-	t := time.NewTimer(d)
-	defer t.Stop()
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	case <-t.C:
-		return nil
-	}
 }

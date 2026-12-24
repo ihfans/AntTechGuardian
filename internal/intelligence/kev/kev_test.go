@@ -306,11 +306,3 @@ func TestURLPolicy(t *testing.T) {
 		t.Errorf("client settings: %+v", tr.TLSClientConfig)
 	}
 }
-
-func TestRetryAfter(t *testing.T) {
-	for in, want := range map[string]time.Duration{"": 0, "x": 0, "-1": 0, "2": 2 * time.Second, "3600": maxRetryAfter} {
-		if got := retryAfter(in); got != want {
-			t.Errorf("retryAfter(%q) = %v, want %v", in, got, want)
-		}
-	}
-}

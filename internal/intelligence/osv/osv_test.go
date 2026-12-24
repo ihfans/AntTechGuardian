@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/inet"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv/osvtest"
 )
 
@@ -358,7 +359,7 @@ func TestURLPolicy(t *testing.T) {
 		t.Error("redirect to http://example.com allowed")
 	}
 	req.URL.Scheme = "https"
-	if err := c.CheckRedirect(req, make([]*http.Request, maxRedirects)); err == nil {
+	if err := c.CheckRedirect(req, make([]*http.Request, inet.MaxRedirects)); err == nil {
 		t.Error("redirect loop not stopped")
 	}
 	tr := c.Transport.(*http.Transport)
@@ -405,13 +406,5 @@ func TestValidEcosystemName(t *testing.T) {
 	}
 	if _, err := p.FetchArchive(context.Background(), ArchiveRequest{Ecosystem: ".."}, func(*Normalized) error { return nil }, nil); err == nil {
 		t.Error("FetchArchive accepted \"..\"")
-	}
-}
-
-func TestRetryAfter(t *testing.T) {
-	for in, want := range map[string]time.Duration{"": 0, "x": 0, "-1": 0, "2": 2 * time.Second, "99999": maxRetryAfter} {
-		if got := retryAfter(in); got != want {
-			t.Errorf("retryAfter(%q) = %v, want %v", in, got, want)
-		}
 	}
 }

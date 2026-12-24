@@ -29,6 +29,7 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/inet"
 )
 
 // DefaultBaseURL is the public OSV export bucket.
@@ -67,8 +68,9 @@ type Options struct {
 // Provider fetches advisories from the OSV exports. It implements
 // [domain.IntelProvider].
 type Provider struct {
-	base *url.URL
-	opts Options
+	base   *url.URL
+	client *inet.Client
+	opts   Options
 }
 
 var _ domain.IntelProvider = (*Provider)(nil)
@@ -82,23 +84,11 @@ func New(opts Options) (*Provider, error) {
 	if err != nil {
 		return nil, fmt.Errorf("osv base url: %w", err)
 	}
-	if err := checkURL(base); err != nil {
+	if err := inet.CheckURL(base); err != nil {
 		return nil, err
-	}
-	if opts.UserAgent == "" {
-		opts.UserAgent = "antguard"
 	}
 	if opts.Client == nil {
 		opts.Client = newHTTPClient()
-	}
-	switch {
-	case opts.Retries == 0:
-		opts.Retries = 3
-	case opts.Retries < 0:
-		opts.Retries = 0
-	}
-	if opts.Backoff <= 0 {
-		opts.Backoff = time.Second
 	}
 	if opts.Logger == nil {
 		opts.Logger = slog.New(slog.DiscardHandler)
@@ -107,7 +97,10 @@ func New(opts Options) (*Provider, error) {
 		opts.Now = time.Now
 	}
 	opts.Limits = opts.Limits.withDefaults()
-	return &Provider{base: base, opts: opts}, nil
+	return &Provider{base: base, opts: opts, client: inet.New(inet.Options{
+		UserAgent: opts.UserAgent, HTTP: opts.Client,
+		Retries: opts.Retries, Backoff: opts.Backoff, Logger: opts.Logger,
+	})}, nil
 }
 
 // Name implements [domain.IntelProvider].
