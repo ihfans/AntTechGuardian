@@ -39,6 +39,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 - `antguard explain <id>` menjelaskan kaitan suatu advisory (CVE, GHSA, PYSEC, GO, RUSTSEC, atau MAL) atau temuan dengan project: bukti, dependency path, versi perbaikan, konteks risiko, dan confidence, serta alasannya bila tidak ada yang cocok. `antguard why <paket>` menampilkan bagaimana suatu paket masuk ke project.
 - [Cooldown rilis](docs/release-cooldown.id.md): `antguard scan` gagal untuk versi paket yang dipublikasikan kurang dari `minimum_release_age` lalu (default 3 hari), memakai indeks rilis lokal (sejauh ini Go, PyPI, dan crates.io); versi yang umurnya tidak diketahui ditampilkan sebagai tidak diperiksa.
 - [Policy](docs/policy.id.md): paket berbahaya, kerentanan yang dieksploitasi (CISA KEV), versi dalam masa cooldown, dan temuan berisiko tinggi atau kritis menggagalkan scan (kode exit 1); risiko di bawahnya menjadi peringatan. Ambang dan pengecualian cooldown yang berkedaluwarsa diatur di `.antguard.yaml`.
+- [Panduan untuk paket berbahaya](docs/incident-response.id.md): sejak kapan versinya ada di lockfile (dari riwayat git, tanpa menjalankan git), jenis secret yang perlu diganti, dan jejak tercatat yang ada di project.
 - Tooling build, test, lint, dan fuzz (`make build test lint fuzz`).
 
 ## Roadmap (direncanakan, belum tersedia)

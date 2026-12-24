@@ -1,0 +1,21 @@
+Yang harus dilakukan untuk paket berbahaya:
+  Menghapus paket tidak cukup: kodenya mungkin sudah berjalan dan menyalin secret. Anggap setiap lingkungan yang pernah memasangnya sudah disusupi.
+  Langkah respons: https://github.com/ihfans/AntTechGuardian/blob/main/docs/incident-response.id.md
+
+  @ctrl/tinycolor 4.1.1 (npm), MAL-2025-47141
+    Ada di package-lock.json sejak 2025-09-15 (commit 73d3908311e9, tanggal sesuai catatan git)
+    Mungkin terdampak: mesin developer, runner CI (Jenkinsfile), sistem tempat paket ini di-deploy
+    Ganti (disimpulkan dari teks advisory, mungkin tidak lengkap):
+      semua secret di komputer yang terdampak
+        MAL-2025-47141: "All secrets and keys stored on that computer should be rotated immediately from a different computer."
+    Pertimbangkan juga (daftar umum, tidak khusus untuk paket ini): token npm, token PyPI, token GitHub, kredensial git yang tersimpan, kredensial cloud, SSH key, kredensial Kubernetes, token Vault, kredensial registry container, secret di environment variable dan file .env, secret CI, kredensial database, API key, private key untuk signing dan TLS, password dan sesi yang tersimpan di browser, password manager dan penyimpanan kunci
+    Menurut teks advisory, malware ini menyebar: periksa paket dan repository yang bisa dipublikasikan akunmu
+      MAL-2025-47141: "This package was compromised by the Shai-Hulud NPM worm."
+    Menurut teks advisory, malware ini bisa menetap di mesin: bangun ulang mesin yang terdampak, jangan hanya dibersihkan
+      MAL-2025-47141: "The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it."
+    Jejak ditemukan (1):
+      tools/.github/workflows/shai-hulud-workflow.yml: laporan tentang kampanye yang disebut di MAL-2025-47141 menjelaskan workflow tertanam dengan nama ini; tinjau isi dan riwayatnya (https://www.stepsecurity.io/blog/ctrl-tinycolor-and-40-npm-packages-compromised)
+    Yang dicari:
+      .github/workflows/discussion.yaml
+      .github/workflows/formatter_[0-9]*.yml
+      .github/workflows/shai-hulud-workflow.yml

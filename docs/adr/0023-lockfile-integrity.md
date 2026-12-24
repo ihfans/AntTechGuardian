@@ -43,13 +43,13 @@ A missing hash matters in practice: pnpm versions before 10.34.0 and 11.4.0 skip
 5. **`.npmrc` is not read.** It lies in the repository, so the pull request that changes the lockfile can change it too. It must therefore never make a registry trusted. A report that a registry is not configured names the host, so allowing it is one reviewed line in `.antguard.yaml`. That file can be changed in a pull request as well, but there the entry is explicit; reading the configuration from the base branch is planned.
 6. **Package identity.** On an allowed npm registry the URL must be `<name>/-/<name>-<version>.tgz` for the recorded name (aliases are compared by their real name). For other configured registries a URL without `/-/` is reported as not checkable. Python file names are compared with the normalized name and version.
 7. **Not checkable is not passed.** What a format does not record is counted per file, check and reason under `lockfile_integrity.not_checked` and shown in the text report. It does not change the exit code: nearly every pnpm, Yarn 2, Bun and poetry project would fail otherwise.
-8. **Exit code.** As with vulnerabilities, every finding fails the run (`POLICY_FAIL`, exit code 1) until policies can be configured.
+8. **Exit code.** As with vulnerabilities, every finding failed the run (`POLICY_FAIL`, exit code 1) when this was decided. The [policy](../policy.md) now decides.
 9. **Finding identity.** Rule, file, package and the reported source identify a finding. Accepting one git repository for a package does not accept another one.
 
 ## Consequences
 
 - Positive: tampered sources are found offline, for eleven lockfile layouts, with the line and the reason.
-- On the real lockfiles of the test corpus the rules give no finding except for two Bun projects: one has three real git dependencies, the other was generated against a registry on `http://localhost:4873` and has four git dependencies. Both reports are correct, but git dependencies are often intended, so a project that uses them fails until policies can accept them.
+- On the real lockfiles of the test corpus the rules give no finding except for two Bun projects: one has three real git dependencies, the other was generated against a registry on `http://localhost:4873` and has four git dependencies. Both reports are correct, but git dependencies are often intended, so whether they fail a project is left to the [policy](../policy.md).
 - Negative: projects with a private registry must configure it. Lockfiles from npm versions with the known defect of leaving out `resolved` and `integrity` are reported, although nobody attacked them; regenerating the lockfile fixes it.
 - Not detected: a registry package replaced by another registry package together with its recorded name (an alias the manifest does not declare); a redirect made by the registry configuration of the machine; a wrong hash, since nothing is downloaded. The archive URL of a GitLab repository is treated as a plain URL.
 - Not covered: `go.sum` (the Go toolchain verifies it against the checksum database), manifests and container image references. They are listed as not checkable.

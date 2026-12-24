@@ -134,7 +134,10 @@ type explainReport struct {
 	NotAffected  []explainNotAffectedPkg `json:"not_affected"`
 	// Unnamed counts declared dependencies without a name, which could not
 	// be compared with the advisory.
-	Unnamed      int                  `json:"unnamed_dependencies"`
+	Unnamed int `json:"unnamed_dependencies"`
+	// Compromise is what to do about a malicious package; absent for other
+	// advisories.
+	Compromise   *scanCompromise      `json:"compromise,omitempty"`
 	NotAvailable []string             `json:"not_available"`
 	Database     scanDatabase         `json:"database"`
 	Coverage     lookupCoverage       `json:"coverage"`
@@ -487,6 +490,9 @@ func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q exp
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
 	rep := newExplainReport(q, target, e, res, mo, &exit, now)
+	if rep.Compromise, err = a.explainCompromise(ctx, target, st, e); err != nil {
+		return err
+	}
 	if output == outputJSON {
 		err = writeSafeJSON(w, rep)
 	} else {
@@ -642,6 +648,7 @@ func (a *app) writeExplainText(w io.Writer, rep *explainReport, g *graph.Graph) 
 	}
 	a.writeMore(&b, "", len(groups)-n)
 	a.writeOtherPackages(&b, rep)
+	a.writeCompromiseText(&b, rep.Compromise, true)
 	a.writeGaps(&b, rep.Coverage)
 
 	b.WriteString("\n")

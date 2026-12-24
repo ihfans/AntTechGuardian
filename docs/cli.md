@@ -97,6 +97,27 @@ selects another database file. The scan never uses the network.
   advisories are matched.
 - A scan without any package does not open the database.
 
+### Malicious packages
+
+For every malicious package (`MAL-...`) the report adds guidance:
+
+- since when the version is in the committed lockfile, read from the git
+  history without running git, or "unknown" with the reason (shallow clone,
+  linked worktree, uncommitted file, limit reached);
+- the environments that may be affected;
+- the kinds of secrets to rotate, concluded from the advisory text, or a
+  list labelled as general when the text names none;
+- files in the scan target that match hashes, paths or workflow names
+  recorded in the advisory or in a cited public report. No match is not
+  evidence of safety.
+
+The guidance is information only: it adds no findings and never changes the
+exit code. The scan shows the first 5 packages in short form; `antguard
+explain MAL-...` shows everything, also when the package is no longer in the
+project. What to do is described in
+[responding to a malicious package](incident-response.md), the limits in
+[ADR-0028](adr/0028-compromise-guidance.md).
+
 ### Release cooldown
 
 A package version published less than `minimum_release_age` ago (default
@@ -312,6 +333,7 @@ JSON object:
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `missing_ecosystems`, `enforced`, `max_age_override`. |
 | `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`) and `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
+| `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems without advisory data: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependencies without a known version that have advisories: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
@@ -372,7 +394,8 @@ are accepted as in `scan`.
 `status`, `advisories[]` (the database records), `kev[]`, `kev_available`,
 `findings[]` (as in `scan`, plus `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
-`not_affected[]`, `unnamed_dependencies`, `not_available[]`, `database`,
+`not_affected[]`, `unnamed_dependencies`, `not_available[]`, `compromise`
+(malicious packages only, as in `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`), `exit`
 and `attribution`.
 

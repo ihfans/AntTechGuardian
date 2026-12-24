@@ -97,6 +97,27 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   diketahui dan sudah dipublikasikan yang dicocokkan.
 - Scan tanpa paket sama sekali tidak membuka database.
 
+### Paket berbahaya
+
+Untuk setiap paket berbahaya (`MAL-...`) laporan memuat panduan:
+
+- sejak kapan versinya ada di lockfile yang di-commit, dibaca dari riwayat
+  git tanpa menjalankan git, atau "tidak diketahui" beserta alasannya
+  (shallow clone, linked worktree, file belum di-commit, batas tercapai);
+- lingkungan yang mungkin terdampak;
+- jenis secret yang perlu diganti, disimpulkan dari teks advisory, atau
+  daftar yang diberi label umum bila teksnya tidak menyebutkannya;
+- file di target scan yang cocok dengan hash, path, atau nama workflow yang
+  tercatat di advisory atau di laporan publik yang dikutip. Tidak ada yang
+  cocok bukan bukti aman.
+
+Panduan ini hanya informasi: tidak menambah temuan dan tidak pernah mengubah
+exit code. Scan menampilkan 5 paket pertama secara ringkas; `antguard explain
+MAL-...` menampilkan semuanya, juga ketika paketnya sudah tidak ada di
+project. Langkah penanganannya ada di
+[menangani paket berbahaya](incident-response.id.md), batasannya di
+[ADR-0028](adr/0028-compromise-guidance.md).
+
 ### Cooldown rilis
 
 Versi paket yang dipublikasikan kurang dari `minimum_release_age` lalu
@@ -318,6 +339,7 @@ atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `missing_ecosystems`, `enforced`, `max_age_override`. |
 | `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), dan `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
+| `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem tanpa data advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependency tanpa versi pasti yang punya advisory: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
@@ -377,7 +399,8 @@ konfigurasi diterima seperti pada `scan`.
 `status`, `advisories[]` (record di database), `kev[]`, `kev_available`,
 `findings[]` (seperti `scan`, ditambah `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
-`not_affected[]`, `unnamed_dependencies`, `not_available[]`, `database`,
+`not_affected[]`, `unnamed_dependencies`, `not_available[]`, `compromise`
+(hanya paket berbahaya, seperti pada `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`), `exit`,
 dan `attribution`.
 

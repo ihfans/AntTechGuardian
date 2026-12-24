@@ -4,7 +4,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -135,12 +134,13 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	rep.Integrity = newIntegrityReport(integrity, pol)
 	rep.Confusion = newConfusionReport(confusion, pol)
 	rep.Policy = a.newPolicyReport(pol, exit.Code())
+	if rep.Compromise, err = a.scanCompromise(ctx, target, mo); err != nil {
+		return err
+	}
 
 	switch f.output {
 	case outputJSON:
-		enc := json.NewEncoder(w)
-		enc.SetIndent("", "  ")
-		if err := enc.Encode(rep); err != nil {
+		if err := writeSafeJSON(w, rep); err != nil {
 			return err
 		}
 	default:
@@ -290,6 +290,9 @@ type scanReport struct {
 	Integrity *scanIntegrity `json:"lockfile_integrity"`
 	// Confusion is the result of the dependency confusion rules.
 	Confusion *scanConfusion `json:"dependency_confusion"`
+	// Compromise is what to do about malicious packages; absent when none
+	// was found.
+	Compromise *scanCompromise `json:"compromise,omitempty"`
 	// Policy is the policy evaluated over the findings of every check.
 	Policy      scanPolicy           `json:"policy"`
 	Exit        exitcode.Summary     `json:"exit"`
@@ -592,6 +595,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	}
 
 	a.writeMatchText(&b, rep)
+	a.writeCompromiseText(&b, rep.Compromise, false)
 	a.writeCooldownText(&b, rep.Cooldown)
 	a.writeIntegrityText(&b, rep.Integrity)
 	a.writeConfusionText(&b, rep.Confusion)
