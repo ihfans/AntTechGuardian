@@ -17,6 +17,14 @@ var pypiNames = []string{
 	"x" + strings.Repeat("_", 63) + "y", "PyYAML", "ruamel.yaml.clib", "Flask-SQLAlchemy",
 }
 
+// actionNames are names of GitHub Actions advisories: letter case, paths and
+// a URL as they occur in published records, and malformed ones.
+var actionNames = []string{
+	"Azure/setup-kubectl", "tj-actions/changed-files", "super-linter/super-linter/slim",
+	"https://github.com/pytorch/pytorch/.github/actions/filter-test-configs", "HTTPS://GITHUB.COM/A/B",
+	"owner", "Owner/Repo/", "/a/b", "a//b", "https://github.com/", "\u00c4/B/c",
+}
+
 func nameKeyAdvisories() []*domain.Advisory {
 	var out []*domain.Advisory
 	for i, n := range pypiNames {
@@ -25,6 +33,11 @@ func nameKeyAdvisories() []*domain.Advisory {
 		a.Affected = []domain.Affected{
 			{Ecosystem: domain.EcosystemPyPI, Name: n, Versions: []string{"1.0"}},
 			{Ecosystem: domain.EcosystemNPM, Name: "Mixed.Case_npm", Versions: []string{"1.0.0"}},
+		}
+		if i == 0 {
+			for _, action := range actionNames {
+				a.Affected = append(a.Affected, domain.Affected{Ecosystem: domain.EcosystemGitHubActions, Name: action, Versions: []string{"1"}})
+			}
 		}
 		out = append(out, a)
 	}
@@ -60,6 +73,11 @@ func checkKeys(t *testing.T, s *Store) {
 			t.Errorf("PyPI %q: name_key %q, want %q", n, got["PyPI "+n], want)
 		}
 	}
+	for _, n := range actionNames {
+		if want := domain.PackageNameKey(domain.EcosystemGitHubActions, n); got["GitHub Actions "+n] != want {
+			t.Errorf("GitHub Actions %q: name_key %q, want %q", n, got["GitHub Actions "+n], want)
+		}
+	}
 	if got["npm Mixed.Case_npm"] != "Mixed.Case_npm" {
 		t.Errorf("npm name_key = %q, want the name unchanged", got["npm Mixed.Case_npm"])
 	}
@@ -78,6 +96,11 @@ func TestNameKeyLookup(t *testing.T) {
 		}
 		if got[0].Affected[0].Name != "Django" {
 			t.Errorf("stored spelling changed: %q", got[0].Affected[0].Name)
+		}
+	}
+	for _, q := range []string{"azure/setup-kubectl", "Azure/Setup-Kubectl", "Super-Linter/super-linter", "pytorch/pytorch"} {
+		if got, err := s.AdvisoriesByPackage(t.Context(), domain.EcosystemGitHubActions, q); err != nil || len(got) != 1 {
+			t.Errorf("action lookup %q: %d advisories, %v; want 1", q, len(got), err)
 		}
 	}
 	// npm names are exact.
