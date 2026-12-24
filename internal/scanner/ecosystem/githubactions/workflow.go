@@ -59,47 +59,71 @@ type walker struct {
 	uses  []use
 	seen  map[*yaml.Node]bool
 	steps int
+	// stepOf holds the model of every step, text the size of the visited
+	// text.
+	stepOf map[*yaml.Node]*Step
+	text   int
 }
 
-// parseWorkflow returns the "uses" keys of the jobs and steps of a
-// workflow. A file without jobs, or without content, runs nothing.
-func parseWorkflow(ctx context.Context, data []byte) ([]use, error) {
+func newWalker(ctx context.Context) *walker {
+	return &walker{ctx: ctx, seen: map[*yaml.Node]bool{}, stepOf: map[*yaml.Node]*Step{}}
+}
+
+// parseWorkflow reads a workflow. A file without jobs, or without content,
+// runs nothing.
+func parseWorkflow(ctx context.Context, data []byte) (*File, error) {
+	f := &File{}
 	root, err := load(data)
 	if err != nil || root == nil {
-		return nil, err
+		return f, err
 	}
-	w := &walker{ctx: ctx, seen: map[*yaml.Node]bool{}}
+	w := newWalker(ctx)
 	if root, err = mapping(root, "a workflow"); err != nil {
 		return nil, err
 	}
 	if err := unknownUses(root, workflowKeys); err != nil {
 		return nil, err
 	}
-	es, err := lookup(root, "jobs")
-	if err != nil || es[0].val == nil {
+	es, err := lookup(root, "jobs", "name", "on", "permissions", "env", "defaults")
+	if err != nil {
 		return nil, err
+	}
+	f.Name, f.Env, f.WorkingDirectory = value(es[1].val).Text, values(es[4].val), workingDirectory(es[5].val)
+	if f.Triggers, err = triggers(es[2].val); err != nil {
+		return nil, err
+	}
+	if f.Permissions, err = permissions(es[3]); err != nil {
+		return nil, err
+	}
+	if es[0].val == nil {
+		return f, nil
 	}
 	jobs, err := mapping(es[0].val, "jobs")
 	if err != nil || jobs == nil {
-		return nil, err
+		return f, err
 	}
 	for i := 0; i < len(jobs.Content); i += 2 {
-		if err := w.job(jobs.Content[i].Value, jobs.Content[i+1]); err != nil {
+		j, err := w.job(jobs.Content[i], jobs.Content[i+1])
+		if err != nil {
 			return nil, err
 		}
+		if j != nil {
+			f.Jobs = append(f.Jobs, j)
+		}
 	}
-	return w.uses, nil
+	f.uses = w.uses
+	return f, nil
 }
 
-// parseAction returns the "uses" keys of the steps of an action file. Only
-// composite actions have steps. A file without "runs" is not an action
-// GitHub could run.
-func parseAction(ctx context.Context, data []byte) ([]use, error) {
+// parseAction reads an action file. Only composite actions have steps. A
+// file without "runs" is not an action GitHub could run.
+func parseAction(ctx context.Context, data []byte) (*File, error) {
+	f := &File{}
 	root, err := load(data)
 	if err != nil || root == nil {
-		return nil, err
+		return f, err
 	}
-	w := &walker{ctx: ctx, seen: map[*yaml.Node]bool{}}
+	w := newWalker(ctx)
 	if root, err = mapping(root, "an action"); err != nil {
 		return nil, err
 	}
@@ -108,22 +132,24 @@ func parseAction(ctx context.Context, data []byte) ([]use, error) {
 		return nil, err
 	}
 	if es[0].val == nil {
-		return nil, unknownUses(root, actionKeys)
+		return f, unknownUses(root, actionKeys)
 	}
 	runs, err := mapping(es[0].val, "runs")
 	if err != nil || runs == nil {
-		return nil, err
+		return f, err
 	}
 	if err := unknownUses(runs, runsKeys); err != nil {
 		return nil, err
 	}
 	if es, err = lookup(runs, "steps"); err != nil || es[0].val == nil {
+		return f, err
+	}
+	j := &Job{Line: es[0].key.Line}
+	if err := w.stepList(j, es[0].val, 0); err != nil {
 		return nil, err
 	}
-	if err := w.stepList(es[0].val, 0); err != nil {
-		return nil, err
-	}
-	return w.uses, nil
+	f.Jobs, f.uses = []*Job{j}, w.uses
+	return f, nil
 }
 
 // visit counts a job or step against the limit.
@@ -134,33 +160,41 @@ func (w *walker) visit(n *yaml.Node) error {
 	return w.ctx.Err()
 }
 
-func (w *walker) job(id string, n *yaml.Node) error {
+// job reads one job; nil for one without a value.
+func (w *walker) job(key, n *yaml.Node) (*Job, error) {
 	if err := w.visit(n); err != nil {
-		return err
+		return nil, err
 	}
-	job, err := mapping(n, fmt.Sprintf("job %q", id))
+	job, err := mapping(n, fmt.Sprintf("job %q", key.Value))
 	if err != nil || job == nil {
-		return err
+		return nil, err
 	}
 	if err := unknownUses(job, jobKeys); err != nil {
-		return err
+		return nil, err
 	}
 	es, err := lookup(job, "uses", "steps")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if es[0].val != nil {
 		if err := w.add(es[0], job, true); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	if es[1].val != nil {
-		return w.stepList(es[1].val, 0)
+	j, err := w.readJob(key.Value, job, key.Line)
+	if err != nil {
+		return nil, err
 	}
-	return nil
+	if es[1].val != nil {
+		if err := w.stepList(j, es[1].val, 0); err != nil {
+			return nil, err
+		}
+	}
+	return j, nil
 }
 
-func (w *walker) stepList(n *yaml.Node, depth int) error {
+// stepList appends the steps of the list n to j.
+func (w *walker) stepList(j *Job, n *yaml.Node, depth int) error {
 	if depth > maxParallel {
 		return fmt.Errorf("line %d: parallel steps are nested deeper than %d levels", n.Line, maxParallel)
 	}
@@ -194,8 +228,13 @@ func (w *walker) stepList(n *yaml.Node, depth int) error {
 				return err
 			}
 		}
+		s, err := w.step(step, item.Line)
+		if err != nil {
+			return err
+		}
+		j.Steps = append(j.Steps, s)
 		if es[1].val != nil {
-			if err := w.stepList(es[1].val, depth+1); err != nil {
+			if err := w.stepList(j, es[1].val, depth+1); err != nil {
 				return err
 			}
 		}

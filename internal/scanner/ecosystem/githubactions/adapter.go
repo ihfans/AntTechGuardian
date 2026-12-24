@@ -51,32 +51,11 @@ const workflowDir = ".github/workflows"
 
 // Parse implements [domain.EcosystemAdapter].
 func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	info, err := fs.Stat(fsys, p)
+	f, err := Read(ctx, fsys, p)
 	if err != nil {
 		return nil, err
 	}
-	if info.Size() > maxFileSize {
-		return nil, fmt.Errorf("file is larger than %d MiB", maxFileSize>>20)
-	}
-	data, err := fs.ReadFile(fsys, p)
-	if err != nil {
-		return nil, err
-	}
-	if len(data) > maxFileSize {
-		return nil, fmt.Errorf("file is larger than %d MiB", maxFileSize>>20)
-	}
-	parse := parseAction
-	if isWorkflow(p) {
-		parse = parseWorkflow
-	}
-	uses, err := parse(ctx, data)
-	if err != nil {
-		return nil, err
-	}
-	return buildResult(fsys, p, uses)
+	return buildResult(fsys, p, f.uses)
 }
 
 // buildResult turns the references of the file p into packages. Everything
