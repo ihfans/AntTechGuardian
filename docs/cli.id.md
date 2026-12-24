@@ -5,8 +5,7 @@
 > AntTechGuardian masih pra-alfa. Halaman ini menjelaskan perilaku yang
 > sudah tersedia: flag global, konfigurasi, exit code, bahasa,
 > warna, auto-complete shell, penemuan file project dengan `antguard scan`,
-> dan database kerentanan lokal (`antguard db`). Pencocokan kerentanan
-> belum tersedia, dan hanya ekosistem di
+> dan database kerentanan lokal (`antguard db`). Hanya ekosistem di
 > [format yang didukung](#format-yang-didukung) yang di-parse.
 
 ## Perintah
@@ -330,9 +329,43 @@ kode `0` dan ringkasannya menyatakan bahwa tidak ada yang di-scan.
 - Kode project dan package manager tidak pernah dijalankan.
 - Nama file dicetak dalam tanda kutip jika berisi karakter kontrol.
 
-**Output.** Ringkasan teks memuat jumlah file dan paket, cakupan,
-dependency yang belum pasti, dan setiap celah (20 pertama; semuanya dengan `--verbose`), lalu diakhiri baris
-atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
+**Output.** Laporan teks dimulai dengan apa yang di-scan (file, paket,
+cakupan, database), lalu mencantumkan celah cakupan dan temuan setiap
+pemeriksaan (20 pertama per daftar; semuanya dengan `--verbose`), dan
+diakhiri ringkasan:
+
+```text
+Ringkasan:
+  ✖ kritis 1  ▲ tinggi 1  ● sedang 1  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 1
+  Dieksploitasi (CISA KEV)  : 1 (dipakai ransomware: 1)
+  Versi perbaikan ada       : 1 dari 1
+  Reachability              : tidak dianalisis
+  Rilis < 3d lalu           : 1
+  Integritas lockfile       : 1
+  Dependency confusion      : 1
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+✖ Temuan: 4 (3 menggagalkan policy, 1 peringatan, 0 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+✖ Policy: GAGAL (kev-block, kev-ransomware, release-cooldown, severity-threshold)
+
+by:sumberdev · https://sumberdev.com
+```
+
+- Level menghitung temuan dari semua pemeriksaan. Temuan cooldown rilis
+  tidak punya level risiko dan hanya dihitung di "Rilis < 3d lalu".
+- Yang tidak diperiksa ditulis `TIDAK DIPERIKSA`, tidak pernah `0`:
+  misalnya tanpa database, tanpa katalog KEV, atau untuk versi yang umurnya
+  tidak diketahui.
+- Baris penutup menjawab tiga pertanyaan terpisah: apakah scan selesai, apa
+  yang ditemukan, dan apakah policy menerimanya. Scan yang selesai bukan
+  hasil yang bersih, dan tidak ada temuan bukan bukti aman.
+- Setiap level dan status punya simbol dan kata, jadi laporan tetap terbaca
+  sama tanpa warna.
+- `--quiet` hanya menghilangkan baris atribusi.
+
+`--output json` mencetak objek JSON:
 
 | Field | Isi |
 | --- | --- |
@@ -340,7 +373,7 @@ atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
 | `target` | Path seperti yang diberikan di baris perintah. |
 | `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (jumlah temuan per level risiko). |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
-| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `missing_ecosystems`, `enforced`, `max_age_override`. |
+| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
 | `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), dan `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
 | `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem tanpa data advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |

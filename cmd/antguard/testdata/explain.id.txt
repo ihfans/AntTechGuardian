@@ -2,13 +2,13 @@ AntTechGuardian: explain CVE-2022-25883
 
 Target   : .
 Cakupan  : lengkap
-Database : 3 sumber, yang tertua diambil 2h00m lalu
+Database : 2026-12-22 03:00 UTC (segar; tertua dari 3 sumber, 2h00m lalu)
 
 Advisory GHSA-c2qf-rxjj-qqgw (alias: CVE-2022-25883)
   Ringkasan : semver vulnerable to Regular Expression Denial of Service
   Sumber    : osv-direct/test (diambil 2026-12-22 03:00 UTC)
 
-[KRITIS] semver 7.5.1 (npm)
+[✖ KRITIS] semver 7.5.1 (npm)
   Kerentanan  : GHSA-c2qf-rxjj-qqgw (alias: CVE-2022-25883)
   Package URL : pkg:npm/semver@7.5.1
   Hubungan    : direct, scope prod, kedalaman 1
@@ -40,7 +40,7 @@ Advisory GHSA-c2qf-rxjj-qqgw (alias: CVE-2022-25883)
     Bukti reachability : tidak tersedia
     Remediation        : tidak tersedia
 
-[KRITIS] semver 6.3.0 (npm)
+[✖ KRITIS] semver 6.3.0 (npm)
   Kerentanan  : GHSA-c2qf-rxjj-qqgw (alias: CVE-2022-25883)
   Package URL : pkg:npm/semver@6.3.0
   Hubungan    : transitive, scope prod, kedalaman 2

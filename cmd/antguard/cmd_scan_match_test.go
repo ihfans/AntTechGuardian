@@ -238,7 +238,7 @@ func addTestKEV(t *testing.T, path string, entries ...storage.KEVEntry) {
 		t.Fatal(err)
 	}
 	defer st.Close()
-	now := time.Now().UTC()
+	now := clock().UTC()
 	err = st.Update(t.Context(), func(tx *storage.Tx) error {
 		if err := tx.ReplaceKEV(t.Context(), storage.KEVCatalog{
 			Version: "test", Released: now, Count: int64(len(entries)), Title: "test", URL: "https://example.invalid/kev.json", FetchedAt: now,
@@ -290,13 +290,13 @@ func TestScanRiskAndKEV(t *testing.T) {
 	}
 
 	r := scanIn(t, dir, "scan", "--db-path", db)
-	for _, s := range []string{"[CRITICAL] GHSA-c2qf-rxjj-qqgw", "KEV, USED BY RANSOMWARE (since 2026-01-02)", "CVSS rating: high", "1 critical"} {
+	for _, s := range []string{"[✖ CRITICAL] GHSA-c2qf-rxjj-qqgw", "KEV, USED BY RANSOMWARE (since 2026-01-02)", "CVSS rating: high", "✖ critical 1", "1 (used by ransomware: 1)"} {
 		if !strings.Contains(r.stdout, s) {
 			t.Errorf("text lacks %q:\n%s", s, r.stdout)
 		}
 	}
 	r = scanIn(t, dir, "--lang", "id", "scan", "--db-path", db)
-	if !strings.Contains(r.stdout, "[KRITIS]") || !strings.Contains(r.stdout, "DIPAKAI RANSOMWARE") {
+	if !strings.Contains(r.stdout, "[✖ KRITIS]") || !strings.Contains(r.stdout, "DIPAKAI RANSOMWARE") {
 		t.Errorf("id:\n%s", r.stdout)
 	}
 }

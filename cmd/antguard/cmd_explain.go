@@ -782,16 +782,7 @@ func (a *app) writeOtherPackages(b *strings.Builder, rep *explainReport) {
 // findings, one per file.
 func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []*explainFinding, g *graph.Graph) {
 	f := grp[0]
-	level := strings.ToUpper(a.loc.T(riskKeys[f.Risk.Level]))
-	if a.colorOut {
-		switch f.Risk.Level {
-		case domain.RiskCritical, domain.RiskHigh:
-			level = console.Red(level)
-		case domain.RiskMedium:
-			level = console.Yellow(level)
-		}
-	}
-	fmt.Fprintf(b, "\n[%s] %s %s (%s)\n", level, quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
+	fmt.Fprintf(b, "\n%s %s %s (%s)\n", a.riskTag(f.Risk.Level), quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
 	if f.Risk.Malicious {
 		b.WriteString("  " + a.warn(a.loc.T("scan_finding_malicious")) + "\n")
 	}

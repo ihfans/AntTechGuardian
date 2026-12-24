@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
-	"github.com/ihfans/AntTechGuardian/internal/console"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
@@ -212,12 +211,11 @@ func (a *app) writeExceptionsText(b *strings.Builder, p scanPolicy) {
 // policyStatusText is the closing policy line. It never calls the project safe.
 func (a *app) policyStatusText(p scanPolicy) string {
 	var text string
-	paint := console.Yellow
 	switch p.Status {
 	case policyFail:
-		text, paint = a.loc.T("policy_status_fail", map[string]any{"Rules": policyRules(p, domain.PolicyFail)}), console.Red
+		text = a.alert(symbolFail + " " + a.loc.T("policy_status_fail", map[string]any{"Rules": policyRules(p, domain.PolicyFail)}))
 	case policyIncomplete:
-		text = a.loc.T("policy_status_incomplete")
+		text = a.warn(symbolWarn + " " + a.loc.T("policy_status_incomplete"))
 	case policyWarn:
 		n := 0
 		for _, r := range p.Rules {
@@ -225,15 +223,12 @@ func (a *app) policyStatusText(p scanPolicy) string {
 				n += r.Findings
 			}
 		}
-		text = a.loc.T("policy_status_warn", map[string]any{"Count": n})
+		text = a.warn(symbolWarn + " " + a.loc.T("policy_status_warn", map[string]any{"Count": n}))
 	default:
-		text, paint = a.loc.T("policy_status_pass"), func(s string) string { return s }
-	}
-	if a.colorOut {
-		text = paint(text)
+		text = symbolPass + " " + a.loc.T("policy_status_pass")
 	}
 	if p.FailSeverity != config.DefaultFailSeverity {
-		text += "\n" + a.loc.T("policy_threshold", map[string]any{
+		text += "\n  " + a.loc.T("policy_threshold", map[string]any{
 			"Level": p.FailSeverity.String(), "Default": config.DefaultFailSeverity.String(),
 		})
 	}

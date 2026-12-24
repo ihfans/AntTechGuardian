@@ -5,9 +5,8 @@ English | [Bahasa Indonesia](cli.id.md)
 > AntTechGuardian is pre-alpha. This page documents the behaviour that is
 > already implemented: global flags, configuration, exit codes, language,
 > colors, shell completion, project discovery with `antguard scan` and the
-> local vulnerability database (`antguard db`). Vulnerability matching is
-> not available yet, and only the ecosystems listed under
-> [supported formats](#supported-formats) are parsed.
+> local vulnerability database (`antguard db`). Only the ecosystems listed
+> under [supported formats](#supported-formats) are parsed.
 
 ## Commands
 
@@ -322,10 +321,42 @@ with `0` and the summary says that nothing was scanned.
 - No project code and no package manager is ever run.
 - File names are printed quoted when they contain control characters.
 
-**Output.** The text summary lists the number of files and packages, the
-coverage, the unresolved dependencies and every gap (the first 20; all with `--verbose`), and ends with
-the attribution line unless `--quiet` is given. `--output json` prints a
-JSON object:
+**Output.** The text report starts with what was scanned (files, packages,
+coverage, database), then lists the coverage gaps and the findings of every
+check (the first 20 of each list; all with `--verbose`), and ends with a
+summary:
+
+```text
+Summary:
+  ✖ critical 1  ▲ high 1  ● medium 1  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 1
+  Exploited (CISA KEV)  : 1 (used by ransomware: 1)
+  Fixed version exists  : 1 of 1
+  Reachability          : not analyzed
+  Released < 3d ago     : 1
+  Lockfile integrity    : 1
+  Dependency confusion  : 1
+
+✔ Scan completed: every file found was parsed.
+✖ Findings: 4 (3 fail the policy, 1 warnings, 0 accepted by exceptions). This is not a clean result.
+✖ Policy: FAILED (kev-block, kev-ransomware, release-cooldown, severity-threshold)
+
+by:sumberdev · https://sumberdev.com
+```
+
+- The levels count the findings of all checks. Release cooldown findings
+  have no risk level and are counted only under "Released < 3d ago".
+- What was not checked is shown as `NOT CHECKED`, never as `0`: for example
+  without a database, without a KEV catalog, or for versions of unknown age.
+- The closing lines answer three separate questions: whether the scan
+  completed, what it found, and whether the policy accepts that. A completed
+  scan is not a clean result, and no finding is not proof of safety.
+- Every level and status has a symbol and a word, so the report reads the
+  same without colors (see [colors and terminals](#colors-and-terminals)).
+- `--quiet` leaves out only the attribution line.
+
+`--output json` prints a JSON object:
 
 | Field | Content |
 | --- | --- |
@@ -333,7 +364,7 @@ JSON object:
 | `target` | The path as given on the command line. |
 | `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (findings per risk level). |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
-| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `missing_ecosystems`, `enforced`, `max_age_override`. |
+| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
 | `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`) and `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
 | `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems without advisory data: `ecosystem`, `name`, `version`, `purl`, `path`. |

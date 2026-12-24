@@ -1,22 +1,22 @@
 Integritas lockfile (entri diperiksa: 6, temuan: 5):
-  [KRITIS] AG-LOCK-006  @antguard-fixture/other 1.0.0 (npm)
+  [✖ KRITIS] AG-LOCK-006  @antguard-fixture/other 1.0.0 (npm)
       file milik paket atau versi lain, bukan milik entri lockfile ini
       di bun.lock:46: https://registry.npmjs.org/@antguard-fixture/evil/-/evil-1.0.0.tgz
       seharusnya: @antguard-fixture/other/-/other-1.0.0.tgz
       policy: MENGGAGALKAN scan (severity-threshold)
-  [TINGGI] AG-LOCK-003  @antguard-fixture/http 1.0.0 (npm)
+  [▲ TINGGI] AG-LOCK-003  @antguard-fixture/http 1.0.0 (npm)
       diambil tanpa enkripsi atau tanpa memverifikasi server
       di bun.lock:34: http://registry.npmjs.org/@antguard-fixture/http/-/http-1.0.0.tgz
       policy: MENGGAGALKAN scan (severity-threshold)
-  [TINGGI] AG-LOCK-001  @antguard-fixture/host 1.0.0 (npm)
+  [▲ TINGGI] AG-LOCK-001  @antguard-fixture/host 1.0.0 (npm)
       diunduh dari sumber yang bukan registry terkonfigurasi
       di bun.lock:28: https://example.invalid/@antguard-fixture/host/-/host-1.0.0.tgz
       policy: MENGGAGALKAN scan (severity-threshold)
-  [SEDANG] AG-LOCK-002  @antguard-fixture/git github:antguard-fixture/git#0123456 (npm)
+  [● SEDANG] AG-LOCK-002  @antguard-fixture/git github:antguard-fixture/git#0123456 (npm)
       dipasang dari repositori version control, bukan dari registry
       di bun.lock:23: ssh://github.com/antguard-fixture/git
       policy: peringatan (severity-threshold)
-  [SEDANG] AG-LOCK-004  @antguard-fixture/nohash 1.0.0 (npm)
+  [● SEDANG] AG-LOCK-004  @antguard-fixture/nohash 1.0.0 (npm)
       tidak ada hash integritas yang bisa dipakai, padahal format ini mencatatnya
       di bun.lock:40
       policy: peringatan (severity-threshold)

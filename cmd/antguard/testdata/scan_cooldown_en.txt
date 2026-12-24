@@ -1,10 +1,10 @@
-AntTechGuardian: scan
+AntTechGuardian: Security Report
 
 Target           : .
 Files            : 3 found (3 scanned, 0 unsupported, 0 failed to parse)
 Packages         : 4 (direct 4, transitive 0)
 Coverage         : complete
-Database         : 2 sources, oldest fetched 2h00m ago
+Database         : 2026-12-24 10:00 UTC (fresh; oldest of 2 sources, 2h00m ago)
 Matching         : 4 packages compared with 0 advisories: 0 findings, 0 undetermined
 Release cooldown : minimum age 3d: 1 too new, 0 exempt, 1 older per the index, 3 NOT CHECKED
 Unresolved       : 2 declared dependencies without a pinned version (low confidence)
@@ -31,6 +31,15 @@ Declared dependencies without a pinned version (low confidence, no version is as
   registry demo-range >=1 (requirements.txt:4)
   path     ./vendored (requirements.txt:5)
 
-Scan completed: every file found was parsed.
-No known advisory matched the 4 packages compared. This does not prove that they are safe.
-Policy: FAILED (release-cooldown)
+Summary:
+  ✖ critical 0  ▲ high 0  ● medium 0  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 1 (3 NOT CHECKED)
+  Lockfile integrity    : 0 (some entries NOT CHECKED)
+
+✔ Scan completed: every file found was parsed.
+✖ Findings: 1 (1 fail the policy, 0 warnings, 0 accepted by exceptions). This is not a clean result.
+  No known advisory matched the 4 packages compared. This does not prove that they are safe.
+✖ Policy: FAILED (release-cooldown)

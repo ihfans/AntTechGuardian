@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
-	"github.com/ihfans/AntTechGuardian/internal/console"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
@@ -133,21 +132,12 @@ func (a *app) writeConfusionText(b *strings.Builder, c *scanConfusion) {
 	}) + "\n")
 	n := limit(len(c.Findings))
 	for _, f := range c.Findings[:n] {
-		level := strings.ToUpper(a.loc.T(riskKeys[f.Risk.Level]))
-		if a.colorOut {
-			switch f.Risk.Level {
-			case domain.RiskCritical, domain.RiskHigh:
-				level = console.Red(level)
-			case domain.RiskMedium:
-				level = console.Yellow(level)
-			}
-		}
 		first := f.Evidence[0].Facts
 		subject := quoteASCII(first["name"])
 		if p := f.Package; p != nil {
 			subject = fmt.Sprintf("%s %s (%s)", quoteASCII(p.Name), quote(p.Version), p.Ecosystem)
 		}
-		fmt.Fprintf(b, "  [%s] %s  %s\n", level, f.RuleID, subject)
+		fmt.Fprintf(b, "  %s %s  %s\n", a.riskTag(f.Risk.Level), f.RuleID, subject)
 		b.WriteString("      " + a.loc.T(confusionRuleKeys[f.RuleID], map[string]any{"Pattern": quoteASCII(first["pattern"])}) + "\n")
 		for _, e := range f.Evidence {
 			line := a.loc.T("scan_finding_file", map[string]any{"Path": at(e.Location.Path, e.Location.Line)})

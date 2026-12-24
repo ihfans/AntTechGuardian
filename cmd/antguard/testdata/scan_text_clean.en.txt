@@ -1,0 +1,28 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 2 found (2 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 1 (direct 1, transitive 0)
+Coverage         : complete
+Database         : 2026-12-24 03:00 UTC (fresh; oldest of 1 sources, 9h00m ago)
+Matching         : 1 packages compared with 0 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1 NOT CHECKED
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  npm: 1, no release index for this ecosystem in the database
+
+Lockfile integrity (entries examined: 1, findings: 0):
+
+Summary:
+  ✖ critical 0  ▲ high 0  ● medium 0  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 0 (1 NOT CHECKED)
+  Lockfile integrity    : 0
+
+✔ Scan completed: every file found was parsed.
+  No known advisory matched the 1 packages compared. This does not prove that they are safe.
+✔ Policy: passed, no rule failed.
+
+by:sumberdev · https://sumberdev.com

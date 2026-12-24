@@ -12,8 +12,6 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
-	"github.com/ihfans/AntTechGuardian/internal/console"
-
 	"github.com/ihfans/AntTechGuardian/internal/dbupdate"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
@@ -50,6 +48,9 @@ type scanDatabase struct {
 	// Enforced is true when a stale source fails the scan (CI or
 	// air-gapped mode), not only warns.
 	Enforced bool `json:"enforced"`
+	// KEVAvailable is false when the database has no CISA KEV catalog, so
+	// that exploitation was not checked.
+	KEVAvailable bool `json:"kev_available"`
 	// MaxAgeOverride is db.max_age when the built-in limits were replaced.
 	MaxAgeOverride string `json:"max_age_override,omitempty"`
 }
@@ -220,6 +221,7 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		return nil, err
 	} else if ok {
 		mopts.KEV = kevAdapter{st}
+		out.db.KEVAvailable = true
 	}
 	m, err := matching.Match(ctx, st, res.Graph, res.Requirements, mopts)
 	if err != nil {
@@ -448,7 +450,13 @@ func (a *app) databaseText(db scanDatabase, notMatched int) string {
 			stale = append(stale, s.Source)
 		}
 	}
-	text := a.loc.T("scan_db_fresh", map[string]any{"Count": len(db.Sources), "Age": formatAge(oldest)})
+	fetched := ""
+	for _, s := range db.Sources {
+		if time.Duration(s.AgeSeconds)*time.Second == oldest {
+			fetched = s.FetchedAt.UTC().Format("2006-01-02 15:04 UTC")
+		}
+	}
+	text := a.loc.T("scan_db_fresh", map[string]any{"Count": len(db.Sources), "Fetched": fetched, "Age": formatAge(oldest)})
 	if len(stale) > 0 {
 		key := "scan_db_stale_warning"
 		if db.Enforced {
@@ -480,16 +488,7 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 		b.WriteString("\n" + a.loc.T("scan_findings_heading", map[string]any{"Count": len(rep.Findings)}) + "\n")
 		n := limit(len(rep.Findings))
 		for _, f := range rep.Findings[:n] {
-			level := strings.ToUpper(a.loc.T(riskKeys[f.Risk.Level]))
-			if a.colorOut {
-				switch f.Risk.Level {
-				case domain.RiskCritical, domain.RiskHigh:
-					level = console.Red(level)
-				case domain.RiskMedium:
-					level = console.Yellow(level)
-				}
-			}
-			head := fmt.Sprintf("  [%s] %s  %s %s (%s)", level, f.AdvisoryID, quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
+			head := fmt.Sprintf("  %s %s  %s %s (%s)", a.riskTag(f.Risk.Level), f.AdvisoryID, quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
 			if k := f.Risk.KEV; k != nil {
 				key := "scan_finding_kev"
 				if k.RansomwareUse == string(domain.RansomwareKnown) {
@@ -498,11 +497,7 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 				head += "  " + a.loc.T(key, map[string]any{"Added": k.DateAdded})
 			}
 			if f.Kind == string(domain.FindingMalicious) {
-				tag := a.loc.T("scan_finding_malicious")
-				if a.colorOut {
-					tag = console.Red(tag)
-				}
-				head += "  " + tag
+				head += "  " + a.alert(a.loc.T("scan_finding_malicious"))
 			}
 			b.WriteString(head + "\n")
 			where := f.Location.Path
@@ -571,7 +566,8 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 	}
 }
 
-// matchVerdict is the closing line about vulnerability matching. It never
+// matchVerdict is the closing line about what vulnerability matching did
+// not find or not decide; empty when the findings say it all. It never
 // claims that packages are safe.
 func (a *app) matchVerdict(rep scanReport) string {
 	s := rep.Summary
@@ -584,19 +580,14 @@ func (a *app) matchVerdict(rep scanReport) string {
 	case dbMissing:
 		return a.loc.T("scan_verdict_no_database")
 	}
-	if s.Findings > 0 {
-		msg := a.loc.T("scan_verdict_findings", map[string]any{
-			"Count": s.Findings, "Malicious": s.Malicious,
-			"Critical": s.ByRisk["critical"], "High": s.ByRisk["high"], "Medium": s.ByRisk["medium"],
-			"Low": s.ByRisk["low"], "Unknown": s.ByRisk["unknown"] + s.ByRisk["informational"],
-		})
-		if a.colorOut {
-			msg = console.Red(msg)
-		}
-		return msg
-	}
 	if s.Undetermined > 0 {
 		return a.loc.T("scan_verdict_undetermined", map[string]any{"Count": s.Undetermined})
+	}
+	if m := rep.Database.MissingEcosystems; len(m) > 0 {
+		return a.loc.T("scan_verdict_no_data", map[string]any{"Ecosystems": strings.Join(m, ", ")})
+	}
+	if s.Findings > 0 {
+		return ""
 	}
 	return a.loc.T("scan_verdict_none", map[string]any{"Packages": s.Compared})
 }

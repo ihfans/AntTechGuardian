@@ -1,0 +1,28 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 2 ditemukan (2 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 1 (direct 1, transitive 0)
+Cakupan        : lengkap
+Database       : 2026-12-24 03:00 UTC (segar; tertua dari 1 sumber, 9h00m lalu)
+Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
+
+Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
+  npm: 1, tidak ada indeks rilis untuk ekosistem ini di database
+
+Integritas lockfile (entri diperiksa: 1, temuan: 0):
+
+Ringkasan:
+  ✖ kritis 0  ▲ tinggi 0  ● sedang 0  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 0
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0 (1 TIDAK DIPERIKSA)
+  Integritas lockfile       : 0
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+  Tidak ada advisory yang diketahui cocok dengan 1 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+✔ Policy: lolos, tidak ada aturan yang gagal.
+
+by:sumberdev · https://sumberdev.com

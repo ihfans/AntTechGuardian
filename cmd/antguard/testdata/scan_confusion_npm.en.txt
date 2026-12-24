@@ -1,9 +1,9 @@
 Internal packages (entries examined: 5, from a private registry: 1, from git or local files: 1, not checkable: 1, findings: 2):
-  [HIGH] AG-DEPCONF-001  antguard-fixture-public 1.0.0 (npm)
+  [▲ HIGH] AG-DEPCONF-001  antguard-fixture-public 1.0.0 (npm)
       declared internal (antguard-fixture-*) but taken from a public registry
       in package-lock.json:38: https://registry.npmjs.org/antguard-fixture-public/-/antguard-fixture-public-1.0.0.tgz
       policy: FAILS the scan (severity-threshold)
-  [HIGH] AG-DEPCONF-001  @antguard-fixture/public 1.0.0 (npm)
+  [▲ HIGH] AG-DEPCONF-001  @antguard-fixture/public 1.0.0 (npm)
       declared internal (@antguard-fixture/*) but taken from a public registry
       in package-lock.json:19: https://registry.npmjs.org/@antguard-fixture/public/-/public-1.0.0.tgz
       policy: FAILS the scan (severity-threshold)

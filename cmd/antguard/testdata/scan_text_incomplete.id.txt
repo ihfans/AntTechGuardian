@@ -1,0 +1,31 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 3 ditemukan (2 di-scan, 1 tidak didukung, 0 gagal di-parse)
+Paket          : 1 (direct 1, transitive 0)
+Cakupan        : tidak lengkap (celah cakupan: 1)
+Database       : tidak ada data untuk npm; jalankan: antguard db update --source osv-direct --ecosystem <nama>
+Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
+
+Celah cakupan:
+  tak didukung  Gemfile.lock: Bundler lockfile: no adapter supports this format yet
+
+Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
+  npm: 1, tidak ada indeks rilis untuk ekosistem ini di database
+
+Integritas lockfile (entri diperiksa: 1, temuan: 0):
+
+Ringkasan:
+  ✖ kritis 0  ▲ tinggi 0  ● sedang 0  ○ rendah 0
+  Paket berbahaya           : 0 (TIDAK DIPERIKSA untuk npm: tidak ada data)
+  Kerentanan yang diketahui : 0 (TIDAK DIPERIKSA untuk npm: tidak ada data)
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0 (1 TIDAK DIPERIKSA)
+  Integritas lockfile       : 0
+
+✖ Scan tidak lengkap (kode exit 3): hasilnya tidak bisa dianggap lengkap.
+  Database tidak punya data untuk npm: paketnya tidak dicocokkan dengan advisory mana pun.
+! Policy: tidak ada aturan yang gagal, tetapi scan tidak lengkap, jadi ini bukan lolos.
+
+by:sumberdev · https://sumberdev.com

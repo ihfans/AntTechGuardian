@@ -1,10 +1,10 @@
-AntTechGuardian: scan
+AntTechGuardian: Laporan Keamanan
 
 Target         : .
 File           : 2 ditemukan (2 di-scan, 0 tidak didukung, 0 gagal di-parse)
 Paket          : 1 (direct 1, transitive 0)
 Cakupan        : lengkap
-Database       : 1 sumber, yang tertua diambil 1h00m lalu
+Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
 Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
 Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 0 TIDAK DIPERIKSA; 1 diterima lewat pengecualian
 
@@ -19,6 +19,15 @@ Integritas lockfile (entri diperiksa: 1, temuan: 0):
 Pengecualian policy (policy.exceptions):
   release-cooldown pkg:npm/semver@7.5.2: DITERIMA sampai 2027-01-05: Urgent fix, reviewed by hand
 
-Scan selesai: semua file yang ditemukan berhasil di-parse.
-Tidak ada advisory yang diketahui cocok dengan 1 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
-Policy: lolos, tidak ada aturan yang gagal.
+Ringkasan:
+  ✖ kritis 0  ▲ tinggi 0  ● sedang 0  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 0
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0
+  Integritas lockfile       : 0
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+! Temuan: 1 (0 menggagalkan policy, 0 peringatan, 1 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+  Tidak ada advisory yang diketahui cocok dengan 1 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+✔ Policy: lolos, tidak ada aturan yang gagal.

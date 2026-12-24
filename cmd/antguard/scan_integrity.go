@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
-	"github.com/ihfans/AntTechGuardian/internal/console"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
@@ -150,16 +149,7 @@ func (a *app) writeIntegrityText(b *strings.Builder, in *scanIntegrity) {
 	b.WriteString("\n" + a.loc.T("integrity_heading", map[string]any{"Records": in.Records, "Count": len(in.Findings)}) + "\n")
 	n := limit(len(in.Findings))
 	for _, f := range in.Findings[:n] {
-		level := strings.ToUpper(a.loc.T(riskKeys[f.Risk.Level]))
-		if a.colorOut {
-			switch f.Risk.Level {
-			case domain.RiskCritical, domain.RiskHigh:
-				level = console.Red(level)
-			case domain.RiskMedium:
-				level = console.Yellow(level)
-			}
-		}
-		head := fmt.Sprintf("  [%s] %s", level, f.RuleID)
+		head := fmt.Sprintf("  %s %s", a.riskTag(f.Risk.Level), f.RuleID)
 		if p := f.Package; p != nil {
 			head += fmt.Sprintf("  %s %s (%s)", quote(p.Name), quote(p.Version), p.Ecosystem)
 		}

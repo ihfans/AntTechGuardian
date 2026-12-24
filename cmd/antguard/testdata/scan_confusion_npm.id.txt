@@ -1,9 +1,9 @@
 Paket internal (entri diperiksa: 5, dari registry privat: 1, dari git atau file lokal: 1, tidak bisa diperiksa: 1, temuan: 2):
-  [TINGGI] AG-DEPCONF-001  antguard-fixture-public 1.0.0 (npm)
+  [▲ TINGGI] AG-DEPCONF-001  antguard-fixture-public 1.0.0 (npm)
       dideklarasikan internal (antguard-fixture-*) tetapi diambil dari registry publik
       di package-lock.json:38: https://registry.npmjs.org/antguard-fixture-public/-/antguard-fixture-public-1.0.0.tgz
       policy: MENGGAGALKAN scan (severity-threshold)
-  [TINGGI] AG-DEPCONF-001  @antguard-fixture/public 1.0.0 (npm)
+  [▲ TINGGI] AG-DEPCONF-001  @antguard-fixture/public 1.0.0 (npm)
       dideklarasikan internal (@antguard-fixture/*) tetapi diambil dari registry publik
       di package-lock.json:19: https://registry.npmjs.org/@antguard-fixture/public/-/public-1.0.0.tgz
       policy: MENGGAGALKAN scan (severity-threshold)

@@ -75,7 +75,8 @@
     "status": "not_needed",
     "sources": [],
     "missing_ecosystems": [],
-    "enforced": false
+    "enforced": false,
+    "kev_available": false
   },
   "findings": [],
   "undetermined": [],

@@ -1,0 +1,31 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 3 found (2 scanned, 1 unsupported, 0 failed to parse)
+Packages         : 1 (direct 1, transitive 0)
+Coverage         : incomplete (coverage gaps: 1)
+Database         : no data for npm; run: antguard db update --source osv-direct --ecosystem <name>
+Matching         : 1 packages compared with 0 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1 NOT CHECKED
+
+Coverage gaps:
+  unsupported   Gemfile.lock: Bundler lockfile: no adapter supports this format yet
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  npm: 1, no release index for this ecosystem in the database
+
+Lockfile integrity (entries examined: 1, findings: 0):
+
+Summary:
+  ✖ critical 0  ▲ high 0  ● medium 0  ○ low 0
+  Malicious packages    : 0 (NOT CHECKED for npm: no data)
+  Known vulnerabilities : 0 (NOT CHECKED for npm: no data)
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 0 (1 NOT CHECKED)
+  Lockfile integrity    : 0
+
+✖ Scan incomplete (exit code 3): the result cannot be trusted as complete.
+  The database has no data for npm: these packages were not compared with any advisory.
+! Policy: no rule failed, but the scan is incomplete, so this is not a pass.
+
+by:sumberdev · https://sumberdev.com
