@@ -268,10 +268,12 @@ dependency path.
   without a `go.mod` next to it is a parse error.
 - `go.work` is not supported yet.
 
-**Fail-closed.** Any gap exits with code `3`. `--allow-partial` accepts the
-gaps for emergencies: the exit code is then `0`, but the gaps stay listed,
-the text summary prints a warning and the JSON report carries
-`"allow_partial": true` and `"complete": false`.
+**Fail-closed.** Any gap exits with code `3`. `--allow-partial` accepts
+unsupported files and walk limits for emergencies: they no longer cause
+exit code `3`, but they stay listed, the text summary prints a warning and
+the JSON report carries `"allow_partial": true` and `"complete": false`.
+A file that failed to parse always exits with `3`, also with
+`--allow-partial`: fix or remove it.
 
 **Acknowledging an unsupported file.** Instead of `--allow-partial`, an
 unsupported file can be accepted one path at a time in the configuration
@@ -329,7 +331,7 @@ JSON object:
 | --- | --- |
 | `tool` | `name` and `version` of antguard. |
 | `target` | The path as given on the command line. |
-| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (findings per risk level). |
+| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (findings per risk level). |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `missing_ecosystems`, `enforced`, `max_age_override`. |
 | `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`) and `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
@@ -531,7 +533,7 @@ incomplete coverage. Machine-readable reports list every condition under
 | `USAGE_ERROR` | 2 | Invalid flag, argument or command. |
 | `CONFIG_INVALID` | 2 | Invalid configuration file or value. |
 | `COVERAGE_UNSUPPORTED` | 3 | A file or ecosystem in scope is not supported and was not acknowledged. |
-| `PARSE_ERROR` | 3 | A supported file failed to parse. |
+| `PARSE_ERROR` | 3 | A supported file failed to parse. Not accepted by `--allow-partial`. |
 | `SCAN_ERROR` | 3 | The scan failed for another reason. |
 | `DB_MISSING` | 3 | No vulnerability database is available. |
 | `DB_STALE` | 3 | The vulnerability database is older than allowed. |

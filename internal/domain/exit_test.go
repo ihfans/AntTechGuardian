@@ -111,8 +111,20 @@ func TestCoverageExitReasons(t *testing.T) {
 			want: []ExitReason{{Code: ReasonScanError, Subject: "x"}},
 		},
 		{
-			name: "allow partial suppresses reasons but stays incomplete",
-			cov:  Coverage{AllowPartial: true, Files: []FileCoverage{{Path: "yarn.lock", Status: FileParseError}}},
+			name: "allow partial accepts unsupported files but stays incomplete",
+			cov:  Coverage{AllowPartial: true, Files: []FileCoverage{{Path: "Gemfile.lock", Status: FileUnsupported}}},
+		},
+		{
+			name: "allow partial never accepts a parse error",
+			cov: Coverage{AllowPartial: true, Files: []FileCoverage{
+				{Path: "Gemfile.lock", Status: FileUnsupported}, {Path: "yarn.lock", Status: FileParseError},
+			}},
+			want: []ExitReason{{Code: ReasonParseError, Subject: "yarn.lock"}},
+		},
+		{
+			name: "allow partial never accepts an unknown status",
+			cov:  Coverage{AllowPartial: true, Files: []FileCoverage{{Path: "x", Status: "skipped"}}},
+			want: []ExitReason{{Code: ReasonScanError, Subject: "x"}},
 		},
 	}
 	for _, tt := range tests {

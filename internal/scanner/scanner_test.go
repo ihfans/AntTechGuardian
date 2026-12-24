@@ -114,10 +114,11 @@ func TestScanCoverageFailClosed(t *testing.T) {
 		t.Errorf("skipped (-want +got):\n%s", diff)
 	}
 
-	// --allow-partial accepts the gaps but keeps them visible.
+	// --allow-partial accepts the unsupported file, never the parse error,
+	// and keeps both visible.
 	partial := scan(t, dir, scanner.Options{AllowPartial: true})
-	if r := partial.ExitReasons(now); len(r) != 0 {
-		t.Errorf("allow partial: exit reasons = %v, want none", r)
+	if diff := cmp.Diff([]string{"PARSE_ERROR broken/fake.lock"}, codes(partial.ExitReasons(now))); diff != "" {
+		t.Errorf("allow partial: exit reasons (-want +got):\n%s", diff)
 	}
 	if !partial.Coverage.AllowPartial || partial.Gaps() != 2 {
 		t.Errorf("allow partial: AllowPartial=%v Gaps=%d, want true and 2", partial.Coverage.AllowPartial, partial.Gaps())

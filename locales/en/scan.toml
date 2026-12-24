@@ -8,8 +8,9 @@ manifests and lockfiles and parses them with the ecosystem adapters.
 
 The scan is fail-closed: a file that no adapter supports yet, a file that
 fails to parse, or a walk limit that was hit makes the scan incomplete and
-exits with code 3. --allow-partial accepts such gaps for emergencies; the
-report then says so prominently.
+exits with code 3. --allow-partial accepts unsupported files and walk
+limits for emergencies; the report then says so prominently. It never
+accepts a file that failed to parse.
 
 An unsupported file can be accepted one path at a time, with a reason and
 an expiry of at most 90 days, in .antguard.yaml:
@@ -45,7 +46,7 @@ invalid policy exits with code 3.
 No finding does not prove that the packages are safe: only known, published
 advisories are matched.'''
 scan_flag_output = "output format: text or json"
-scan_flag_allow_partial = "accept incomplete coverage (exit 0); the gaps stay visible in the report"
+scan_flag_allow_partial = "accept unsupported files and walk limits; the gaps stay visible in the report, and parse errors still exit with code 3"
 
 scan_title = "AntTechGuardian: scan"
 scan_label_target = "Target"
@@ -84,6 +85,7 @@ scan_err_not_directory = "scan target {{.Path}} is not a directory"
 scan_err_failed = "scan of {{.Path}} failed: {{.Error}}"
 scan_err_ack_term = "invalid configuration: scope.acknowledge_unsupported entry for {{.Path}} expires {{.Expires}}, more than {{.Days}} days from now; set an earlier expiry and review the gap again then"
 scan_err_incomplete = "scan incomplete (exit code {{.Code}}, {{.Count}} reasons); fix or remove the files listed, or pass --allow-partial to accept coverage gaps"
+scan_err_parse = "scan incomplete (exit code {{.Code}}, {{.Count}} reasons): {{.Files}} files failed to parse; fix or remove them (--allow-partial does not accept parse errors)"
 
 # Vulnerability matching.
 scan_label_database = "Database"

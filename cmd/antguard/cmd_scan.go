@@ -154,6 +154,9 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	// SortExitReasons puts the highest-priority reason first, so its exit
 	// code is the exit code of the run.
 	key := "scan_err_incomplete"
+	if rep.Summary.ParseErrors > 0 {
+		key = "scan_err_parse"
+	}
 	switch reasons[0].Code {
 	case domain.ReasonPolicyFail:
 		key = "policy_err_failed"
@@ -168,6 +171,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	return exitcode.New(reasons[0].Code, fmt.Errorf("%s", a.loc.T(key, map[string]any{
 		"Code":  int(exit.Code()),
 		"Count": len(reasons),
+		"Files": rep.Summary.ParseErrors,
 		"Rules": policyRules(rep.Policy, domain.PolicyFail),
 	})))
 }
@@ -310,7 +314,7 @@ type scanSummary struct {
 	Unsupported int `json:"unsupported"`
 	ParseErrors int `json:"parse_errors"`
 	// Gaps counts every coverage gap, also those accepted with
-	// --allow-partial.
+	// --allow-partial (every gap except ParseErrors).
 	Gaps       int `json:"gaps"`
 	Packages   int `json:"packages"`
 	Direct     int `json:"direct"`
@@ -626,22 +630,28 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 		}
 	}
 
+	// --allow-partial accepts every gap except files that failed to parse.
+	accepted := s.Gaps - s.ParseErrors
+	partial := rep.Coverage.AllowPartial && accepted > 0
 	b.WriteString("\n")
 	switch {
 	case s.Files == 0:
 		b.WriteString(a.loc.T("scan_result_nothing") + "\n")
-	case rep.Coverage.AllowPartial && s.Gaps > 0:
-		warn := a.loc.T("scan_result_partial", map[string]any{"Gaps": s.Gaps})
-		if a.colorOut {
-			warn = console.Yellow(warn)
+	case partial || rep.Exit.Code == domain.ExitIncomplete:
+		if partial {
+			warn := a.loc.T("scan_result_partial", map[string]any{"Gaps": accepted})
+			if a.colorOut {
+				warn = console.Yellow(warn)
+			}
+			b.WriteString(warn + "\n")
 		}
-		b.WriteString(warn + "\n")
-	case rep.Exit.Code == domain.ExitIncomplete:
-		msg := a.loc.T("scan_result_incomplete", map[string]any{"Code": int(rep.Exit.Code)})
-		if a.colorOut {
-			msg = console.Red(msg)
+		if rep.Exit.Code == domain.ExitIncomplete {
+			msg := a.loc.T("scan_result_incomplete", map[string]any{"Code": int(rep.Exit.Code)})
+			if a.colorOut {
+				msg = console.Red(msg)
+			}
+			b.WriteString(msg + "\n")
 		}
-		b.WriteString(msg + "\n")
 	case s.Acknowledged > 0:
 		b.WriteString(a.loc.T("scan_result_acknowledged", map[string]any{"Count": s.Acknowledged}) + "\n")
 	default:

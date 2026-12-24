@@ -276,9 +276,12 @@ antar-modul, jadi paket Go transitive tidak punya jalur dependency.
 - `go.work` belum didukung.
 
 **Fail-closed.** Setiap celah menghasilkan exit code `3`. `--allow-partial`
-menerima celah itu untuk keadaan darurat: exit code menjadi `0`, tetapi
-celahnya tetap dicantumkan, ringkasan teks menampilkan peringatan, dan
-laporan JSON memuat `"allow_partial": true` dan `"complete": false`.
+menerima file yang tidak didukung dan batas penjelajahan untuk keadaan
+darurat: celah itu tidak lagi menyebabkan exit code `3`, tetapi tetap
+dicantumkan, ringkasan teks menampilkan peringatan, dan laporan JSON memuat
+`"allow_partial": true` dan `"complete": false`. File yang gagal di-parse
+selalu keluar dengan `3`, juga dengan `--allow-partial`: perbaiki atau hapus
+file itu.
 
 **Mengakui file yang tidak didukung.** Sebagai ganti `--allow-partial`,
 file yang tidak didukung bisa diterima satu per satu per path di file
@@ -335,7 +338,7 @@ atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
 | --- | --- |
 | `tool` | `name` dan `version` antguard. |
 | `target` | Path seperti yang diberikan di baris perintah. |
-| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (jumlah temuan per level risiko). |
+| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (jumlah temuan per level risiko). |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `missing_ecosystems`, `enforced`, `max_age_override`. |
 | `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), dan `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
@@ -538,7 +541,7 @@ cakupan yang tidak lengkap. Laporan mesin mencantumkan setiap kondisi di
 | `USAGE_ERROR` | 2 | Flag, argumen, atau perintah tidak valid. |
 | `CONFIG_INVALID` | 2 | File atau nilai konfigurasi tidak valid. |
 | `COVERAGE_UNSUPPORTED` | 3 | File atau ekosistem dalam cakupan tidak didukung dan tidak diakui. |
-| `PARSE_ERROR` | 3 | File yang didukung gagal di-parse. |
+| `PARSE_ERROR` | 3 | File yang didukung gagal di-parse. Tidak diterima oleh `--allow-partial`. |
 | `SCAN_ERROR` | 3 | Scan gagal karena sebab lain. |
 | `DB_MISSING` | 3 | Database kerentanan tidak tersedia. |
 | `DB_STALE` | 3 | Database kerentanan melewati batas kesegaran. |

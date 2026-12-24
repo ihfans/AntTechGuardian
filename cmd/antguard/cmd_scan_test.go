@@ -67,7 +67,7 @@ func TestScanLockfileWithoutAdapterFailsClosed(t *testing.T) {
 }
 
 func TestScanAllowPartialIsRecorded(t *testing.T) {
-	dir := temprepo.New(t, map[string]string{"package-lock.json": "{}", "Gemfile.lock": ""}, temprepo.Options{})
+	dir := temprepo.New(t, map[string]string{"composer.lock": "{}", "Gemfile.lock": ""}, temprepo.Options{})
 
 	r := scanIn(t, dir, "scan", "--allow-partial", "--output", "json")
 	if r.code != domain.ExitOK {
@@ -81,6 +81,35 @@ func TestScanAllowPartialIsRecorded(t *testing.T) {
 	r = scanIn(t, dir, "scan", "--allow-partial")
 	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "WARNING: --allow-partial") {
 		t.Errorf("text: exit %d, no prominent warning:\n%s", r.code, r.stdout)
+	}
+}
+
+// TestScanAllowPartialKeepsParseErrors: a broken lockfile fails the scan
+// also with --allow-partial, while the unsupported file next to it is
+// accepted.
+func TestScanAllowPartialKeepsParseErrors(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"package-lock.json": "{broken", "Gemfile.lock": ""}, temprepo.Options{})
+
+	rep := decodeScan(t, scanIn(t, dir, "scan", "--allow-partial", "--output", "json"))
+	if rep.Exit.Code != domain.ExitIncomplete || len(rep.Exit.Reasons) != 1 ||
+		rep.Exit.Reasons[0].Code != domain.ReasonParseError || !strings.Contains(rep.Exit.Reasons[0].Message, "package-lock.json") {
+		t.Errorf("exit = %+v, want one PARSE_ERROR for package-lock.json", rep.Exit)
+	}
+	if rep.Summary.Gaps != 2 || rep.Summary.ParseErrors != 1 {
+		t.Errorf("summary = %+v, want 2 gaps with 1 parse error", rep.Summary)
+	}
+
+	r := scanIn(t, dir, "scan", "--allow-partial")
+	if r.code != domain.ExitIncomplete {
+		t.Errorf("text: exit %d, want 3", r.code)
+	}
+	for _, want := range []string{"accepted the coverage gaps (1)", "Scan incomplete (exit code 3)"} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("stdout lacks %q:\n%s", want, r.stdout)
+		}
+	}
+	if !strings.Contains(r.stderr, "--allow-partial does not accept parse errors") {
+		t.Errorf("stderr suggests the wrong way out: %q", r.stderr)
 	}
 }
 

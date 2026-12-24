@@ -54,7 +54,8 @@ type Coverage struct {
 	// Files lists every candidate file found.
 	Files []FileCoverage
 	// AllowPartial is set when the user passed the emergency flag that
-	// accepts incomplete coverage. Reports must show it prominently.
+	// accepts unsupported files and walk limits. It never accepts files
+	// that failed to parse. Reports must show it prominently.
 	AllowPartial bool
 }
 
@@ -97,15 +98,17 @@ func (c *Coverage) Count(s FileStatus) int {
 // time now: one [ReasonCoverageUnsupported] per unsupported file without a
 // current acknowledgement and one [ReasonParseError] per file that failed to
 // parse. An acknowledgement only applies to unsupported files and expires
-// at its Expires time. With AllowPartial set, no reasons are returned.
+// at its Expires time. AllowPartial accepts unsupported files only: a file
+// that failed to parse is a broken or hostile input, not a known gap, so it
+// always fails the scan.
 func (c *Coverage) ExitReasons(now time.Time) []ExitReason {
-	if c.AllowPartial {
-		return nil
-	}
 	var out []ExitReason
 	for _, f := range c.Files {
 		switch f.Status {
 		case FileUnsupported:
+			if c.AllowPartial {
+				continue
+			}
 			if a := f.Acknowledgement; a != nil && strings.TrimSpace(a.Reason) != "" && now.Before(a.Expires) {
 				continue
 			}

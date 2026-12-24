@@ -210,7 +210,8 @@ func (r *Result) Unresolved() []domain.Requirement {
 // ExitReasons returns the reasons that make the scan incomplete at time
 // now: the coverage gaps (see [domain.Coverage.ExitReasons]) and a
 // [domain.ReasonScanError] for every skip that leaves a gap. With
-// AllowPartial set, no reasons are returned. Reasons are sorted.
+// AllowPartial set, only files that failed to parse are returned. Reasons
+// are sorted.
 func (r *Result) ExitReasons(now time.Time) []domain.ExitReason {
 	out := r.Coverage.ExitReasons(now)
 	if !r.Coverage.AllowPartial {

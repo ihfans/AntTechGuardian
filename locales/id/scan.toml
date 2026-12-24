@@ -8,8 +8,10 @@ manifest dan lockfile-nya, lalu mem-parse-nya dengan adapter ekosistem.
 
 Scan bersifat fail-closed: file yang belum didukung adapter mana pun, file
 yang gagal di-parse, atau batas penjelajahan yang tercapai membuat scan
-tidak lengkap dan keluar dengan kode 3. --allow-partial menerima celah itu
-untuk keadaan darurat; laporan lalu menampilkannya dengan mencolok.
+tidak lengkap dan keluar dengan kode 3. --allow-partial menerima file yang
+tidak didukung dan batas penjelajahan untuk keadaan darurat; laporan lalu
+menampilkannya dengan mencolok. File yang gagal di-parse tidak pernah
+diterima.
 
 File yang tidak didukung bisa diakui satu per satu per path, dengan alasan
 dan kedaluwarsa paling lama 90 hari, di .antguard.yaml:
@@ -45,7 +47,7 @@ exit 3.
 Tidak ada temuan bukan bukti bahwa paketnya aman: hanya advisory yang
 diketahui dan sudah dipublikasikan yang dicocokkan.'''
 scan_flag_output = "format output: text atau json"
-scan_flag_allow_partial = "terima cakupan tidak lengkap (exit 0); celahnya tetap terlihat di laporan"
+scan_flag_allow_partial = "terima file tidak didukung dan batas penjelajahan; celahnya tetap terlihat di laporan, dan gagal parse tetap keluar dengan kode 3"
 
 scan_title = "AntTechGuardian: scan"
 scan_label_target = "Target"
@@ -84,6 +86,7 @@ scan_err_not_directory = "target scan {{.Path}} bukan direktori"
 scan_err_failed = "scan {{.Path}} gagal: {{.Error}}"
 scan_err_ack_term = "konfigurasi tidak valid: entri scope.acknowledge_unsupported untuk {{.Path}} kedaluwarsa {{.Expires}}, lebih dari {{.Days}} hari dari sekarang; pakai tanggal yang lebih awal dan tinjau ulang celahnya saat itu"
 scan_err_incomplete = "scan tidak lengkap (kode exit {{.Code}}, {{.Count}} alasan); perbaiki atau hapus file yang tercantum, atau pakai --allow-partial untuk menerima celah cakupan"
+scan_err_parse = "scan tidak lengkap (kode exit {{.Code}}, {{.Count}} alasan): {{.Files}} file gagal di-parse; perbaiki atau hapus file itu (--allow-partial tidak menerima gagal parse)"
 
 # Pencocokan kerentanan.
 scan_label_database = "Database"
