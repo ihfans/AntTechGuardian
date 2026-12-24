@@ -227,6 +227,10 @@ func TestMatchPythonAliasGroup(t *testing.T) {
 	if diff := cmp.Diff([]string{"PYSEC-2023-74", "GHSA-j8r2-6x86-q33q"}, sources); diff != "" {
 		t.Errorf("advisory sources (-want +got):\n%s", diff)
 	}
+	// The commit named by the GIT range of the PYSEC record is no version.
+	if diff := cmp.Diff([]string{"2.31.0"}, f.FixedVersions); diff != "" {
+		t.Errorf("fixed versions (-want +got):\n%s", diff)
+	}
 
 	// 2.31.0 is fixed according to the ECOSYSTEM ranges, but the PYSEC
 	// record's GIT range cannot be evaluated. No record of the group finds
@@ -251,6 +255,22 @@ func TestMatchPythonAliasGroup(t *testing.T) {
 	ghsaOnly := &memSource{advs: []*domain.Advisory{realAdvisory(t, "GHSA-j8r2-6x86-q33q")}}
 	if res := match(t, ghsaOnly, g); len(res.Findings) != 0 || len(res.Undetermined) != 0 {
 		t.Errorf("GHSA only: findings %d undetermined %d, want none", len(res.Findings), len(res.Undetermined))
+	}
+}
+
+// An advisory whose only fix is a commit names no version to upgrade to.
+func TestMatchFixOnlyInCommit(t *testing.T) {
+	adv := synthetic("TEST-2026-1", domain.EcosystemPyPI, "example-commit-fix", domain.RangeGit,
+		domain.RangeEvent{Introduced: "0"}, domain.RangeEvent{Fixed: "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5"})
+	adv.Affected[0].Ranges[0].Repo = "https://example.com/repo"
+	adv.Affected[0].Versions = []string{"1.0"}
+	g := buildGraph(t, pkgSpec{purl: "pkg:pypi/example-commit-fix@1.0", name: "example-commit-fix", locs: []string{"requirements.txt"}, root: true})
+	res := match(t, &memSource{advs: []*domain.Advisory{adv}}, g)
+	if len(res.Findings) != 1 {
+		t.Fatalf("findings = %d, want 1", len(res.Findings))
+	}
+	if f := res.Findings[0]; len(f.FixedVersions) != 0 || f.Risk.Signals.FixAvailable {
+		t.Errorf("fixed versions = %v, fix available = %v, want none", f.FixedVersions, f.Risk.Signals.FixAvailable)
 	}
 }
 

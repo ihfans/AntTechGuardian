@@ -330,7 +330,6 @@ func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.G
 			if err != nil {
 				return nil, err
 			}
-			f.FixedVersions = withoutCommits(f.FixedVersions, advs)
 			if v := minimumFixed(f.Package, f.FixedVersions, advs); v != "" {
 				e.minimumFixed[f.ID] = v
 			}
@@ -387,24 +386,6 @@ func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.G
 		e.status = explainAbsent
 	}
 	return e, nil
-}
-
-// withoutCommits removes the commits that GIT ranges name as fixes: they are
-// not versions of the package that could be installed.
-func withoutCommits(fixed []string, records []*domain.Advisory) []string {
-	commits := map[string]bool{}
-	for _, r := range records {
-		for _, af := range r.Affected {
-			for _, rg := range af.Ranges {
-				for _, ev := range rg.Events {
-					if rg.Type == domain.RangeGit && ev.Fixed != "" {
-						commits[ev.Fixed] = true
-					}
-				}
-			}
-		}
-	}
-	return slices.DeleteFunc(slices.Clone(fixed), func(v string) bool { return commits[v] })
 }
 
 func namesPackage(adv *domain.Advisory, p *domain.Package) bool {
@@ -599,7 +580,7 @@ func advisoryJSON(r *domain.Advisory) explainAdvisory {
 				Ecosystem: string(af.Ecosystem), Name: af.Name, FixedVersions: []string{},
 			})
 		}
-		for _, v := range withoutCommits(af.FixedVersions(), []*domain.Advisory{r}) {
+		for _, v := range af.FixedVersions() {
 			if !slices.Contains(out.Affected[j].FixedVersions, v) {
 				out.Affected[j].FixedVersions = append(out.Affected[j].FixedVersions, v)
 			}

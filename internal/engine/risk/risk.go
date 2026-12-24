@@ -53,7 +53,7 @@ type Input struct {
 	// KEV is the KEV entry of the finding, nil when it is not listed (or
 	// when no catalog is available).
 	KEV *domain.KEV
-	// FixAvailable is set when a fixed version is published.
+	// FixAvailable is set when a released version with the fix is known.
 	FixAvailable bool
 }
 

@@ -113,8 +113,11 @@ func TestAdvisoryHelpers(t *testing.T) {
 	af := Affected{Ranges: []Range{
 		{Events: []RangeEvent{{Introduced: "0"}, {Fixed: "1.2.8"}, {Introduced: "2.0.0"}, {Fixed: "2.0.1"}}},
 		{Events: []RangeEvent{{Introduced: "0"}, {Fixed: "1.2.8"}}},
+		{Type: RangeGit, Repo: "https://example.com/x", Events: []RangeEvent{{Introduced: "0"}, {Fixed: "4e7d0df9093"}, {Fixed: "20251230"}}},
+		// A calendar version looks like a commit; the range type decides.
+		{Type: RangeEcosystem, Events: []RangeEvent{{Introduced: "0"}, {Fixed: "20251230"}}},
 	}}
-	if got := af.FixedVersions(); !slices.Equal(got, []string{"1.2.8", "2.0.1"}) {
+	if got := af.FixedVersions(); !slices.Equal(got, []string{"1.2.8", "2.0.1", "20251230"}) {
 		t.Errorf("FixedVersions = %v", got)
 	}
 }

@@ -98,7 +98,8 @@ type RiskSignals struct {
 	PublicExploit bool
 	// Reachability is the reachability state.
 	Reachability Reachability
-	// FixAvailable is true when a fixed version exists.
+	// FixAvailable is true when a released version with the fix is known;
+	// a fixing commit alone does not count.
 	FixAvailable bool
 }
 

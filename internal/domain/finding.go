@@ -127,7 +127,8 @@ type Finding struct {
 	// Paths are dependency paths (package keys from a direct dependency to
 	// the package), possibly truncated.
 	Paths [][]string
-	// FixedVersions lists versions that fix the finding, as published.
+	// FixedVersions lists released versions that fix the finding, as
+	// published. It is empty when only a fixing commit is known.
 	FixedVersions []string
 	// Evidence is the ordered evidence chain.
 	Evidence []Evidence

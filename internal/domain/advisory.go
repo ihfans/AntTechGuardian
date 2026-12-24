@@ -235,10 +235,14 @@ func (r *Range) Validate() error {
 }
 
 // FixedVersions returns the distinct fixed versions of all ranges in the
-// order they first appear.
+// order they first appear. The fixes of GIT ranges are left out: they are
+// commits, not released versions that could be installed.
 func (af *Affected) FixedVersions() []string {
 	var out []string
 	for _, r := range af.Ranges {
+		if r.Type == RangeGit {
+			continue
+		}
 		for _, e := range r.Events {
 			if e.Fixed != "" && !slices.Contains(out, e.Fixed) {
 				out = append(out, e.Fixed)

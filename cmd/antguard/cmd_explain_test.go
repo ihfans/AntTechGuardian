@@ -264,15 +264,6 @@ func TestMinimumFixed(t *testing.T) {
 	}
 }
 
-func TestWithoutCommits(t *testing.T) {
-	adv := osvRecord(t, "PYSEC-2023-74") // has a GIT and an ECOSYSTEM range
-	all := adv.Affected[0].FixedVersions()
-	got := withoutCommits(all, []*domain.Advisory{adv})
-	if len(all) != 2 || !slices.Equal(got, []string{"2.31.0"}) {
-		t.Errorf("of %v kept %v, want [2.31.0]", all, got)
-	}
-}
-
 func TestRangeText(t *testing.T) {
 	for in, want := range map[string]string{
 		"introduced 1.0.0, fixed 1.2.8":                        ">=1.0.0, <1.2.8",
