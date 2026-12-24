@@ -20,9 +20,22 @@ import (
 // only; they are not advisory sources.
 const ReleaseSourcePrefix = "release-index/"
 
-// DefaultReleaseWindow is how far back the release index reaches by
-// default.
-const DefaultReleaseWindow = 30 * 24 * time.Hour
+// How far back the release index reaches by default.
+const (
+	DefaultReleaseWindow = 30 * 24 * time.Hour
+	// DefaultGoReleaseWindow is shorter because every client reads the Go
+	// index itself, page by page: 30 days take about 7,000 requests.
+	DefaultGoReleaseWindow = 7 * 24 * time.Hour
+)
+
+// ReleaseWindow returns how far back the release index of an ecosystem
+// reaches when no window is asked for.
+func ReleaseWindow(ecosystem string) time.Duration {
+	if ecosystem == string(domain.EcosystemGo) {
+		return DefaultGoReleaseWindow
+	}
+	return DefaultReleaseWindow
+}
 
 // maxFutureSkew is how far ahead of the local clock a publication time
 // may lie before the feed is rejected: coverage must never reach into the
@@ -35,8 +48,8 @@ type ReleasesOptions struct {
 	Path string
 	// Sources are the release feeds to read, one per ecosystem.
 	Sources []releases.Source
-	// Window is how far back the index reaches; zero means
-	// [DefaultReleaseWindow].
+	// Window is how far back the index of every source reaches; zero means
+	// the [ReleaseWindow] of its ecosystem.
 	Window time.Duration
 	// Fresh rebuilds the whole database instead of updating it.
 	Fresh bool
@@ -58,6 +71,8 @@ type ReleasesOptions struct {
 type ReleaseEcosystemReport struct {
 	Ecosystem string
 	Source    string
+	// Window is how far back this run made the index reach.
+	Window time.Duration
 	// Coverage is the stored coverage afterwards.
 	Coverage storage.ReleaseCoverage
 	// Releases is the number of releases in the index.
@@ -73,7 +88,6 @@ type ReleaseEcosystemReport struct {
 // ReleasesReport describes a completed release index update.
 type ReleasesReport struct {
 	Path       string
-	Window     time.Duration
 	Ecosystems []ReleaseEcosystemReport
 	SizeBytes  int64
 	Duration   time.Duration
@@ -86,13 +100,11 @@ type ReleasesReport struct {
 //
 // An ecosystem whose stored index already reaches back far enough and
 // ends inside the window is continued from its stored position; any other
-// is read again from the start of the window.
+// is read again from the start of the window. A stored index that reaches
+// further back than the window is cut to it, and so is its coverage.
 func UpdateReleases(ctx context.Context, opts ReleasesOptions) (*ReleasesReport, error) {
 	if len(opts.Sources) == 0 {
 		return nil, errors.New("no release sources")
-	}
-	if opts.Window <= 0 {
-		opts.Window = DefaultReleaseWindow
 	}
 	if opts.Logger == nil {
 		opts.Logger = slog.New(slog.DiscardHandler)
@@ -101,7 +113,7 @@ func UpdateReleases(ctx context.Context, opts ReleasesOptions) (*ReleasesReport,
 		opts.Now = time.Now
 	}
 	start := opts.Now()
-	rep := &ReleasesReport{Window: opts.Window}
+	rep := &ReleasesReport{}
 	path, size, err := apply(ctx, copyOptions{
 		Path: opts.Path, Fresh: opts.Fresh, Lock: opts.Lock, Logger: opts.Logger, Now: opts.Now,
 	}, func(st *storage.Store, _ bool) error {
@@ -129,9 +141,13 @@ func UpdateReleases(ctx context.Context, opts ReleasesOptions) (*ReleasesReport,
 func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions, src releases.Source) (ReleaseEcosystemReport, error) {
 	eco := src.Ecosystem()
 	now := opts.Now().UTC().Truncate(time.Second)
-	from := now.Add(-opts.Window)
+	window := opts.Window
+	if window <= 0 {
+		window = ReleaseWindow(eco)
+	}
+	from := now.Add(-window)
 	scope := storage.ReleaseScope(src.Scope())
-	er := ReleaseEcosystemReport{Ecosystem: eco, Source: src.Name()}
+	er := ReleaseEcosystemReport{Ecosystem: eco, Source: src.Name(), Window: window}
 
 	cov, have, err := st.ReleaseCoverage(ctx, eco)
 	if err != nil {

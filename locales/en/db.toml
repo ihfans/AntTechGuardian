@@ -121,7 +121,7 @@ db_status_none = "none"
 db_status_unknown = "unknown"
 
 # Release index (db update --source release-index).
-db_flag_window = "how far back the release index reaches, for example 30d (release-index only; default 30d, at most 90d)"
+db_flag_window = "how far back the release index reaches, for example 14d (release-index only; default 7d for Go and 30d for other ecosystems, at most 90d)"
 db_err_release_ecosystem_required = "--source release-index needs at least one --ecosystem ({{.Supported}})"
 db_err_release_ecosystem = "the release index is not available for ecosystem {{.Value}}; supported: {{.Supported}}"
 db_err_release_window = "invalid --window {{.Value}}: use a duration such as 7d or 30d, at most 90d"

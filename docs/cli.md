@@ -821,17 +821,19 @@ unchanged and exits with `3` (`DB_UPDATE_FAILED`).
 | Flag | Meaning |
 | --- | --- |
 | `--ecosystem <name>` | Required, repeatable: `Go`, `PyPI` or `crates.io` (case is ignored). Other ecosystems are a usage error (exit `2`); npm offers no bulk feed of publication times. |
-| `--window <age>` | How far back the index reaches, for example `7d`. Default `30d`, at most `90d`. |
+| `--window <age>` | How far back the index reaches, for example `14d`, for every ecosystem of the run. At most `90d`. Default: `7d` for Go, `30d` for PyPI and crates.io. |
 
 - **Go** is read from the [module index](https://index.golang.org/), the
   public record of when the Go module mirror first served each version.
   That time is used as the publication time: it is never earlier than the
   author's own commit or tag time, so a version can only look newer, not
   older. Only tagged versions are indexed; pseudo-versions (one per commit)
-  are not, and the cooldown cannot judge them. The index is large: a 30 day
-  window is about 7,000 requests (roughly three hours) the first time;
-  later updates continue where the last one stopped. `--window 7d` makes
-  the first run much shorter.
+  are not, and the cooldown cannot judge them. The index is large: 30 days
+  are about 7,000 requests (roughly three hours) the first time, which is
+  why the default is 7 days, about a quarter of that. Later updates
+  continue where the last one stopped. A cooldown (`minimum_release_age`)
+  longer than 7 days needs a longer `--window` on every update; without it
+  the scan reports the Go versions as not checked.
 - **PyPI** is read from the changelog of the PyPI XML-RPC interface
   (`changelog_since_serial`); a version's publication time is the time of
   its `new release` event. Names are normalized and versions put in
@@ -852,7 +854,9 @@ unchanged and exits with `3` (`DB_UPDATE_FAILED`).
   cannot advance rejects the update.
 - An ecosystem whose stored index still covers the requested window
   continues from where it stopped; otherwise (first run, longer window, a
-  gap) it is read again. Versions older than the window are removed.
+  gap) it is read again. Versions older than the window are removed, and the
+  covered period starts later accordingly: an update without `--window` cuts
+  a Go index of 30 days to 7.
 - The sources are recorded as `release-index/go`, `release-index/pypi` and
   `release-index/crates.io`
   with the 24 hour [freshness](#freshness) limit, and their license as

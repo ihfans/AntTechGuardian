@@ -71,7 +71,7 @@ func TestDBUpdateReleaseIndex(t *testing.T) {
 		t.Fatalf("invalid JSON: %v\n%s", err, r.stdout)
 	}
 	if rep.Source != "release-index" || len(rep.Ecosystems) != 1 || !rep.Ecosystems[0].Resumed ||
-		rep.Ecosystems[0].Scope != "tagged" || rep.Ecosystems[0].Releases != 1 || rep.WindowSeconds != 30*24*3600 ||
+		rep.Ecosystems[0].Scope != "tagged" || rep.Ecosystems[0].Releases != 1 || rep.Ecosystems[0].WindowSeconds != 7*24*3600 ||
 		rep.Signed || rep.Attribution.Text == "" {
 		t.Errorf("report = %+v", rep)
 	}
@@ -96,6 +96,55 @@ func TestDBUpdateReleaseIndex(t *testing.T) {
 	r = exec(t, nil, "db", "update", "--source", "release-index", "--ecosystem", "PyPI", "--db-path", db, "--lang", "id", "--quiet")
 	if r.code != domain.ExitOK || !strings.Contains(r.stdout, "PyPI: indeks rilis dilanjutkan") {
 		t.Errorf("id: exit %d\n%s", r.code, r.stdout)
+	}
+}
+
+// The default window depends on the ecosystem, --window holds for all of
+// them, and a cooldown that is longer than the default Go window reports
+// the versions as not checked.
+func TestDBUpdateReleaseIndexWindow(t *testing.T) {
+	fakeReleaseFeeds(t)
+	db := newTestDB(t, time.Now(), testEcosystems)
+	update := func(args ...string) map[string]int64 {
+		t.Helper()
+		r := exec(t, nil, append([]string{"db", "update", "--source", "release-index", "--ecosystem", "Go", "--ecosystem", "PyPI", "--db-path", db, "-o", "json", "--quiet"}, args...)...)
+		if r.code != domain.ExitOK {
+			t.Fatalf("exit %d: %s", r.code, r.stderr)
+		}
+		var rep releaseUpdateJSON
+		if err := json.Unmarshal([]byte(r.stdout), &rep); err != nil {
+			t.Fatal(err)
+		}
+		days := map[string]int64{}
+		for _, e := range rep.Ecosystems {
+			days[e.Ecosystem] = e.WindowSeconds / (24 * 3600)
+			if got := time.Since(e.From).Hours() / 24; got < float64(days[e.Ecosystem]) || got > float64(days[e.Ecosystem])+0.1 {
+				t.Errorf("%s: covered from %s, %.2f days ago, want %d", e.Ecosystem, e.From, got, days[e.Ecosystem])
+			}
+		}
+		return days
+	}
+	if d := update("--window", "20d"); d["Go"] != 20 || d["PyPI"] != 20 {
+		t.Errorf("--window 20d: %v", d)
+	}
+	if d := update(); d["Go"] != 7 || d["PyPI"] != 30 {
+		t.Errorf("default windows: %v", d)
+	}
+
+	dir := temprepo.New(t, map[string]string{
+		"go.mod": "module example.com/app\n\ngo 1.24\n\nrequire example.com/b v1.0.0\n",
+		"go.sum": "example.com/b v1.0.0 h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nexample.com/b v1.0.0/go.mod h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n",
+	}, temprepo.Options{})
+	for age, want := range map[string]bool{"3d": false, "14d": true} {
+		r := execIn(t, t.Context(), dir, []string{"ANTGUARD_MINIMUM_RELEASE_AGE=" + age}, "scan", "--db-path", db, "--output", "json")
+		rep := decodeScan(t, r)
+		tooShort := false
+		for _, n := range rep.Cooldown.NotChecked {
+			tooShort = tooShort || n.Ecosystem == "Go" && n.Reason == "window_too_short"
+		}
+		if tooShort != want {
+			t.Errorf("cooldown %s: not_checked = %+v, want window_too_short %v (exit %d, %s)", age, rep.Cooldown.NotChecked, want, r.code, r.stderr)
+		}
 	}
 }
 

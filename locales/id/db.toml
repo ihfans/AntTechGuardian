@@ -122,7 +122,7 @@ db_status_none = "tidak ada"
 db_status_unknown = "tidak diketahui"
 
 # Indeks rilis (db update --source release-index).
-db_flag_window = "seberapa jauh ke belakang indeks rilis menjangkau, misalnya 30d (hanya untuk release-index; bawaan 30d, maksimal 90d)"
+db_flag_window = "seberapa jauh ke belakang indeks rilis menjangkau, misalnya 14d (hanya untuk release-index; bawaan 7d untuk Go dan 30d untuk ekosistem lain, maksimal 90d)"
 db_err_release_ecosystem_required = "--source release-index memerlukan setidaknya satu --ecosystem ({{.Supported}})"
 db_err_release_ecosystem = "indeks rilis belum tersedia untuk ekosistem {{.Value}}; yang didukung: {{.Supported}}"
 db_err_release_window = "--window {{.Value}} tidak valid: pakai durasi seperti 7d atau 30d, maksimal 90d"

@@ -840,7 +840,7 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
 | Flag | Arti |
 | --- | --- |
 | `--ecosystem <nama>` | Wajib, bisa diulang: `Go`, `PyPI`, atau `crates.io` (huruf besar/kecil diabaikan). Ekosistem lain adalah error penggunaan (exit `2`); npm tidak menyediakan feed massal tanggal publikasi. |
-| `--window <umur>` | Seberapa jauh ke belakang indeks menjangkau, misalnya `7d`. Bawaan `30d`, maksimal `90d`. |
+| `--window <umur>` | Seberapa jauh ke belakang indeks menjangkau, misalnya `14d`, untuk semua ekosistem di run itu. Maksimal `90d`. Bawaan: `7d` untuk Go, `30d` untuk PyPI dan crates.io. |
 
 - **Go** dibaca dari [module index](https://index.golang.org/), catatan
   publik kapan mirror modul Go pertama kali menyajikan setiap versi. Waktu
@@ -848,9 +848,12 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
   commit atau tag yang ditentukan penulisnya, sehingga sebuah versi hanya
   bisa tampak lebih baru, bukan lebih tua. Hanya versi bertag yang
   diindeks; pseudo-version (satu per commit) tidak, dan cooldown tidak bisa
-  menilainya. Indeksnya besar: jendela 30 hari sekitar 7.000 request
-  (kira-kira tiga jam) pada kali pertama; update berikutnya melanjutkan dari
-  posisi terakhir. `--window 7d` membuat run pertama jauh lebih singkat.
+  menilainya. Indeksnya besar: 30 hari sekitar 7.000 request
+  (kira-kira tiga jam) pada kali pertama, karena itu bawaannya 7 hari,
+  sekitar seperempatnya. Update berikutnya melanjutkan dari posisi terakhir.
+  Cooldown (`minimum_release_age`) yang lebih panjang dari 7 hari
+  membutuhkan `--window` yang lebih panjang di setiap update; tanpa itu scan
+  melaporkan versi Go sebagai tidak diperiksa.
 - **PyPI** dibaca dari changelog antarmuka XML-RPC PyPI
   (`changelog_since_serial`); waktu publikasi sebuah versi adalah waktu
   event `new release`-nya. Nama dinormalisasi dan versi diubah ke bentuk
@@ -872,7 +875,8 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
 - Ekosistem yang indeks tersimpannya masih mencakup jendela yang diminta
   dilanjutkan dari posisi terakhir; selain itu (run pertama, jendela lebih
   panjang, ada celah) dibaca ulang. Versi yang lebih tua dari jendela
-  dihapus.
+  dihapus, dan awal periode yang tercakup ikut maju: update tanpa `--window`
+  memangkas indeks Go 30 hari menjadi 7 hari.
 - Sumbernya dicatat sebagai `release-index/go`, `release-index/pypi`, dan
   `release-index/crates.io`
   dengan batas [kesegaran](#kesegaran) 24 jam, dan lisensinya

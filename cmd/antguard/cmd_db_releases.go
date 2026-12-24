@@ -95,7 +95,7 @@ func (a *app) releaseSources(cmdPath string, requested []string, downloaded func
 // lock already held.
 func (a *app) dbUpdateReleases(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags, file string, lock *storage.Lock) error {
 	path := cmd.CommandPath()
-	window := dbupdate.DefaultReleaseWindow
+	var window time.Duration // zero: the default of each ecosystem
 	if f.window != "" {
 		w, err := config.ParseAge(f.window)
 		if err != nil || w > maxReleaseWindow {
@@ -206,6 +206,10 @@ type releaseCoverageJSON struct {
 
 type releaseEcosystemJSON struct {
 	releaseCoverageJSON
+	// WindowSeconds is the window of this run: the --window value, or the
+	// default of the ecosystem.
+	WindowSeconds int64 `json:"window_seconds"`
+
 	Added   int64 `json:"added"`
 	Pages   int   `json:"pages"`
 	Resumed bool  `json:"resumed"`
@@ -214,7 +218,6 @@ type releaseEcosystemJSON struct {
 type releaseUpdateJSON struct {
 	Source          string                 `json:"source"`
 	Path            string                 `json:"path"`
-	WindowSeconds   int64                  `json:"window_seconds"`
 	Ecosystems      []releaseEcosystemJSON `json:"ecosystems"`
 	SizeBytes       int64                  `json:"size_bytes"`
 	DurationSeconds float64                `json:"duration_seconds"`
@@ -237,7 +240,6 @@ func releaseUpdateReport(rep *dbupdate.ReleasesReport) releaseUpdateJSON {
 	out := releaseUpdateJSON{
 		Source:          sourceReleaseIndex,
 		Path:            rep.Path,
-		WindowSeconds:   int64(rep.Window / time.Second),
 		Ecosystems:      []releaseEcosystemJSON{},
 		SizeBytes:       rep.SizeBytes,
 		DurationSeconds: rep.Duration.Seconds(),
@@ -246,6 +248,7 @@ func releaseUpdateReport(rep *dbupdate.ReleasesReport) releaseUpdateJSON {
 	for _, e := range rep.Ecosystems {
 		out.Ecosystems = append(out.Ecosystems, releaseEcosystemJSON{
 			releaseCoverageJSON: releaseCoverageReport(e.Coverage, e.Releases),
+			WindowSeconds:       int64(e.Window / time.Second),
 			Added:               e.Added, Pages: e.Pages, Resumed: e.Resumed,
 		})
 	}

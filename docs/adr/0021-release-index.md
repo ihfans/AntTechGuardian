@@ -6,7 +6,7 @@
 
 ## Context
 
-The release cooldown (`minimum_release_age`) flags dependency versions that were published only a few days ago, because malicious versions are usually caught and removed within that time. It must work offline and in CI, so it cannot ask a registry about every dependency during a scan. The database therefore carries an index of the versions published in a recent window (30 days by default) per ecosystem.
+The release cooldown (`minimum_release_age`) flags dependency versions that were published only a few days ago, because malicious versions are usually caught and removed within that time. It must work offline and in CI, so it cannot ask a registry about every dependency during a scan. The database therefore carries an index of the versions published in a recent window (30 days by default, 7 for Go) per ecosystem.
 
 The registries offer very different bulk feeds. Facts checked on 2026-12-23:
 
@@ -25,12 +25,13 @@ The registries offer very different bulk feeds. Facts checked on 2026-12-23:
 6. **Validation.** Feeds are parsed strictly and bounded (Go: 64 KiB per line, 16 MiB per response; PyPI: streaming XML decoder, 4 KiB per value, 256 MiB and 1,000,000 events per response, typed fields, faults rejected). Timestamps that go backwards, serials that do not grow, a page that cannot advance, or a publication time more than 10 minutes in the future reject the update. A response that ends early is retried from the same cursor.
 7. **Shared HTTP client.** The new package `internal/intelligence/inet` holds the network rules (HTTPS only except loopback, TLS 1.2+, HTTPS-only redirects, bounded waits, no transparent decompression, retries with backoff and `Retry-After`). Every provider uses it. The OSV and KEV providers, which first had their own copies of these rules, read their documents through `Client.Do`, where the request and the body share one set of attempts, a 304 is accepted only as the answer to a request that carried a validator, and each attempt keeps its overall time limit (30 minutes for an OSV export, 5 minutes for the KEV catalog).
 8. **Freshness.** Sources are named `release-index/<ecosystem>` and form the feed `releases` with the 24 hour limit. A scan does not depend on them: the cooldown that reads them judges their freshness itself, so a stale release index never fails a scan that does not use it. `db status` shows them.
-9. **CLI.** `antguard db update --source release-index --ecosystem Go|PyPI [--window 30d]` (window at most 90 days) shares the update lock, the copy-then-rename update and the air-gapped refusal with the other sources.
+9. **CLI.** `antguard db update --source release-index --ecosystem Go|PyPI [--window <age>]` (window at most 90 days) shares the update lock, the copy-then-rename update and the air-gapped refusal with the other sources.
+10. **Default window per ecosystem** (changed on 2026-12-25). Without `--window` the Go index reaches back 7 days and the others 30, because every client builds the Go index itself and 30 days take hours. The default goes back to 30 days once a signed database is distributed. A window that is given holds for every ecosystem of the run. 7 days cover the default cooldown of 3 days; for a longer cooldown the lookup answers `unknown` (`window_too_short`), never `older`. An index built over a longer window and then updated without `--window` is cut to 7 days, rows and recorded coverage together. Keeping the longer window was rejected: how far the index reaches would then depend on the history of the database file.
 
 ## Consequences
 
 - Positive: the cooldown can be decided offline for Go (tagged versions) and PyPI, with an explicit "unknown" instead of a silent pass when the index cannot tell.
-- Negative: npm and crates.io are not covered yet; the cooldown must report them as unknown. The first Go build of a 30 day window reads about 7,000 pages (roughly three hours at the measured rate); a shorter `--window` or the planned signed database distribution avoids that. The PyPI method is a deprecated XML-RPC interface that PyPI may remove. Integrity rests on HTTPS only; the feeds carry no signature. A Go version first fetched recently but tagged long ago looks new to the cooldown.
+- Negative: npm and crates.io are not covered yet; the cooldown must report them as unknown. The first Go build of a 30 day window reads about 7,000 pages (roughly three hours at the measured rate); the default of 7 days needs about a quarter of that, and the planned signed database distribution avoids it. The PyPI method is a deprecated XML-RPC interface that PyPI may remove. Integrity rests on HTTPS only; the feeds carry no signature. A Go version first fetched recently but tagged long ago looks new to the cooldown.
 
 ## Alternatives considered
 

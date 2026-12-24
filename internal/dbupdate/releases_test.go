@@ -67,17 +67,18 @@ func TestUpdateReleases(t *testing.T) {
 	var progress int
 	rep, err := UpdateReleases(context.Background(), ReleasesOptions{
 		Path: path, Sources: []releases.Source{goSource(t, idx.URL), pypiSource(t, py.URL)},
+		Window:   DefaultReleaseWindow,
 		Now:      func() time.Time { return relNow },
 		Progress: func(string, time.Time, int64) { progress++ },
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rep.Window != DefaultReleaseWindow || len(rep.Ecosystems) != 2 || progress == 0 {
+	if len(rep.Ecosystems) != 2 || progress == 0 {
 		t.Fatalf("report = %+v, progress calls %d", rep, progress)
 	}
 	g := rep.Ecosystems[0]
-	if g.Ecosystem != "Go" || g.Resumed || g.Releases != 2 || g.Coverage.Scope != storage.ScopeTagged ||
+	if g.Ecosystem != "Go" || g.Window != DefaultReleaseWindow || g.Resumed || g.Releases != 2 || g.Coverage.Scope != storage.ScopeTagged ||
 		!g.Coverage.From.Equal(relNow.Add(-30*day)) || !g.Coverage.To.Equal(relNow.Add(-2*day)) {
 		t.Fatalf("go = %+v", g)
 	}
@@ -120,7 +121,7 @@ func TestUpdateReleases(t *testing.T) {
 	// beyond the inclusive boundary.
 	idx.Add(releasestest.GoEntry{Path: "example.com/c", Version: "v0.1.0", Time: relNow.Add(time.Hour)})
 	before := idx.Requests.Load()
-	rep, err = updateRel(t, path, relNow.Add(day), 0, goSource(t, idx.URL))
+	rep, err = updateRel(t, path, relNow.Add(day), DefaultReleaseWindow, goSource(t, idx.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,6 +141,83 @@ func TestUpdateReleases(t *testing.T) {
 	if g = rep.Ecosystems[0]; g.Resumed || g.Releases != 4 {
 		t.Fatalf("rebuilt go = %+v", g)
 	}
+}
+
+// Without a window every ecosystem gets its own default, and a Go index
+// that was built over a longer window is cut to it together with its
+// recorded coverage.
+func TestUpdateReleasesDefaultWindow(t *testing.T) {
+	const day = 24 * time.Hour
+	for eco, want := range map[string]time.Duration{"Go": 7 * day, "PyPI": 30 * day, "crates.io": 30 * day, "npm": 30 * day} {
+		if got := ReleaseWindow(eco); got != want {
+			t.Errorf("ReleaseWindow(%s) = %v, want %v", eco, got, want)
+		}
+	}
+
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), storage.FileName)
+	idx := releasestest.NewGoIndex(t,
+		releasestest.GoEntry{Path: "example.com/a", Version: "v1.0.0", Time: relNow.Add(-20 * day)},
+		releasestest.GoEntry{Path: "example.com/a", Version: "v1.1.0", Time: relNow.Add(-8 * day)},
+		releasestest.GoEntry{Path: "example.com/a", Version: "v1.2.0", Time: relNow.Add(-2 * day)},
+	)
+	py := releasestest.NewPyPI(t,
+		releasestest.PyPIEvent{Name: "demo", Version: "1.0", Action: "new release", Time: relNow.Add(-20 * day)},
+		releasestest.PyPIEvent{Name: "demo", Version: "1.1", Action: "new release", Time: relNow.Add(-day)},
+	)
+	update := func(window time.Duration) (goRep, pyRep ReleaseEcosystemReport) {
+		t.Helper()
+		rep, err := updateRel(t, path, relNow, window, goSource(t, idx.URL), pypiSource(t, py.URL))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rep.Ecosystems[0], rep.Ecosystems[1]
+	}
+	check := func(step string, e ReleaseEcosystemReport, window time.Duration, resumed bool, releases int64) {
+		t.Helper()
+		if e.Window != window || !e.Coverage.From.Equal(relNow.Add(-window)) || e.Resumed != resumed || e.Releases != releases {
+			t.Errorf("%s: %+v, want window %v, resumed %v, %d releases", step, e, window, resumed, releases)
+		}
+	}
+	lookup := func(version string, age time.Duration) releaseindex.Result {
+		t.Helper()
+		st, err := storage.Open(ctx, path, storage.Options{ReadOnly: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer st.Close()
+		r, err := releaseindex.Lookup(ctx, st, domain.EcosystemGo, "example.com/a", version, relNow.Add(-age))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+
+	// An explicit window holds for every ecosystem.
+	g, p := update(30 * day)
+	check("30d go", g, 30*day, false, 3)
+	check("30d pypi", p, 30*day, false, 2)
+	if r := lookup("v1.1.0", 14*day); r.Status != releaseindex.Published {
+		t.Errorf("30d index: v1.1.0 = %+v, want published", r)
+	}
+
+	// The default cuts Go to 7 days. A version that was cut must not turn
+	// into an old one for a cooldown that asks further back.
+	g, p = update(0)
+	check("default go", g, 7*day, true, 1)
+	check("default pypi", p, 30*day, true, 2)
+	for _, v := range []string{"v1.0.0", "v1.1.0"} {
+		if r := lookup(v, 14*day); r.Status != releaseindex.Unknown || r.Reason != releaseindex.WindowTooShort {
+			t.Errorf("default index: %s = %+v, want unknown (window too short)", v, r)
+		}
+		if r := lookup(v, 3*day); r.Status != releaseindex.Older {
+			t.Errorf("default index: %s for 3 days = %+v, want older", v, r)
+		}
+	}
+
+	// Going back to a longer window reads it again instead of claiming it.
+	g, _ = update(30 * day)
+	check("30d go again", g, 30*day, false, 3)
 }
 
 func TestUpdateReleasesFailureKeepsDatabase(t *testing.T) {

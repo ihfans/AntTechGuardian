@@ -26,10 +26,10 @@ Angka tanpa satuan (`3`), nilai negatif, atau nilai lain adalah kesalahan konfig
 Scan tidak pernah bertanya ke registry. Waktu publikasi berasal dari indeks rilis di database lokal, yang harus dibangun dulu dan diperbarui setiap hari:
 
 ```bash
-antguard db update --source release-index --ecosystem PyPI --ecosystem Go --window 7d
+antguard db update --source release-index --ecosystem PyPI --ecosystem Go
 ```
 
-`--window` minimal harus sepanjang cooldown. Lihat [indeks rilis](cli.id.md#indeks-rilis) untuk ekosistem yang tersedia dan lamanya proses pertama.
+Indeks harus menjangkau ke belakang minimal sepanjang cooldown. Bawaannya mencakup 7 hari untuk Go dan 30 hari untuk PyPI dan crates.io; untuk cooldown yang lebih panjang, beri `--window` di setiap update, misalnya `--window 14d`. Jika tidak, versinya dilaporkan tidak diperiksa (`window_too_short`). Lihat [indeks rilis](cli.id.md#indeks-rilis) untuk ekosistem yang tersedia dan lamanya proses pertama.
 
 ## Hasil
 
