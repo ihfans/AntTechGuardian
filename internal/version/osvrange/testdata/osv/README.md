@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # Real OSV records used as test fixtures
 
-Each file is an unmodified OSV record as returned by
+Each file is an unmodified OSV record. Those of GitHub Actions are described
+below; the others were returned by
 `https://api.osv.dev/v1/vulns/<ID>` on 2026-12-23. The tests in
 `osvrange_test.go` evaluate chosen versions against them; the expected
 results are taken from each advisory's own text (summary, details and
@@ -15,6 +16,13 @@ fixed versions), not from this package.
 | `GHSA-j8r2-6x86-q33q.json` | https://api.osv.dev/v1/vulns/GHSA-j8r2-6x86-q33q, GitHub Advisory Database | 2026-09-10T03:50:01Z | CC-BY-4.0 (GitHub Advisory Database) |
 | `PYSEC-2023-74.json` | https://api.osv.dev/v1/vulns/PYSEC-2023-74, https://github.com/pypa/advisory-database/blob/main/vulns/requests/PYSEC-2023-74.yaml | 2023-11-08T04:12:35Z | CC-BY-4.0 (PyPA Advisory Database) |
 | `RUSTSEC-2021-0003.json` | https://api.osv.dev/v1/vulns/RUSTSEC-2021-0003, https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2021-0003.json | 2026-07-17T16:00:03Z | CC0-1.0 (RustSec Advisory Database) |
+| `GHSA-mrrh-fwg8-r2c3.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2025-10-22T19:29:00Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-mcph-m25j-8j63.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2026-09-10T03:50:09Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-p756-rfxh-x63h.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2026-09-10T03:49:52Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-r79c-pqj3-577x.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2026-02-22T23:25:26Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-hw6r-g8gj-2987.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2023-08-30T20:47:13Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-qmg3-hpqr-gqvc.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2025-10-22T19:29:23Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-5xjx-3w67-w9x9.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2026-10-30T20:30:05Z | CC-BY-4.0 (GitHub Advisory Database) |
 
 Licenses as stated by the upstream databases:
 
@@ -38,3 +46,10 @@ ranges), npm with three separate SEMVER entries including a pre-release
 `introduced`, PyPI with an ECOSYSTEM range plus a `versions` list, PyPI with
 a GIT range next to an ECOSYSTEM range in the same entry, and crates.io with
 two intervals in one SEMVER range.
+
+The records of GitHub Actions were taken on 2026-12-25 from
+`https://osv-vulnerabilities.storage.googleapis.com/GitHub%20Actions/all.zip`.
+They cover: versions without the `v` of the tags, short versions (`41`,
+`3`), a name in mixed case, a name with a path, a name that is a URL, a
+listed version that is a moving tag (`1`), and a GIT range next to an
+ECOSYSTEM range.

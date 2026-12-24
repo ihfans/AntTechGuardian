@@ -1,0 +1,53 @@
+AntTechGuardian: explain GHSA-mrrh-fwg8-r2c3
+
+Target   : .
+Coverage : complete
+Database : 2026-12-24 03:00 UTC (fresh; oldest of 1 sources, 9h00m ago)
+
+Advisory GHSA-mrrh-fwg8-r2c3 (aliases: CVE-2025-30066)
+  Summary : tj-actions changed-files through 45.0.7 allows remote attackers to discover secrets by reading actions logs.
+  Source  : osv-direct/test (fetched 2026-12-24 03:00 UTC)
+
+[▲ HIGH] TJ-Actions/changed-files v45.0.7 (GitHub Actions)
+  Vulnerability  : GHSA-mrrh-fwg8-r2c3 (aliases: CVE-2025-30066)
+  Package URL    : pkg:github/tj-actions/changed-files@v45.0.7
+  Relationship   : direct, scope prod, depth 1
+  Fixed versions : 46.0.1 (minimum); all published: 46.0.1
+
+  Why it was detected:
+    ✓ Installed version v45.0.7 is in the affected range ">=0, <46.0.1" (GHSA-mrrh-fwg8-r2c3)
+    ✓ The package matches the name tj-actions/changed-files and ecosystem GitHub Actions of the advisory (GHSA-mrrh-fwg8-r2c3)
+    ✓ Advisory source: osv-direct/test, GHSA-mrrh-fwg8-r2c3 (fetched 2026-12-24 03:00 UTC)
+    ✓ The version is the tag used in .github/workflows/affected.yml:6 (a tag can be moved to other code), finding agf1-ef0e4ee81d3d8e47aea85c5e4dc7bfc6
+
+  Dependency paths (1 of 1):
+    . (scanned project)
+    └─ TJ-Actions/changed-files@v45.0.7 (direct, prod)
+
+  Risk context:
+    Risk level   : high (risk-model/v0, rules: base-cvss, kev-unavailable)
+    CVSS         : 8.6 (v3.1, GHSA-mrrh-fwg8-r2c3; computed by antguard from CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N/E:H)
+    EPSS         : not available (antguard has no EPSS data yet)
+    CISA KEV     : could not be checked (no catalog in the database; run antguard db update --source cisa-kev)
+    Reachability : not available (no reachability analysis yet)
+    Provenance   : not available (provenance is not checked yet)
+
+  Confidence:
+    Package identification : high
+    Vulnerability match    : high
+    Affected version       : medium
+    Reachability evidence  : not available
+    Remediation            : not available
+
+Named by the advisory, but not compared (the installed version is not known):
+  tj-actions/changed-files 0123456789abcdef0123456789abcdef01234567 (GitHub Actions) .github/workflows/unknown.yml:6
+    pinned to a commit: which release that is, is not known (a comment says v45.0.7, not verified and not used)
+  tj-actions/changed-files v45 (GitHub Actions) .github/workflows/unknown.yml:7
+    names no particular release: a tag or branch can move
+
+Installed versions outside the affected ranges:
+  tj-actions/changed-files v46.0.1 (GitHub Actions) .github/workflows/fixed.yml:6
+
+GHSA-mrrh-fwg8-r2c3 affects this project (affected package versions: 1). This does not mean that it was shown to be exploitable here.
+
+by:sumberdev · https://sumberdev.com

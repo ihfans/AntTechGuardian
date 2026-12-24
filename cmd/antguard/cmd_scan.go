@@ -134,7 +134,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	rep.Confusion = newConfusionReport(confusion)
 	rep.Policy = a.newPolicyReport(pol, exit.Code())
 	rep.addFindings(mo, integrity.Findings, confusion.Findings, pol)
-	rep.Packages = inventoryJSON(res)
+	rep.Packages = inventoryJSON(res, mo)
 	if rep.Compromise, err = a.scanCompromise(ctx, target, res, mo); err != nil {
 		return err
 	}
@@ -311,8 +311,11 @@ type scanReport struct {
 	// advisories exist; they were not compared.
 	NotChecked []scanNotChecked `json:"not_checked"`
 	// NotMatched lists packages of ecosystems that are not matched with
-	// advisories: container image references and GitHub Actions.
+	// advisories: container image references.
 	NotMatched []scanNotMatched `json:"not_matched"`
+	// unnamedActions counts the GitHub Actions without a version to compare
+	// that no advisory names. Packages lists them with Compared false.
+	unnamedActions int
 	// Cooldown is the outcome of the release cooldown.
 	Cooldown scanCooldownReport `json:"release_cooldown"`
 	// Integrity is the result of the lockfile integrity rules.

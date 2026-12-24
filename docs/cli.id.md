@@ -50,7 +50,8 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
 
 - **Pemilihan.** Advisory berlaku jika salah satu entri terdampaknya
   menyebut ekosistem dan nama paket itu. Nama Python dibandingkan dalam
-  bentuk normalnya (`Django` dan `django` adalah paket yang sama);
+  bentuk normalnya (`Django` dan `django` adalah paket yang sama), dan
+  repository [GitHub Actions](#github-actions) tanpa membedakan huruf besar;
   ekosistem lain membandingkan nama persis. Advisory yang ditarik
   (withdrawn) diabaikan.
 - **Versi.** Versi terpasang dievaluasi terhadap range dan daftar versi
@@ -82,8 +83,7 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   kampanye ransomware. Tanpa katalog KEV di database, temuan mencatat
   bahwa KEV tidak bisa dicek. Temuan diurutkan dari yang paling mendesak.
 - **Ekosistem yang tidak dicocokkan.** Referensi image container tidak punya
-  sumber advisory, dan GitHub Actions belum dibandingkan dengan
-  advisory-nya. Paket ini dicantumkan di `not_matched`; paket itu tidak
+  sumber advisory. Paket ini dicantumkan di `not_matched`; paket itu tidak
   membutuhkan data di database, dan scan tidak menyatakan apa pun soal
   keamanannya.
 - **Temuan.** [Policy](policy.id.md) menentukan temuan mana yang
@@ -93,7 +93,9 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   peringatan.
 - **Versi tidak diketahui.** Dependency yang versinya tidak ditentukan oleh
   file (range di manifest tanpa lockfile, sumber git atau URL) tidak
-  dicocokkan. Yang punya advisory dicantumkan di `not_checked`.
+  dicocokkan. Yang punya advisory dicantumkan di `not_checked`. Begitu juga
+  GitHub Actions yang di-pin ke commit atau ke nama yang bisa dipindah. Ini
+  tidak mengubah exit code.
 - Tidak ada temuan bukan bukti bahwa paket aman: hanya advisory yang
   diketahui dan sudah dipublikasikan yang dicocokkan.
 - Scan tanpa paket sama sekali tidak membuka database.
@@ -283,12 +285,28 @@ barisnya. Tidak ada yang dicari lewat jaringan.
 - Anchor dan alias YAML didukung. File gagal di-parse (exit `3`) bila GitHub
   akan menolak isinya: referensi tanpa `@ref`, ekspresi di `uses`, key ganda
   atau merge key (`<<`), atau `uses` di bawah key yang tidak dikenal antguard.
-- **Batasan.** Action belum dibandingkan dengan advisory dan dicantumkan
-  sebagai tidak dicocokkan. Image di `container:`, `services:`, dan
+- **Advisory.** Action dengan versi lengkap (`v45.0.7`) dicocokkan dengan
+  advisory ekosistem `GitHub Actions`, yang harus ada di database setiap
+  project yang memakai action:
+  `antguard db update --source osv-direct --ecosystem "GitHub Actions"`.
+  Tanpa data itu scan berakhir dengan exit `3` (`DB_MISSING`). Huruf besar
+  atau kecil, `v`, dan `refs/tags/` tidak berpengaruh, dan advisory tentang
+  satu action di dalam repository (`owner/repo/path`) hanya berlaku di tempat
+  action itu dipakai.
+- **Tidak diperiksa.** Untuk action yang di-pin ke commit, atau ke nama yang
+  bisa dipindah (`v4`, `main`), rilisnya tidak diketahui. Bila ada advisory
+  untuknya, action itu dicantumkan di `not_checked`; exit code tidak berubah.
+  Komentar di samping commit (`# v4.1.1`) ditampilkan sebagai
+  `version_comment`. Komentar itu tidak diverifikasi dan tidak menentukan apa
+  pun. Cari commit itu di repository-nya dan bandingkan sendiri rilisnya
+  dengan advisory.
+- **Batasan.** Scan memercayai nama tag rilis; tag yang sudah dipindah tidak
+  terlihat. Image di `container:`, `services:`, dan
   `runs.image` belum dilaporkan, begitu juga apa yang dipakai oleh action itu
   sendiri.
 
-Lihat [ADR-0030](adr/0030-github-actions-references.md).
+Lihat [ADR-0030](adr/0030-github-actions-references.md) dan
+[ADR-0038](adr/0038-github-actions-advisories.md).
 
 ### Go modules
 
@@ -473,7 +491,7 @@ by:sumberdev · https://sumberdev.com
 | `summary` | Cakupan dan pencocokan: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `excluded` (manifest dan lockfile yang dikecualikan `scope.exclude`; tidak masuk hitungan lain; tidak ada bila 0), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `undetermined`, `not_checked`, `not_matched`. Temuan semua pemeriksaan: `findings` (total), `by_risk` (semua level) dan `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. Jumlah yang tidak diperiksa bernilai `null`, tidak pernah `0`. |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
-| `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
+| `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `compared` (`true` bila versinya dicocokkan dengan advisory; `false` bukan berarti lolos), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
 | `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
 | `release_cooldown` | Yang diperiksa oleh [cooldown rilis](release-cooldown.id.md): setelannya, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
@@ -481,7 +499,7 @@ by:sumberdev · https://sumberdev.com
 | `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem yang tidak dicocokkan dengan advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
-| `not_checked[]` | Dependency tanpa versi pasti yang punya advisory: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
+| `not_checked[]` | Dependency tanpa versi pasti yang punya advisory: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, dan untuk [GitHub Actions](#github-actions) `ref_kind` serta `version_comment` (klaim komentar di samping commit, tidak diverifikasi). |
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Setiap entri `scope.exclude` sesuai urutan konfigurasi; tidak ada bila tidak ada entri: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
@@ -525,7 +543,7 @@ Field JSON `status` menyebut jawabannya:
 | --- | --- | --- |
 | `affected` | Setidaknya satu versi paket terdampak. | `0` |
 | `undetermined` | Paket yang disebut terpasang, tetapi advisory-nya tidak bisa dievaluasi untuk versinya. | `3` |
-| `not_checked` | Paket yang disebut dideklarasikan, tetapi versi terpasangnya tidak diketahui atau ekosistemnya belum dicocokkan (GitHub Actions). | `3` |
+| `not_checked` | Paket yang disebut dideklarasikan, tetapi versi terpasangnya tidak diketahui. Termasuk GitHub Actions yang di-pin ke commit atau ke nama yang bisa dipindah. | `3` |
 | `no_database` | Database kerentanan tidak ada. | `3` |
 | `unknown` | ID tidak ada di database maupun di antara temuan. Kerentanannya tetap mungkin ada. | `3` |
 | `withdrawn` | Advisory ditarik oleh penerbitnya. | `0` |
@@ -723,7 +741,7 @@ antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
 | Flag | Arti |
 | --- | --- |
 | `--source osv-direct` | Membaca ekspor resmi [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) per ekosistem secara langsung. `--source` wajib diisi; nilai lainnya `ghsa` dan `ghsa-malware` (lihat [GitHub Advisory Database](#github-advisory-database)), `cisa-kev` (lihat [CISA KEV](#cisa-kev)) dan `release-index` (lihat [Indeks rilis](#indeks-rilis)). Distribusi database bertanda tangan direncanakan. |
-| `--ecosystem <nama>` | Wajib untuk `osv-direct`, bisa diulang. Nama ekosistem OSV seperti di [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), misalnya `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Huruf besar/kecil diabaikan. Nama yang tidak dikenal adalah error penggunaan (exit `2`). |
+| `--ecosystem <nama>` | Wajib untuk `osv-direct`, bisa diulang. Nama ekosistem OSV seperti di [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), misalnya `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`, `"GitHub Actions"`. Huruf besar/kecil diabaikan. Nama yang tidak dikenal adalah error penggunaan (exit `2`). |
 | `--db-path <file>` | File database yang diperbarui. Dibuat jika belum ada. |
 | `--fresh` | Bangun database baru alih-alih memperbarui salinan database yang ada. Pakai untuk mengganti database yang tidak bisa dibaca. |
 | `-o, --output text\|json` | Format output. |
@@ -822,8 +840,7 @@ mengubah database serta keluar dengan `3` (`DB_UPDATE_FAILED`).
 
 Batasan: advisory yang belum ditinjau tidak diimpor (hampir tidak ada yang
 menyebut nama paket). Advisory malware yang lebih lama hanya berasal dari
-OSV. `antguard` belum bisa membandingkan versi GitHub Actions, jadi advisory
-itu disimpan tetapi belum menghasilkan temuan. Impor mencakup semua
+OSV. Impor mencakup semua
 ekosistem dan bisa menambah beberapa ratus MiB ke database. Data hanya
 dilindungi HTTPS: GitHub tidak menerbitkan checksum atau tanda tangan
 untuknya.

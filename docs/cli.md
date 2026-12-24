@@ -50,7 +50,8 @@ selects another database file. The scan never uses the network.
 
 - **Selection.** An advisory applies when one of its affected entries
   names the package's ecosystem and name. Python names are compared in
-  their normalized form (`Django` and `django` are the same package);
+  their normalized form (`Django` and `django` are the same package), and
+  repositories of [GitHub Actions](#github-actions) without letter case;
   other ecosystems compare names exactly. Withdrawn advisories are
   ignored.
 - **Versions.** The installed version is evaluated against the published
@@ -83,8 +84,7 @@ selects another database file. The scan never uses the network.
   ransomware use. Without a KEV catalog in the database the finding says
   that KEV could not be checked. Findings are listed most urgent first.
 - **Ecosystems that are not matched.** Container image references have no
-  advisory source, and GitHub Actions are not compared with their
-  advisories yet. These packages are listed under `not_matched`; they do
+  advisory source. These packages are listed under `not_matched`; they do
   not require data in the database, and the scan says nothing about their
   safety.
 - **Findings.** The [policy](policy.md) decides which findings fail the
@@ -94,6 +94,8 @@ selects another database file. The scan never uses the network.
 - **Unknown versions.** Dependencies whose version the files do not
   determine (ranges in a manifest without a lockfile, git or URL sources)
   are not compared. Those with advisories are listed under `not_checked`.
+  The same holds for GitHub Actions pinned to a commit or to a name that
+  can move. This does not change the exit code.
 - No finding does not prove that a package is safe: only known, published
   advisories are matched.
 - A scan without any package does not open the database.
@@ -277,11 +279,25 @@ line. Nothing is looked up in the network.
   when GitHub would reject what it uses: a reference without `@ref`, an
   expression in `uses`, duplicate or merge (`<<`) keys, or a `uses` below a
   key that antguard does not know.
-- **Limits.** Actions are not compared with advisories yet and are listed as
-  not matched. Images in `container:`, `services:` and `runs.image` are not
+- **Advisories.** An action used by a complete version (`v45.0.7`) is
+  compared with the advisories of the ecosystem `GitHub Actions`, which every
+  project that uses an action needs in its database:
+  `antguard db update --source osv-direct --ecosystem "GitHub Actions"`.
+  Without them the scan exits with `3` (`DB_MISSING`). Letter case, the `v`
+  and `refs/tags/` do not matter, and an advisory about one action of a
+  repository (`owner/repo/path`) applies only where that action is used.
+- **Not checked.** For an action pinned to a commit, or to a name that can
+  move (`v4`, `main`), the release is not known. When advisories exist for
+  it, it is listed under `not_checked`; the exit code does not change. A
+  comment next to a commit (`# v4.1.1`) is shown as `version_comment`. It is
+  not verified and decides nothing. Look the commit up in the repository and
+  compare its release with the advisory yourself.
+- **Limits.** The scan trusts the name of a release tag; it does not see that
+  a tag was moved. Images in `container:`, `services:` and `runs.image` are not
   reported, and neither is what the used actions use themselves.
 
-See [ADR-0030](adr/0030-github-actions-references.md).
+See [ADR-0030](adr/0030-github-actions-references.md) and
+[ADR-0038](adr/0038-github-actions-advisories.md).
 
 ### Go modules
 
@@ -459,7 +475,7 @@ by:sumberdev · https://sumberdev.com
 | `summary` | Coverage and matching: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `excluded` (manifests and lockfiles left out by `scope.exclude`; in no other count; absent when 0), `compared` (packages compared by version), `advisories` (advisory records evaluated), `undetermined`, `not_checked`, `not_matched`. Findings of every check: `findings` (total), `by_risk` (every level) and `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. A count that was not checked is `null`, never `0`. |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
-| `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
+| `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `compared` (`true` when the version was compared with advisories; `false` is not a pass), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
 | `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
 | `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
@@ -467,7 +483,7 @@ by:sumberdev · https://sumberdev.com
 | `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems that are not matched with advisories: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
-| `not_checked[]` | Dependencies without a known version that have advisories: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
+| `not_checked[]` | Dependencies without a known version that have advisories: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, and for [GitHub Actions](#github-actions) `ref_kind` and `version_comment` (what a comment next to a commit claims, not verified). |
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Every `scope.exclude` entry in configuration order; absent when there are none: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
@@ -512,7 +528,7 @@ The JSON field `status` names the answer:
 | --- | --- | --- |
 | `affected` | At least one package version is affected. | `0` |
 | `undetermined` | A named package is installed, but the advisory cannot be evaluated for its version. | `3` |
-| `not_checked` | A named package is declared, but its installed version is not known or its ecosystem is not matched yet (GitHub Actions). | `3` |
+| `not_checked` | A named package is declared, but its installed version is not known. That includes GitHub Actions pinned to a commit or to a name that can move. | `3` |
 | `no_database` | The vulnerability database does not exist. | `3` |
 | `unknown` | The identifier is neither in the database nor among the findings. It may still exist. | `3` |
 | `withdrawn` | The advisory was withdrawn by its publisher. | `0` |
@@ -708,7 +724,7 @@ antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
 | Flag | Meaning |
 | --- | --- |
 | `--source osv-direct` | Read the official per-ecosystem exports of [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) directly. `--source` is required; the other values are `ghsa` and `ghsa-malware` (see [GitHub Advisory Database](#github-advisory-database)), `cisa-kev` (see [CISA KEV](#cisa-kev)) and `release-index` (see [Release index](#release-index)). A signed database distribution is planned. |
-| `--ecosystem <name>` | Required with `osv-direct`, repeatable. An OSV ecosystem name as listed in [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), for example `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Case is ignored. An unknown name is a usage error (exit `2`). |
+| `--ecosystem <name>` | Required with `osv-direct`, repeatable. An OSV ecosystem name as listed in [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), for example `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`, `"GitHub Actions"`. Case is ignored. An unknown name is a usage error (exit `2`). |
 | `--db-path <file>` | Database file to update. Created if it does not exist. |
 | `--fresh` | Build a new database instead of updating a copy of the current one. Use it to replace a database that cannot be read. |
 | `-o, --output text\|json` | Output format. |
@@ -800,9 +816,7 @@ and `--window` do not apply (exit `2`).
   version.
 
 Limits: unreviewed advisories are not imported (almost none names a
-package). Older malware advisories come from OSV only. `antguard` cannot
-compare versions of GitHub Actions yet, so those advisories are stored but
-do not produce findings. The import covers all ecosystems and can add
+package). Older malware advisories come from OSV only. The import covers all ecosystems and can add
 several hundred MiB to the database. The data is protected by HTTPS only:
 GitHub publishes no checksum or signature for it.
 

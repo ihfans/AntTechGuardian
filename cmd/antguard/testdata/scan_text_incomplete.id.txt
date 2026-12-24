@@ -4,7 +4,7 @@ Target         : .
 File           : 3 ditemukan (2 di-scan, 1 tidak didukung, 0 gagal di-parse)
 Paket          : 1 (direct 1, transitive 0)
 Cakupan        : tidak lengkap (celah cakupan: 1)
-Database       : tidak ada data untuk npm; jalankan: antguard db update --source osv-direct --ecosystem <nama>
+Database       : tidak ada data untuk npm; jalankan: antguard db update --source osv-direct --ecosystem npm
 Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
 Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
 

@@ -7,7 +7,8 @@
 //
 // A package is compared with every affected entry whose ecosystem equals
 // the package's ecosystem and whose name has the same
-// [domain.PackageNameKey] (PEP 503 for PyPI, exact otherwise). Withdrawn
+// [domain.PackageNameKey] (PEP 503 for PyPI, the repository without letter
+// case for GitHub Actions, exact otherwise); see [Applies]. Withdrawn
 // advisories are ignored. The installed version is evaluated with
 // package internal/version/osvrange, which has three outcomes: affected,
 // not affected and not evaluable.
@@ -47,7 +48,9 @@
 // declared in a manifest without a lockfile, a git or tarball reference)
 // and unresolved requirements are never compared by version. They are
 // listed in [Result.NotChecked] with the advisories that exist for their
-// name, so the gap is visible.
+// name, so the gap is visible. The same holds for GitHub Actions pinned to a
+// commit (see [Comparable]) or to a name that moves, such as "v4". This is
+// not an evaluation that failed, so it does not make the scan incomplete.
 package matching
 
 import (
@@ -143,6 +146,9 @@ type NotChecked struct {
 	Declared string
 	// Location is where the dependency is declared.
 	Location domain.Location
+	// VersionComment is what a comment next to a pinned commit claims the
+	// version to be. It is information only: nothing verified it.
+	VersionComment string
 	// Advisories lists the identifiers of the advisories (not withdrawn)
 	// that exist for the name, sorted. Empty when there are none.
 	Advisories []domain.AdvisoryID
@@ -221,7 +227,7 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 					o.err = fmt.Errorf("look up %s: %w", n.Key, err)
 					continue
 				}
-				if n.Package.Unresolved {
+				if !Comparable(&n.Package) {
 					o.notChecked = notCheckedPackage(n, advs)
 					continue
 				}
@@ -331,11 +337,10 @@ type hit struct {
 // affected entry names the package.
 func evaluate(adv *domain.Advisory, p *domain.Package) (record, bool) {
 	rec := record{adv: adv, status: osvrange.NotAffected}
-	key := domain.PackageNameKey(p.Ecosystem, p.Name)
 	matched := false
 	undetermined := false
 	for _, af := range adv.Affected {
-		if af.Ecosystem != p.Ecosystem || domain.PackageNameKey(af.Ecosystem, af.Name) != key {
+		if !Applies(&af, p) {
 			continue
 		}
 		matched = true
@@ -546,7 +551,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 
 	var out []domain.Finding
 	seenPath := map[string]bool{}
-	for _, loc := range p.Locations {
+	for _, loc := range affectedLocations(&p, affected) {
 		if seenPath[loc.Path] {
 			continue
 		}
@@ -555,11 +560,19 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 		pkg.Locations = slices.Clone(p.Locations)
 		ev := slices.Clone(evidence)
 		l := loc
+		origin := map[string]string{"certainty": "exact", "version": p.Version}
+		version := domain.ConfidenceHigh
+		if p.Ecosystem == domain.EcosystemGitHubActions {
+			// The version is the name of a tag, which can be moved to
+			// other code. Nothing here looked at the code.
+			origin["ref_kind"] = string(domain.ClassifyGitRef(p.Version))
+			version = domain.ConfidenceMedium
+		}
 		ev = append(ev, domain.Evidence{
 			Kind:     domain.EvidenceVersionOrigin,
 			Source:   EvidenceSourceScanner,
 			Location: &l,
-			Facts:    map[string]string{"certainty": "exact", "version": p.Version},
+			Facts:    origin,
 		})
 		if len(paths) > 0 {
 			ev = append(ev, domain.Evidence{
@@ -589,7 +602,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 				PackageIdentification: domain.ConfidenceHigh,
 				VulnerabilityMatch:    domain.ConfidenceHigh,
 				// The version was evaluated against the published ranges.
-				AffectedVersion: domain.ConfidenceHigh,
+				AffectedVersion: version,
 				// Reachability and remediation are not analyzed yet.
 				Reachability: domain.ConfidenceNotAvailable,
 				Remediation:  domain.ConfidenceNotAvailable,
@@ -689,14 +702,26 @@ func oneLine(s string) string {
 }
 
 func notCheckedPackage(n graph.Node, advs []*domain.Advisory) *NotChecked {
-	nc := &NotChecked{
-		Ecosystem:  n.Package.Ecosystem,
-		Name:       n.Package.Name,
-		Declared:   n.Package.Version,
-		Advisories: activeIDs(advs, n.Package.Ecosystem, n.Package.Name),
+	p := &n.Package
+	nc := &NotChecked{Ecosystem: p.Ecosystem, Name: p.Name, Declared: p.Version}
+	var named []domain.Affected
+	nc.Advisories = activeIDs(advs, func(af *domain.Affected) bool {
+		if !Applies(af, p) {
+			return false
+		}
+		named = append(named, *af)
+		return true
+	})
+	if len(p.Locations) > 0 {
+		nc.Location = p.Locations[0]
 	}
-	if len(n.Package.Locations) > 0 {
-		nc.Location = n.Package.Locations[0]
+	if p.Ecosystem == domain.EcosystemGitHubActions {
+		if len(named) == 0 { // no advisory: describe the first use
+			named = []domain.Affected{{Ecosystem: p.Ecosystem, Name: p.Name}}
+		}
+		if os := affectedOrigins(p, named); len(os) > 0 {
+			nc.Location, nc.VersionComment = os[0].Location, os[0].VersionComment
+		}
 	}
 	return nc
 }
@@ -711,27 +736,29 @@ func (l *lookup) notCheckedRequirement(ctx context.Context, q domain.Requirement
 		declared = q.Source
 	}
 	return NotChecked{
-		Ecosystem:  q.Ecosystem,
-		Name:       q.Name,
-		Declared:   declared,
-		Location:   q.Location,
-		Advisories: activeIDs(advs, q.Ecosystem, q.Name),
+		Ecosystem: q.Ecosystem,
+		Name:      q.Name,
+		Declared:  declared,
+		Location:  q.Location,
+		Advisories: activeIDs(advs, func(af *domain.Affected) bool {
+			return af.Ecosystem == q.Ecosystem &&
+				domain.PackageNameKey(af.Ecosystem, af.Name) == domain.PackageNameKey(q.Ecosystem, q.Name)
+		}),
 	}, nil
 }
 
 // activeIDs returns the IDs of the advisories that are not withdrawn and
-// name the package.
-func activeIDs(advs []*domain.Advisory, eco domain.Ecosystem, name string) []domain.AdvisoryID {
-	key := domain.PackageNameKey(eco, name)
+// have an entry for which names returns true. names is called for every
+// entry.
+func activeIDs(advs []*domain.Advisory, names func(*domain.Affected) bool) []domain.AdvisoryID {
 	var out []domain.AdvisoryID
 	for _, a := range advs {
 		if a.IsWithdrawn() {
 			continue
 		}
-		for _, af := range a.Affected {
-			if af.Ecosystem == eco && domain.PackageNameKey(eco, af.Name) == key {
+		for i := range a.Affected {
+			if names(&a.Affected[i]) {
 				out = append(out, a.ID)
-				break
 			}
 		}
 	}

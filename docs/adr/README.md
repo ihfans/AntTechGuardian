@@ -41,6 +41,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0033](0033-exit-codes.md) | Exit codes of the command line | Accepted |
 | [0034](0034-dependency-scope.md) | Scope of a package in the dependency graph | Accepted |
 | [0036](0036-scope-exclusions.md) | Paths excluded from a scan | Accepted |
+| [0038](0038-github-actions-advisories.md) | Matching GitHub Actions with advisories | Accepted |
 
 ## Adding an ADR
 

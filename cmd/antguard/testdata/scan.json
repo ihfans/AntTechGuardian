@@ -29,7 +29,7 @@
     "advisories": 0,
     "undetermined": 0,
     "not_checked": 0,
-    "not_matched": 1,
+    "not_matched": 0,
     "findings": 0,
     "by_risk": {
       "critical": 0,
@@ -109,8 +109,16 @@
   "unresolved": [],
   "acknowledgements": [],
   "database": {
-    "status": "not_needed",
-    "sources": [],
+    "status": "fresh",
+    "sources": [
+      {
+        "source": "osv-direct/GitHub Actions",
+        "fetched_at": "2026-12-24T03:00:00Z",
+        "age_seconds": 32400,
+        "max_age_seconds": 86400,
+        "stale": false
+      }
+    ],
     "licenses": [],
     "missing_ecosystems": [],
     "enforced": false,
@@ -125,6 +133,7 @@
       "scope": "prod",
       "relationship": "direct",
       "unresolved": true,
+      "compared": false,
       "ref_kind": "tag_or_branch",
       "locations": [
         {
@@ -137,15 +146,7 @@
   "findings": [],
   "undetermined": [],
   "not_checked": [],
-  "not_matched": [
-    {
-      "ecosystem": "GitHub Actions",
-      "name": "actions/checkout",
-      "version": "v4",
-      "purl": "pkg:github/actions/checkout@v4",
-      "path": ".github/workflows/ci.yml"
-    }
-  ],
+  "not_matched": [],
   "release_cooldown": {
     "enabled": true,
     "rule_id": "AG-REL-001",

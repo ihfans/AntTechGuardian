@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 )
 
@@ -91,6 +92,9 @@ type scanInventoryPackage struct {
 	scanPackage
 	// Unresolved is true when Version is not an exact released version.
 	Unresolved bool `json:"unresolved"`
+	// Compared is true when the version was compared with the advisories of
+	// its ecosystem.
+	Compared bool `json:"compared"`
 	// RefKind says what Version, a git ref, is known to be; empty for
 	// packages that are not identified by a git ref.
 	RefKind   string         `json:"ref_kind,omitempty"`
@@ -223,13 +227,15 @@ func (rep *scanReport) findingsOf(check string) []*scanFinding {
 }
 
 // inventoryJSON lists every package of a scan, sorted by Package URL.
-func inventoryJSON(res *scanner.Result) []scanInventoryPackage {
+func inventoryJSON(res *scanner.Result, mo *matchOutcome) []scanInventoryPackage {
 	out := []scanInventoryPackage{}
 	for _, n := range res.Graph.Nodes() {
 		p := scanInventoryPackage{scanPackage: packageJSON(&n.Package), Unresolved: n.Package.Unresolved, Locations: []scanLocation{}}
 		if n.Package.Ecosystem == domain.EcosystemGitHubActions {
 			p.RefKind = string(domain.ClassifyGitRef(n.Package.Version))
 		}
+		p.Compared = mo.result != nil && slices.Contains(advisoryEcosystems, n.Package.Ecosystem) &&
+			!slices.Contains(mo.db.MissingEcosystems, string(n.Package.Ecosystem)) && matching.Comparable(&n.Package)
 		for _, l := range n.Package.Locations {
 			p.Locations = append(p.Locations, scanLocation{Path: l.Path, Line: l.Line})
 		}

@@ -4,7 +4,7 @@ Target           : .
 Files            : 3 found (2 scanned, 1 unsupported, 0 failed to parse)
 Packages         : 1 (direct 1, transitive 0)
 Coverage         : incomplete (coverage gaps: 1)
-Database         : no data for npm; run: antguard db update --source osv-direct --ecosystem <name>
+Database         : no data for npm; run: antguard db update --source osv-direct --ecosystem npm
 Matching         : 1 packages compared with 0 advisories: 0 findings, 0 undetermined
 Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1 NOT CHECKED
 

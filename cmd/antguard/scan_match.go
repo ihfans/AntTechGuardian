@@ -43,6 +43,8 @@ type scanDatabase struct {
 	// Path is left out of the JSON report: it usually names a home
 	// directory.
 	Path string `json:"-"`
+	// needed are the ecosystems of the project that need advisory data.
+	needed []domain.Ecosystem
 	// hasAdvisories is true when the database has advisory data for at
 	// least one ecosystem of the project.
 	hasAdvisories bool
@@ -89,12 +91,13 @@ type matchOutcome struct {
 // advisoryEcosystems are the ecosystems whose packages are matched with the
 // advisories of the vulnerability database. Packages of any other
 // ecosystem are listed as not matched: no advisories exist for container
-// image references, and a git ref of a GitHub action cannot be compared
-// with the version ranges of its advisories yet.
+// image references. GitHub Actions are included although many of them have
+// no version to compare: only with the data is it known which of those have
+// advisories.
 var advisoryEcosystems = []domain.Ecosystem{
 	domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemPyPI, domain.EcosystemCratesIO,
 	domain.EcosystemPackagist, domain.EcosystemMaven, domain.EcosystemNuGet,
-	domain.EcosystemRubyGems, domain.EcosystemPub,
+	domain.EcosystemRubyGems, domain.EcosystemPub, domain.EcosystemGitHubActions,
 }
 
 // kevAdapter serves the KEV catalog of the database to the matcher.
@@ -164,6 +167,7 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		return nil, err
 	}
 	out.db.Path = file
+	out.db.needed = ecos
 	st, err := storage.Open(ctx, file, storage.Options{ReadOnly: true})
 	if errors.Is(err, storage.ErrMissing) {
 		out.db.Status = dbMissing
@@ -321,6 +325,12 @@ type scanNotChecked struct {
 	Path       string   `json:"path,omitempty"`
 	Line       int      `json:"line,omitempty"`
 	Advisories []string `json:"advisories"`
+	// RefKind says what Declared, the git ref of a GitHub action, is known
+	// to be; see [scanInventoryPackage].
+	RefKind string `json:"ref_kind,omitempty"`
+	// VersionComment is what the comment next to a pinned commit says. It
+	// is not verified and decides nothing.
+	VersionComment string `json:"version_comment,omitempty"`
 }
 
 func ids(xs []domain.AdvisoryID) []string {
@@ -370,13 +380,39 @@ func (rep *scanReport) addMatch(mo *matchOutcome) {
 		if len(n.Advisories) == 0 {
 			continue
 		}
-		rep.NotChecked = append(rep.NotChecked, scanNotChecked{
+		nc := scanNotChecked{
 			Ecosystem: string(n.Ecosystem), Name: n.Name, Declared: n.Declared,
 			Path: n.Location.Path, Line: n.Location.Line, Advisories: ids(n.Advisories),
-		})
+			VersionComment: n.VersionComment,
+		}
+		if n.Ecosystem == domain.EcosystemGitHubActions {
+			nc.RefKind = string(domain.ClassifyGitRef(n.Declared))
+		}
+		rep.NotChecked = append(rep.NotChecked, nc)
+	}
+	for _, n := range m.NotChecked {
+		// Without the data nothing can be said about their advisories.
+		if n.Ecosystem == domain.EcosystemGitHubActions && len(n.Advisories) == 0 &&
+			!slices.Contains(mo.db.MissingEcosystems, string(n.Ecosystem)) {
+			rep.unnamedActions++
+		}
 	}
 	rep.Summary.Undetermined = len(rep.Undetermined)
 	rep.Summary.NotChecked = len(rep.NotChecked)
+}
+
+// updateCommand is the command that imports the advisories of ecos, ready
+// to be pasted into a shell.
+func updateCommand(ecos []domain.Ecosystem) string {
+	cmd := "antguard db update --source osv-direct"
+	for _, e := range ecos {
+		name := string(e)
+		if strings.Contains(name, " ") {
+			name = `"` + name + `"`
+		}
+		cmd += " --ecosystem " + name
+	}
+	return cmd
 }
 
 // databaseText is the "Database" line of the text summary.
@@ -388,9 +424,15 @@ func (a *app) databaseText(db scanDatabase, notMatched int) string {
 		}
 		return a.loc.T("scan_db_not_needed")
 	case dbMissing:
-		return a.loc.T("scan_db_missing", map[string]any{"Path": quote(db.Path)})
+		return a.loc.T("scan_db_missing", map[string]any{"Path": quote(db.Path), "Command": updateCommand(db.needed)})
 	case dbIncomplete:
-		return a.loc.T("scan_db_incomplete", map[string]any{"Ecosystems": strings.Join(db.MissingEcosystems, ", ")})
+		var missing []domain.Ecosystem
+		for _, e := range db.MissingEcosystems {
+			missing = append(missing, domain.Ecosystem(e))
+		}
+		return a.loc.T("scan_db_incomplete", map[string]any{
+			"Ecosystems": strings.Join(db.MissingEcosystems, ", "), "Command": updateCommand(missing),
+		})
 	}
 	oldest := time.Duration(0)
 	var stale []string
@@ -514,9 +556,30 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 			}
 			fmt.Fprintf(b, "  %s %s (%s): %s\n", quote(c.Name), quote(c.Declared), quote(where),
 				a.loc.T("scan_not_checked_value", map[string]any{"Count": len(c.Advisories), "IDs": list}))
+			if text := a.refText(c); text != "" {
+				b.WriteString("      " + text + "\n")
+			}
 		}
 		more(len(rep.NotChecked) - n)
 	}
+	if n := rep.unnamedActions; n > 0 {
+		b.WriteString("\n" + a.loc.T("scan_actions_not_compared", map[string]any{"Count": n}) + "\n")
+	}
+}
+
+// refText says why the version of a GitHub action is not known; empty for
+// other dependencies.
+func (a *app) refText(c scanNotChecked) string {
+	switch domain.GitRefKind(c.RefKind) {
+	case "":
+		return ""
+	case domain.GitRefCommit:
+		if c.VersionComment != "" {
+			return a.loc.T("scan_not_checked_commit_comment", map[string]any{"Comment": quote(c.VersionComment)})
+		}
+		return a.loc.T("scan_not_checked_commit")
+	}
+	return a.loc.T("scan_not_checked_ref")
 }
 
 // matchVerdict is the closing line about what vulnerability matching did
@@ -541,6 +604,9 @@ func (a *app) matchVerdict(rep scanReport) string {
 	}
 	if len(rep.findingsOf(checkAdvisory)) > 0 {
 		return ""
+	}
+	if s.Compared == 0 {
+		return a.loc.T("scan_verdict_none_compared")
 	}
 	return a.loc.T("scan_verdict_none", map[string]any{"Packages": s.Compared})
 }

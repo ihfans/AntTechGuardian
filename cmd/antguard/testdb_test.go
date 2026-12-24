@@ -34,7 +34,7 @@ func TestMain(m *testing.M) {
 }
 
 // testEcosystems are the ecosystems the default test database has data for.
-var testEcosystems = []domain.Ecosystem{domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemPyPI}
+var testEcosystems = []domain.Ecosystem{domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemPyPI, domain.EcosystemGitHubActions}
 
 // newTestDB creates a database whose sources for ecos were fetched at
 // fetchedAt and which holds advs. It returns the database path.

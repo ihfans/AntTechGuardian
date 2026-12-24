@@ -1,0 +1,61 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 3 found (3 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 12 (direct 12, transitive 0)
+Coverage         : complete
+Database         : 2026-12-24 03:00 UTC (fresh; oldest of 1 sources, 9h00m ago)
+Matching         : 6 packages compared with 4 advisories: 3 findings, 0 undetermined
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 12 NOT CHECKED
+
+Findings (3):
+  [▲ HIGH] GHSA-r79c-pqj3-577x  super-linter/super-linter v8.0.0 (GitHub Actions)
+      in .github/workflows/affected.yml:8
+      aliases: CVE-2026-25761
+      fixed in: 8.3.1
+      CVSS rating: high; risk rules (risk-model/v0): base-cvss, kev-unavailable
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] GHSA-mrrh-fwg8-r2c3  TJ-Actions/changed-files v45.0.7 (GitHub Actions)
+      in .github/workflows/affected.yml:6
+      aliases: CVE-2025-30066
+      fixed in: 46.0.1
+      CVSS rating: high; risk rules (risk-model/v0): base-cvss, kev-unavailable
+      policy: FAILS the scan (severity-threshold)
+  [○ LOW] GHSA-p756-rfxh-x63h  azure/setup-kubectl refs/tags/v2.0.0 (GitHub Actions)
+      in .github/workflows/affected.yml:7
+      aliases: CVE-2023-23939
+      fixed in: 3
+      CVSS rating: low; risk rules (risk-model/v0): base-cvss, kev-unavailable
+      policy: warning (severity-threshold)
+
+Advisories exist for these dependencies, but their version is not known, so they were not compared:
+  tj-actions/changed-files 0123456789abcdef0123456789abcdef01234567 (.github/workflows/unknown.yml:6): 2 advisories (GHSA-mcph-m25j-8j63, GHSA-mrrh-fwg8-r2c3)
+      pinned to a commit: which release that is, is not known (a comment says v45.0.7, not verified and not used)
+  tj-actions/changed-files v45 (.github/workflows/unknown.yml:7): 2 advisories (GHSA-mcph-m25j-8j63, GHSA-mrrh-fwg8-r2c3)
+      names no particular release: a tag or branch can move
+  reviewdog/action-setup v1 (.github/workflows/unknown.yml:8): 1 advisories (GHSA-qmg3-hpqr-gqvc)
+      names no particular release: a tag or branch can move
+  pytorch/pytorch main (.github/workflows/unknown.yml:9): 1 advisories (GHSA-hw6r-g8gj-2987)
+      names no particular release: a tag or branch can move
+
+2 more GitHub Actions are pinned to a commit or use a name that can move, so no version was compared. No advisory in the database names them.
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  GitHub Actions: 8, no release index for this ecosystem in the database
+  GitHub Actions: 4, the version is not determined by the scanned files
+
+Summary:
+  ✖ critical 0  ▲ high 2  ● medium 0  ○ low 1
+  Malicious packages    : 0
+  Known vulnerabilities : 3
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Fixed version exists  : 3 of 3
+  Reachability          : not analyzed
+  Released < 3d ago     : 0 (12 NOT CHECKED)
+  Lockfile integrity    : NOT CHECKED
+
+✔ Scan completed: every file found was parsed.
+✖ Findings: 3 (2 fail the policy, 1 warnings, 0 accepted by exceptions). This is not a clean result.
+✖ Policy: FAILED (severity-threshold)
+
+by:sumberdev · https://sumberdev.com

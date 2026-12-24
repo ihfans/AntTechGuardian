@@ -39,7 +39,7 @@ type Fix struct {
 // affected version (the fixed version is then unknown) and versions that
 // cannot be compared yield nothing.
 func Fixes(ctx context.Context, src Source, kev KEVSource, p domain.Package) ([]Fix, error) {
-	if p.Unresolved {
+	if !Comparable(&p) {
 		return nil, nil
 	}
 	cmp, _ := version.ForEcosystem(p.Ecosystem)
@@ -73,7 +73,7 @@ func Fixes(ctx context.Context, src Source, kev KEVSource, p domain.Package) ([]
 				scored = append(scored, severity.Score(s))
 			}
 			for _, af := range r.adv.Affected {
-				if af.Ecosystem != p.Ecosystem || domain.PackageNameKey(af.Ecosystem, af.Name) != domain.PackageNameKey(p.Ecosystem, p.Name) {
+				if !Applies(&af, &p) {
 					continue
 				}
 				for _, rg := range af.Ranges {

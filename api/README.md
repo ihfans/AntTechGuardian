@@ -8,7 +8,7 @@ The files in this directory are licensed under the [Apache License 2.0](LICENSE)
 
 ## Versions
 
-Every report has a `schema_version` such as `1.1`.
+Every report has a `schema_version` such as `1.2`.
 
 - The **major** number is part of the file name. It changes when a field is removed, renamed or changes its meaning.
 - The **minor** number grows when a field or a value is added.

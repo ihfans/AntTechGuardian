@@ -1,0 +1,53 @@
+AntTechGuardian: explain GHSA-mrrh-fwg8-r2c3
+
+Target   : .
+Cakupan  : lengkap
+Database : 2026-12-24 03:00 UTC (segar; tertua dari 1 sumber, 9h00m lalu)
+
+Advisory GHSA-mrrh-fwg8-r2c3 (alias: CVE-2025-30066)
+  Ringkasan : tj-actions changed-files through 45.0.7 allows remote attackers to discover secrets by reading actions logs.
+  Sumber    : osv-direct/test (diambil 2026-12-24 03:00 UTC)
+
+[▲ TINGGI] TJ-Actions/changed-files v45.0.7 (GitHub Actions)
+  Kerentanan  : GHSA-mrrh-fwg8-r2c3 (alias: CVE-2025-30066)
+  Package URL : pkg:github/tj-actions/changed-files@v45.0.7
+  Hubungan    : direct, scope prod, kedalaman 1
+  Versi aman  : 46.0.1 (minimum); semua yang dipublikasikan: 46.0.1
+
+  Kenapa terdeteksi:
+    ✓ Versi terpasang v45.0.7 berada di range terdampak ">=0, <46.0.1" (GHSA-mrrh-fwg8-r2c3)
+    ✓ Paket cocok dengan nama tj-actions/changed-files dan ekosistem GitHub Actions di advisory (GHSA-mrrh-fwg8-r2c3)
+    ✓ Sumber advisory: osv-direct/test, GHSA-mrrh-fwg8-r2c3 (diambil 2026-12-24 03:00 UTC)
+    ✓ Versinya adalah tag yang dipakai di .github/workflows/affected.yml:6 (tag bisa dipindah ke kode lain), temuan agf1-ef0e4ee81d3d8e47aea85c5e4dc7bfc6
+
+  Dependency path (1 dari 1):
+    . (project yang di-scan)
+    └─ TJ-Actions/changed-files@v45.0.7 (direct, prod)
+
+  Konteks risiko:
+    Level risiko : tinggi (risk-model/v0, aturan: base-cvss, kev-unavailable)
+    CVSS         : 8.6 (v3.1, GHSA-mrrh-fwg8-r2c3; dihitung antguard dari CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N/E:H)
+    EPSS         : tidak tersedia (antguard belum punya data EPSS)
+    CISA KEV     : tidak bisa dicek (tidak ada katalog di database; jalankan antguard db update --source cisa-kev)
+    Reachability : tidak tersedia (belum ada analisis reachability)
+    Provenance   : tidak tersedia (provenance belum dicek)
+
+  Confidence:
+    Identifikasi paket : tinggi
+    Kecocokan advisory : tinggi
+    Versi terdampak    : sedang
+    Bukti reachability : tidak tersedia
+    Remediation        : tidak tersedia
+
+Disebut advisory, tetapi tidak dicocokkan (versi terpasangnya tidak diketahui):
+  tj-actions/changed-files 0123456789abcdef0123456789abcdef01234567 (GitHub Actions) .github/workflows/unknown.yml:6
+    di-pin ke commit: tidak diketahui rilis mana itu (komentarnya menyebut v45.0.7, tidak diverifikasi dan tidak dipakai)
+  tj-actions/changed-files v45 (GitHub Actions) .github/workflows/unknown.yml:7
+    tidak menyebut rilis tertentu: tag atau branch bisa dipindah
+
+Versi terpasang di luar range terdampak:
+  tj-actions/changed-files v46.0.1 (GitHub Actions) .github/workflows/fixed.yml:6
+
+GHSA-mrrh-fwg8-r2c3 berdampak pada project ini (versi paket terdampak: 1). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini.
+
+by:sumberdev · https://sumberdev.com

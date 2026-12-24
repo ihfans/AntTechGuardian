@@ -238,7 +238,8 @@ func TestScanGoldenJSON(t *testing.T) {
 		"README.md":                       "# app\n",
 		"main.go":                         "package main\n",
 	}, temprepo.Options{})
-	r := scanIn(t, dir, "scan", "--output", "json")
+	db := newTestDB(t, textNow.Add(-9*time.Hour), testEcosystems)
+	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
 	if r.code != domain.ExitIncomplete {
 		t.Fatalf("exit %d; stderr: %s", r.code, r.stderr)
 	}

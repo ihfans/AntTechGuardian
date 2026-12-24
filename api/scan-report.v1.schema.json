@@ -500,6 +500,7 @@
         "version",
         "purl",
         "unresolved",
+        "compared",
         "locations"
       ],
       "properties": {
@@ -544,6 +545,10 @@
         "unresolved": {
           "type": "boolean",
           "description": "True when version is not an exact released version, so conclusions about the package are uncertain."
+        },
+        "compared": {
+          "type": "boolean",
+          "description": "True when version was compared with the advisories of the ecosystem. False is not a pass: the version is not known (for example a GitHub action pinned to a commit), the ecosystem has no advisories, or the database has no data."
         },
         "ref_kind": {
           "type": "string",
@@ -1250,6 +1255,22 @@
         "line": {
           "type": "integer",
           "minimum": 1
+        },
+        "ref_kind": {
+          "type": "string",
+          "description": "For GitHub Actions: what is known about declared, a git ref, as in packages. The release behind a commit, and behind a name that can move, is not known.",
+          "enum": [
+            "commit",
+            "possible_short_commit",
+            "tag",
+            "branch",
+            "tag_or_branch",
+            "other"
+          ]
+        },
+        "version_comment": {
+          "type": "string",
+          "description": "For GitHub Actions pinned to a commit: the version a comment next to it names. It is not verified and was not used."
         },
         "advisories": {
           "type": "array",

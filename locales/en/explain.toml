@@ -44,6 +44,7 @@ explain_evidence_range = "Installed version {{.Version}} is in the affected rang
 explain_evidence_listed = "Installed version {{.Version}} is listed as affected ({{.Advisory}})"
 explain_evidence_identity = "The package matches the name {{.Name}} and ecosystem {{.Ecosystem}} of the advisory ({{.Advisory}})"
 explain_evidence_source = "Advisory source: {{.Source}}, {{.Advisory}}"
+explain_evidence_origin_tag = "The version is the tag used in {{.File}} (a tag can be moved to other code), finding {{.Finding}}"
 explain_evidence_origin = "The version comes from {{.File}} (exact), finding {{.Finding}}"
 
 explain_risk_heading = "Risk context:"
@@ -75,12 +76,12 @@ explain_confidence_low = "low"
 explain_confidence_medium = "medium"
 explain_confidence_high = "high"
 
-explain_not_checked_heading = "Named by the advisory, but not compared (the installed version is not known, or the ecosystem is not matched yet):"
+explain_not_checked_heading = "Named by the advisory, but not compared (the installed version is not known):"
 explain_not_affected_heading = "Installed versions outside the affected ranges:"
 
 explain_result_affected = "{{.ID}} affects this project (affected package versions: {{.Count}}). This does not mean that it was shown to be exploitable here."
 explain_result_undetermined = "UNDETERMINED: a package named by {{.ID}} is installed, but the advisory cannot be evaluated for the installed version. It may be affected."
-explain_result_not_checked = "UNDETERMINED: a package named by {{.ID}} is declared, but it was not compared: its installed version is not known, or its ecosystem is not matched yet. It may be affected."
+explain_result_not_checked = "UNDETERMINED: a package named by {{.ID}} is declared, but it was not compared: its installed version is not known. It may be affected."
 explain_result_no_database = "{{.ID}} could not be looked up: the vulnerability database is missing. Run: antguard db update --source osv-direct --ecosystem <name>"
 explain_result_unknown = "{{.ID}} is not in the local vulnerability database. This does not mean that it does not exist or that the project is not affected: the database may be older than the advisory, or hold no data for its ecosystem."
 explain_result_unknown_finding = "No current finding of this project has the ID {{.ID}}. It may have been fixed, its file may have been moved, or the ID may belong to another project. This is not a statement about whether the project is affected."

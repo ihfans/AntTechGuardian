@@ -367,13 +367,9 @@ func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.G
 		// names, and found it outside of the affected ranges.
 		for _, n := range g.Nodes() {
 			if !slices.Contains(advisoryEcosystems, n.Package.Ecosystem) {
-				// Nothing was matched, so nothing was found unaffected.
-				if ids := namingRecords(active, &n.Package); len(ids) > 0 {
-					e.notChecked = append(e.notChecked, notMatchedCheck(&n.Package, ids))
-				}
-				continue
+				continue // Nothing was matched, so nothing was found unaffected.
 			}
-			if !n.Package.Unresolved && !inGroup[n.Key] && slices.ContainsFunc(active, func(r *domain.Advisory) bool {
+			if matching.Comparable(&n.Package) && !inGroup[n.Key] && slices.ContainsFunc(active, func(r *domain.Advisory) bool {
 				return namesPackage(r, &n.Package)
 			}) {
 				e.notAffected = append(e.notAffected, n)
@@ -402,37 +398,10 @@ func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.G
 	return e, nil
 }
 
-// namingRecords returns the advisories that name a package of an ecosystem
-// that is not matched. It errs on the side of naming: letter case is
-// ignored, and an advisory about a path inside a repository, such as
-// "owner/repo/action", names the repository.
-func namingRecords(records []*domain.Advisory, p *domain.Package) []domain.AdvisoryID {
-	name := strings.ToLower(p.Name)
-	var ids []domain.AdvisoryID
-	for _, r := range records {
-		if slices.ContainsFunc(r.Affected, func(af domain.Affected) bool {
-			n := strings.ToLower(af.Name)
-			return af.Ecosystem == p.Ecosystem && (n == name || strings.HasPrefix(n, name+"/"))
-		}) {
-			ids = append(ids, r.ID)
-		}
-	}
-	return ids
-}
-
-func notMatchedCheck(p *domain.Package, ids []domain.AdvisoryID) matching.NotChecked {
-	nc := matching.NotChecked{Ecosystem: p.Ecosystem, Name: p.Name, Declared: p.Version, Advisories: ids}
-	if len(p.Locations) > 0 {
-		nc.Location = p.Locations[0]
-	}
-	return nc
-}
-
+// namesPackage reports whether an entry of adv is about p. An entry about
+// one action of a repository is not about a project that uses only others.
 func namesPackage(adv *domain.Advisory, p *domain.Package) bool {
-	key := domain.PackageNameKey(p.Ecosystem, p.Name)
-	return slices.ContainsFunc(adv.Affected, func(af domain.Affected) bool {
-		return af.Ecosystem == p.Ecosystem && domain.PackageNameKey(af.Ecosystem, af.Name) == key
-	})
+	return slices.ContainsFunc(adv.Affected, func(af domain.Affected) bool { return matching.Applies(&af, p) })
 }
 
 // minimumFixed returns the lowest of the published fixed versions that is
@@ -453,10 +422,9 @@ func minimumFixed(p *domain.Package, fixed []string, records []*domain.Advisory)
 				continue
 			}
 		}
-		key := domain.PackageNameKey(p.Ecosystem, p.Name)
 		affected := slices.ContainsFunc(records, func(r *domain.Advisory) bool {
 			return !r.IsWithdrawn() && slices.ContainsFunc(r.Affected, func(af domain.Affected) bool {
-				return af.Ecosystem == p.Ecosystem && domain.PackageNameKey(af.Ecosystem, af.Name) == key &&
+				return matching.Applies(&af, p) &&
 					osvrange.Evaluate(af, v).Status == osvrange.Affected
 			})
 		})
@@ -807,6 +775,9 @@ func (a *app) writeOtherPackages(b *strings.Builder, rep *explainReport) {
 		n := a.listLimit(len(rep.NotChecked))
 		for _, c := range rep.NotChecked[:n] {
 			fmt.Fprintf(b, "  %s (%s) %s\n", quote(strings.TrimSpace(c.Name+" "+c.Declared)), c.Ecosystem, location(c.Path, c.Line))
+			if text := a.refText(c); text != "" {
+				b.WriteString("    " + text + "\n")
+			}
 		}
 		a.writeMore(b, "  ", len(rep.NotChecked)-n)
 	}
@@ -863,7 +834,11 @@ func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []
 	}
 	n := a.listLimit(len(grp))
 	for _, x := range grp[:n] {
-		b.WriteString("    ✓ " + a.loc.T("explain_evidence_origin", map[string]any{
+		key := "explain_evidence_origin"
+		if f.Package.Ecosystem == string(domain.EcosystemGitHubActions) {
+			key = "explain_evidence_origin_tag"
+		}
+		b.WriteString("    ✓ " + a.loc.T(key, map[string]any{
 			"File": location(x.Location.Path, x.Location.Line), "Finding": x.ID,
 		}) + "\n")
 	}
