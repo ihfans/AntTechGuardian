@@ -1,0 +1,9 @@
+on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: antguard-fixture/action@v1.0.0
+  b:
+    future-steps:
+      - uses: antguard-fixture/other@v1.0.0

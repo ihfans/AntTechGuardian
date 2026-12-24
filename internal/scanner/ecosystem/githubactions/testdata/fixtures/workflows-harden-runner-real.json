@@ -1,0 +1,389 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/canary.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/codeql-analysis.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/dependency-review.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/publish-immutable-actions.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/recurring-int-tests.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/runs-on.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/scorecards.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/step-security/integration-test/int@latest?repository_url=ghcr.io",
+      "name": "ghcr.io/step-security/integration-test/int",
+      "version": "latest",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/canary.yml:40",
+          "reference": "ghcr.io/step-security/integration-test/int:latest"
+        },
+        {
+          "location": ".github/workflows/canary.yml:46",
+          "reference": "ghcr.io/step-security/integration-test/int:latest"
+        },
+        {
+          "location": ".github/workflows/recurring-int-tests.yml:21",
+          "reference": "ghcr.io/step-security/integration-test/int:latest"
+        },
+        {
+          "location": ".github/workflows/recurring-int-tests.yml:36",
+          "reference": "ghcr.io/step-security/integration-test/int:latest"
+        },
+        {
+          "location": ".github/workflows/release.yml:43",
+          "reference": "ghcr.io/step-security/integration-test/int:latest"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11",
+      "name": "actions/checkout",
+      "version": "b4ffde65f46336ab88eb53be808477a3936bae11",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/canary.yml:32",
+          "reference": "actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11",
+          "version_comment": "v2"
+        },
+        {
+          "location": ".github/workflows/codeql-analysis.yml:49",
+          "reference": "actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11"
+        },
+        {
+          "location": ".github/workflows/dependency-review.yml:25",
+          "reference": "actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11",
+          "version_comment": "v4.1.1"
+        },
+        {
+          "location": ".github/workflows/release.yml:35",
+          "reference": "actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11"
+        },
+        {
+          "location": ".github/workflows/scorecards.yml:33",
+          "reference": "actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11",
+          "version_comment": "v3.0.0"
+        },
+        {
+          "location": ".github/workflows/test.yml:35",
+          "reference": "actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11",
+          "version_comment": "v4.1.1"
+        },
+        {
+          "location": ".github/workflows/test.yml:61",
+          "reference": "actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11",
+          "version_comment": "v4.1.1"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/actions/checkout@v3",
+      "name": "actions/checkout",
+      "version": "v3",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/runs-on.yml:26",
+          "reference": "actions/checkout@v3"
+        },
+        {
+          "location": ".github/workflows/runs-on.yml:59",
+          "reference": "actions/checkout@v3"
+        },
+        {
+          "location": ".github/workflows/runs-on.yml:106",
+          "reference": "actions/checkout@v3"
+        },
+        {
+          "location": ".github/workflows/runs-on.yml:155",
+          "reference": "actions/checkout@v3"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/actions/checkout@v4",
+      "name": "actions/checkout",
+      "version": "v4",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/publish-immutable-actions.yml:25",
+          "reference": "actions/checkout@v4"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/actions/dependency-review-action@0c155c5e8556a497adf53f2c18edabf945ed8e70",
+      "name": "actions/dependency-review-action",
+      "version": "0c155c5e8556a497adf53f2c18edabf945ed8e70",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/dependency-review.yml:27",
+          "reference": "actions/dependency-review-action@0c155c5e8556a497adf53f2c18edabf945ed8e70",
+          "version_comment": "v4.3.2"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/actions/publish-immutable-action@0.0.4",
+      "name": "actions/publish-immutable-action",
+      "version": "0.0.4",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/publish-immutable-actions.yml:28",
+          "reference": "actions/publish-immutable-action@0.0.4"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1",
+      "name": "actions/upload-artifact",
+      "version": "4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/scorecards.yml:57",
+          "reference": "actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1",
+          "version_comment": "v4.6.1"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/codecov/codecov-action@eaaf4bedf32dbdc6b720b63067d99c4d77d6047d",
+      "name": "codecov/codecov-action",
+      "version": "eaaf4bedf32dbdc6b720b63067d99c4d77d6047d",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/test.yml:40",
+          "reference": "codecov/codecov-action@eaaf4bedf32dbdc6b720b63067d99c4d77d6047d",
+          "version_comment": "v3.1.4"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/github/codeql-action@2d790406f505036ef40ecba973cc774a50395aac",
+      "name": "github/codeql-action",
+      "version": "2d790406f505036ef40ecba973cc774a50395aac",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/codeql-analysis.yml:53",
+          "reference": "github/codeql-action/init@2d790406f505036ef40ecba973cc774a50395aac"
+        },
+        {
+          "location": ".github/workflows/codeql-analysis.yml:64",
+          "reference": "github/codeql-action/autobuild@2d790406f505036ef40ecba973cc774a50395aac"
+        },
+        {
+          "location": ".github/workflows/codeql-analysis.yml:78",
+          "reference": "github/codeql-action/analyze@2d790406f505036ef40ecba973cc774a50395aac"
+        },
+        {
+          "location": ".github/workflows/scorecards.yml:65",
+          "reference": "github/codeql-action/upload-sarif@2d790406f505036ef40ecba973cc774a50395aac",
+          "version_comment": "v1.0.26"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/ossf/scorecard-action@62b2cac7ed8198b15735ed49ab1e5cf35480ba46",
+      "name": "ossf/scorecard-action",
+      "version": "62b2cac7ed8198b15735ed49ab1e5cf35480ba46",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/scorecards.yml:38",
+          "reference": "ossf/scorecard-action@62b2cac7ed8198b15735ed49ab1e5cf35480ba46",
+          "version_comment": "v1.1.1"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde",
+      "name": "step-security/harden-runner",
+      "version": "5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/canary.yml:25",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde",
+          "version_comment": "v1"
+        },
+        {
+          "location": ".github/workflows/codeql-analysis.yml:44",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde"
+        },
+        {
+          "location": ".github/workflows/dependency-review.yml:20",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde",
+          "version_comment": "v2.9.1"
+        },
+        {
+          "location": ".github/workflows/recurring-int-tests.yml:16",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde"
+        },
+        {
+          "location": ".github/workflows/recurring-int-tests.yml:31",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde"
+        },
+        {
+          "location": ".github/workflows/release.yml:28",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde"
+        },
+        {
+          "location": ".github/workflows/scorecards.yml:28",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde",
+          "version_comment": "v2.9.1"
+        },
+        {
+          "location": ".github/workflows/test.yml:22",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde",
+          "version_comment": "v2.9.1"
+        },
+        {
+          "location": ".github/workflows/test.yml:52",
+          "reference": "step-security/harden-runner@5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde",
+          "version_comment": "v2.9.1"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/step-security/harden-runner@cb605e52c26070c328afc4562f0b4ada7618a84e",
+      "name": "step-security/harden-runner",
+      "version": "cb605e52c26070c328afc4562f0b4ada7618a84e",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/publish-immutable-actions.yml:20",
+          "reference": "step-security/harden-runner@cb605e52c26070c328afc4562f0b4ada7618a84e",
+          "version_comment": "v2.10.4"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/step-security/harden-runner@rc",
+      "name": "step-security/harden-runner",
+      "version": "rc",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/runs-on.yml:17",
+          "reference": "step-security/harden-runner@rc"
+        },
+        {
+          "location": ".github/workflows/runs-on.yml:46",
+          "reference": "step-security/harden-runner@rc"
+        },
+        {
+          "location": ".github/workflows/runs-on.yml:92",
+          "reference": "step-security/harden-runner@rc"
+        },
+        {
+          "location": ".github/workflows/runs-on.yml:140",
+          "reference": "step-security/harden-runner@rc"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/step-security/publish-action@b438f840875fdcb7d1de4fc3d1d30e86cf6acb5d",
+      "name": "step-security/publish-action",
+      "version": "b438f840875fdcb7d1de4fc3d1d30e86cf6acb5d",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/canary.yml:34",
+          "reference": "step-security/publish-action@b438f840875fdcb7d1de4fc3d1d30e86cf6acb5d"
+        },
+        {
+          "location": ".github/workflows/release.yml:37",
+          "reference": "step-security/publish-action@b438f840875fdcb7d1de4fc3d1d30e86cf6acb5d"
+        },
+        {
+          "location": ".github/workflows/release.yml:49",
+          "reference": "step-security/publish-action@b438f840875fdcb7d1de4fc3d1d30e86cf6acb5d"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/step-security/publish-unit-test-result-action@e88bfc6c0dffc68a1067d63526c80c81f248da11",
+      "name": "step-security/publish-unit-test-result-action",
+      "version": "e88bfc6c0dffc68a1067d63526c80c81f248da11",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/test.yml:42",
+          "reference": "step-security/publish-unit-test-result-action@e88bfc6c0dffc68a1067d63526c80c81f248da11",
+          "version_comment": "v2.20.0"
+        }
+      ]
+    }
+  ],
+  "requirements": []
+}

@@ -365,6 +365,13 @@ func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.G
 		// The matcher decided every other resolved package an active record
 		// names, and found it outside of the affected ranges.
 		for _, n := range g.Nodes() {
+			if !slices.Contains(advisoryEcosystems, n.Package.Ecosystem) {
+				// Nothing was matched, so nothing was found unaffected.
+				if ids := namingRecords(active, &n.Package); len(ids) > 0 {
+					e.notChecked = append(e.notChecked, notMatchedCheck(&n.Package, ids))
+				}
+				continue
+			}
 			if !n.Package.Unresolved && !inGroup[n.Key] && slices.ContainsFunc(active, func(r *domain.Advisory) bool {
 				return namesPackage(r, &n.Package)
 			}) {
@@ -392,6 +399,32 @@ func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.G
 		e.status = explainAbsent
 	}
 	return e, nil
+}
+
+// namingRecords returns the advisories that name a package of an ecosystem
+// that is not matched. It errs on the side of naming: letter case is
+// ignored, and an advisory about a path inside a repository, such as
+// "owner/repo/action", names the repository.
+func namingRecords(records []*domain.Advisory, p *domain.Package) []domain.AdvisoryID {
+	name := strings.ToLower(p.Name)
+	var ids []domain.AdvisoryID
+	for _, r := range records {
+		if slices.ContainsFunc(r.Affected, func(af domain.Affected) bool {
+			n := strings.ToLower(af.Name)
+			return af.Ecosystem == p.Ecosystem && (n == name || strings.HasPrefix(n, name+"/"))
+		}) {
+			ids = append(ids, r.ID)
+		}
+	}
+	return ids
+}
+
+func notMatchedCheck(p *domain.Package, ids []domain.AdvisoryID) matching.NotChecked {
+	nc := matching.NotChecked{Ecosystem: p.Ecosystem, Name: p.Name, Declared: p.Version, Advisories: ids}
+	if len(p.Locations) > 0 {
+		nc.Location = p.Locations[0]
+	}
+	return nc
 }
 
 func namesPackage(adv *domain.Advisory, p *domain.Package) bool {

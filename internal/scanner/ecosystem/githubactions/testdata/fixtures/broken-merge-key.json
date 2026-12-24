@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "parse_error",
+      "detail": "line 8: GitHub Actions does not support YAML merge keys"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

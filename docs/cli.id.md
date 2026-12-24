@@ -80,10 +80,11 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   `high` untuk kerentanan di katalog CISA KEV, dan `critical` bila dipakai
   kampanye ransomware. Tanpa katalog KEV di database, temuan mencatat
   bahwa KEV tidak bisa dicek. Temuan diurutkan dari yang paling mendesak.
-- **Ekosistem tanpa data advisory.** Paket dari ekosistem yang belum
-  punya sumber advisory (misalnya referensi image container) tidak
-  dicocokkan dan dicantumkan di `not_matched`; ekosistem itu tidak
-  membutuhkan data di database.
+- **Ekosistem yang tidak dicocokkan.** Referensi image container tidak punya
+  sumber advisory, dan GitHub Actions belum dibandingkan dengan
+  advisory-nya. Paket ini dicantumkan di `not_matched`; paket itu tidak
+  membutuhkan data di database, dan scan tidak menyatakan apa pun soal
+  keamanannya.
 - **Temuan.** [Policy](policy.id.md) menentukan temuan mana yang
   menggagalkan scan dengan kode exit `1` (`POLICY_FAIL`, satu alasan per
   aturan yang gagal): paket berbahaya, entri KEV, risiko tinggi dan
@@ -221,6 +222,7 @@ batasannya.
 
 - Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
 - Image container: `Dockerfile`, `Containerfile`, `Dockerfile.*`, `*.Dockerfile` (juga untuk Containerfile, huruf besar/kecil bebas; file `.dockerignore` dan file kode sumber atau dokumentasi seperti `dockerfile.go` atau `Dockerfile.md` bukan Dockerfile), `docker-compose*.yml`/`.yaml`, `compose.yml`/`.yaml`, dan `compose.*.yml`/`.yaml`. Image yang dirujuk project dilaporkan sebagai paket ekosistem `container-image` dengan Package URL `pkg:docker`: base image (`FROM`), image sumber salinan file (`COPY --from`) atau yang di-mount saat build (`RUN --mount=from=`), frontend Dockerfile dari direktif `# syntax=`, dan `image` setiap service Compose. Registry, repository, tag, dan digest disimpan; digest dicatat sebagai nilai integritas. Referensi tanpa tag dan digest berarti `latest` dan, sama seperti `latest` yang ditulis eksplisit, ditandai unresolved karena tidak menunjuk rilis tertentu. Build stage, `scratch`, dan service Compose yang dibangun dari source (`build:`) adalah first-party. Image dari stage yang menjadi dasar stage terakhir berscope produksi, image dari stage lain yang dipakainya berscope dev, image yang di-mount dan frontend berscope dev, dan stage yang tidak dipakai berscope tidak diketahui. Variabel hanya diganti dari default `ARG` sebelum `FROM` pertama dan dari fallback `${VAR:-default}`; referensi yang bergantung pada build argument tanpa default atau pada environment variable dicantumkan sebagai unresolved, tag tidak pernah dikarang. File `.env` tidak dibaca. Isi image belum dipindai dan belum ada sumber advisory untuk image. File yang akan ditolak builder atau tidak bisa dibaca dengan pasti (instruksi atau flag tak dikenal, frontend `# syntax` kustom, `FROM` atau `COPY --from` yang merujuk stage yang didefinisikan belakangan, referensi tidak valid, kunci YAML ganda) gagal di-parse. Lihat [ADR-0020](adr/0020-container-image-references.md).
+- GitHub Actions: workflow (`.github/workflows/*.yml`/`.yaml`) dan action (`action.yml`/`.yaml`), lihat [GitHub Actions](#github-actions).
 - npm: `package-lock.json`, `npm-shrinkwrap.json` (lockfile versi 1, 2, dan 3), `package.json`. Workspace dan paket lokal yang di-link dianggap kode sendiri (first-party); dependency-nya menjadi dependency langsung. Scope dev, optional, dan peer, alias (`npm:`), dependency git, tarball, dan bundled ditangani, dan setiap paket menyimpan nilai `resolved` dan `integrity`-nya. `package.json` yang bersebelahan dengan lockfile (package manager apa pun) atau berada di dalam workspace tidak menambah apa-apa. Tanpa lockfile, dependency langsungnya dilaporkan dengan range yang dideklarasikan sebagai versi dan ditandai belum ter-resolve (confidence rendah); versi tidak pernah ditebak. Lockfile versi 1 membaca `package.json` di sebelahnya untuk dependency langsung.
 - pnpm: `pnpm-lock.yaml` (lockfileVersion 5.4, 6.0, dan 9.0, ditulis oleh pnpm 7 sampai 10), dilaporkan sebagai paket npm. Anggota workspace (`importers`), dependency `link:`, dan direktori `file:` dianggap kode sendiri (first-party); dependency-nya menjadi dependency langsung dengan scope deklarasinya. Paket yang terpasang dengan peer dependency berbeda tetap satu paket dengan edge dari setiap variannya. Alias dilaporkan dengan nama aslinya, dependency git dan tarball menyimpan asal dan integrity-nya, dan versi yang tidak pasti disimpan apa adanya serta ditandai belum ter-resolve. Lockfile yang diawali dokumen terpisah untuk dependency konfigurasi dan package manager dibaca seluruhnya; dependency itu dianggap dev. Versi lockfile lain, kunci ganda, anchor, alias, dan tag YAML, serta jenis resolution yang tidak dikenal membuat file gagal di-parse. `package.json` di direktori yang dicatat `pnpm-lock.yaml` di atasnya sebagai anggota workspace atau direktori lokal tidak menambah apa-apa. Lihat [ADR-0015](adr/0015-pnpm-lockfile.md).
 - Bun: `bun.lock` (lockfileVersion 0 sampai 3, lockfile teks yang ditulis Bun 1.1.39 ke atas), dilaporkan sebagai paket npm. Root, anggota workspace, serta direktori `file:` dan `link:` dianggap kode sendiri (first-party); dependency-nya menjadi dependency langsung dengan scope deklarasinya. Dependency di-resolve seperti Bun: salinan yang bersarang di bawah path instalasi paket yang membutuhkannya (atau di bawah nama anggota workspace) menang atas salinan yang di-hoist. Alias dilaporkan dengan nama aslinya; dependency git, GitHub, dan tarball memakai resolution-nya sebagai versi, ditandai belum ter-resolve, serta menyimpan asal (commit atau URL) dan integrity-nya; paket yang dikirim di dalam paket lain ditandai bundled. Koma di akhir daftar diterima; komentar, versi lockfile lain, field yang tidak dikenal, kunci ganda, jenis resolution yang tidak dikenal, dan dependency produksi atau dev yang tidak dijelaskan entri mana pun membuat file gagal di-parse. `package.json` di direktori yang dicatat `bun.lock` di atasnya sebagai workspace atau direktori `file:` tidak menambah apa-apa. Lockfile biner `bun.lockb` tidak dibaca: file itu dilaporkan tidak didukung (kode exit 3); jalankan `bun install --save-text-lockfile` untuk menulis `bun.lock`. Lihat [ADR-0019](adr/0019-bun-lockfile.md).
@@ -242,13 +244,50 @@ target membuat file gagal di-parse.
 | Status | Arti | Alasan exit |
 | --- | --- | --- |
 | `scanned` | Adapter berhasil mem-parse file. | tidak ada |
-| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `yarn.lock`, `go.work`, `Gemfile.lock`, `.github/workflows/*.yml`, `.gitlab-ci.yml`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `yarn.lock`, `go.work`, `Gemfile.lock`, `.gitlab-ci.yml`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | Adapter gagal, melewati batas waktu, panic, atau file lebih besar dari 64 MiB. | `PARSE_ERROR` |
 
 Batas penjelajahan yang tercapai (lebih dari 64 tingkat direktori, lebih
 dari satu juta entri, direktori yang tidak bisa dibaca) juga dihitung
 sebagai celah, dengan alasan `SCAN_ERROR`. File yang tidak ditangani
 adapter dan bukan manifest yang dikenal diabaikan.
+
+### GitHub Actions
+
+Setiap `uses:` di step (juga di dalam `parallel`) dan di job (reusable
+workflow), pada workflow maupun composite action, dilaporkan beserta file dan
+barisnya. Tidak ada yang dicari lewat jaringan.
+
+- `owner/repo/path@ref` adalah paket `pkg:github/owner/repo@ref`: GitHub
+  mengambil seluruh repository pada ref itu, jadi action di beberapa
+  direktori dalam satu repository adalah satu paket. Huruf besar-kecil owner
+  dan repository tidak berpengaruh.
+- `packages[].ref_kind` di JSON menyebut apa yang diketahui tentang ref dari
+  file saja:
+
+  | `ref_kind` | Ref |
+  | --- | --- |
+  | `commit` | SHA commit penuh (40 karakter). Satu-satunya jenis yang tidak bisa dipindahkan. |
+  | `possible_short_commit` | 7 sampai 39 karakter heksadesimal: mirip SHA pendek, tetapi bisa juga tag atau branch. |
+  | `tag`, `branch` | Disebut oleh ref itu sendiri: `refs/tags/...`, `refs/heads/...`. |
+  | `tag_or_branch` | Nama seperti `v4` atau `main`. Hanya repository-nya yang tahu mana yang benar, jadi tidak ditebak. |
+  | `other` | Nama `refs/...` lainnya. |
+
+- Ref yang tidak menyebut satu rilis tertentu (`v4`, `main`, sebuah branch)
+  ditandai `unresolved`.
+- `docker://image` adalah paket image container.
+- `./path` dan `$/path` adalah kode Anda sendiri. Bila targetnya tidak ada di
+  antara file yang di-scan, misalnya karena workflow men-checkout repository
+  lain lebih dulu, referensinya dicantumkan di `unresolved`.
+- Anchor dan alias YAML didukung. File gagal di-parse (exit `3`) bila GitHub
+  akan menolak isinya: referensi tanpa `@ref`, ekspresi di `uses`, key ganda
+  atau merge key (`<<`), atau `uses` di bawah key yang tidak dikenal antguard.
+- **Batasan.** Action belum dibandingkan dengan advisory dan dicantumkan
+  sebagai tidak dicocokkan. Image di `container:`, `services:`, dan
+  `runs.image` belum dilaporkan, begitu juga apa yang dipakai oleh action itu
+  sendiri.
+
+Lihat [ADR-0030](adr/0030-github-actions-references.md).
 
 ### Go modules
 
@@ -381,13 +420,13 @@ by:sumberdev · https://sumberdev.com
 | `summary` | Cakupan dan pencocokan: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `undetermined`, `not_checked`, `not_matched`. Temuan semua pemeriksaan: `findings` (total), `by_risk` (semua level) dan `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. Jumlah yang tidak diperiksa bernilai `null`, tidak pernah `0`. |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
-| `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), dan `locations[]`. |
+| `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
 | `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
 | `release_cooldown` | Yang diperiksa oleh [cooldown rilis](release-cooldown.id.md): setelannya, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source`, dan `not_checked[]`. |
 | `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
-| `not_matched[]` | Paket dari ekosistem tanpa data advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
+| `not_matched[]` | Paket dari ekosistem yang tidak dicocokkan dengan advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependency tanpa versi pasti yang punya advisory: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
@@ -432,7 +471,7 @@ Field JSON `status` menyebut jawabannya:
 | --- | --- | --- |
 | `affected` | Setidaknya satu versi paket terdampak. | `0` |
 | `undetermined` | Paket yang disebut terpasang, tetapi advisory-nya tidak bisa dievaluasi untuk versinya. | `3` |
-| `not_checked` | Paket yang disebut dideklarasikan, tetapi versi terpasangnya tidak diketahui. | `3` |
+| `not_checked` | Paket yang disebut dideklarasikan, tetapi versi terpasangnya tidak diketahui atau ekosistemnya belum dicocokkan (GitHub Actions). | `3` |
 | `no_database` | Database kerentanan tidak ada. | `3` |
 | `unknown` | ID tidak ada di database maupun di antara temuan. Kerentanannya tetap mungkin ada. | `3` |
 | `withdrawn` | Advisory ditarik oleh penerbitnya. | `0` |

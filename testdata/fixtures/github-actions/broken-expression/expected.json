@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "description": "A ref is an expression, which GitHub does not allow in uses: the file fails to parse.",
+  "ecosystem": "github-actions",
+  "synthetic": true,
+  "inputs": [
+    ".github/workflows/ci.yml"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      ".github/workflows/ci.yml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "broken"
+  ]
+}

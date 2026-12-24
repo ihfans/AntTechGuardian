@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "description": "Every kind of ref, letter case, paths inside a repository, YAML styles, and uses keys that are not references.",
+  "ecosystem": "github-actions",
+  "synthetic": true,
+  "inputs": [
+    ".github/workflows/refs.yml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture/date-tag",
+      "version": "20231201",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/exact-version",
+      "version": "v4.1.1",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/flow",
+      "version": "v1.0.0",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/folded",
+      "version": "v1.0.0",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/full-sha",
+      "version": "0123456789abcdef0123456789abcdef01234567",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/full-sha-no-comment",
+      "version": "0123456789abcdef0123456789abcdef01234567",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/inputs",
+      "version": "v1.0.0",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/moving-version",
+      "version": "v4",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/name",
+      "version": "main",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/paths",
+      "version": "v1.0.0",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/qualified",
+      "version": "refs/heads/main",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/qualified",
+      "version": "refs/pull/7/head",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/qualified",
+      "version": "refs/tags/v2.0.0",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/short-sha",
+      "version": "0123abc",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "antguard-fixture/slash",
+      "version": "releases/v1",
+      "direct": true,
+      "source": ".github/workflows/refs.yml"
+    },
+    {
+      "name": "docker.io/library/alpine",
+      "version": "3.20",
+      "direct": true,
+      "source": ".github/workflows/refs.yml",
+      "ecosystem": "container-image"
+    },
+    {
+      "name": "ghcr.io/antguard-fixture/tool",
+      "version": "latest",
+      "direct": true,
+      "source": ".github/workflows/refs.yml",
+      "ecosystem": "container-image"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      ".github/workflows/refs.yml"
+    ]
+  },
+  "tags": [
+    "synthetic"
+  ]
+}

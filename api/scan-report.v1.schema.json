@@ -381,6 +381,7 @@
         "PyPI",
         "Go",
         "crates.io",
+        "GitHub Actions",
         "container-image"
       ]
     },
@@ -535,6 +536,18 @@
         "unresolved": {
           "type": "boolean",
           "description": "True when version is not an exact released version, so conclusions about the package are uncertain."
+        },
+        "ref_kind": {
+          "type": "string",
+          "description": "For GitHub Actions: what is known about version, a git ref, without asking the repository. commit is a full SHA; possible_short_commit has the form of an abbreviated SHA but can be a tag or branch; tag and branch are references that say so (refs/tags/, refs/heads/); tag_or_branch is a name such as v4 or main, of which only the repository knows what it is; other is another refs/ name.",
+          "enum": [
+            "commit",
+            "possible_short_commit",
+            "tag",
+            "branch",
+            "tag_or_branch",
+            "other"
+          ]
         },
         "locations": {
           "type": "array",

@@ -15,13 +15,13 @@
     "finished_at": "2026-12-24T12:00:00Z"
   },
   "summary": {
-    "files": 6,
-    "scanned": 4,
+    "files": 7,
+    "scanned": 5,
     "unsupported": 1,
     "parse_errors": 1,
     "gaps": 2,
-    "packages": 0,
-    "direct": 0,
+    "packages": 1,
+    "direct": 1,
     "transitive": 0,
     "unresolved": 0,
     "acknowledged": 0,
@@ -29,7 +29,7 @@
     "advisories": 0,
     "undetermined": 0,
     "not_checked": 0,
-    "not_matched": 0,
+    "not_matched": 1,
     "findings": 0,
     "by_risk": {
       "critical": 0,
@@ -64,8 +64,12 @@
       {
         "path": ".github/workflows/ci.yml",
         "ecosystem": "GitHub Actions",
+        "status": "scanned"
+      },
+      {
+        "path": ".gitlab-ci.yml",
         "status": "unsupported",
-        "detail": "GitHub Actions workflow: no adapter supports this format yet"
+        "detail": "GitLab CI configuration: no adapter supports this format yet"
       },
       {
         "path": "Dockerfile",
@@ -112,11 +116,36 @@
     "enforced": false,
     "kev_available": false
   },
-  "packages": [],
+  "packages": [
+    {
+      "ecosystem": "GitHub Actions",
+      "name": "actions/checkout",
+      "version": "v4",
+      "purl": "pkg:github/actions/checkout@v4",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "ref_kind": "tag_or_branch",
+      "locations": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 1
+        }
+      ]
+    }
+  ],
   "findings": [],
   "undetermined": [],
   "not_checked": [],
-  "not_matched": [],
+  "not_matched": [
+    {
+      "ecosystem": "GitHub Actions",
+      "name": "actions/checkout",
+      "version": "v4",
+      "purl": "pkg:github/actions/checkout@v4",
+      "path": ".github/workflows/ci.yml"
+    }
+  ],
   "release_cooldown": {
     "enabled": true,
     "rule_id": "AG-REL-001",
@@ -130,16 +159,39 @@
       "exempt": 0,
       "excepted": 0,
       "older": 0,
-      "not_checked": 0,
+      "not_checked": 1,
       "not_applicable": 0
     },
-    "not_checked_counts": [],
-    "not_checked": [],
+    "not_checked_counts": [
+      {
+        "ecosystem": "GitHub Actions",
+        "reason": "unresolved_version",
+        "count": 1
+      }
+    ],
+    "not_checked": [
+      {
+        "ecosystem": "GitHub Actions",
+        "name": "actions/checkout",
+        "version": "v4",
+        "purl": "pkg:github/actions/checkout@v4",
+        "path": ".github/workflows/ci.yml",
+        "line": 1,
+        "reason": "unresolved_version"
+      }
+    ],
     "not_applicable": []
   },
   "lockfile_integrity": {
     "records": 0,
-    "not_checked": []
+    "not_checked": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "check": "all",
+        "reason": "format_not_covered",
+        "packages": 1
+      }
+    ]
   },
   "dependency_confusion": {
     "declared": [],
@@ -160,7 +212,7 @@
       {
         "code": "COVERAGE_UNSUPPORTED",
         "exit_code": 3,
-        "message": ".github/workflows/ci.yml"
+        "message": ".gitlab-ci.yml"
       },
       {
         "code": "PARSE_ERROR",

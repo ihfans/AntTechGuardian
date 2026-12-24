@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "description": "Real workflows of step-security/harden-runner: actions by commit SHA, tag and moving name, in subdirectories, and docker:// images.",
+  "ecosystem": "github-actions",
+  "inputs": [
+    ".github/workflows/canary.yml",
+    ".github/workflows/codeql-analysis.yml",
+    ".github/workflows/dependency-review.yml",
+    ".github/workflows/publish-immutable-actions.yml",
+    ".github/workflows/recurring-int-tests.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/runs-on.yml",
+    ".github/workflows/scorecards.yml",
+    ".github/workflows/test.yml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "actions/checkout",
+      "version": "b4ffde65f46336ab88eb53be808477a3936bae11",
+      "direct": true,
+      "source": ".github/workflows/canary.yml"
+    },
+    {
+      "name": "ghcr.io/step-security/integration-test/int",
+      "version": "latest",
+      "direct": true,
+      "source": ".github/workflows/canary.yml",
+      "ecosystem": "container-image"
+    },
+    {
+      "name": "step-security/harden-runner",
+      "version": "5c7944e73c4c2a096b17a9cb74d65b6c2bbafbde",
+      "direct": true,
+      "source": ".github/workflows/canary.yml"
+    },
+    {
+      "name": "step-security/publish-action",
+      "version": "b438f840875fdcb7d1de4fc3d1d30e86cf6acb5d",
+      "direct": true,
+      "source": ".github/workflows/canary.yml"
+    },
+    {
+      "name": "github/codeql-action",
+      "version": "2d790406f505036ef40ecba973cc774a50395aac",
+      "direct": true,
+      "source": ".github/workflows/codeql-analysis.yml"
+    },
+    {
+      "name": "actions/dependency-review-action",
+      "version": "0c155c5e8556a497adf53f2c18edabf945ed8e70",
+      "direct": true,
+      "source": ".github/workflows/dependency-review.yml"
+    },
+    {
+      "name": "actions/checkout",
+      "version": "v4",
+      "direct": true,
+      "source": ".github/workflows/publish-immutable-actions.yml"
+    },
+    {
+      "name": "actions/publish-immutable-action",
+      "version": "0.0.4",
+      "direct": true,
+      "source": ".github/workflows/publish-immutable-actions.yml"
+    },
+    {
+      "name": "step-security/harden-runner",
+      "version": "cb605e52c26070c328afc4562f0b4ada7618a84e",
+      "direct": true,
+      "source": ".github/workflows/publish-immutable-actions.yml"
+    },
+    {
+      "name": "actions/checkout",
+      "version": "v3",
+      "direct": true,
+      "source": ".github/workflows/runs-on.yml"
+    },
+    {
+      "name": "step-security/harden-runner",
+      "version": "rc",
+      "direct": true,
+      "source": ".github/workflows/runs-on.yml"
+    },
+    {
+      "name": "actions/upload-artifact",
+      "version": "4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1",
+      "direct": true,
+      "source": ".github/workflows/scorecards.yml"
+    },
+    {
+      "name": "ossf/scorecard-action",
+      "version": "62b2cac7ed8198b15735ed49ab1e5cf35480ba46",
+      "direct": true,
+      "source": ".github/workflows/scorecards.yml"
+    },
+    {
+      "name": "codecov/codecov-action",
+      "version": "eaaf4bedf32dbdc6b720b63067d99c4d77d6047d",
+      "direct": true,
+      "source": ".github/workflows/test.yml"
+    },
+    {
+      "name": "step-security/publish-unit-test-result-action",
+      "version": "e88bfc6c0dffc68a1067d63526c80c81f248da11",
+      "direct": true,
+      "source": ".github/workflows/test.yml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      ".github/workflows/canary.yml",
+      ".github/workflows/codeql-analysis.yml",
+      ".github/workflows/dependency-review.yml",
+      ".github/workflows/publish-immutable-actions.yml",
+      ".github/workflows/recurring-int-tests.yml",
+      ".github/workflows/release.yml",
+      ".github/workflows/runs-on.yml",
+      ".github/workflows/scorecards.yml",
+      ".github/workflows/test.yml"
+    ]
+  },
+  "tags": [
+    "real"
+  ],
+  "references": [
+    "https://github.com/step-security/harden-runner/tree/2729a7c62761011636927c1fdd6ae297c79cf96c/.github/workflows"
+  ]
+}

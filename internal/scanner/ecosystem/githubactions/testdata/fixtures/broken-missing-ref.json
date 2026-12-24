@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "parse_error",
+      "detail": "line 6: uses \"antguard-fixture/action\" does not have the form owner/repo[/path]@ref"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

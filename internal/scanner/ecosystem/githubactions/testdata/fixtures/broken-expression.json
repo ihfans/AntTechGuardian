@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "parse_error",
+      "detail": "line 6: uses \"antguard-fixture/action@${{ github.sha }}\" contains an expression, which GitHub does not allow there"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

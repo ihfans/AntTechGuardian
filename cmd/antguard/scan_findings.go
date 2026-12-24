@@ -90,8 +90,11 @@ type scanConfidence struct {
 type scanInventoryPackage struct {
 	scanPackage
 	// Unresolved is true when Version is not an exact released version.
-	Unresolved bool           `json:"unresolved"`
-	Locations  []scanLocation `json:"locations"`
+	Unresolved bool `json:"unresolved"`
+	// RefKind says what Version, a git ref, is known to be; empty for
+	// packages that are not identified by a git ref.
+	RefKind   string         `json:"ref_kind,omitempty"`
+	Locations []scanLocation `json:"locations"`
 }
 
 // findingJSON returns the JSON form of a finding. pol is nil when no policy
@@ -224,6 +227,9 @@ func inventoryJSON(res *scanner.Result) []scanInventoryPackage {
 	out := []scanInventoryPackage{}
 	for _, n := range res.Graph.Nodes() {
 		p := scanInventoryPackage{scanPackage: packageJSON(&n.Package), Unresolved: n.Package.Unresolved, Locations: []scanLocation{}}
+		if n.Package.Ecosystem == domain.EcosystemGitHubActions {
+			p.RefKind = string(domain.ClassifyGitRef(n.Package.Version))
+		}
 		for _, l := range n.Package.Locations {
 			p.Locations = append(p.Locations, scanLocation{Path: l.Path, Line: l.Line})
 		}

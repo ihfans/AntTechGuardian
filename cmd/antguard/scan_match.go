@@ -86,14 +86,15 @@ type matchOutcome struct {
 	cooldown *cooldownOutcome
 }
 
-// advisoryEcosystems are the ecosystems the vulnerability database can
-// hold advisories for (each has an OSV export). Packages of any other
-// ecosystem, such as container image references, are listed as not
-// matched instead of requiring data that does not exist.
+// advisoryEcosystems are the ecosystems whose packages are matched with the
+// advisories of the vulnerability database. Packages of any other
+// ecosystem are listed as not matched: no advisories exist for container
+// image references, and a git ref of a GitHub action cannot be compared
+// with the version ranges of its advisories yet.
 var advisoryEcosystems = []domain.Ecosystem{
 	domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemPyPI, domain.EcosystemCratesIO,
-	domain.EcosystemGitHubActions, domain.EcosystemPackagist, domain.EcosystemMaven,
-	domain.EcosystemNuGet, domain.EcosystemRubyGems, domain.EcosystemPub,
+	domain.EcosystemPackagist, domain.EcosystemMaven, domain.EcosystemNuGet,
+	domain.EcosystemRubyGems, domain.EcosystemPub,
 }
 
 // kevAdapter serves the KEV catalog of the database to the matcher.
@@ -283,7 +284,7 @@ func (a *app) fixCommitsText(cs []scanFixCommit) string {
 	return text
 }
 
-// scanNotMatched is a package of an ecosystem without advisory data.
+// scanNotMatched is a package of an ecosystem that is not matched.
 type scanNotMatched struct {
 	Ecosystem string `json:"ecosystem"`
 	Name      string `json:"name"`

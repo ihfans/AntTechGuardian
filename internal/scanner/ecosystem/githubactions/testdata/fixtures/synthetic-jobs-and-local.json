@@ -1,0 +1,118 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/called.yml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/ci.yaml",
+      "status": "scanned"
+    },
+    {
+      "path": ".github/workflows/disabled.yml",
+      "status": "scanned"
+    },
+    {
+      "path": "actions/greet/action.yml",
+      "status": "scanned"
+    },
+    {
+      "path": "actions/node/action.yaml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:github/antguard-fixture/anchored@0123456789abcdef0123456789abcdef01234567",
+      "name": "antguard-fixture/anchored",
+      "version": "0123456789abcdef0123456789abcdef01234567",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yaml:11",
+          "reference": "antguard-fixture/anchored@0123456789abcdef0123456789abcdef01234567",
+          "version_comment": "v2.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/greet-helper@v1.2.0",
+      "name": "antguard-fixture/greet-helper",
+      "version": "v1.2.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": "actions/greet/action.yml:8",
+          "reference": "antguard-fixture/greet-helper/sub@v1.2.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/nested@v1.0.0",
+      "name": "antguard-fixture/nested",
+      "version": "v1.0.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/called.yml:6",
+          "reference": "antguard-fixture/nested@v1.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/parallel@v1.0.0",
+      "name": "antguard-fixture/parallel",
+      "version": "v1.0.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yaml:16",
+          "reference": "antguard-fixture/parallel@v1.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/setup@v3.0.0",
+      "name": "antguard-fixture/setup",
+      "version": "v3.0.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yaml:13",
+          "reference": "antguard-fixture/setup@v3.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/workflows@v5.1.0",
+      "name": "antguard-fixture/workflows",
+      "version": "v5.1.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yaml:24",
+          "reference": "antguard-fixture/workflows/.github/workflows/release.yml@v5.1.0"
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "source": "./checked-out-at-run-time",
+      "kind": "path",
+      "location": ".github/workflows/ci.yaml:40"
+    }
+  ]
+}

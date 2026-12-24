@@ -315,7 +315,7 @@ func TestScanImagesOnlyAreNotMatched(t *testing.T) {
 		t.Errorf("database %+v not matched %+v", rep.Database, rep.NotMatched)
 	}
 	r = execIn(t, t.Context(), dir, nil, "scan")
-	if strings.Contains(r.stdout, "No packages were found") || !strings.Contains(r.stdout, "belong to ecosystems without advisory data") {
+	if strings.Contains(r.stdout, "No packages were found") || !strings.Contains(r.stdout, "belong to ecosystems that are not compared with advisories yet") {
 		t.Errorf("text:\n%s", r.stdout)
 	}
 }

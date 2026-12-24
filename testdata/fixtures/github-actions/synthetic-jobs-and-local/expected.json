@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "description": "Reusable workflows, local references, anchors and aliases, parallel steps, a disabled workflow and local actions.",
+  "ecosystem": "github-actions",
+  "synthetic": true,
+  "inputs": [
+    ".github/workflows/called.yml",
+    ".github/workflows/ci.yaml",
+    ".github/workflows/disabled.yml",
+    "actions/greet/action.yml",
+    "actions/node/action.yaml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture/nested",
+      "version": "v1.0.0",
+      "direct": true,
+      "source": ".github/workflows/called.yml"
+    },
+    {
+      "name": "antguard-fixture/anchored",
+      "version": "0123456789abcdef0123456789abcdef01234567",
+      "direct": true,
+      "source": ".github/workflows/ci.yaml"
+    },
+    {
+      "name": "antguard-fixture/parallel",
+      "version": "v1.0.0",
+      "direct": true,
+      "source": ".github/workflows/ci.yaml"
+    },
+    {
+      "name": "antguard-fixture/setup",
+      "version": "v3.0.0",
+      "direct": true,
+      "source": ".github/workflows/ci.yaml"
+    },
+    {
+      "name": "antguard-fixture/workflows",
+      "version": "v5.1.0",
+      "direct": true,
+      "source": ".github/workflows/ci.yaml"
+    },
+    {
+      "name": "antguard-fixture/greet-helper",
+      "version": "v1.2.0",
+      "direct": true,
+      "source": "actions/greet/action.yml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      ".github/workflows/called.yml",
+      ".github/workflows/ci.yaml",
+      ".github/workflows/disabled.yml",
+      "actions/greet/action.yml",
+      "actions/node/action.yaml"
+    ]
+  },
+  "tags": [
+    "synthetic"
+  ]
+}

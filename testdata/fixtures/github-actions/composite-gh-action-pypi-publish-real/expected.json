@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "description": "Real composite action of pypa/gh-action-pypi-publish: a pinned action and a local action that only exists at run time.",
+  "ecosystem": "github-actions",
+  "inputs": [
+    "action.yml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "actions/setup-python",
+      "version": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
+      "direct": true,
+      "source": "action.yml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "action.yml"
+    ]
+  },
+  "tags": [
+    "real",
+    "composite"
+  ],
+  "references": [
+    "https://github.com/pypa/gh-action-pypi-publish/blob/291acab77c1c711c0667da4695ad2f428dcf00f3/action.yml"
+  ]
+}

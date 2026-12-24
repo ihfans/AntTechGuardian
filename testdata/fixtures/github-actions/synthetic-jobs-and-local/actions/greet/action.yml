@@ -1,0 +1,11 @@
+name: greet
+inputs:
+  uses:
+    description: an input with an unfortunate name
+runs:
+  using: composite
+  steps:
+    - uses: antguard-fixture/greet-helper/sub@v1.2.0
+    - run: echo hello
+      shell: bash
+    - uses: ./actions/node

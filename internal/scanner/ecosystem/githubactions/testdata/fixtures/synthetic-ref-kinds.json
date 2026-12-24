@@ -1,0 +1,261 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/refs.yml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/alpine@3.20",
+      "name": "docker.io/library/alpine",
+      "version": "3.20",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:25",
+          "reference": "docker.io/library/alpine:3.20"
+        }
+      ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/tool@latest?repository_url=ghcr.io",
+      "name": "ghcr.io/antguard-fixture/tool",
+      "version": "latest",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:26",
+          "reference": "ghcr.io/antguard-fixture/tool"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/date-tag@20231201",
+      "name": "antguard-fixture/date-tag",
+      "version": "20231201",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:10",
+          "reference": "antguard-fixture/date-tag@20231201"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/exact-version@v4.1.1",
+      "name": "antguard-fixture/exact-version",
+      "version": "v4.1.1",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:11",
+          "reference": "antguard-fixture/exact-version@v4.1.1"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/flow@v1.0.0",
+      "name": "antguard-fixture/flow",
+      "version": "v1.0.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:21",
+          "reference": "antguard-fixture/flow@v1.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/folded@v1.0.0",
+      "name": "antguard-fixture/folded",
+      "version": "v1.0.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:23",
+          "reference": "antguard-fixture/folded@v1.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/full-sha-no-comment@0123456789abcdef0123456789abcdef01234567",
+      "name": "antguard-fixture/full-sha-no-comment",
+      "version": "0123456789abcdef0123456789abcdef01234567",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:8",
+          "reference": "antguard-fixture/full-sha-no-comment@0123456789abcdef0123456789abcdef01234567"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/full-sha@0123456789abcdef0123456789abcdef01234567",
+      "name": "antguard-fixture/full-sha",
+      "version": "0123456789abcdef0123456789abcdef01234567",
+      "ref_kind": "commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:7",
+          "reference": "antguard-fixture/full-sha@0123456789abcdef0123456789abcdef01234567",
+          "version_comment": "v4.1.1"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/inputs@v1.0.0",
+      "name": "antguard-fixture/inputs",
+      "version": "v1.0.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:31",
+          "reference": "antguard-fixture/inputs@v1.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/moving-version@v4",
+      "name": "antguard-fixture/moving-version",
+      "version": "v4",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:12",
+          "reference": "antguard-fixture/moving-version@v4"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/name@main",
+      "name": "antguard-fixture/name",
+      "version": "main",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:13",
+          "reference": "antguard-fixture/name@main"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/paths@v1.0.0",
+      "name": "antguard-fixture/paths",
+      "version": "v1.0.0",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:19",
+          "reference": "antguard-fixture/paths/first@v1.0.0"
+        },
+        {
+          "location": ".github/workflows/refs.yml:20",
+          "reference": "AntGuard-Fixture/Paths/second/deep@v1.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/qualified@refs%2Fheads%2Fmain",
+      "name": "antguard-fixture/qualified",
+      "version": "refs/heads/main",
+      "ref_kind": "branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:16",
+          "reference": "antguard-fixture/qualified@refs/heads/main"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/qualified@refs%2Fpull%2F7%2Fhead",
+      "name": "antguard-fixture/qualified",
+      "version": "refs/pull/7/head",
+      "ref_kind": "other",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:17",
+          "reference": "antguard-fixture/qualified@refs/pull/7/head"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/qualified@refs%2Ftags%2Fv2.0.0",
+      "name": "antguard-fixture/qualified",
+      "version": "refs/tags/v2.0.0",
+      "ref_kind": "tag",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:15",
+          "reference": "antguard-fixture/qualified@refs/tags/v2.0.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/short-sha@0123abc",
+      "name": "antguard-fixture/short-sha",
+      "version": "0123abc",
+      "ref_kind": "possible_short_commit",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:9",
+          "reference": "antguard-fixture/short-sha@0123abc",
+          "version_comment": "v1.2.3"
+        }
+      ]
+    },
+    {
+      "key": "pkg:github/antguard-fixture/slash@releases%2Fv1",
+      "name": "antguard-fixture/slash",
+      "version": "releases/v1",
+      "ref_kind": "tag_or_branch",
+      "scope": "prod",
+      "relationship": "direct",
+      "unresolved": true,
+      "uses": [
+        {
+          "location": ".github/workflows/refs.yml:14",
+          "reference": "antguard-fixture/slash@releases/v1"
+        }
+      ]
+    }
+  ],
+  "requirements": []
+}

@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "parse_error",
+      "detail": "invalid YAML: yaml: line 3: did not find expected key"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

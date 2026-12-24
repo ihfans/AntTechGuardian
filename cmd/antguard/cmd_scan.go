@@ -299,8 +299,8 @@ type scanReport struct {
 	// NotChecked lists dependencies without a known version for which
 	// advisories exist; they were not compared.
 	NotChecked []scanNotChecked `json:"not_checked"`
-	// NotMatched lists packages of ecosystems that have no advisory data,
-	// such as container image references; they were not matched.
+	// NotMatched lists packages of ecosystems that are not matched with
+	// advisories: container image references and GitHub Actions.
 	NotMatched []scanNotMatched `json:"not_matched"`
 	// Cooldown is the outcome of the release cooldown.
 	Cooldown scanCooldownReport `json:"release_cooldown"`

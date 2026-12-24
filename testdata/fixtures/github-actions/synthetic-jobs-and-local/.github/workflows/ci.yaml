@@ -1,0 +1,40 @@
+on:
+  workflow_call:
+    inputs:
+      uses:
+        type: string
+permissions: {}
+jobs:
+  build: &build
+    runs-on: ubuntu-latest
+    steps: &steps
+      - uses: antguard-fixture/anchored@0123456789abcdef0123456789abcdef01234567 # v2.0.0
+      - &setup
+        uses: antguard-fixture/setup@v3.0.0
+      - *setup
+      - parallel:
+          - uses: antguard-fixture/parallel@v1.0.0
+          - run: echo hi
+          - uses: ./actions/greet
+  build-again: *build
+  reuse-steps:
+    runs-on: ubuntu-latest
+    steps: *steps
+  call-remote:
+    uses: antguard-fixture/workflows/.github/workflows/release.yml@v5.1.0
+    with:
+      uses: something
+    secrets: inherit
+  call-local:
+    uses: ./.github/workflows/called.yml
+  call-self:
+    uses: $/.github/workflows/called.yml
+  matrix:
+    strategy:
+      matrix:
+        uses: [a, b]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./actions/greet
+      - uses: $/actions/greet
+      - uses: ./checked-out-at-run-time

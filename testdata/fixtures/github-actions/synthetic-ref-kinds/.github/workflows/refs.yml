@@ -1,0 +1,34 @@
+name: refs
+on: push
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: antguard-fixture/full-sha@0123456789abcdef0123456789abcdef01234567 # v4.1.1
+      - uses: antguard-fixture/full-sha-no-comment@0123456789abcdef0123456789abcdef01234567
+      - uses: antguard-fixture/short-sha@0123abc # tag=v1.2.3
+      - uses: antguard-fixture/date-tag@20231201
+      - uses: antguard-fixture/exact-version@v4.1.1
+      - uses: antguard-fixture/moving-version@v4 # v4.1.1
+      - uses: antguard-fixture/name@main
+      - uses: antguard-fixture/slash@releases/v1
+      - uses: antguard-fixture/qualified@refs/tags/v2.0.0
+      - uses: antguard-fixture/qualified@refs/heads/main
+      - uses: antguard-fixture/qualified@refs/pull/7/head
+      # One repository at one ref, whatever the path and the letter case.
+      - uses: antguard-fixture/paths/first@v1.0.0
+      - uses: AntGuard-Fixture/Paths/second/deep@v1.0.0
+      - { uses: "antguard-fixture/flow@v1.0.0" } # not a pinned commit
+      - name: folded
+        uses: >-
+          antguard-fixture/folded@v1.0.0
+      - uses: docker://alpine:3.20
+      - uses: docker://ghcr.io/antguard-fixture/tool
+      - run: |
+          echo "uses: antguard-fixture/not-a-reference@v1"
+        env:
+          uses: antguard-fixture/not-a-reference@v2
+      - uses: antguard-fixture/inputs@v1.0.0
+        with:
+          uses: antguard-fixture/not-a-reference@v3
+# uses: antguard-fixture/not-a-reference@v4

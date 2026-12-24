@@ -81,10 +81,11 @@ selects another database file. The scan never uses the network.
   vulnerability in the CISA KEV catalog and to `critical` for known
   ransomware use. Without a KEV catalog in the database the finding says
   that KEV could not be checked. Findings are listed most urgent first.
-- **Ecosystems without advisory data.** Packages of ecosystems for which
-  no advisory source exists (for example container image references) are
-  not matched and are listed under `not_matched`; they do not require
-  data in the database.
+- **Ecosystems that are not matched.** Container image references have no
+  advisory source, and GitHub Actions are not compared with their
+  advisories yet. These packages are listed under `not_matched`; they do
+  not require data in the database, and the scan says nothing about their
+  safety.
 - **Findings.** The [policy](policy.md) decides which findings fail the
   scan with exit code `1` (`POLICY_FAIL`, one reason per failing rule):
   malicious packages, KEV entries, high and critical risk, and findings
@@ -214,6 +215,7 @@ See [ADR-0027](adr/0027-dependency-confusion.md) for the details and limits.
 
 - Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
 - Container images: `Dockerfile`, `Containerfile`, `Dockerfile.*`, `*.Dockerfile` (and the same for Containerfile, in any letter case; `.dockerignore` files and source or documentation files such as `dockerfile.go` or `Dockerfile.md` are not Dockerfiles), `docker-compose*.yml`/`.yaml`, `compose.yml`/`.yaml` and `compose.*.yml`/`.yaml`. The images a project refers to are reported as packages of the `container-image` ecosystem with a `pkg:docker` Package URL: base images (`FROM`), images files are copied from (`COPY --from`) or mounted from during a build (`RUN --mount=from=`), the Dockerfile frontend of a `# syntax=` directive, and the `image` of each Compose service. The registry, repository, tag and digest are kept; a digest is recorded as the integrity value. A reference without tag and digest means `latest` and, like an explicit `latest`, is marked unresolved because it names no particular release. Build stages, `scratch` and Compose services that are built from source (`build:`) are first-party. Images of the stages the last stage is built on are production, images of other stages it uses are dev, mounted images and the frontend are dev, and stages it does not use have an unknown scope. Variables are substituted only from `ARG` defaults before the first `FROM` and from `${VAR:-default}` fallbacks; a reference that depends on a build argument without a default or on an environment variable is listed as unresolved, never given an invented tag. `.env` files are not read. Image contents are not scanned and no advisory source exists for images yet. Files the builder would reject or that cannot be read with certainty (unknown instructions or flags, a custom `# syntax` frontend, a `FROM` or `COPY --from` naming a later stage, an invalid reference, duplicate YAML keys) fail to parse. See [ADR-0020](adr/0020-container-image-references.md).
+- GitHub Actions: workflows (`.github/workflows/*.yml`/`.yaml`) and actions (`action.yml`/`.yaml`), see [GitHub Actions](#github-actions).
 - npm: `package-lock.json`, `npm-shrinkwrap.json` (lockfile versions 1, 2 and 3), `package.json`. Workspaces and linked local packages are first-party; their dependencies are direct. Dev, optional and peer scopes, aliases (`npm:`), git, tarball and bundled dependencies are handled, and each package keeps its `resolved` and `integrity` values. A `package.json` next to a lockfile (of any package manager) or inside a workspace adds nothing. Without a lockfile, its direct dependencies are reported with the declared range as version and marked unresolved (low confidence); versions are never guessed. Lockfile version 1 reads the `package.json` next to it for the direct dependencies.
 - pnpm: `pnpm-lock.yaml` (lockfileVersion 5.4, 6.0 and 9.0, written by pnpm 7 to 10), reported as npm packages. Workspace members (`importers`), `link:` dependencies and `file:` directories are first-party; their dependencies are direct, with the scope of the declaration. A package installed with different peer dependencies is one package with the edges of every variant. Aliases are reported under the real name, git and tarball dependencies keep their origin and integrity, and a version that is not exact is kept as recorded and marked unresolved. A lockfile that starts with a separate document for the configuration dependencies and the package manager is read in full; those are dev dependencies. Other lockfile versions, duplicate keys, YAML anchors, aliases and tags, and unknown resolution kinds make the file fail to parse. A `package.json` in a directory that a `pnpm-lock.yaml` higher up lists as a workspace member or local directory adds nothing. See [ADR-0015](adr/0015-pnpm-lockfile.md).
 - Bun: `bun.lock` (lockfileVersion 0 to 3, the text lockfile written by Bun 1.1.39 and later), reported as npm packages. The root, workspace members, `file:` and `link:` directories are first-party; their dependencies are direct, with the scope of the declaration. Dependencies are resolved like Bun does: a copy nested under the dependent's install path (or under a member's name) wins over the hoisted one. Aliases are reported under the real name; git, GitHub and tarball dependencies keep their resolution as version, are marked unresolved and keep their origin (commit or URL) and integrity; packages shipped inside another package are marked bundled. Trailing commas are accepted; comments, other lockfile versions, unknown fields, duplicate keys, unknown resolution kinds and production or dev dependencies that no entry describes make the file fail to parse. A `package.json` in a directory that a `bun.lock` higher up lists as a workspace or `file:` directory adds nothing. The binary `bun.lockb` is not read: it is reported as unsupported (exit code 3); run `bun install --save-text-lockfile` to write a `bun.lock`. See [ADR-0019](adr/0019-bun-lockfile.md).
@@ -235,13 +237,50 @@ leaves the target makes the file fail to parse.
 | Status | Meaning | Exit reason |
 | --- | --- | --- |
 | `scanned` | An adapter parsed the file. | none |
-| `unsupported` | The file is a well-known manifest or lockfile (for example `yarn.lock`, `go.work`, `Gemfile.lock`, `.github/workflows/*.yml`, `.gitlab-ci.yml`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | The file is a well-known manifest or lockfile (for example `yarn.lock`, `go.work`, `Gemfile.lock`, `.gitlab-ci.yml`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | An adapter failed on the file, timed out, panicked, or the file is larger than 64 MiB. | `PARSE_ERROR` |
 
 A walk limit that was hit (more than 64 directory levels, more than one
 million entries, a directory that cannot be read) is also a gap, with
 reason `SCAN_ERROR`. Files that are neither handled by an adapter nor
 well-known manifests are ignored.
+
+### GitHub Actions
+
+Every `uses:` of a step (also inside `parallel`) and of a job (a reusable
+workflow), in workflows and composite actions, is reported with its file and
+line. Nothing is looked up in the network.
+
+- `owner/repo/path@ref` is the package `pkg:github/owner/repo@ref`: GitHub
+  fetches the whole repository at that ref, so actions in several
+  directories of one repository are one package. Letter case of owner and
+  repository does not matter.
+- `packages[].ref_kind` in JSON says what is known about the ref from the
+  file alone:
+
+  | `ref_kind` | Ref |
+  | --- | --- |
+  | `commit` | A full commit SHA (40 characters). The only kind that cannot be moved. |
+  | `possible_short_commit` | 7 to 39 hexadecimal characters: looks like a shortened SHA, but can be a tag or branch. |
+  | `tag`, `branch` | Says so itself: `refs/tags/...`, `refs/heads/...`. |
+  | `tag_or_branch` | A name such as `v4` or `main`. Only the repository knows which of the two it is, so it is not guessed. |
+  | `other` | Another `refs/...` name. |
+
+- A ref that names no particular release (`v4`, `main`, a branch) is marked
+  `unresolved`.
+- `docker://image` is a container image package.
+- `./path` and `$/path` are your own code. When the target is not among the
+  scanned files, for example because the workflow checks out another
+  repository first, the reference is listed under `unresolved`.
+- YAML anchors and aliases are supported. A file fails to parse (exit `3`)
+  when GitHub would reject what it uses: a reference without `@ref`, an
+  expression in `uses`, duplicate or merge (`<<`) keys, or a `uses` below a
+  key that antguard does not know.
+- **Limits.** Actions are not compared with advisories yet and are listed as
+  not matched. Images in `container:`, `services:` and `runs.image` are not
+  reported, and neither is what the used actions use themselves.
+
+See [ADR-0030](adr/0030-github-actions-references.md).
 
 ### Go modules
 
@@ -372,13 +411,13 @@ by:sumberdev · https://sumberdev.com
 | `summary` | Coverage and matching: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `undetermined`, `not_checked`, `not_matched`. Findings of every check: `findings` (total), `by_risk` (every level) and `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. A count that was not checked is `null`, never `0`. |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
-| `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release) and `locations[]`. |
+| `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
 | `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
 | `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source` and `not_checked[]`. |
 | `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (always `false`), `response_url` and `error`. |
-| `not_matched[]` | Packages of ecosystems without advisory data: `ecosystem`, `name`, `version`, `purl`, `path`. |
+| `not_matched[]` | Packages of ecosystems that are not matched with advisories: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependencies without a known version that have advisories: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
@@ -424,7 +463,7 @@ The JSON field `status` names the answer:
 | --- | --- | --- |
 | `affected` | At least one package version is affected. | `0` |
 | `undetermined` | A named package is installed, but the advisory cannot be evaluated for its version. | `3` |
-| `not_checked` | A named package is declared, but its installed version is not known. | `3` |
+| `not_checked` | A named package is declared, but its installed version is not known or its ecosystem is not matched yet (GitHub Actions). | `3` |
 | `no_database` | The vulnerability database does not exist. | `3` |
 | `unknown` | The identifier is neither in the database nor among the findings. It may still exist. | `3` |
 | `withdrawn` | The advisory was withdrawn by its publisher. | `0` |

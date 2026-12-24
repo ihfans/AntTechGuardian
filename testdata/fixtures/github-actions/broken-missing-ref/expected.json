@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "description": "A step uses an action without a ref, which GitHub rejects: the file fails to parse.",
+  "ecosystem": "github-actions",
+  "synthetic": true,
+  "inputs": [
+    ".github/workflows/ci.yml"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "failed": [
+      ".github/workflows/ci.yml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "broken"
+  ]
+}

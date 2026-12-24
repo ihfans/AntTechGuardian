@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "parse_error",
+      "detail": "line 9: uses below the unknown key \"future-steps\" (line 8) cannot be interpreted"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

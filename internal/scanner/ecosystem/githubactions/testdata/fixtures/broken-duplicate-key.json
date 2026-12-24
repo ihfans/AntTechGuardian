@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "parse_error",
+      "detail": "line 7: duplicate key \"uses\" (first at line 6)"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}
