@@ -68,9 +68,18 @@ func (a *app) checkIntegrity(res *scanner.Result, now time.Time) (*lockintegrity
 }
 
 func newIntegrityReport(r *lockintegrity.Result, pol *policyOutcome) *scanIntegrity {
-	out := &scanIntegrity{Records: r.Records, Findings: []scanIntegrityFinding{}, NotChecked: []scanIntegrityGap{}}
-	for i := range r.Findings {
-		f := &r.Findings[i]
+	out := &scanIntegrity{Records: r.Records, Findings: ruleFindingsJSON(r.Findings, pol), NotChecked: []scanIntegrityGap{}}
+	for _, g := range r.Gaps {
+		out.NotChecked = append(out.NotChecked, scanIntegrityGap(g))
+	}
+	return out
+}
+
+// ruleFindingsJSON returns the JSON form of rule findings.
+func ruleFindingsJSON(findings []domain.Finding, pol *policyOutcome) []scanIntegrityFinding {
+	out := []scanIntegrityFinding{}
+	for i := range findings {
+		f := &findings[i]
 		sf := scanIntegrityFinding{
 			ID: string(f.ID), Kind: string(f.Kind), RuleID: f.RuleID,
 			Location:   scanLocation{Path: f.Location.Path, Line: f.Location.Line},
@@ -89,10 +98,7 @@ func newIntegrityReport(r *lockintegrity.Result, pol *policyOutcome) *scanIntegr
 				Location: &scanLocation{Path: e.Location.Path, Line: e.Location.Line},
 			})
 		}
-		out.Findings = append(out.Findings, sf)
-	}
-	for _, g := range r.Gaps {
-		out.NotChecked = append(out.NotChecked, scanIntegrityGap(g))
+		out = append(out, sf)
 	}
 	return out
 }

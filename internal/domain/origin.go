@@ -20,6 +20,9 @@ type Origin struct {
 	Location Location
 	// Registry is the registry or index the file names for the package.
 	Registry string
+	// Index is the registry the entry selects among those the file declares
+	// for all packages (see [RegistryRef]), when it names one.
+	Index string
 	// Resolved is the source of the package, like [Package.Resolved].
 	Resolved string
 	// VCS reports that Resolved is a version control checkout, for formats
@@ -56,6 +59,7 @@ func CompareOrigins(a, b Origin) int {
 		strings.Compare(a.Location.Path, b.Location.Path),
 		cmp.Compare(a.Location.Line, b.Location.Line),
 		strings.Compare(a.Registry, b.Registry),
+		strings.Compare(a.Index, b.Index),
 		strings.Compare(a.Resolved, b.Resolved),
 		strings.Compare(a.Integrity, b.Integrity),
 		compareBool(a.VCS, b.VCS),
@@ -95,6 +99,10 @@ type RegistryKind string
 const (
 	// RegistryIndex: a registry or index packages are resolved from.
 	RegistryIndex RegistryKind = "index"
+	// RegistryExtraIndex: an index that is searched in addition to the
+	// main one (pip --extra-index-url). When a file declares no main index,
+	// pip also searches its default, https://pypi.org/simple.
+	RegistryExtraIndex RegistryKind = "extra_index"
 	// RegistryFindLinks: a page or directory of package files.
 	RegistryFindLinks RegistryKind = "find_links"
 	// RegistryTrustedHost: a "host" or "host:port" that is contacted
@@ -115,4 +123,9 @@ type RegistryRef struct {
 	URL string
 	// Location is where the registry is declared.
 	Location Location
+	// Covers is empty for the declaration itself, which applies to the
+	// packages of its own file. A copy with Covers set says that the
+	// declaration also applies to that file, because one includes the other
+	// (pip "-r" and "-c").
+	Covers string
 }

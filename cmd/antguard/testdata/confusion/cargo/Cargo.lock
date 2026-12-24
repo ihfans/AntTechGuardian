@@ -1,0 +1,28 @@
+version = 3
+
+[[package]]
+name = "antguard-fixture-private"
+version = "1.0.0"
+source = "sparse+https://cargo.example.invalid/index/"
+checksum = "0000000000000000000000000000000000000000000000000000000000000000"
+
+[[package]]
+name = "antguard-outside"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0000000000000000000000000000000000000000000000000000000000000000"
+
+[[package]]
+name = "antguard_fixture_public"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0000000000000000000000000000000000000000000000000000000000000000"
+
+[[package]]
+name = "app"
+version = "0.0.0"
+dependencies = [
+ "antguard-fixture-private",
+ "antguard-outside",
+ "antguard_fixture_public",
+]

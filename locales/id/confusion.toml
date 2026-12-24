@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan aturan dependency confusion pada perintah "scan".
+
+confusion_heading = "Paket internal (entri diperiksa: {{.Records}}, dari registry privat: {{.Private}}, dari git atau file lokal: {{.Other}}, tidak bisa diperiksa: {{.NotChecked}}, temuan: {{.Count}}):"
+confusion_rule_public = "dideklarasikan internal ({{.Pattern}}) tetapi diambil dari registry publik"
+confusion_rule_searched = "dideklarasikan internal ({{.Pattern}}) tetapi juga dicari di registry publik, tempat siapa pun bisa memublikasikan nama itu"
+confusion_searched = "registry yang dicari: {{.Registries}}"
+confusion_not_checked_heading = "Registry tidak diketahui (ini bukan berarti lolos):"
+confusion_not_checked_item = "{{.Path}}: {{.Name}}: {{.Reason}}"
+confusion_gap_not_recorded = "file tidak mencatat registry-nya"
+confusion_gap_manifest = "manifest tidak menyebut registry mana yang dipakai"
+confusion_gap_not_configured = "registry tidak tercantum di \"registries\" pada .antguard.yaml"
+confusion_gap_unreadable = "sumbernya tidak bisa dibaca dengan pasti"
+confusion_gap_bundled = "disertakan di dalam paket lain"
+confusion_gap_environment = "URL bergantung pada variabel lingkungan"
+confusion_unused = "Dideklarasikan, tetapi tidak cocok dengan dependency mana pun dari luar project (periksa ejaannya): {{.Patterns}}"

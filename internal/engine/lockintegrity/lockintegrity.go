@@ -617,7 +617,7 @@ func (c *checker) requirement(r *domain.Requirement) {
 
 // declared checks a registry a file declares for all of its packages.
 func (c *checker) declared(r domain.RegistryRef) {
-	if formatOf(r.Ecosystem, r.Location.Path) == formatNone {
+	if r.Covers != "" || formatOf(r.Ecosystem, r.Location.Path) == formatNone {
 		return
 	}
 	s := subject{eco: r.Ecosystem, loc: r.Location}

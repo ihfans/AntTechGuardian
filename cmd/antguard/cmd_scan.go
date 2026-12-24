@@ -118,7 +118,11 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	if err != nil {
 		return err
 	}
-	pol, err := a.evaluatePolicy(ctx, mo, integrity.Findings, now)
+	confusion, err := a.checkConfusion(res, now)
+	if err != nil {
+		return err
+	}
+	pol, err := a.evaluatePolicy(ctx, mo, slices.Concat(integrity.Findings, confusion.Findings), now)
 	if err != nil {
 		return err
 	}
@@ -129,6 +133,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	rep.addMatch(mo, pol)
 	rep.Cooldown = newCooldownReport(mo.cooldown, pol)
 	rep.Integrity = newIntegrityReport(integrity, pol)
+	rep.Confusion = newConfusionReport(confusion, pol)
 	rep.Policy = a.newPolicyReport(pol, exit.Code())
 
 	switch f.output {
@@ -283,6 +288,8 @@ type scanReport struct {
 	Cooldown scanCooldownReport `json:"cooldown"`
 	// Integrity is the result of the lockfile integrity rules.
 	Integrity *scanIntegrity `json:"lockfile_integrity"`
+	// Confusion is the result of the dependency confusion rules.
+	Confusion *scanConfusion `json:"dependency_confusion"`
 	// Policy is the policy evaluated over the findings of every check.
 	Policy      scanPolicy           `json:"policy"`
 	Exit        exitcode.Summary     `json:"exit"`
@@ -587,6 +594,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	a.writeMatchText(&b, rep)
 	a.writeCooldownText(&b, rep.Cooldown)
 	a.writeIntegrityText(&b, rep.Integrity)
+	a.writeConfusionText(&b, rep.Confusion)
 	a.writeExceptionsText(&b, rep.Policy)
 
 	if len(rep.Unresolved) > 0 {

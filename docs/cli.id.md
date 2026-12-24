@@ -151,6 +151,48 @@ file.
 Lihat [ADR-0023](adr/0023-lockfile-integrity.md) untuk apa yang dicatat
 setiap format dan apa yang tidak bisa dideteksi aturan ini.
 
+### Dependency confusion
+
+Deklarasikan nama paket yang hanya ada di registry privatmu, lalu `scan`
+melaporkan jika sebuah file mengambil salah satunya dari registry publik,
+tempat siapa pun bisa memublikasikan nama itu:
+
+```yaml
+# .antguard.yaml
+internal_packages:
+  npm: ["@acme", "acme-*"] # scope, prefix
+  pypi: [acme-utils] # satu nama; juga cocok dengan Acme_Utils
+registries:
+  npm:
+    - https://registry.npmjs.org
+    - https://npm.example.com/repository/internal
+```
+
+| Aturan | Temuan | Level |
+| --- | --- | --- |
+| `AG-DEPCONF-001` | paket internal diambil dari registry publik | tinggi |
+| `AG-DEPCONF-002` | registry publik ikut dicari bersama registry lain, misalnya dengan `--extra-index-url` | tinggi |
+
+- **Pola.** Satu nama, prefix yang diakhiri pemisah dan `*`, atau scope untuk
+  npm. Pola yang terlalu luas (`*`, `acme*`) atau bukan nama yang valid
+  adalah error konfigurasi. Beri tanda kutip pada nilai yang diawali `@`.
+  Pola yang tidak cocok dengan paket mana pun dicantumkan di laporan: periksa
+  ejaannya.
+- **Jangan mendeklarasikan** nama yang kamu publikasikan sendiri secara
+  publik, termasuk paket privat di npmjs.com.
+- **Tidak diketahui.** pnpm, Yarn 2 ke atas, Bun, dan poetry tidak mencatat
+  registry bawaan, dan registry yang tidak ada di `registries` tidak bisa
+  dinilai. Entri seperti itu dicantumkan sebagai "Registry tidak diketahui"
+  (`not_checked` di JSON). Itu bukan berarti lolos, dan tidak mengubah exit
+  code.
+- **Tidak dicakup.** Go modules: atur `GOPRIVATE` sebagai gantinya.
+- **Laporan.** Laporan JSON memuat `dependency_confusion`. Apakah sebuah
+  temuan menggagalkan scan ditentukan oleh [policy](policy.id.md); secara
+  bawaan kedua aturan ini menggagalkannya.
+
+Lihat [ADR-0027](adr/0027-dependency-confusion.md) untuk rincian dan
+batasannya.
+
 ### Format yang didukung
 
 - Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
@@ -414,6 +456,7 @@ sumber di atasnya:
 | `scope.acknowledge_unsupported` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (daftar URL https; lihat [integritas lockfile](#integritas-lockfile)) | tidak ada | tidak ada | registry publik |
 | `policy.fail_severity` (`critical`, `high`, `medium`, `low`) dan `policy.exceptions` (daftar `rule`, `package`, `reason`, `expires`); lihat [policy](policy.id.md) | tidak ada | tidak ada | `high`, tanpa pengecualian |
+| `internal_packages.npm`, `internal_packages.pypi`, `internal_packages.cargo` (daftar nama; lihat [dependency confusion](#dependency-confusion)) | tidak ada | tidak ada | kosong |
 
 Contoh: jika lingkungan berisi `CI=true`, `ANTGUARD_CI=false` atau
 `--ci=false` mematikan mode CI lagi. Dengan cara yang sama,

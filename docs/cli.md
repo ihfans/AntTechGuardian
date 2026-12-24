@@ -147,6 +147,45 @@ else under a familiar name. The checks read files only.
 See [ADR-0023](adr/0023-lockfile-integrity.md) for what each format records
 and what the rules cannot detect.
 
+### Dependency confusion
+
+Declare the package names that only exist in your private registry, and
+`scan` reports when a file takes one of them from a public registry, where
+anybody can publish the name:
+
+```yaml
+# .antguard.yaml
+internal_packages:
+  npm: ["@acme", "acme-*"] # a scope, a prefix
+  pypi: [acme-utils] # one name; also matches Acme_Utils
+registries:
+  npm:
+    - https://registry.npmjs.org
+    - https://npm.example.com/repository/internal
+```
+
+| Rule | Finding | Level |
+| --- | --- | --- |
+| `AG-DEPCONF-001` | an internal package is taken from a public registry | high |
+| `AG-DEPCONF-002` | a public registry is searched as well as another one, for example with `--extra-index-url` | high |
+
+- **Patterns.** A name, a prefix that ends with a separator and `*`, or for
+  npm a scope. Patterns that are too broad (`*`, `acme*`) or not a valid
+  name are configuration errors. Quote values that start with `@`. A pattern
+  that matches no package is listed in the report: check its spelling.
+- **Do not declare** names you publish publicly yourself, including private
+  packages on npmjs.com.
+- **Not known.** pnpm, Yarn 2 and later, Bun and poetry do not record the
+  default registry, and a registry missing from `registries` cannot be
+  judged. Such entries are listed as "Registry not known" (`not_checked` in
+  JSON). They are not a pass and do not change the exit code.
+- **Not covered.** Go modules: set `GOPRIVATE` instead.
+- **Report.** The JSON report has `dependency_confusion`. Whether a finding
+  fails the scan is decided by the [policy](policy.md); by default both rules
+  fail it.
+
+See [ADR-0027](adr/0027-dependency-confusion.md) for the details and limits.
+
 ### Supported formats
 
 - Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
@@ -411,6 +450,7 @@ ones:
 | `scope.acknowledge_unsupported` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (lists of https URLs; see [lockfile integrity](#lockfile-integrity)) | none | none | the public registries |
 | `policy.fail_severity` (`critical`, `high`, `medium`, `low`) and `policy.exceptions` (list of `rule`, `package`, `reason`, `expires`); see [policy](policy.md) | none | none | `high`, no exceptions |
+| `internal_packages.npm`, `internal_packages.pypi`, `internal_packages.cargo` (lists of names; see [dependency confusion](#dependency-confusion)) | none | none | empty |
 
 Example: with `CI=true` in the environment, `ANTGUARD_CI=false` or
 `--ci=false` turns CI mode off again. In the same way `--airgapped=false`

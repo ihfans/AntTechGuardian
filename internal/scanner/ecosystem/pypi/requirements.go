@@ -46,7 +46,7 @@ type reqParser struct {
 // registryOptions are the options that say where pip finds packages.
 var registryOptions = map[string]domain.RegistryKind{
 	"--index-url":       domain.RegistryIndex,
-	"--extra-index-url": domain.RegistryIndex,
+	"--extra-index-url": domain.RegistryExtraIndex,
 	"--find-links":      domain.RegistryFindLinks,
 	"--trusted-host":    domain.RegistryTrustedHost,
 }
@@ -491,10 +491,49 @@ func fragment(u, key string) string {
 	return ""
 }
 
+// maxCoverage bounds the index declarations times the included files.
+const maxCoverage = 100_000
+
+// registries returns the declared registries. pip applies the index options
+// of every file to the whole run, so each index is also recorded for the
+// other files of the include tree.
+func (rp *reqParser) registries() ([]domain.RegistryRef, error) {
+	out := rp.regs
+	if len(rp.visited) < 2 {
+		return out, nil
+	}
+	files := sortedKeys(rp.visited)
+	seen := map[domain.RegistryRef]bool{}
+	for _, r := range rp.regs {
+		if r.Kind != domain.RegistryIndex && r.Kind != domain.RegistryExtraIndex {
+			continue
+		}
+		id := domain.RegistryRef{Kind: r.Kind, URL: r.URL, Location: domain.Location{Path: r.Location.Path}}
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		if len(seen)*len(files) > maxCoverage {
+			return nil, fmt.Errorf("%s: too many index options in the included files", r.Location.Path)
+		}
+		for _, f := range files {
+			if f != r.Location.Path {
+				r.Covers = f
+				out = append(out, r)
+			}
+		}
+	}
+	return out, nil
+}
+
 // build resolves the parsed entries into a parse result.
 func (rp *reqParser) build() (*domain.ParseResult, error) {
 	b := newBuilder(rp.ctx)
-	b.regs = rp.regs
+	regs, err := rp.registries()
+	if err != nil {
+		return nil, err
+	}
+	b.regs = regs
 	// Constraints pin the version of a requirement that does not pin one
 	// itself, exactly like pip uses them.
 	pins := map[string][]*reqEntry{}

@@ -1,0 +1,18 @@
+Paket internal (entri diperiksa: 3, dari registry privat: 0, dari git atau file lokal: 0, tidak bisa diperiksa: 0, temuan: 3):
+  [TINGGI] AG-DEPCONF-002  antguard-fixture-range
+      dideklarasikan internal (antguard-fixture-*) tetapi juga dicari di registry publik, tempat siapa pun bisa memublikasikan nama itu
+      di requirements.txt:3: https://pypi.org/simple
+      registry yang dicari: https://pypi.example.invalid/simple, https://pypi.org/simple
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [TINGGI] AG-DEPCONF-002  antguard-fixture-included
+      dideklarasikan internal (antguard-fixture-*) tetapi juga dicari di registry publik, tempat siapa pun bisa memublikasikan nama itu
+      di requirements-base.txt:1: https://pypi.org/simple
+      registry yang dicari: https://pypi.example.invalid/simple, https://pypi.org/simple
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [TINGGI] AG-DEPCONF-002  antguard-fixture-pinned 1.0.0 (PyPI)
+      dideklarasikan internal (antguard-fixture-*) tetapi juga dicari di registry publik, tempat siapa pun bisa memublikasikan nama itu
+      di requirements.txt:4: https://pypi.org/simple
+      registry yang dicari: https://pypi.example.invalid/simple, https://pypi.org/simple
+      policy: MENGGAGALKAN scan (severity-threshold)
+---
+Error: policy gagal (kode exit 1): severity-threshold; lihat temuan yang tercantum

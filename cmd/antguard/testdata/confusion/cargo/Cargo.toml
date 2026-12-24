@@ -1,0 +1,9 @@
+[package]
+name = "app"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+antguard_fixture_public = "1"
+antguard-fixture-private = { version = "1", registry = "internal" }
+antguard-outside = "1"

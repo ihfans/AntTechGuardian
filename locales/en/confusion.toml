@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages of the dependency confusion rules of the "scan" command.
+
+confusion_heading = "Internal packages (entries examined: {{.Records}}, from a private registry: {{.Private}}, from git or local files: {{.Other}}, not checkable: {{.NotChecked}}, findings: {{.Count}}):"
+confusion_rule_public = "declared internal ({{.Pattern}}) but taken from a public registry"
+confusion_rule_searched = "declared internal ({{.Pattern}}) but also looked up in a public registry, where anybody can publish the name"
+confusion_searched = "registries searched: {{.Registries}}"
+confusion_not_checked_heading = "Registry not known (this is not a pass):"
+confusion_not_checked_item = "{{.Path}}: {{.Name}}: {{.Reason}}"
+confusion_gap_not_recorded = "the file does not record the registry"
+confusion_gap_manifest = "a manifest does not say which registry was used"
+confusion_gap_not_configured = "the registry is not listed under \"registries\" in .antguard.yaml"
+confusion_gap_unreadable = "the source cannot be read with certainty"
+confusion_gap_bundled = "bundled in another package"
+confusion_gap_environment = "the URL depends on an environment variable"
+confusion_unused = "Declared, but matching no dependency from outside the project (check the spelling): {{.Patterns}}"

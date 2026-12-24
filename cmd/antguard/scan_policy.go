@@ -98,8 +98,8 @@ func (a *app) policyError(err error) error {
 }
 
 // evaluatePolicy applies the policy to every finding of a scan, whichever
-// check produced it.
-func (a *app) evaluatePolicy(ctx context.Context, mo *matchOutcome, integrity []domain.Finding, now time.Time) (*policyOutcome, error) {
+// check produced it. rules are the findings of the source rules.
+func (a *app) evaluatePolicy(ctx context.Context, mo *matchOutcome, rules []domain.Finding, now time.Time) (*policyOutcome, error) {
 	var findings []domain.Finding
 	if mo.result != nil {
 		findings = append(findings, mo.result.Findings...)
@@ -116,7 +116,7 @@ func (a *app) evaluatePolicy(ctx context.Context, mo *matchOutcome, integrity []
 			}
 		}
 	}
-	findings = append(findings, integrity...)
+	findings = append(findings, rules...)
 
 	e, err := policy.New(a.cfg.Policy, now, exempt)
 	if err != nil {

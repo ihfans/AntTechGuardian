@@ -18,7 +18,7 @@ Not evaluated by `v0`: EPSS, public exploits, SSVC, reachability, exposure, end-
 
 Findings are listed most urgent first.
 
-The rules on [lockfile integrity](cli.md#lockfile-integrity) do not use this model: each has a fixed level, recorded as `lockfile-integrity/v1` ([ADR-0023](adr/0023-lockfile-integrity.md)).
+The rules on [lockfile integrity](cli.md#lockfile-integrity) do not use this model: each has a fixed level, recorded as `lockfile-integrity/v1` ([ADR-0023](adr/0023-lockfile-integrity.md)). The same holds for [dependency confusion](cli.md#dependency-confusion), recorded as `dependency-confusion/v1` ([ADR-0027](adr/0027-dependency-confusion.md)).
 
 ## Goals
 

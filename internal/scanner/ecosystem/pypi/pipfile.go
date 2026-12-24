@@ -34,6 +34,7 @@ type pipfileLockEntry struct {
 type pipfileLockMeta struct {
 	PipfileSpec *int `json:"pipfile-spec"`
 	Sources     []struct {
+		Name      string `json:"name"`
 		URL       string `json:"url"`
 		VerifySSL *bool  `json:"verify_ssl"`
 	} `json:"sources"`
@@ -81,7 +82,13 @@ func parsePipfileLock(ctx context.Context, fsys fs.FS, p string) (*domain.ParseR
 		return nil, err
 	}
 	b := newBuilder(ctx)
+	sources := map[string]string{}
 	for _, s := range meta.Sources {
+		if _, dup := sources[s.Name]; dup {
+			sources[s.Name] = "" // ambiguous: any source is possible
+		} else {
+			sources[s.Name] = s.URL
+		}
 		b.registry(domain.RegistryIndex, s.URL, domain.Location{Path: p})
 		if s.VerifySSL != nil && !*s.VerifySSL {
 			b.registry(domain.RegistryTrustedHost, s.URL, domain.Location{Path: p})
@@ -137,7 +144,7 @@ func parsePipfileLock(ctx context.Context, fsys fs.FS, p string) (*domain.ParseR
 				rel = domain.RelationshipTransitive
 			}
 			key, err := b.addFrom(name, normalizeVersion(version), nil, scope, rel, loc,
-				domain.Origin{Integrity: strings.Join(e.Hashes, " ")})
+				domain.Origin{Index: pipfileIndex(sources, e.Index), Integrity: strings.Join(e.Hashes, " ")})
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", p, err)
 			}
@@ -149,6 +156,15 @@ func parsePipfileLock(ctx context.Context, fsys fs.FS, p string) (*domain.ParseR
 		}
 	}
 	return b.result()
+}
+
+// pipfileIndex returns the URL of the source an entry names, or nothing when
+// it names none or one the lockfile does not define.
+func pipfileIndex(sources map[string]string, name string) string {
+	if name == "" {
+		return ""
+	}
+	return sources[name]
 }
 
 // decodeJSONStrict decodes exactly one JSON value.

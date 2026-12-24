@@ -1,0 +1,7 @@
+internal_packages:
+  pypi: ["antguard-fixture-*"]
+registries:
+  pypi:
+    - https://pypi.org
+    - https://files.pythonhosted.org
+    - https://pypi.example.invalid

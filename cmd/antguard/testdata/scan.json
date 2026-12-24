@@ -109,6 +109,14 @@
     "findings": [],
     "not_checked": []
   },
+  "dependency_confusion": {
+    "declared": [],
+    "records": 0,
+    "private_registry": 0,
+    "other_source": 0,
+    "findings": [],
+    "not_checked": []
+  },
   "policy": {
     "status": "incomplete",
     "fail_severity": "high",

@@ -1,0 +1,6 @@
+internal_packages:
+  npm: ["@antguard-fixture", "antguard-fixture-*", "@antgaurd-fixture"]
+registries:
+  npm:
+    - https://registry.npmjs.org
+    - https://npm.example.invalid

@@ -1,0 +1,12 @@
+{
+  "name": "app",
+  "version": "0.0.0",
+  "dependencies": {
+    "@antguard-fixture/public": "1.0.0",
+    "@antguard-fixture/private": "1.0.0",
+    "@antguard-fixture/unknown": "1.0.0",
+    "@antguard-fixture/git": "git+ssh://git@example.invalid/git.git",
+    "antguard-fixture-public": "1.0.0",
+    "antguard-outside": "1.0.0"
+  }
+}

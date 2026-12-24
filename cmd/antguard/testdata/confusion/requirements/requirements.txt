@@ -1,0 +1,5 @@
+--extra-index-url https://pypi.example.invalid/simple
+-r requirements-base.txt
+antguard-fixture-range>=1.0
+antguard-fixture-pinned==1.0.0
+antguard-outside==1.0.0

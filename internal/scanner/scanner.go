@@ -424,6 +424,7 @@ func collectRegistries(parsed []*domain.ParseResult) []domain.RegistryRef {
 			strings.Compare(a.Location.Path, b.Location.Path),
 			cmp.Compare(a.Location.Line, b.Location.Line),
 			strings.Compare(a.URL, b.URL),
+			strings.Compare(a.Covers, b.Covers),
 		)
 	})
 	return out

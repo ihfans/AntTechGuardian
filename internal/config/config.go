@@ -96,6 +96,9 @@ type Config struct {
 	// Registries lists the registries packages may come from. It is read
 	// from the configuration file only.
 	Registries Registries `koanf:"registries"`
+	// InternalPackages declares package names that must not come from a
+	// public registry. It is read from the configuration file only.
+	InternalPackages InternalPackages `koanf:"internal_packages"`
 	// Policy decides which findings fail a scan. It is read from the
 	// configuration file only.
 	Policy Policy `koanf:"-"`
@@ -243,6 +246,9 @@ func Load(src Source) (Config, error) {
 	}
 	cfg.MinimumReleaseAge = age
 	if err := cfg.Registries.resolve(); err != nil {
+		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+	}
+	if err := cfg.InternalPackages.resolve(k.Raw()); err != nil {
 		return Config{}, &Error{Source: describe(loadedFile), Err: err}
 	}
 	cfg.Policy = parsePolicy(k.Get(keyPolicy))

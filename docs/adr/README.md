@@ -32,6 +32,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0024](0024-explain-and-why.md) | The explain and why commands | Accepted |
 | [0025](0025-crates-io-release-index.md) | Release index for crates.io | Accepted |
 | [0026](0026-built-in-policy.md) | Built-in policy | Accepted |
+| [0027](0027-dependency-confusion.md) | Dependency confusion rules | Accepted |
 
 ## Adding an ADR
 

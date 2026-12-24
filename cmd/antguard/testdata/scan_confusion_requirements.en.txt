@@ -1,0 +1,18 @@
+Internal packages (entries examined: 3, from a private registry: 0, from git or local files: 0, not checkable: 0, findings: 3):
+  [HIGH] AG-DEPCONF-002  antguard-fixture-range
+      declared internal (antguard-fixture-*) but also looked up in a public registry, where anybody can publish the name
+      in requirements.txt:3: https://pypi.org/simple
+      registries searched: https://pypi.example.invalid/simple, https://pypi.org/simple
+      policy: FAILS the scan (severity-threshold)
+  [HIGH] AG-DEPCONF-002  antguard-fixture-included
+      declared internal (antguard-fixture-*) but also looked up in a public registry, where anybody can publish the name
+      in requirements-base.txt:1: https://pypi.org/simple
+      registries searched: https://pypi.example.invalid/simple, https://pypi.org/simple
+      policy: FAILS the scan (severity-threshold)
+  [HIGH] AG-DEPCONF-002  antguard-fixture-pinned 1.0.0 (PyPI)
+      declared internal (antguard-fixture-*) but also looked up in a public registry, where anybody can publish the name
+      in requirements.txt:4: https://pypi.org/simple
+      registries searched: https://pypi.example.invalid/simple, https://pypi.org/simple
+      policy: FAILS the scan (severity-threshold)
+---
+Error: policy failed (exit code 1): severity-threshold; see the findings listed

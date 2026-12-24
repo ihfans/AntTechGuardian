@@ -82,7 +82,7 @@ a==1.0
 		got = append(got, fmt.Sprintf("%d %s %s", r.Location.Line, r.Kind, r.URL))
 	}
 	want := []string{
-		"1 index https://pypi.example.invalid/simple", "2 index https://extra.example.invalid/simple",
+		"1 index https://pypi.example.invalid/simple", "2 extra_index https://extra.example.invalid/simple",
 		"3 find_links ./wheels", "4 trusted_host pypi.example.invalid",
 	}
 	if !slices.Equal(got, want) {
@@ -98,5 +98,37 @@ a==1.0
 	}
 	if len(got) != 3 || !slices.Contains(got, "index https://b.example.invalid/simple") || res.Registries[len(got)-1].Kind != domain.RegistryTrustedHost {
 		t.Errorf("Pipfile.lock registries = %q", got)
+	}
+}
+
+// pip applies the index options of every included file to the whole run.
+func TestRegistriesCoverIncludedFiles(t *testing.T) {
+	res := mustParse(t, map[string]string{
+		"requirements.txt": "--extra-index-url https://a.example.invalid/simple\n--extra-index-url https://a.example.invalid/simple\n-r sub/base.txt\n",
+		"sub/base.txt":     "--index-url https://b.example.invalid/simple\n--find-links ./wheels\na\n",
+	}, "requirements.txt")
+	var got []string
+	for _, r := range res.Registries {
+		if r.Covers != "" {
+			got = append(got, fmt.Sprintf("%s:%d %s covers %s", r.Location.Path, r.Location.Line, r.Kind, r.Covers))
+		}
+	}
+	want := []string{"requirements.txt:1 extra_index covers sub/base.txt", "sub/base.txt:1 index covers requirements.txt"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestPipfileLockIndex(t *testing.T) {
+	res := mustParse(t, map[string]string{"Pipfile.lock": `{"_meta":{"pipfile-spec":6,"sources":[
+		{"name":"a","url":"https://a.example.invalid/simple"},{"name":"d","url":"https://d1.example.invalid"},{"name":"d","url":"https://d2.example.invalid"}]},
+		"default":{"p":{"version":"==1","index":"a"},"q":{"version":"==1"},"r":{"version":"==1","index":"x"},"s":{"version":"==1","index":"d"}},"develop":{}}`}, "Pipfile.lock")
+	var got []string
+	for _, key := range res.Graph.Keys() {
+		p, _ := res.Graph.Package(key)
+		got = append(got, p.Name+" "+p.Origins[0].Index)
+	}
+	if want := []string{"p https://a.example.invalid/simple", "q ", "r ", "s "}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
