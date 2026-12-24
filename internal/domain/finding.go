@@ -130,6 +130,9 @@ type Finding struct {
 	// FixedVersions lists released versions that fix the finding, as
 	// published. It is empty when only a fixing commit is known.
 	FixedVersions []string
+	// FixCommits lists source code commits that fix the finding. They are
+	// not versions that can be installed and do not make a fix available.
+	FixCommits []FixCommit
 	// Evidence is the ordered evidence chain.
 	Evidence []Evidence
 	// Confidence is the five-dimension confidence assessment.

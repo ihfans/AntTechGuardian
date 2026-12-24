@@ -235,19 +235,55 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 
 // scanFinding is the JSON form of a finding.
 type scanFinding struct {
-	ID            string         `json:"id"`
-	Kind          string         `json:"kind"`
-	AdvisoryID    string         `json:"advisory_id"`
-	Aliases       []string       `json:"aliases"`
-	Package       scanPackage    `json:"package"`
-	Location      scanLocation   `json:"location"`
-	FixedVersions []string       `json:"fixed_versions"`
-	Paths         [][]string     `json:"paths"`
-	Evidence      []scanEvidence `json:"evidence"`
-	Confidence    scanConfidence `json:"confidence"`
-	Risk          scanRisk       `json:"risk"`
+	ID            string       `json:"id"`
+	Kind          string       `json:"kind"`
+	AdvisoryID    string       `json:"advisory_id"`
+	Aliases       []string     `json:"aliases"`
+	Package       scanPackage  `json:"package"`
+	Location      scanLocation `json:"location"`
+	FixedVersions []string     `json:"fixed_versions"`
+	// FixCommits are source code commits, not versions to install.
+	FixCommits []scanFixCommit `json:"fix_commits"`
+	Paths      [][]string      `json:"paths"`
+	Evidence   []scanEvidence  `json:"evidence"`
+	Confidence scanConfidence  `json:"confidence"`
+	Risk       scanRisk        `json:"risk"`
 	// Policy is absent where no policy is evaluated ("antguard explain").
 	Policy *scanVerdict `json:"policy,omitempty"`
+}
+
+// scanFixCommit is a commit that fixes a vulnerability in the source code.
+type scanFixCommit struct {
+	Repo   string `json:"repo"`
+	Commit string `json:"commit"`
+}
+
+func fixCommitsJSON(cs []domain.FixCommit) []scanFixCommit {
+	out := make([]scanFixCommit, len(cs))
+	for i, c := range cs {
+		out[i] = scanFixCommit(c)
+	}
+	return out
+}
+
+// maxShownCommits is how many fixing commits one line of text names.
+const maxShownCommits = 3
+
+// fixCommitsText names the fixing commits and says that they are not
+// released versions; empty without commits.
+func (a *app) fixCommitsText(cs []scanFixCommit) string {
+	if len(cs) == 0 {
+		return ""
+	}
+	var parts []string
+	for _, c := range cs[:min(len(cs), maxShownCommits)] {
+		parts = append(parts, quote(strings.TrimSpace(c.Repo+" "+c.Commit)))
+	}
+	text := a.loc.T("scan_finding_fix_commits", map[string]any{"Commits": strings.Join(parts, ", ")})
+	if rest := len(cs) - len(parts); rest > 0 {
+		text += " " + a.loc.T("scan_finding_fix_commits_more", map[string]any{"Count": rest})
+	}
+	return text
 }
 
 // scanRisk is the risk assessment of a finding.
@@ -367,6 +403,7 @@ func (rep *scanReport) addMatch(mo *matchOutcome, pol *policyOutcome) {
 			Package:       packageJSON(f.Package),
 			Location:      scanLocation{Path: f.Location.Path, Line: f.Location.Line},
 			FixedVersions: append([]string{}, f.FixedVersions...),
+			FixCommits:    fixCommitsJSON(f.FixCommits),
 			Paths:         append([][]string{}, f.Paths...),
 			Evidence:      []scanEvidence{},
 			Confidence: scanConfidence{
@@ -512,6 +549,9 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 				b.WriteString("      " + a.loc.T("scan_finding_fixed", map[string]any{"Versions": quote(strings.Join(f.FixedVersions, ", "))}) + "\n")
 			} else {
 				b.WriteString("      " + a.loc.T("scan_finding_no_fix") + "\n")
+			}
+			if text := a.fixCommitsText(f.FixCommits); text != "" {
+				b.WriteString("      " + text + "\n")
 			}
 			b.WriteString("      " + a.loc.T("scan_finding_risk", map[string]any{
 				"Rating": a.loc.T(ratingKeys[f.Risk.Rating]), "Model": f.Risk.Model,

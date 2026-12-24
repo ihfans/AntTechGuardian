@@ -120,6 +120,10 @@ func TestAdvisoryHelpers(t *testing.T) {
 	if got := af.FixedVersions(); !slices.Equal(got, []string{"1.2.8", "2.0.1", "20251230"}) {
 		t.Errorf("FixedVersions = %v", got)
 	}
+	repo := "https://example.com/x"
+	if got := af.FixCommits(); !slices.Equal(got, []FixCommit{{repo, "4e7d0df9093"}, {repo, "20251230"}}) {
+		t.Errorf("FixCommits = %v", got)
+	}
 }
 
 func TestSeverityScoreNotAvailableIsDistinctFromZero(t *testing.T) {

@@ -252,6 +252,32 @@ func (af *Affected) FixedVersions() []string {
 	return out
 }
 
+// FixCommit is a source code commit that fixes a vulnerability. It is not a
+// released version: a package that contains it may not exist.
+type FixCommit struct {
+	// Repo is the repository URL, as published.
+	Repo string
+	// Commit is the commit identifier, as published.
+	Commit string
+}
+
+// FixCommits returns the distinct fixes of the GIT ranges in the order they
+// first appear; see [Affected.FixedVersions] for released versions.
+func (af *Affected) FixCommits() []FixCommit {
+	var out []FixCommit
+	for _, r := range af.Ranges {
+		if r.Type != RangeGit {
+			continue
+		}
+		for _, e := range r.Events {
+			if c := (FixCommit{Repo: r.Repo, Commit: e.Fixed}); e.Fixed != "" && !slices.Contains(out, c) {
+				out = append(out, c)
+			}
+		}
+	}
+	return out
+}
+
 // SeverityType is the scoring system of a [Severity] entry, using OSV names.
 type SeverityType string
 

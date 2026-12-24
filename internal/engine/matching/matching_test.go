@@ -231,6 +231,10 @@ func TestMatchPythonAliasGroup(t *testing.T) {
 	if diff := cmp.Diff([]string{"2.31.0"}, f.FixedVersions); diff != "" {
 		t.Errorf("fixed versions (-want +got):\n%s", diff)
 	}
+	commit := domain.FixCommit{Repo: "https://github.com/psf/requests", Commit: "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5"}
+	if diff := cmp.Diff([]domain.FixCommit{commit}, f.FixCommits); diff != "" {
+		t.Errorf("fix commits (-want +got):\n%s", diff)
+	}
 
 	// 2.31.0 is fixed according to the ECOSYSTEM ranges, but the PYSEC
 	// record's GIT range cannot be evaluated. No record of the group finds
@@ -269,8 +273,12 @@ func TestMatchFixOnlyInCommit(t *testing.T) {
 	if len(res.Findings) != 1 {
 		t.Fatalf("findings = %d, want 1", len(res.Findings))
 	}
-	if f := res.Findings[0]; len(f.FixedVersions) != 0 || f.Risk.Signals.FixAvailable {
+	f := res.Findings[0]
+	if len(f.FixedVersions) != 0 || f.Risk.Signals.FixAvailable {
 		t.Errorf("fixed versions = %v, fix available = %v, want none", f.FixedVersions, f.Risk.Signals.FixAvailable)
+	}
+	if len(f.FixCommits) != 1 || f.FixCommits[0].Repo != "https://example.com/repo" {
+		t.Errorf("fix commits = %v, want the commit of the GIT range", f.FixCommits)
 	}
 }
 

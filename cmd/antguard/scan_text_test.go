@@ -97,18 +97,25 @@ func TestScanTextNotCheckedIsNotZero(t *testing.T) {
 	}
 }
 
+// testApp is an English app with the default configuration.
+func testApp(t *testing.T) *app {
+	t.Helper()
+	loc, err := i18n.New("en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &app{loc: loc, cfg: config.Defaults()}
+}
+
 // TestScanTextColor: colors only decorate. Without them every character of
 // the report is the same.
 func TestScanTextColor(t *testing.T) {
 	setClock(t, textNow)
 	dir, db := failingProject(t)
 	rep := decodeScan(t, scanIn(t, dir, "scan", "--db-path", db, "--output", "json"))
-	loc, err := i18n.New("en")
-	if err != nil {
-		t.Fatal(err)
-	}
 	render := func(color bool) string {
-		a := &app{loc: loc, cfg: config.Defaults(), colorOut: color}
+		a := testApp(t)
+		a.colorOut = color
 		var b strings.Builder
 		if err := a.writeScanText(&b, rep, &scanner.Result{}); err != nil {
 			t.Fatal(err)

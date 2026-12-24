@@ -165,6 +165,8 @@ type explainAffectedPkg struct {
 	Ecosystem     string   `json:"ecosystem"`
 	Name          string   `json:"name"`
 	FixedVersions []string `json:"fixed_versions"`
+	// FixCommits are source code commits, not versions to install.
+	FixCommits []scanFixCommit `json:"fix_commits"`
 }
 
 type explainKEV struct {
@@ -583,12 +585,17 @@ func advisoryJSON(r *domain.Advisory) explainAdvisory {
 			j = len(out.Affected)
 			index[key] = j
 			out.Affected = append(out.Affected, explainAffectedPkg{
-				Ecosystem: string(af.Ecosystem), Name: af.Name, FixedVersions: []string{},
+				Ecosystem: string(af.Ecosystem), Name: af.Name, FixedVersions: []string{}, FixCommits: []scanFixCommit{},
 			})
 		}
 		for _, v := range af.FixedVersions() {
 			if !slices.Contains(out.Affected[j].FixedVersions, v) {
 				out.Affected[j].FixedVersions = append(out.Affected[j].FixedVersions, v)
+			}
+		}
+		for _, c := range fixCommitsJSON(af.FixCommits()) {
+			if !slices.Contains(out.Affected[j].FixCommits, c) {
+				out.Affected[j].FixCommits = append(out.Affected[j].FixCommits, c)
 			}
 		}
 	}
@@ -720,6 +727,9 @@ func (a *app) writeAdvisories(b *strings.Builder, rep *explainReport) {
 				fixed = a.loc.T("scan_finding_fixed", map[string]any{"Versions": quote(strings.Join(af.FixedVersions, ", "))})
 			}
 			fmt.Fprintf(b, "    %s (%s), %s\n", quote(af.Name), quote(af.Ecosystem), fixed)
+			if text := a.fixCommitsText(af.FixCommits); text != "" {
+				b.WriteString("      " + text + "\n")
+			}
 		}
 		a.writeMore(b, "    ", len(adv.Affected)-m)
 	}
@@ -805,6 +815,9 @@ func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []
 		{a.loc.T("lookup_label_relationship"), a.relationshipText(domain.Relationship(f.Package.Relationship), domain.Scope(f.Package.Scope), f.Depth)},
 		{a.loc.T("explain_label_fixed"), fixed},
 	})
+	if text := a.fixCommitsText(f.FixCommits); text != "" {
+		b.WriteString("  " + text + "\n")
+	}
 
 	b.WriteString("\n  " + a.loc.T("explain_why_heading") + "\n")
 	for _, line := range a.evidenceText(f) {

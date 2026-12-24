@@ -310,8 +310,10 @@ type record struct {
 	hits []hit
 	// issues explain an undetermined record.
 	issues []string
-	// fixed lists the fixed versions of the matching entries.
-	fixed []string
+	// fixed lists the fixed versions of the matching entries, commits
+	// their fixing commits.
+	fixed   []string
+	commits []domain.FixCommit
 }
 
 type hit struct {
@@ -332,6 +334,7 @@ func evaluate(adv *domain.Advisory, p *domain.Package) (record, bool) {
 		}
 		matched = true
 		rec.fixed = append(rec.fixed, af.FixedVersions()...)
+		rec.commits = append(rec.commits, af.FixCommits()...)
 		r := osvrange.Evaluate(af, p.Version)
 		switch r.Status {
 		case osvrange.Affected:
@@ -483,6 +486,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 	canonical := canonicalRecordID(affected)
 	kind := domain.FindingVulnerability
 	var fixed []string
+	var commits []domain.FixCommit
 	var evidence []domain.Evidence
 	var scored []severity.Scored
 	for _, r := range affected {
@@ -492,6 +496,11 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 		for _, v := range r.fixed {
 			if !slices.Contains(fixed, v) {
 				fixed = append(fixed, v)
+			}
+		}
+		for _, c := range r.commits {
+			if !slices.Contains(commits, c) {
+				commits = append(commits, c)
 			}
 		}
 		evidence = append(evidence, recordEvidence(r, &p)...)
@@ -560,6 +569,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 			Location:      domain.Location{Path: loc.Path, Line: loc.Line},
 			Paths:         clonePaths(paths),
 			FixedVersions: slices.Clone(fixed),
+			FixCommits:    slices.Clone(commits),
 			Evidence:      ev,
 			Risk:          riskResult,
 			Confidence: domain.Confidence{
