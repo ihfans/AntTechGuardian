@@ -71,6 +71,27 @@ def load(path, name, extra_globals=None):
     return mod
 
 
+def render(obj, width=160):
+    """JSON with one dictionary entry per line and as many list items per
+    line as fit into WIDTH, so that the file has few lines."""
+    if isinstance(obj, dict):
+        return "{\n" + ",\n".join(json.dumps(k) + ": " + render(v) for k, v in sorted(obj.items())) + "\n}"
+    if isinstance(obj, list) and obj and isinstance(obj[0], dict):
+        return "[" + ",\n".join(map(render, obj)) + "]"
+    text = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    if not isinstance(obj, list) or len(text) <= width:
+        return text
+    lines, line = [], ""
+    for item in obj:
+        item = json.dumps(item, ensure_ascii=False, separators=(",", ":"))
+        if line and len(line) + 1 + len(item) > width:
+            lines.append(line + ",")
+            line = item
+        else:
+            line = line + "," + item if line else item
+    return "[\n" + "\n".join(lines + [line]) + "\n]"
+
+
 def main():
     tests_dir = sys.argv[1]
     sys.modules["pytest"] = make_stub_pytest()
@@ -96,8 +117,7 @@ def main():
                 for n, vals in sets
             ]
         out["modules"][name] = {"constants": consts, "tests": tests}
-    json.dump(out, sys.stdout, indent=1, ensure_ascii=False, sort_keys=True)
-    sys.stdout.write("\n")
+    sys.stdout.write(render(out) + "\n")
 
 
 if __name__ == "__main__":

@@ -5,13 +5,14 @@ These files test the Cargo requirement evaluator against the
 
 | File | Contents |
 | --- | --- |
-| `semver-crate-differential.json` | 3000 pseudo-random requirements, 1000 versions and 1000 version pairs, each with the result of semver 1.0.28: the displayed requirement (or `null` when `VersionReq::parse` fails), `matches` for 8 versions per valid requirement, `Version::parse` and `cmp_precedence`. |
-| `generator/` | The Rust program that produced it. |
+| `semver-crate-differential.json` | 746 pseudo-random requirements, 85 versions and 50 version pairs, each with the result of semver 1.0.28: the displayed requirement (or `null` when `VersionReq::parse` fails), `matches` for 8 versions per valid requirement, `Version::parse` and `cmp_precedence`. |
+| `generator/` | The Rust program that produced it. Its output is reduced with [`../../testdata/reduce.py`](../../testdata/README.md). |
 
 Regenerate with:
 
 ```sh
-cd generator && cargo run --release > ../semver-crate-differential.json
+(cd generator && cargo run --release) > full.json
+python3 ../../testdata/reduce.py cargo full.json > semver-crate-differential.json
 ```
 
 The generator is seeded and reproducible; `cargo run --release -- 80000 987654321`

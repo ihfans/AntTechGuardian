@@ -51,8 +51,13 @@ detection, `contains` with pre-releases detected/allowed/denied (and
 Regenerate with (requires `packaging` installed for `python3`):
 
 ```sh
-python3 gen_differential.py pypa_vectors.json > differential.json
+python3 gen_differential.py pypa_vectors.json > full.json
+python3 ../../testdata/reduce.py pep440 full.json > differential.json
 ```
+
+The first command writes 4033 versions, of which the second keeps 1463 (923
+of them valid); see [`../../testdata`](../../testdata/README.md). Specifiers,
+sets and target versions are not reduced.
 
 Inputs containing non-ASCII characters other than whitespace are left out:
 this package rejects them on purpose (see the package documentation).
