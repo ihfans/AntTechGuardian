@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
@@ -41,6 +42,20 @@ type DataLicense struct {
 	License     string
 	Attribution string
 	URL         string
+}
+
+// primarySource is the provider whose records use the bare advisory ID as
+// their key. See the migration that introduced record keys.
+const primarySource = "osv"
+
+// recordKey is the primary key of the record that source published under
+// id. Records of different sources never share a key, so storing one never
+// touches another.
+func recordKey(source, id string) string {
+	if source == primarySource {
+		return id
+	}
+	return id + "/" + source
 }
 
 // Tx is a write transaction. It is only valid inside the function passed to
@@ -91,9 +106,12 @@ func (s *Store) UpsertAdvisories(ctx context.Context, advisories []*domain.Advis
 	})
 }
 
-// PutAdvisory validates a and stores it, replacing any record with the same
-// ID together with all its child rows. raw optionally holds the record as
-// published by the source (for example OSV JSON) and is kept unchanged.
+// PutAdvisory validates a and stores it, replacing the record that the same
+// source ([domain.Provenance.Source]) stored under the same ID, together
+// with all its child rows. Records of other sources with that ID are left
+// alone: each keeps its own data, original record and provenance. raw
+// optionally holds the record as published by the source (for example OSV
+// JSON) and is kept unchanged.
 // Withdrawn advisories are stored like any other; they are evidence, not
 // deletions.
 func (tx *Tx) PutAdvisory(ctx context.Context, a *domain.Advisory, raw []byte) error {
@@ -103,7 +121,7 @@ func (tx *Tx) PutAdvisory(ctx context.Context, a *domain.Advisory, raw []byte) e
 	if err := a.Validate(); err != nil {
 		return fmt.Errorf("advisory %s: %w", a.ID, err)
 	}
-	id := string(a.ID)
+	id := recordKey(a.Provenance.Source, string(a.ID))
 	wrap := func(what string, err error) error {
 		return fmt.Errorf("store advisory %s: %s: %w", id, what, err)
 	}
@@ -237,7 +255,8 @@ func (tx *Tx) SetDataLicense(ctx context.Context, l DataLicense) error {
 // package, withdrawn ones included (check [domain.Advisory.IsWithdrawn]).
 // Names are compared by [domain.PackageNameKey], so for PyPI "Django" and
 // "django" find the same records; the advisories keep the spelling of the
-// source. The result is ordered by ID.
+// source. When several sources publish the same advisory, each of their
+// records is returned. The result is ordered by ID, then source.
 func (s *Store) AdvisoriesByPackage(ctx context.Context, ecosystem domain.Ecosystem, name string) ([]*domain.Advisory, error) {
 	var out []*domain.Advisory
 	err := s.view(ctx, func(q *queries.Queries) error {
@@ -253,8 +272,8 @@ func (s *Store) AdvisoriesByPackage(ctx context.Context, ecosystem domain.Ecosys
 	return out, err
 }
 
-// AdvisoriesByAlias returns the advisories that list id as an alias,
-// ordered by ID.
+// AdvisoriesByAlias returns the records that list id as an alias, ordered
+// by ID, then source.
 func (s *Store) AdvisoriesByAlias(ctx context.Context, id domain.AdvisoryID) ([]*domain.Advisory, error) {
 	var out []*domain.Advisory
 	err := s.view(ctx, func(q *queries.Queries) error {
@@ -268,25 +287,43 @@ func (s *Store) AdvisoriesByAlias(ctx context.Context, id domain.AdvisoryID) ([]
 	return out, err
 }
 
-// Advisory returns the advisory with the given ID, or an error matching
-// [ErrNotFound].
-func (s *Store) Advisory(ctx context.Context, id domain.AdvisoryID) (*domain.Advisory, error) {
-	var out *domain.Advisory
+// AdvisoryRecords returns the records of every source with the given ID,
+// the one of the OSV exports first, then by source. It returns none when
+// the advisory is not stored.
+func (s *Store) AdvisoryRecords(ctx context.Context, id domain.AdvisoryID) ([]*domain.Advisory, error) {
+	var out []*domain.Advisory
 	err := s.view(ctx, func(q *queries.Queries) error {
-		var err error
-		out, err = load(ctx, q, string(id))
+		keys, err := q.ListRecordKeys(ctx, sql.NullString{String: string(id), Valid: true})
+		if err != nil {
+			return err
+		}
+		out, err = loadAll(ctx, q, keys)
 		return err
 	})
 	return out, err
 }
 
-// RawAdvisory returns the source record stored with the advisory, or nil if
-// none was stored.
-func (s *Store) RawAdvisory(ctx context.Context, id domain.AdvisoryID) ([]byte, error) {
+// Advisory returns the advisory with the given ID, or an error matching
+// [ErrNotFound]. When several sources publish it, this is the first of
+// [Store.AdvisoryRecords]; use that to see all of them.
+func (s *Store) Advisory(ctx context.Context, id domain.AdvisoryID) (*domain.Advisory, error) {
+	recs, err := s.AdvisoryRecords(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if len(recs) == 0 {
+		return nil, fmt.Errorf("%w: %s", ErrNotFound, id)
+	}
+	return recs[0], nil
+}
+
+// RawAdvisory returns the original record that source published under id, or
+// nil if none was stored with the advisory.
+func (s *Store) RawAdvisory(ctx context.Context, source string, id domain.AdvisoryID) ([]byte, error) {
 	var raw []byte
 	err := s.view(ctx, func(q *queries.Queries) error {
 		var err error
-		raw, err = q.GetAdvisoryRaw(ctx, string(id))
+		raw, err = q.GetAdvisoryRaw(ctx, recordKey(source, string(id)))
 		if errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("%w: %s", ErrNotFound, id)
 		}
@@ -295,7 +332,38 @@ func (s *Store) RawAdvisory(ctx context.Context, id domain.AdvisoryID) ([]byte, 
 	return raw, err
 }
 
-// CountAdvisories returns the number of stored advisories.
+// RecordIDs returns the IDs of the advisories stored from one source.
+func (s *Store) RecordIDs(ctx context.Context, source string) (map[domain.AdvisoryID]bool, error) {
+	out := map[domain.AdvisoryID]bool{}
+	err := s.view(ctx, func(q *queries.Queries) error {
+		keys, err := q.ListRecordKeysBySource(ctx, source)
+		if err != nil {
+			return err
+		}
+		for _, k := range keys {
+			id, _, _ := strings.Cut(k, "/")
+			out[domain.AdvisoryID(id)] = true
+		}
+		return nil
+	})
+	return out, err
+}
+
+// CountLinkedRecords returns how many records of source share an identifier
+// with a record of the OSV exports: the same ID, or one names the other as
+// an alias. Those describe a vulnerability the exports have as well.
+func (s *Store) CountLinkedRecords(ctx context.Context, source string) (int64, error) {
+	var n int64
+	err := s.view(ctx, func(q *queries.Queries) error {
+		var err error
+		n, err = q.CountLinkedRecords(ctx, source)
+		return err
+	})
+	return n, err
+}
+
+// CountAdvisories returns the number of stored advisories. An advisory
+// published by several sources counts once.
 func (s *Store) CountAdvisories(ctx context.Context) (int64, error) {
 	var n int64
 	err := s.view(ctx, func(q *queries.Queries) error {
@@ -377,10 +445,12 @@ func (s *Store) view(ctx context.Context, fn func(*queries.Queries) error) error
 	return classify(fn(queries.New(tx)))
 }
 
-func loadAll(ctx context.Context, q *queries.Queries, ids []string) ([]*domain.Advisory, error) {
-	out := make([]*domain.Advisory, 0, len(ids))
-	for _, id := range ids {
-		a, err := load(ctx, q, id)
+// loadAll reads the records with the given keys, in that order. Sorted keys
+// give the order (advisory ID, primary source first, source).
+func loadAll(ctx context.Context, q *queries.Queries, keys []string) ([]*domain.Advisory, error) {
+	out := make([]*domain.Advisory, 0, len(keys))
+	for _, key := range keys {
+		a, err := load(ctx, q, key)
 		if err != nil {
 			return nil, err
 		}
@@ -389,7 +459,7 @@ func loadAll(ctx context.Context, q *queries.Queries, ids []string) ([]*domain.A
 	return out, nil
 }
 
-// load reads one advisory with all child rows.
+// load reads the record with the given key and all its child rows.
 func load(ctx context.Context, q *queries.Queries, id string) (*domain.Advisory, error) {
 	row, err := q.GetAdvisory(ctx, id)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -402,7 +472,7 @@ func load(ctx context.Context, q *queries.Queries, id string) (*domain.Advisory,
 		return corruptf("advisory %s: %s: %w", id, what, err)
 	}
 	a := &domain.Advisory{
-		ID:          domain.AdvisoryID(row.ID),
+		ID:          domain.AdvisoryID(row.AdvisoryID.String),
 		Summary:     row.Summary,
 		Details:     row.Details,
 		DataLicense: row.DataLicense,
@@ -424,6 +494,9 @@ func load(ctx context.Context, q *queries.Queries, id string) (*domain.Advisory,
 	for _, al := range aliases {
 		a.Aliases = append(a.Aliases, domain.AdvisoryID(al))
 	}
+	if row.Malicious != 0 && !a.IsMalicious() {
+		a.Malware = true
+	}
 	cwes, err := q.ListCWEs(ctx, id)
 	if err != nil {
 		return nil, err
@@ -439,7 +512,7 @@ func load(ctx context.Context, q *queries.Queries, id string) (*domain.Advisory,
 		a.References = append(a.References, domain.Reference{Type: r.Type, URL: r.Url})
 	}
 
-	if err := loadAffected(ctx, q, a); err != nil {
+	if err := loadAffected(ctx, q, id, a); err != nil {
 		return nil, err
 	}
 
@@ -473,8 +546,7 @@ func load(ctx context.Context, q *queries.Queries, id string) (*domain.Advisory,
 	return a, nil
 }
 
-func loadAffected(ctx context.Context, q *queries.Queries, a *domain.Advisory) error {
-	id := string(a.ID)
+func loadAffected(ctx context.Context, q *queries.Queries, id string, a *domain.Advisory) error {
 	affected, err := q.ListAffected(ctx, id)
 	if err != nil {
 		return err

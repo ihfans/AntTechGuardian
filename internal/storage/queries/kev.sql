@@ -39,7 +39,9 @@ SELECT cwe FROM kev_cwes WHERE cve_id = ? ORDER BY ord;
 -- name: ListKEVIDsForAdvisory :many
 SELECT k.cve_id FROM kev_entries k
 WHERE k.cve_id = sqlc.arg(advisory_id)
-   OR k.cve_id IN (SELECT alias FROM advisory_aliases WHERE advisory_id = sqlc.arg(advisory_id))
+   OR k.cve_id IN (
+        SELECT al.alias FROM advisory_aliases al JOIN advisories a ON a.id = al.advisory_id
+        WHERE a.advisory_id = sqlc.arg(advisory_id))
 ORDER BY k.cve_id;
 
 -- name: CountKEVEntries :one
@@ -55,7 +57,7 @@ SELECT k.cve_id, k.ransomware_use FROM kev_entries k
 WHERE EXISTS (
         SELECT 1 FROM advisory_aliases al JOIN advisories a ON a.id = al.advisory_id
         WHERE al.alias = k.cve_id AND a.withdrawn IS NULL)
-   OR EXISTS (SELECT 1 FROM advisories a WHERE a.id = k.cve_id AND a.withdrawn IS NULL)
+   OR EXISTS (SELECT 1 FROM advisories a WHERE a.advisory_id = k.cve_id AND a.withdrawn IS NULL)
 ORDER BY k.cve_id;
 
 -- name: ListKEVMappedEcosystems :many
@@ -67,8 +69,8 @@ JOIN advisory_aliases al ON al.alias = k.cve_id
 JOIN advisories a ON a.id = al.advisory_id AND a.withdrawn IS NULL
 JOIN affected af ON af.advisory_id = a.id
 UNION
-SELECT DISTINCT a.id AS cve_id, af.ecosystem
+SELECT DISTINCT a.advisory_id AS cve_id, af.ecosystem
 FROM kev_entries k
-JOIN advisories a ON a.id = k.cve_id AND a.withdrawn IS NULL
+JOIN advisories a ON a.advisory_id = k.cve_id AND a.withdrawn IS NULL
 JOIN affected af ON af.advisory_id = a.id
 ORDER BY 1, 2;

@@ -94,7 +94,7 @@ func TestUpdate(t *testing.T) {
 	if err != nil || len(got) != 1 || !got[0].IsMalicious() {
 		t.Fatalf("lookup = %v, %v", got, err)
 	}
-	raw, err := st.RawAdvisory(ctx, "MAL-0000-0001")
+	raw, err := st.RawAdvisory(ctx, "osv", "MAL-0000-0001")
 	if err != nil || !bytes.Contains(raw, []byte(`"MAL-0000-0001"`)) {
 		t.Errorf("raw record = %s, %v", raw, err)
 	}

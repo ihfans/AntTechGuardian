@@ -20,6 +20,7 @@ type Advisory struct {
 	DataLicense string
 	Malicious   int64
 	Raw         []byte
+	AdvisoryID  sql.NullString
 }
 
 type AdvisoryAlias struct {

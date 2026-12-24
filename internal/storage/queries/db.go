@@ -35,6 +35,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.countKEVRansomwareStmt, err = db.PrepareContext(ctx, countKEVRansomware); err != nil {
 		return nil, fmt.Errorf("error preparing query CountKEVRansomware: %w", err)
 	}
+	if q.countLinkedRecordsStmt, err = db.PrepareContext(ctx, countLinkedRecords); err != nil {
+		return nil, fmt.Errorf("error preparing query CountLinkedRecords: %w", err)
+	}
 	if q.countReleasesStmt, err = db.PrepareContext(ctx, countReleases); err != nil {
 		return nil, fmt.Errorf("error preparing query CountReleases: %w", err)
 	}
@@ -161,6 +164,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.listRangesStmt, err = db.PrepareContext(ctx, listRanges); err != nil {
 		return nil, fmt.Errorf("error preparing query ListRanges: %w", err)
 	}
+	if q.listRecordKeysStmt, err = db.PrepareContext(ctx, listRecordKeys); err != nil {
+		return nil, fmt.Errorf("error preparing query ListRecordKeys: %w", err)
+	}
+	if q.listRecordKeysBySourceStmt, err = db.PrepareContext(ctx, listRecordKeysBySource); err != nil {
+		return nil, fmt.Errorf("error preparing query ListRecordKeysBySource: %w", err)
+	}
 	if q.listReferencesStmt, err = db.PrepareContext(ctx, listReferences); err != nil {
 		return nil, fmt.Errorf("error preparing query ListReferences: %w", err)
 	}
@@ -209,6 +218,11 @@ func (q *Queries) Close() error {
 	if q.countKEVRansomwareStmt != nil {
 		if cerr := q.countKEVRansomwareStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing countKEVRansomwareStmt: %w", cerr)
+		}
+	}
+	if q.countLinkedRecordsStmt != nil {
+		if cerr := q.countLinkedRecordsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countLinkedRecordsStmt: %w", cerr)
 		}
 	}
 	if q.countReleasesStmt != nil {
@@ -421,6 +435,16 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing listRangesStmt: %w", cerr)
 		}
 	}
+	if q.listRecordKeysStmt != nil {
+		if cerr := q.listRecordKeysStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listRecordKeysStmt: %w", cerr)
+		}
+	}
+	if q.listRecordKeysBySourceStmt != nil {
+		if cerr := q.listRecordKeysBySourceStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listRecordKeysBySourceStmt: %w", cerr)
+		}
+	}
 	if q.listReferencesStmt != nil {
 		if cerr := q.listReferencesStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listReferencesStmt: %w", cerr)
@@ -513,6 +537,7 @@ type Queries struct {
 	countAdvisoriesStmt          *sql.Stmt
 	countKEVEntriesStmt          *sql.Stmt
 	countKEVRansomwareStmt       *sql.Stmt
+	countLinkedRecordsStmt       *sql.Stmt
 	countReleasesStmt            *sql.Stmt
 	deleteAdvisoryStmt           *sql.Stmt
 	deleteKEVEntriesStmt         *sql.Stmt
@@ -555,6 +580,8 @@ type Queries struct {
 	listKEVMappedEcosystemsStmt  *sql.Stmt
 	listRangeEventsStmt          *sql.Stmt
 	listRangesStmt               *sql.Stmt
+	listRecordKeysStmt           *sql.Stmt
+	listRecordKeysBySourceStmt   *sql.Stmt
 	listReferencesStmt           *sql.Stmt
 	listReleaseCoverageStmt      *sql.Stmt
 	listSeveritiesStmt           *sql.Stmt
@@ -574,6 +601,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		countAdvisoriesStmt:          q.countAdvisoriesStmt,
 		countKEVEntriesStmt:          q.countKEVEntriesStmt,
 		countKEVRansomwareStmt:       q.countKEVRansomwareStmt,
+		countLinkedRecordsStmt:       q.countLinkedRecordsStmt,
 		countReleasesStmt:            q.countReleasesStmt,
 		deleteAdvisoryStmt:           q.deleteAdvisoryStmt,
 		deleteKEVEntriesStmt:         q.deleteKEVEntriesStmt,
@@ -616,6 +644,8 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listKEVMappedEcosystemsStmt:  q.listKEVMappedEcosystemsStmt,
 		listRangeEventsStmt:          q.listRangeEventsStmt,
 		listRangesStmt:               q.listRangesStmt,
+		listRecordKeysStmt:           q.listRecordKeysStmt,
+		listRecordKeysBySourceStmt:   q.listRecordKeysBySourceStmt,
 		listReferencesStmt:           q.listReferencesStmt,
 		listReleaseCoverageStmt:      q.listReleaseCoverageStmt,
 		listSeveritiesStmt:           q.listSeveritiesStmt,

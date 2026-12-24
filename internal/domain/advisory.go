@@ -43,6 +43,11 @@ type Advisory struct {
 	// Withdrawn is when the source withdrew the record; zero if the record
 	// is active. Withdrawn records are kept as evidence, not deleted.
 	Withdrawn time.Time
+	// Malware is set when the source classifies the record as a malicious
+	// package report by other means than a MAL identifier, for example the
+	// advisory type of the GitHub Advisory Database. Use
+	// [Advisory.IsMalicious], which considers both.
+	Malware bool
 	// DataLicense is the SPDX identifier of the license of the record data,
 	// for example "CC-BY-4.0". Attribution is required for most sources.
 	DataLicense string
@@ -118,10 +123,11 @@ type Provenance struct {
 // IsWithdrawn reports whether the source has withdrawn the advisory.
 func (a *Advisory) IsWithdrawn() bool { return !a.Withdrawn.IsZero() }
 
-// IsMalicious reports whether the advisory describes a malicious package,
-// which is the case for MAL identifiers (as published by OSV).
+// IsMalicious reports whether the advisory describes a malicious package:
+// its source says so ([Advisory.Malware]), or it has a MAL identifier (as
+// published by OSV).
 func (a *Advisory) IsMalicious() bool {
-	if a.ID.Kind() == IDKindMAL {
+	if a.Malware || a.ID.Kind() == IDKindMAL {
 		return true
 	}
 	return slices.ContainsFunc(a.Aliases, func(id AdvisoryID) bool { return id.Kind() == IDKindMAL })

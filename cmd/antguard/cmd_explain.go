@@ -198,17 +198,14 @@ type advisoryStore struct {
 	cache map[domain.AdvisoryID][]*domain.Advisory
 }
 
-// byID returns the record named id and those that list it as an alias.
+// byID returns the records named id, one per source, and those that list it
+// as an alias.
 func (s *advisoryStore) byID(ctx context.Context, id domain.AdvisoryID) ([]*domain.Advisory, error) {
 	if advs, ok := s.cache[id]; ok {
 		return advs, nil
 	}
-	var out []*domain.Advisory
-	adv, err := s.st.Advisory(ctx, id)
-	switch {
-	case err == nil:
-		out = append(out, adv)
-	case !errors.Is(err, storage.ErrNotFound):
+	out, err := s.st.AdvisoryRecords(ctx, id)
+	if err != nil {
 		return nil, err
 	}
 	byAlias, err := s.st.AdvisoriesByAlias(ctx, id)
@@ -227,7 +224,11 @@ func (s *advisoryStore) byID(ctx context.Context, id domain.AdvisoryID) ([]*doma
 // byIDs returns the records with any of the identifiers, without
 // duplicates.
 func (s *advisoryStore) byIDs(ctx context.Context, ids []domain.AdvisoryID) ([]*domain.Advisory, error) {
-	seen := map[domain.AdvisoryID]bool{}
+	type record struct {
+		source string
+		id     domain.AdvisoryID
+	}
+	seen := map[record]bool{}
 	var out []*domain.Advisory
 	for _, id := range ids {
 		advs, err := s.byID(ctx, id)
@@ -235,8 +236,8 @@ func (s *advisoryStore) byIDs(ctx context.Context, ids []domain.AdvisoryID) ([]*
 			return nil, err
 		}
 		for _, adv := range advs {
-			if !seen[adv.ID] {
-				seen[adv.ID] = true
+			if r := (record{adv.Provenance.Source, adv.ID}); !seen[r] {
+				seen[r] = true
 				out = append(out, adv)
 			}
 		}

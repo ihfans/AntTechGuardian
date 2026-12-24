@@ -22,6 +22,7 @@
     "Published": "2026-03-01T05:00:00Z",
     "Modified": "2026-03-01T05:00:00Z",
     "Withdrawn": "0001-01-01T00:00:00Z",
+    "Malware": false,
     "DataLicense": "Apache-2.0",
     "Provenance": {
       "Source": "osv",

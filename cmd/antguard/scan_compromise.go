@@ -170,7 +170,9 @@ func (a *app) explainCompromise(ctx context.Context, target string, st *storage.
 	var advisories []domain.AdvisoryID
 	for _, r := range e.records {
 		if r.IsMalicious() && !r.IsWithdrawn() {
-			advisories = append(advisories, r.ID)
+			if !slices.Contains(advisories, r.ID) {
+				advisories = append(advisories, r.ID)
+			}
 		}
 	}
 	if !slices.ContainsFunc(e.findings, isMaliciousFinding) && len(advisories) == 0 {
@@ -191,7 +193,7 @@ func maliciousRecords(ctx context.Context, store *advisoryStore, ids []domain.Ad
 		if !adv.IsMalicious() || adv.IsWithdrawn() || pkg != nil && !namesPackage(adv, pkg) {
 			continue
 		}
-		raw, err := store.st.RawAdvisory(ctx, adv.ID)
+		raw, err := store.st.RawAdvisory(ctx, adv.Provenance.Source, adv.ID)
 		if err != nil {
 			return nil, err
 		}

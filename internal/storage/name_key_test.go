@@ -21,6 +21,7 @@ func nameKeyAdvisories() []*domain.Advisory {
 	var out []*domain.Advisory
 	for i, n := range pypiNames {
 		a := syntheticAdvisory(fmt.Sprintf("TEST-KEY-%02d", i))
+		a.Provenance.Source = primarySource // the only source old databases have
 		a.Affected = []domain.Affected{
 			{Ecosystem: domain.EcosystemPyPI, Name: n, Versions: []string{"1.0"}},
 			{Ecosystem: domain.EcosystemNPM, Name: "Mixed.Case_npm", Versions: []string{"1.0.0"}},

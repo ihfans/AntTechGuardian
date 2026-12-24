@@ -107,6 +107,9 @@ func TestAdvisoryHelpers(t *testing.T) {
 		t.Error("MAL alias not detected")
 	}
 	mal := Advisory{ID: "MAL-2025-7"}
+	if flagged := (&Advisory{ID: "GHSA-2222-2222-2222", Malware: true}); !flagged.IsMalicious() {
+		t.Error("a record its source calls malware is not malicious")
+	}
 	if !mal.IsMalicious() {
 		t.Error("MAL id not detected")
 	}

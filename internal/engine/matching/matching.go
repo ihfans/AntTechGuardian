@@ -22,6 +22,12 @@
 // [domain.CanonicalAdvisoryID]) and lists every other identifier as an
 // alias; its evidence cites every record that found the version affected.
 //
+// Several sources can publish a record under the same ID, for example the
+// OSV exports and the GitHub Advisory Database. Each is evaluated on its
+// own, so an advisory counts as withdrawn only when every source that has it
+// withdrew it, and the group is about a malicious package when any affected
+// record is.
+//
 // # Fail-closed
 //
 // A group is decided by its records: affected when any record finds the
@@ -398,7 +404,12 @@ func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g 
 			canonical := canonicalRecordID(open)
 			u := Undetermined{Package: p, AdvisoryID: canonical, Aliases: without(ids, canonical)}
 			for _, r := range open {
-				u.Issues = append(u.Issues, r.issues...)
+				for _, issue := range r.issues {
+					// Several sources can publish the same record.
+					if !slices.Contains(u.Issues, issue) {
+						u.Issues = append(u.Issues, issue)
+					}
+				}
 			}
 			undetermined = append(undetermined, u)
 		}

@@ -247,7 +247,7 @@ func TestUpsertLookupRoundtrip(t *testing.T) {
 	if one.IsMalicious() {
 		t.Error("malicious flag survived replacement")
 	}
-	raw, err := s.RawAdvisory(ctx, "TEST-0001")
+	raw, err := s.RawAdvisory(ctx, "test", "TEST-0001")
 	if err != nil || string(raw) != `{"id":"TEST-0001"}` {
 		t.Fatalf("RawAdvisory = %q, %v", raw, err)
 	}

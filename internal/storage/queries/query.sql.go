@@ -13,11 +13,30 @@ import (
 )
 
 const countAdvisories = `-- name: CountAdvisories :one
-SELECT count(*) FROM advisories
+SELECT count(DISTINCT advisory_id) FROM advisories
 `
 
 func (q *Queries) CountAdvisories(ctx context.Context) (int64, error) {
 	row := q.queryRow(ctx, q.countAdvisoriesStmt, countAdvisories)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countLinkedRecords = `-- name: CountLinkedRecords :one
+SELECT count(*) FROM provenance p JOIN advisories a ON a.id = p.advisory_id
+WHERE p.source = ? AND (
+    EXISTS (SELECT 1 FROM advisories o WHERE o.id = a.advisory_id)
+    OR EXISTS (SELECT 1 FROM advisory_aliases al
+               WHERE al.alias = a.advisory_id AND instr(al.advisory_id, '/') = 0)
+    OR EXISTS (SELECT 1 FROM advisory_aliases al JOIN advisories o ON o.id = al.alias
+               WHERE al.advisory_id = a.id))
+`
+
+// Records of a source that share an identifier with a record of the OSV
+// exports: the same ID, or either one names the other as an alias.
+func (q *Queries) CountLinkedRecords(ctx context.Context, source string) (int64, error) {
+	row := q.queryRow(ctx, q.countLinkedRecordsStmt, countLinkedRecords, source)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -35,12 +54,12 @@ func (q *Queries) DeleteAdvisory(ctx context.Context, id string) error {
 }
 
 const getAdvisory = `-- name: GetAdvisory :one
-SELECT id, summary, details, published, modified, withdrawn, data_license, malicious
+SELECT advisory_id, summary, details, published, modified, withdrawn, data_license, malicious
 FROM advisories WHERE id = ?
 `
 
 type GetAdvisoryRow struct {
-	ID          string
+	AdvisoryID  sql.NullString
 	Summary     string
 	Details     string
 	Published   sql.NullString
@@ -54,7 +73,7 @@ func (q *Queries) GetAdvisory(ctx context.Context, id string) (GetAdvisoryRow, e
 	row := q.queryRow(ctx, q.getAdvisoryStmt, getAdvisory, id)
 	var i GetAdvisoryRow
 	err := row.Scan(
-		&i.ID,
+		&i.AdvisoryID,
 		&i.Summary,
 		&i.Details,
 		&i.Published,
@@ -628,6 +647,61 @@ func (q *Queries) ListRanges(ctx context.Context, advisoryID string) ([]ListRang
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRecordKeys = `-- name: ListRecordKeys :many
+SELECT id FROM advisories WHERE advisory_id = ? ORDER BY id
+`
+
+// The records of every source with this advisory ID.
+func (q *Queries) ListRecordKeys(ctx context.Context, advisoryID sql.NullString) ([]string, error) {
+	rows, err := q.query(ctx, q.listRecordKeysStmt, listRecordKeys, advisoryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRecordKeysBySource = `-- name: ListRecordKeysBySource :many
+SELECT advisory_id FROM provenance WHERE source = ?
+`
+
+func (q *Queries) ListRecordKeysBySource(ctx context.Context, source string) ([]string, error) {
+	rows, err := q.query(ctx, q.listRecordKeysBySourceStmt, listRecordKeysBySource, source)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var advisory_id string
+		if err := rows.Scan(&advisory_id); err != nil {
+			return nil, err
+		}
+		items = append(items, advisory_id)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

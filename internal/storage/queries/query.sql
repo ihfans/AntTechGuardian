@@ -36,8 +36,26 @@ INSERT INTO severities (advisory_id, ord, type, vector, score, source) VALUES (?
 INSERT INTO provenance (advisory_id, source, url, fetched_at, upstream_modified) VALUES (?, ?, ?, ?, ?);
 
 -- name: GetAdvisory :one
-SELECT id, summary, details, published, modified, withdrawn, data_license, malicious
+SELECT advisory_id, summary, details, published, modified, withdrawn, data_license, malicious
 FROM advisories WHERE id = ?;
+
+-- name: ListRecordKeys :many
+-- The records of every source with this advisory ID.
+SELECT id FROM advisories WHERE advisory_id = ? ORDER BY id;
+
+-- name: ListRecordKeysBySource :many
+SELECT advisory_id FROM provenance WHERE source = ?;
+
+-- name: CountLinkedRecords :one
+-- Records of a source that share an identifier with a record of the OSV
+-- exports: the same ID, or either one names the other as an alias.
+SELECT count(*) FROM provenance p JOIN advisories a ON a.id = p.advisory_id
+WHERE p.source = ? AND (
+    EXISTS (SELECT 1 FROM advisories o WHERE o.id = a.advisory_id)
+    OR EXISTS (SELECT 1 FROM advisory_aliases al
+               WHERE al.alias = a.advisory_id AND instr(al.advisory_id, '/') = 0)
+    OR EXISTS (SELECT 1 FROM advisory_aliases al JOIN advisories o ON o.id = al.alias
+               WHERE al.advisory_id = a.id));
 
 -- name: GetAdvisoryRaw :one
 SELECT raw FROM advisories WHERE id = ?;
@@ -83,7 +101,7 @@ SELECT type, vector, score, source FROM severities WHERE advisory_id = ? ORDER B
 SELECT source, url, fetched_at, upstream_modified FROM provenance WHERE advisory_id = ?;
 
 -- name: CountAdvisories :one
-SELECT count(*) FROM advisories;
+SELECT count(DISTINCT advisory_id) FROM advisories;
 
 -- name: SetMetadata :exec
 INSERT INTO db_metadata (key, value) VALUES (?, ?)

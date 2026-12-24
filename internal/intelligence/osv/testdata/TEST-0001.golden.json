@@ -102,6 +102,7 @@
     "Published": "2026-01-01T00:00:00Z",
     "Modified": "2026-01-02T03:04:05.123456Z",
     "Withdrawn": "0001-01-01T00:00:00Z",
+    "Malware": false,
     "DataLicense": "CC0-1.0",
     "Provenance": {
       "Source": "osv",
