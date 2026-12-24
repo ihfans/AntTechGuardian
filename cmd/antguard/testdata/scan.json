@@ -1,9 +1,19 @@
 {
+  "schema_version": "1.0",
   "tool": {
     "name": "AntTechGuardian",
-    "version": "VERSION"
+    "version": "VERSION",
+    "organization": "sumberdev",
+    "url": "https://sumberdev.com"
+  },
+  "project": {
+    "name": "001"
   },
   "target": ".",
+  "scan": {
+    "started_at": "2026-12-24T12:00:00Z",
+    "finished_at": "2026-12-24T12:00:00Z"
+  },
   "summary": {
     "files": 6,
     "scanned": 4,
@@ -17,12 +27,35 @@
     "acknowledged": 0,
     "compared": 0,
     "advisories": 0,
-    "findings": 0,
-    "malicious": 0,
     "undetermined": 0,
     "not_checked": 0,
     "not_matched": 0,
-    "by_risk": {}
+    "findings": 0,
+    "by_risk": {
+      "critical": 0,
+      "high": 0,
+      "informational": 0,
+      "low": 0,
+      "medium": 0,
+      "unknown": 0
+    },
+    "unrated": 0,
+    "by_action": {
+      "fail": 0,
+      "ignore": 0,
+      "warn": 0
+    },
+    "by_check": {
+      "advisory": null,
+      "dependency_confusion": null,
+      "lockfile_integrity": null,
+      "release_cooldown": null
+    },
+    "malicious": null,
+    "vulnerabilities": null,
+    "fix_available": null,
+    "exploited": null,
+    "exploited_ransomware": null
   },
   "coverage": {
     "complete": false,
@@ -74,15 +107,17 @@
   "database": {
     "status": "not_needed",
     "sources": [],
+    "licenses": [],
     "missing_ecosystems": [],
     "enforced": false,
     "kev_available": false
   },
+  "packages": [],
   "findings": [],
   "undetermined": [],
   "not_checked": [],
   "not_matched": [],
-  "cooldown": {
+  "release_cooldown": {
     "enabled": true,
     "rule_id": "AG-REL-001",
     "minimum_release_age": "3d",
@@ -98,16 +133,12 @@
       "not_checked": 0,
       "not_applicable": 0
     },
-    "violations": [],
-    "exempt": [],
-    "excepted": [],
     "not_checked_counts": [],
     "not_checked": [],
     "not_applicable": []
   },
   "lockfile_integrity": {
     "records": 0,
-    "findings": [],
     "not_checked": []
   },
   "dependency_confusion": {
@@ -115,7 +146,6 @@
     "records": 0,
     "private_registry": 0,
     "other_source": 0,
-    "findings": [],
     "not_checked": []
   },
   "policy": {

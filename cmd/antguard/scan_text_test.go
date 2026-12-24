@@ -138,21 +138,20 @@ func TestTallyCountsEveryCheck(t *testing.T) {
 	ignore := &scanVerdict{Action: domain.PolicyIgnore}
 	rep := scanReport{
 		Findings: []scanFinding{
-			{Kind: string(domain.FindingMalicious), Risk: scanRisk{Level: domain.RiskCritical}},
-			{Kind: string(domain.FindingVulnerability), Risk: scanRisk{Level: domain.RiskLow, FixAvail: true}, Policy: warn},
+			{Kind: string(domain.FindingMalicious), Check: checkAdvisory, Risk: &scanRisk{Level: domain.RiskCritical}},
+			{Kind: string(domain.FindingVulnerability), Check: checkAdvisory, Risk: &scanRisk{Level: domain.RiskLow, FixAvail: true}, Policy: warn},
+			{Check: checkCooldown, Release: &scanRelease{Status: releaseViolation}, Policy: &scanVerdict{Action: domain.PolicyFail}},
+			{Check: checkCooldown, Release: &scanRelease{Status: releaseExcepted}, Policy: ignore},
+			{Check: checkCooldown, Release: &scanRelease{Status: releaseExempt}, Policy: warn},
+			{Check: checkIntegrity, Risk: &scanRisk{Level: domain.RiskMedium}, Policy: warn},
+			{Check: checkConfusion, Risk: &scanRisk{Level: domain.RiskHigh}},
 		},
-		Cooldown: scanCooldownReport{
-			Violations: []scanCooldownFinding{{Policy: &scanVerdict{Action: domain.PolicyFail}}},
-			Excepted:   []scanCooldownFinding{{Policy: ignore}}, Exempt: []scanCooldownFinding{{Policy: warn}},
-		},
-		Integrity: &scanIntegrity{Findings: []scanIntegrityFinding{{Risk: scanIntegrityRisk{Level: domain.RiskMedium}, Policy: warn}}},
-		Confusion: &scanConfusion{Findings: []scanIntegrityFinding{{Risk: scanIntegrityRisk{Level: domain.RiskHigh}}}},
 	}
 	got := tallyFindings(&rep)
 	if got.Total != 7 || got.Failing != 3 || got.Warning != 3 || got.Accepted != 1 {
 		t.Errorf("actions = %+v", got)
 	}
-	if got.Malicious != 1 || got.Vulnerabilities != 1 || got.Fixable != 1 || got.TooNew != 1 || got.Integrity != 1 || got.Confusion != 1 {
+	if got.Malicious != 1 || got.Vulnerabilities != 1 || got.Fixable != 1 || got.TooNew != 1 || got.Cooldown != 3 || got.Unrated != 3 || got.Integrity != 1 || got.Confusion != 1 {
 		t.Errorf("kinds = %+v", got)
 	}
 }

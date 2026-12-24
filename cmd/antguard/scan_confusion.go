@@ -24,10 +24,9 @@ type scanConfusion struct {
 	// Private come from a configured registry that is not known to be
 	// public, OtherSource from git or local files. The rest are findings
 	// or listed in NotChecked.
-	Records     int                    `json:"records"`
-	Private     int                    `json:"private_registry"`
-	OtherSource int                    `json:"other_source"`
-	Findings    []scanIntegrityFinding `json:"findings"`
+	Records     int `json:"records"`
+	Private     int `json:"private_registry"`
+	OtherSource int `json:"other_source"`
 	// NotChecked lists the entries whose registry is not known, so that
 	// they are never mistaken for a passed check.
 	NotChecked []scanConfusionGap `json:"not_checked"`
@@ -70,10 +69,10 @@ func (a *app) checkConfusion(res *scanner.Result, now time.Time) (*lockintegrity
 	return lockintegrity.CheckConfusion(in, now)
 }
 
-func newConfusionReport(r *lockintegrity.ConfusionResult, pol *policyOutcome) *scanConfusion {
-	out := &scanConfusion{
+func newConfusionReport(r *lockintegrity.ConfusionResult) scanConfusion {
+	out := scanConfusion{
 		Declared: []scanInternalPattern{}, Records: r.Records, Private: r.Private, OtherSource: r.Other,
-		Findings: ruleFindingsJSON(r.Findings, pol), NotChecked: []scanConfusionGap{},
+		NotChecked: []scanConfusionGap{},
 	}
 	for _, p := range r.Patterns {
 		out.Declared = append(out.Declared, scanInternalPattern{
@@ -106,8 +105,9 @@ var (
 
 // writeConfusionText adds the dependency confusion section to the text
 // report when internal packages are declared.
-func (a *app) writeConfusionText(b *strings.Builder, c *scanConfusion) {
-	if c == nil || len(c.Declared) == 0 {
+func (a *app) writeConfusionText(b *strings.Builder, rep *scanReport) {
+	c, findings := rep.Confusion, rep.findingsOf(checkConfusion)
+	if len(c.Declared) == 0 {
 		return
 	}
 	limit := func(n int) int {
@@ -128,10 +128,10 @@ func (a *app) writeConfusionText(b *strings.Builder, c *scanConfusion) {
 		return quote(path)
 	}
 	b.WriteString("\n" + a.loc.T("confusion_heading", map[string]any{
-		"Records": c.Records, "Private": c.Private, "Other": c.OtherSource, "Count": len(c.Findings), "NotChecked": len(c.NotChecked),
+		"Records": c.Records, "Private": c.Private, "Other": c.OtherSource, "Count": len(findings), "NotChecked": len(c.NotChecked),
 	}) + "\n")
-	n := limit(len(c.Findings))
-	for _, f := range c.Findings[:n] {
+	n := limit(len(findings))
+	for _, f := range findings[:n] {
 		first := f.Evidence[0].Facts
 		subject := quoteASCII(first["name"])
 		if p := f.Package; p != nil {
@@ -148,7 +148,7 @@ func (a *app) writeConfusionText(b *strings.Builder, c *scanConfusion) {
 		}
 		b.WriteString(a.verdictText(f.Policy))
 	}
-	more(len(c.Findings) - n)
+	more(len(findings) - n)
 	if len(c.NotChecked) > 0 {
 		b.WriteString("  " + a.loc.T("confusion_not_checked_heading") + "\n")
 		n = limit(len(c.NotChecked))

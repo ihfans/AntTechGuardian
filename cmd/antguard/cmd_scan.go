@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -88,6 +87,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	if err := a.checkPolicy(); err != nil {
 		return err
 	}
+	started := clock()
 	res, err := a.scanTarget(ctx, "antguard scan", target, opts)
 	if err != nil {
 		return err
@@ -128,17 +128,22 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
 	rep := newScanReport(target, res, &exit, a.cfg.Scope.AcknowledgeUnsupported, now)
-	rep.addMatch(mo, pol)
+	rep.addMatch(mo)
 	rep.Cooldown = newCooldownReport(mo.cooldown, pol)
-	rep.Integrity = newIntegrityReport(integrity, pol)
-	rep.Confusion = newConfusionReport(confusion, pol)
+	rep.Integrity = newIntegrityReport(integrity)
+	rep.Confusion = newConfusionReport(confusion)
 	rep.Policy = a.newPolicyReport(pol, exit.Code())
+	rep.addFindings(mo, integrity.Findings, confusion.Findings, pol)
+	rep.Packages = inventoryJSON(res)
 	if rep.Compromise, err = a.scanCompromise(ctx, target, mo); err != nil {
 		return err
 	}
 
+	rep.Scan = scanTimes{StartedAt: started.UTC(), FinishedAt: clock().UTC()}
+
 	switch f.output {
 	case outputJSON:
+		a.hideLocalPaths(&rep, target, mo.db.Path)
 		if err := writeSafeJSON(w, rep); err != nil {
 			return err
 		}
@@ -180,10 +185,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 // target that is missing or not a directory is a usage error of the
 // command cmdPath.
 func (a *app) scanTarget(ctx context.Context, cmdPath, target string, opts scanner.Options) (*scanner.Result, error) {
-	dir := target
-	if !filepath.IsAbs(dir) {
-		dir = filepath.Join(a.inv.workdir, dir)
-	}
+	dir := a.targetDir(target)
 	start := time.Now()
 	acks, err := a.scanAcknowledgements(start)
 	if err != nil {
@@ -262,21 +264,34 @@ const (
 	ackNotFound = "not_found"
 )
 
+// scanSchemaVersion is the version of the JSON report. The major number
+// names the schema file api/scan-report.v1.schema.json and changes when a
+// field is removed, renamed or changes meaning; the minor number changes
+// when a field or a value is added.
+const scanSchemaVersion = "1.0"
+
 // scanReport is the JSON form of "antguard scan". Field names are stable
-// and never translated.
+// and never translated. The published schema in api/ describes every field;
+// a change here needs the same change there.
 type scanReport struct {
-	Tool       scanTool         `json:"tool"`
-	Target     string           `json:"target"`
-	Summary    scanSummary      `json:"summary"`
-	Coverage   scanCoverage     `json:"coverage"`
-	Skipped    []scanSkipped    `json:"skipped"`
-	Unresolved []scanUnresolved `json:"unresolved"`
+	SchemaVersion string           `json:"schema_version"`
+	Tool          scanTool         `json:"tool"`
+	Project       scanProject      `json:"project"`
+	Target        string           `json:"target"`
+	Scan          scanTimes        `json:"scan"`
+	Summary       scanSummary      `json:"summary"`
+	Coverage      scanCoverage     `json:"coverage"`
+	Skipped       []scanSkipped    `json:"skipped"`
+	Unresolved    []scanUnresolved `json:"unresolved"`
 	// Acknowledgements lists every scope.acknowledge_unsupported entry
 	// with its outcome, in configuration order.
 	Acknowledgements []scanAck `json:"acknowledgements"`
 	// Database describes the vulnerability database the scan used.
 	Database scanDatabase `json:"database"`
-	// Findings are the packages affected by an advisory, sorted by ID.
+	// Packages is the inventory of the scan, sorted by Package URL.
+	Packages []scanInventoryPackage `json:"packages"`
+	// Findings are the findings of every check, most urgent first. Those
+	// without a risk assessment come last.
 	Findings []scanFinding `json:"findings"`
 	// Undetermined lists advisories for which the scan could not decide
 	// whether the installed version is affected (exit code 3).
@@ -288,11 +303,11 @@ type scanReport struct {
 	// such as container image references; they were not matched.
 	NotMatched []scanNotMatched `json:"not_matched"`
 	// Cooldown is the outcome of the release cooldown.
-	Cooldown scanCooldownReport `json:"cooldown"`
+	Cooldown scanCooldownReport `json:"release_cooldown"`
 	// Integrity is the result of the lockfile integrity rules.
-	Integrity *scanIntegrity `json:"lockfile_integrity"`
+	Integrity scanIntegrity `json:"lockfile_integrity"`
 	// Confusion is the result of the dependency confusion rules.
-	Confusion *scanConfusion `json:"dependency_confusion"`
+	Confusion scanConfusion `json:"dependency_confusion"`
 	// Compromise is what to do about malicious packages; absent when none
 	// was found.
 	Compromise *scanCompromise `json:"compromise,omitempty"`
@@ -302,9 +317,26 @@ type scanReport struct {
 	Attribution attribution.Metadata `json:"attribution"`
 }
 
+// scanTool identifies the program that wrote a report, with the attribution
+// that machine-readable formats carry in their tool metadata.
 type scanTool struct {
-	Name    string `json:"name"`
-	Version string `json:"version"`
+	Name         string `json:"name"`
+	Version      string `json:"version"`
+	Commit       string `json:"commit,omitempty"`
+	Organization string `json:"organization"`
+	URL          string `json:"url"`
+}
+
+// scanProject identifies what was scanned without naming where it is on the
+// disk.
+type scanProject struct {
+	// Name is the name of the scanned directory.
+	Name string `json:"name"`
+}
+
+type scanTimes struct {
+	StartedAt  time.Time `json:"started_at"`
+	FinishedAt time.Time `json:"finished_at"`
 }
 
 type scanSummary struct {
@@ -328,10 +360,6 @@ type scanSummary struct {
 	Compared int `json:"compared"`
 	// Advisories counts the advisory records that were evaluated.
 	Advisories int `json:"advisories"`
-	// Findings counts every finding; Malicious those for malicious
-	// packages.
-	Findings  int `json:"findings"`
-	Malicious int `json:"malicious"`
 	// Undetermined counts advisories that could not be decided.
 	Undetermined int `json:"undetermined"`
 	// NotChecked counts dependencies without a known version that have
@@ -339,8 +367,24 @@ type scanSummary struct {
 	NotChecked int `json:"not_checked"`
 	// NotMatched counts packages of ecosystems without advisory data.
 	NotMatched int `json:"not_matched"`
-	// ByRisk counts findings per risk level.
-	ByRisk map[string]int `json:"by_risk"`
+	// Findings counts the findings of every check.
+	Findings int `json:"findings"`
+	// ByRisk counts the findings per risk level, with every level present.
+	// Unrated counts those without a risk assessment (release cooldown).
+	ByRisk  map[string]int `json:"by_risk"`
+	Unrated int            `json:"unrated"`
+	// ByAction counts the findings per policy action.
+	ByAction map[string]int `json:"by_action"`
+	// ByCheck counts the findings per check. A check that did not run is
+	// null, never 0.
+	ByCheck map[string]*int `json:"by_check"`
+	// The following counts are null when they were not checked: without a
+	// database, and for the KEV counts without a KEV catalog.
+	Malicious           *int `json:"malicious"`
+	Vulnerabilities     *int `json:"vulnerabilities"`
+	FixAvailable        *int `json:"fix_available"`
+	Exploited           *int `json:"exploited"`
+	ExploitedRansomware *int `json:"exploited_ransomware"`
 }
 
 // scanAck is one scope.acknowledge_unsupported entry and its outcome.
@@ -397,11 +441,20 @@ type scanSkipped struct {
 	Detail     string `json:"detail,omitempty"`
 }
 
+func newScanTool() scanTool {
+	b := buildinfo.Get()
+	return scanTool{
+		Name: "AntTechGuardian", Version: b.Version, Commit: b.Commit,
+		Organization: attribution.Organization, URL: attribution.URL,
+	}
+}
+
 func newScanReport(target string, res *scanner.Result, exit *exitcode.Result, acks []config.Acknowledgement, now time.Time) scanReport {
 	cov := res.Coverage
 	rep := scanReport{
-		Tool:   scanTool{Name: "AntTechGuardian", Version: buildinfo.Get().Version},
-		Target: target,
+		SchemaVersion: scanSchemaVersion,
+		Tool:          newScanTool(),
+		Target:        target,
 		Summary: scanSummary{
 			Files:       len(cov.Files),
 			Scanned:     cov.Count(domain.FileScanned),

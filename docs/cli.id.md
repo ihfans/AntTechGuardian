@@ -126,8 +126,8 @@ exit code `1` (`POLICY_FAIL`). Waktu publikasi berasal dari
 yang umurnya tidak diketahui, misalnya karena ekosistemnya belum punya indeks
 rilis, ditampilkan sebagai tidak diperiksa oleh cooldown; ini tidak mengubah
 exit code dan bukan berarti lolos. Indeks rilis yang lebih tua dari 24 jam
-menggagalkan scan di CI dan mode air-gapped (`DB_STALE`). Rinciannya ada di
-objek `cooldown` pada laporan JSON. Lihat
+menggagalkan scan di CI dan mode air-gapped (`DB_STALE`). Di laporan
+JSON, temuannya ada di `findings` dan sisanya di objek `release_cooldown`. Lihat
 [cooldown rilis](release-cooldown.id.md) untuk semua hasil, pengecualian
 darurat beserta keterbatasannya saat ini, dan pengaturan setara di package
 manager.
@@ -164,8 +164,9 @@ file.
   tingkatnya: tinggi dan kritis menggagalkan scan dengan `1`
   (`POLICY_FAIL`), sedangkan yang sedang, misalnya dependency git yang
   di-pin ke commit, menjadi peringatan.
-- **Laporan.** Laporan JSON memuat `lockfile_integrity` dengan `records`,
-  `findings`, dan `not_checked`. Kredensial, query string, dan fragment
+- **Laporan.** Di laporan JSON, temuannya ada di `findings` dengan `check`
+  `lockfile_integrity`; objek dengan nama itu memuat `records` dan
+  `not_checked`. Kredensial, query string, dan fragment
   dari URL tidak pernah ditampilkan.
 
 Lihat [ADR-0023](adr/0023-lockfile-integrity.md) untuk apa yang dicatat
@@ -206,7 +207,9 @@ registries:
   (`not_checked` di JSON). Itu bukan berarti lolos, dan tidak mengubah exit
   code.
 - **Tidak dicakup.** Go modules: atur `GOPRIVATE` sebagai gantinya.
-- **Laporan.** Laporan JSON memuat `dependency_confusion`. Apakah sebuah
+- **Laporan.** Di laporan JSON, temuannya ada di `findings` dengan `check`
+  `dependency_confusion`; objek dengan nama itu memuat apa yang diperiksa.
+  Apakah sebuah
   temuan menggagalkan scan ditentukan oleh [policy](policy.id.md); secara
   bawaan kedua aturan ini menggagalkannya.
 
@@ -369,12 +372,19 @@ by:sumberdev · https://sumberdev.com
 
 | Field | Isi |
 | --- | --- |
-| `tool` | `name` dan `version` antguard. |
-| `target` | Path seperti yang diberikan di baris perintah. |
-| `summary` | Jumlah: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (jumlah temuan per level risiko). |
+| `schema_version` | Versi format, `major.minor`. |
+| `tool` | `name`, `version`, dan `commit` antguard, `organization`, dan `url`. |
+| `project` | `name`: nama direktori yang di-scan. |
+| `target` | Direktori yang di-scan, relatif terhadap direktori kerja, atau hanya namanya bila berada di tempat lain. |
+| `scan` | `started_at` dan `finished_at`. |
+| `summary` | Cakupan dan pencocokan: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `undetermined`, `not_checked`, `not_matched`. Temuan semua pemeriksaan: `findings` (total), `by_risk` (semua level) dan `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. Jumlah yang tidak diperiksa bernilai `null`, tidak pernah `0`. |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
-| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
-| `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), dan `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
+| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
+| `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), dan `locations[]`. |
+| `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
+| `release_cooldown` | Yang diperiksa oleh [cooldown rilis](release-cooldown.id.md): setelannya, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
+| `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
+| `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source`, dan `not_checked[]`. |
 | `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem tanpa data advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
@@ -382,12 +392,16 @@ by:sumberdev · https://sumberdev.com
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
-| `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`), dan `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Setiap temuan scan juga punya objek `policy` berisi `action` (`fail`, `warn`, `ignore`) dan `rules`. Lihat [policy](policy.id.md). |
+| `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`), dan `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Lihat [policy](policy.id.md). |
 | `exit` | `code` dan `reasons[]` (`code`, `exit_code`, `message` berisi nama file atau aturan policy). |
 | `attribution` | `organization`, `url`, `text`; selalu ada. |
 
-Laporan JSON masih pra-alfa: field masih bisa bertambah sebelum skema
-dipublikasikan. Path selalu relatif terhadap target.
+Formatnya dijelaskan oleh sebuah
+[JSON Schema](../api/scan-report.v1.schema.json); [`api/`](../api/README.md)
+(bahasa Inggris) menjelaskan versinya dan cara membaca laporan. Versi
+berikutnya bisa menambah field: abaikan yang tidak dikenal. Path relatif
+terhadap target, dan laporan tidak memuat lokasi project maupun lokasi
+database.
 
 Target yang tidak ada, target berupa file, lebih dari satu path, atau
 nilai `--output` yang tidak valid adalah kesalahan penggunaan (exit `2`).
@@ -401,7 +415,7 @@ antguard explain <id> [path] [--output text|json] [--db-path <file>]
 Menjelaskan kaitan satu advisory atau temuan dengan project (default:
 direktori saat ini). `<id>` adalah ID advisory atau salah satu aliasnya
 (`CVE-...`, `GHSA-...`, `PYSEC-...`, `GO-...`, `RUSTSEC-...`, `MAL-...`),
-atau `id` temuan (`agf1-...`) dari laporan JSON `scan`.
+atau `id` temuan advisory (`agf1-...`) dari laporan JSON `scan`.
 
 Untuk setiap versi paket yang terdampak ditampilkan aliasnya, versi
 perbaikan yang dipublikasikan beserta yang terendah di atas versi

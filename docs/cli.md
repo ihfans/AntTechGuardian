@@ -127,8 +127,8 @@ Versions whose age is unknown, for example because the ecosystem has no
 release index, are listed as not checked by the cooldown; they do not change
 the exit code and did not pass it. A release index older than 24 hours fails
 the scan in CI and air-gapped mode (`DB_STALE`). The JSON report has the
-details in the `cooldown` object. See [release cooldown](release-cooldown.md)
-for the outcomes, the emergency exemption and its current limitation, and
+findings in `findings` and the rest in the `release_cooldown` object. See
+[release cooldown](release-cooldown.md) for the outcomes, the emergency exemption and its current limitation, and
 the equivalent settings of package managers.
 
 ### Lockfile integrity
@@ -160,8 +160,9 @@ else under a familiar name. The checks read files only.
 - **Exit code.** The [policy](policy.md) judges these findings by level:
   high and critical fail the scan with `1` (`POLICY_FAIL`), medium ones,
   such as a git dependency pinned to a commit, are warnings.
-- **Report.** The JSON report has `lockfile_integrity` with `records`,
-  `findings` and `not_checked`. Credentials, query strings and fragments of
+- **Report.** In the JSON report the findings are in `findings` with
+  `check` `lockfile_integrity`; the object of that name has `records` and
+  `not_checked`. Credentials, query strings and fragments of
   URLs are never shown.
 
 See [ADR-0023](adr/0023-lockfile-integrity.md) for what each format records
@@ -200,7 +201,9 @@ registries:
   judged. Such entries are listed as "Registry not known" (`not_checked` in
   JSON). They are not a pass and do not change the exit code.
 - **Not covered.** Go modules: set `GOPRIVATE` instead.
-- **Report.** The JSON report has `dependency_confusion`. Whether a finding
+- **Report.** In the JSON report the findings are in `findings` with
+  `check` `dependency_confusion`; the object of that name says what was
+  examined. Whether a finding
   fails the scan is decided by the [policy](policy.md); by default both rules
   fail it.
 
@@ -360,12 +363,19 @@ by:sumberdev · https://sumberdev.com
 
 | Field | Content |
 | --- | --- |
-| `tool` | `name` and `version` of antguard. |
-| `target` | The path as given on the command line. |
-| `summary` | Counts: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `findings`, `malicious`, `undetermined`, `not_checked`, `not_matched`, `by_risk` (findings per risk level). |
+| `schema_version` | Version of the format, `major.minor`. |
+| `tool` | `name`, `version` and `commit` of antguard, `organization` and `url`. |
+| `project` | `name`: the name of the scanned directory. |
+| `target` | The scanned directory relative to the working directory, or only its name when it is elsewhere. |
+| `scan` | `started_at` and `finished_at`. |
+| `summary` | Coverage and matching: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `undetermined`, `not_checked`, `not_matched`. Findings of every check: `findings` (total), `by_risk` (every level) and `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. A count that was not checked is `null`, never `0`. |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
-| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `path`, `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
-| `findings[]` | `id`, `kind` (`vulnerability`, `malicious`), `advisory_id`, `aliases`, `package` (`ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`) and `risk` (`level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`). |
+| `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
+| `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release) and `locations[]`. |
+| `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
+| `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
+| `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
+| `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source` and `not_checked[]`. |
 | `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems without advisory data: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
@@ -373,12 +383,16 @@ by:sumberdev · https://sumberdev.com
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
-| `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`) and `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Every finding of the scan also has a `policy` object with `action` (`fail`, `warn`, `ignore`) and `rules`. See [policy](policy.md). |
+| `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`) and `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). See [policy](policy.md). |
 | `exit` | `code` and `reasons[]` (`code`, `exit_code`, `message` naming the file or the policy rule). |
 | `attribution` | `organization`, `url`, `text`; always present. |
 
-The JSON report is pre-alpha: fields may still be added before a schema
-is published. Paths are always relative to the target.
+The format is described by a
+[JSON Schema](../api/scan-report.v1.schema.json); [`api/`](../api/README.md)
+explains the versions and how to read a report. Later versions can add
+fields: ignore those you do not know. Paths are relative to the target, and
+the report contains neither the location of the project nor that of the
+database.
 
 A missing target, a target that is a file, more than one path or an
 invalid `--output` value are usage errors (exit `2`).
@@ -392,7 +406,7 @@ antguard explain <id> [path] [--output text|json] [--db-path <file>]
 Explains how one advisory or finding concerns a project (default: the
 current directory). `<id>` is an advisory identifier or any of its aliases
 (`CVE-...`, `GHSA-...`, `PYSEC-...`, `GO-...`, `RUSTSEC-...`, `MAL-...`), or
-the `id` of a finding (`agf1-...`) from the JSON report of `scan`.
+the `id` of an advisory finding (`agf1-...`) from the JSON report of `scan`.
 
 For every affected package version it shows the aliases, the published
 fixed versions with the lowest one above the installed version, the

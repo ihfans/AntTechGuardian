@@ -19,7 +19,7 @@ hidden.
 | Terminal scan summary (`antguard scan`) | Same line at the end of the summary (hidden with `--quiet`) | Available |
 | HTML report, web dashboard | Clickable badge, see below | Not yet implemented |
 | Markdown, pull request comments | `<sub>Scanned by AntTechGuardian · [by:sumberdev](https://sumberdev.com)</sub>` (prefix translated, for example `Dipindai oleh AntTechGuardian`) | Helper available, no Markdown report yet |
-| JSON, SARIF, SBOM, API | Tool metadata with organization `sumberdev` and its URL | Available in `antguard version --output json` and `antguard scan --output json`; SARIF, SBOM and API not yet implemented |
+| JSON, SARIF, SBOM, API | Tool metadata with organization `sumberdev` and its URL | Available in `antguard version --output json` and `antguard scan --output json` (`attribution`, and `tool.organization` and `tool.url`); SARIF, SBOM and API not yet implemented |
 
 Example:
 

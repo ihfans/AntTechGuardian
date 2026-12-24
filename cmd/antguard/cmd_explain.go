@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -455,7 +456,7 @@ func (e *explanation) reasons(res *scanner.Result, mo *matchOutcome, q explainQu
 	}
 	switch e.status {
 	case explainNoDatabase:
-		out = append(out, domain.ExitReason{Code: domain.ReasonDBMissing, Subject: dbFile})
+		out = append(out, domain.ExitReason{Code: domain.ReasonDBMissing, Subject: filepath.Base(dbFile)})
 	case explainUnknown:
 		out = append(out, domain.ExitReason{Code: domain.ReasonLookupNotFound, Subject: q.ID})
 	}
@@ -496,6 +497,8 @@ func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q exp
 		return err
 	}
 	if output == outputJSON {
+		rep.Target = a.reportTarget(target)
+		hideCompromisePaths(rep.Compromise, a.targetDir(target), file)
 		err = writeSafeJSON(w, rep)
 	} else {
 		err = a.writeExplainText(w, &rep, res.Graph)
@@ -511,8 +514,8 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 	// The scan report converts the parts that both commands share.
 	base := newScanReport(target, res, exit, nil, now)
 	base.addMatch(&matchOutcome{db: mo.db, result: &matching.Result{
-		Findings: e.findings, Undetermined: e.undetermined, NotChecked: e.notChecked,
-	}}, nil)
+		Undetermined: e.undetermined, NotChecked: e.notChecked,
+	}})
 	rep := explainReport{
 		Tool: base.Tool, Target: target, Query: q, Status: e.status,
 		Advisories: []explainAdvisory{}, KEV: []explainKEV{}, KEVAvailable: e.kevAvailable,
@@ -531,7 +534,7 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 		}})
 	}
 	counted := map[string]lookupPaths{}
-	for i, f := range base.Findings {
+	for i := range e.findings {
 		key := e.findings[i].Package.Key()
 		lp, ok := counted[key]
 		if !ok {
@@ -540,7 +543,7 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 		}
 		depth, _ := res.Graph.Depth(key)
 		rep.Findings = append(rep.Findings, explainFinding{
-			scanFinding: f, MinimumFixed: e.minimumFixed[e.findings[i].ID], Depth: depth,
+			scanFinding: findingJSON(checkAdvisory, &e.findings[i], nil), MinimumFixed: e.minimumFixed[e.findings[i].ID], Depth: depth,
 			PathsTotal: lp.PathsTotal, PathsTotalExact: lp.PathsTotalExact,
 		})
 	}

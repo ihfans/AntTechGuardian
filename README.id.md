@@ -73,6 +73,7 @@ make test lint      # test (dengan -race) dan golangci-lint
 
 Dokumen teknis lainnya saat ini tersedia dalam bahasa Inggris:
 
+- [Format laporan JSON](api/README.md) beserta JSON Schema-nya
 - [Threat model](docs/threat-model.md)
 - [Perilaku network](docs/network.md): binary saat ini tidak membuat koneksi network apa pun.
 - [Model risiko (draf)](docs/risk-model.md)
@@ -81,6 +82,6 @@ Dokumen teknis lainnya saat ini tersedia dalam bahasa Inggris:
 
 ## Lisensi
 
-AntTechGuardian dilisensikan di bawah [GNU Affero General Public License v3.0 atau versi setelahnya](LICENSE), dengan [ketentuan tambahan berdasarkan Section 7(b)](LICENSE-ADDITIONAL-TERMS.md) (draf, menunggu review hukum). Rencana model lisensi komersial dijelaskan di [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) (draf; belum ada perjanjian komersial yang dipublikasikan).
+AntTechGuardian dilisensikan di bawah [GNU Affero General Public License v3.0 atau versi setelahnya](LICENSE), dengan [ketentuan tambahan berdasarkan Section 7(b)](LICENSE-ADDITIONAL-TERMS.md) (draf, menunggu review hukum). Rencana model lisensi komersial dijelaskan di [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) (draf; belum ada perjanjian komersial yang dipublikasikan). Format laporan di [`api/`](api/README.md) dilisensikan di bawah [Apache-2.0](api/LICENSE).
 
 [by:sumberdev](https://sumberdev.com)

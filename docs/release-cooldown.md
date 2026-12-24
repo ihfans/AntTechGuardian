@@ -42,7 +42,7 @@ antguard db update --source release-index --ecosystem PyPI --ecosystem Go --wind
 | Not checked | The age is unknown | Listed with counts per ecosystem and reason. It did **not** pass the cooldown |
 | Not applicable | A git, URL or local path dependency, which is not a registry release | Counted separately |
 
-Reasons for "not checked" (in JSON: `cooldown.not_checked[].reason`):
+Reasons for "not checked" (in JSON: `release_cooldown.not_checked[].reason`):
 
 | Reason | Meaning |
 | --- | --- |
@@ -54,7 +54,7 @@ Reasons for "not checked" (in JSON: `cooldown.not_checked[].reason`):
 | `unresolved_version` | The scanned files do not determine the version |
 | `other_registry` | The lockfile names another registry than the public one the index describes, or the version is a local Python version such as `2.1.0+cu118` |
 
-Versions that were not checked do not change the exit code. If you rely on the cooldown in CI, look at `cooldown.summary.not_checked` in the JSON report.
+Versions that were not checked do not change the exit code. If you rely on the cooldown in CI, look at `release_cooldown.summary.not_checked` in the JSON report.
 
 A release index that exists but is older than 24 hours follows the [freshness rules](cli.md#freshness): it fails the scan in CI and in air-gapped mode (`DB_STALE`, exit code `3`) and is a warning otherwise. Only the indexes of ecosystems the project uses are judged. Relaxing `db.max_age` stops that failure, but absent versions are still reported as `index_outdated`.
 

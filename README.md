@@ -70,6 +70,7 @@ make test lint      # tests (with -race) and golangci-lint
 
 - [Command-line reference](docs/cli.md) ([Bahasa Indonesia](docs/cli.id.md)): global flags, configuration, exit codes and shell completion.
 - [Attribution notice](docs/attribution.md) ([Bahasa Indonesia](docs/attribution.id.md)): where `by:sumberdev` appears and how new outputs must include it.
+- [JSON report format](api/README.md) with its JSON Schema
 - [Threat model](docs/threat-model.md)
 - [Network behaviour](docs/network.md): the current binary makes no network connections.
 - [Risk model (draft)](docs/risk-model.md)
@@ -78,6 +79,6 @@ make test lint      # tests (with -race) and golangci-lint
 
 ## License
 
-AntTechGuardian is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE), with [additional terms under Section 7(b)](LICENSE-ADDITIONAL-TERMS.md) (draft, pending legal review). The intended commercial licensing model is described in [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) (draft; no commercial agreement has been published yet).
+AntTechGuardian is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE), with [additional terms under Section 7(b)](LICENSE-ADDITIONAL-TERMS.md) (draft, pending legal review). The intended commercial licensing model is described in [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md) (draft; no commercial agreement has been published yet). The report formats in [`api/`](api/README.md) are licensed under [Apache-2.0](api/LICENSE).
 
 [by:sumberdev](https://sumberdev.com)

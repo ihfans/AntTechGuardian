@@ -224,6 +224,7 @@ func (a *app) runWhy(ctx context.Context, w io.Writer, cmdPath string, q package
 	}
 
 	if output == outputJSON {
+		rep.Target = a.reportTarget(target)
 		err = writeSafeJSON(w, rep)
 	} else {
 		err = a.writeWhyText(w, &rep, res)

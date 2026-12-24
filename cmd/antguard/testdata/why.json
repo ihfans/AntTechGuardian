@@ -1,7 +1,9 @@
 {
   "tool": {
     "name": "AntTechGuardian",
-    "version": "VERSION"
+    "version": "VERSION",
+    "organization": "sumberdev",
+    "url": "https://sumberdev.com"
   },
   "target": ".",
   "query": {

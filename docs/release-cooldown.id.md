@@ -42,7 +42,7 @@ antguard db update --source release-index --ecosystem PyPI --ecosystem Go --wind
 | Tidak diperiksa | Umurnya tidak diketahui | Ditampilkan dengan jumlah per ekosistem dan alasan. Ini **bukan** berarti lolos cooldown |
 | Tidak berlaku | Dependency git, URL, atau path lokal, yang bukan rilis registry | Dihitung terpisah |
 
-Alasan "tidak diperiksa" (di JSON: `cooldown.not_checked[].reason`):
+Alasan "tidak diperiksa" (di JSON: `release_cooldown.not_checked[].reason`):
 
 | Alasan | Arti |
 | --- | --- |
@@ -54,7 +54,7 @@ Alasan "tidak diperiksa" (di JSON: `cooldown.not_checked[].reason`):
 | `unresolved_version` | File yang dipindai tidak menentukan versinya |
 | `other_registry` | Lockfile menyebut registry selain registry publik yang dicakup indeks, atau versinya adalah versi lokal Python seperti `2.1.0+cu118` |
 
-Versi yang tidak diperiksa tidak mengubah kode exit. Jika CI Anda mengandalkan cooldown, periksa `cooldown.summary.not_checked` di laporan JSON.
+Versi yang tidak diperiksa tidak mengubah kode exit. Jika CI Anda mengandalkan cooldown, periksa `release_cooldown.summary.not_checked` di laporan JSON.
 
 Indeks rilis yang ada tetapi berumur lebih dari 24 jam mengikuti [aturan kesegaran](cli.id.md#kesegaran): menggagalkan scan di CI dan mode air-gapped (`DB_STALE`, kode exit `3`), dan hanya peringatan di luar itu. Yang dinilai hanya indeks untuk ekosistem yang dipakai project. Melonggarkan `db.max_age` menghentikan kegagalan itu, tetapi versi yang tidak ada di indeks tetap dilaporkan sebagai `index_outdated`.
 

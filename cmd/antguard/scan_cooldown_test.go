@@ -39,6 +39,21 @@ func addTestReleases(t *testing.T, db string, eco domain.Ecosystem, to, fetched 
 	}
 }
 
+// releaseCounts counts the cooldown findings: violations, exempt, excepted.
+func releaseCounts(rep scanReport) (n [3]int) {
+	for _, f := range rep.findingsOf(checkCooldown) {
+		switch f.Release.Status {
+		case releaseViolation:
+			n[0]++
+		case releaseExempt:
+			n[1]++
+		case releaseExcepted:
+			n[2]++
+		}
+	}
+	return n
+}
+
 type verifiedProvenance struct{}
 
 func (verifiedProvenance) Provenance(context.Context, domain.Package) (cooldown.ProvenanceStatus, error) {
@@ -67,16 +82,16 @@ func TestScanCooldownEmergencyExemption(t *testing.T) {
 
 	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
 	rep := decodeScan(t, r)
-	if r.code != domain.ExitPolicyFail || len(rep.Cooldown.Violations) != 1 || len(rep.Cooldown.Exempt) != 0 {
+	if r.code != domain.ExitPolicyFail || releaseCounts(rep) != [3]int{1, 0, 0} {
 		t.Fatalf("without provenance: exit %d, cooldown %+v", r.code, rep.Cooldown)
 	}
 	if got := reasonCodes(rep); len(got) != 1 || got[0] != "POLICY_FAIL release-cooldown" {
 		t.Errorf("reasons = %v", got)
 	}
-	f := rep.Cooldown.Violations[0]
-	if f.Kind != "rule" || f.RuleID != "AG-REL-001" || f.Policy.Action != "fail" || f.Label != "" || !strings.HasPrefix(f.ID, "agf1-") ||
-		f.Exemption == nil || !f.Exemption.KEV || !slices.Equal(f.Exemption.Blockers, []string{"provenance_unknown"}) {
-		t.Errorf("violation = %+v %+v", f, f.Exemption)
+	f := rep.findingsOf(checkCooldown)[0]
+	if f.Kind != "rule" || f.RuleID != "AG-REL-001" || f.Policy.Action != "fail" || f.Release.Label != "" || !strings.HasPrefix(f.ID, "agf1-") ||
+		f.Release.Exemption == nil || !f.Release.Exemption.KEV || !slices.Equal(f.Release.Exemption.Blockers, []string{"provenance_unknown"}) {
+		t.Errorf("violation = %+v %+v", f, f.Release.Exemption)
 	}
 	if !strings.Contains(r.stderr, "newer than minimum_release_age") {
 		t.Errorf("stderr = %q", r.stderr)
@@ -86,12 +101,12 @@ func TestScanCooldownEmergencyExemption(t *testing.T) {
 	setVerifiedProvenance(t)
 	r = scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
 	rep = decodeScan(t, r)
-	if r.code != domain.ExitOK || len(rep.Exit.Reasons) != 0 || len(rep.Cooldown.Violations) != 0 || len(rep.Cooldown.Exempt) != 1 {
+	if r.code != domain.ExitOK || len(rep.Exit.Reasons) != 0 || releaseCounts(rep) != [3]int{0, 1, 0} {
 		t.Fatalf("with provenance: exit %d, cooldown %+v", r.code, rep.Cooldown)
 	}
-	f = rep.Cooldown.Exempt[0]
-	if f.Policy.Action != "warn" || f.Label != "cooldown-emergency-exempt" || !f.Exemption.Granted || f.ID != id {
-		t.Errorf("exempt = %+v %+v", f, f.Exemption)
+	f = rep.findingsOf(checkCooldown)[0]
+	if f.Policy.Action != "warn" || f.Release.Label != "cooldown-emergency-exempt" || !f.Release.Exemption.Granted || f.ID != id {
+		t.Errorf("exempt = %+v %+v", f, f.Release.Exemption)
 	}
 	for lang, want := range map[string]string{"en": "emergency exemptions (warning only)", "id": "pengecualian darurat (hanya peringatan)"} {
 		r = scanIn(t, dir, "--lang", lang, "scan", "--db-path", db)

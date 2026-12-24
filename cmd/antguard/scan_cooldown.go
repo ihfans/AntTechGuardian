@@ -133,7 +133,7 @@ func (a *app) scanCooldown(ctx context.Context, res *scanner.Result, mo *matchOu
 	return nil
 }
 
-// scanCooldownReport is the "cooldown" object of the JSON report.
+// scanCooldownReport is the "release_cooldown" object of the JSON report.
 type scanCooldownReport struct {
 	// Enabled is false when minimum_release_age is 0.
 	Enabled bool   `json:"enabled"`
@@ -147,11 +147,6 @@ type scanCooldownReport struct {
 	// Indexes are the release indexes of the ecosystems in use.
 	Indexes []cooldownIndex     `json:"indexes"`
 	Summary scanCooldownSummary `json:"summary"`
-	// Violations fail the scan; Exempt are warnings; Excepted are
-	// violations accepted by a policy exception.
-	Violations []scanCooldownFinding `json:"violations"`
-	Exempt     []scanCooldownFinding `json:"exempt"`
-	Excepted   []scanCooldownFinding `json:"excepted"`
 	// NotCheckedCounts groups NotChecked by ecosystem and reason.
 	NotCheckedCounts []scanCooldownCount `json:"not_checked_counts"`
 	// NotChecked lists the dependencies whose age is unknown. They did not
@@ -162,8 +157,9 @@ type scanCooldownReport struct {
 }
 
 type scanCooldownSummary struct {
-	// Violations, Exempt and Excepted count package versions; a version
-	// found in several files is listed once per file.
+	// Violations fail the scan; Exempt are warnings; Excepted are
+	// violations accepted by a policy exception. They count package
+	// versions; a version found in several files has one finding per file.
 	Violations int `json:"violations"`
 	Exempt     int `json:"exempt"`
 	Excepted   int `json:"excepted"`
@@ -173,18 +169,21 @@ type scanCooldownSummary struct {
 	NotApplicable int `json:"not_applicable"`
 }
 
-type scanCooldownFinding struct {
-	ID        string         `json:"id"`
-	Kind      string         `json:"kind"`
-	RuleID    string         `json:"rule_id"`
-	Policy    *scanVerdict   `json:"policy"`
-	Label     string         `json:"label,omitempty"`
-	Package   scanPackage    `json:"package"`
-	Location  scanLocation   `json:"location"`
-	Published time.Time      `json:"published"`
-	Age       int64          `json:"age_seconds"`
-	Paths     [][]string     `json:"paths"`
-	Evidence  []scanEvidence `json:"evidence"`
+// Outcomes of a cooldown finding.
+const (
+	releaseViolation = "violation"
+	releaseExempt    = "exempt"
+	releaseExcepted  = "excepted"
+)
+
+// scanRelease is what the release cooldown adds to its findings.
+type scanRelease struct {
+	// Status is violation, exempt (emergency exemption) or excepted
+	// (policy exception).
+	Status    string    `json:"status"`
+	Label     string    `json:"label,omitempty"`
+	Published time.Time `json:"published"`
+	Age       int64     `json:"age_seconds"`
 	// Exemption is set when the version fixes a KEV-listed or critical
 	// vulnerability; blockers say why it is not exempt.
 	Exemption *scanCooldownExemption `json:"emergency_exemption"`
@@ -222,8 +221,7 @@ func newCooldownReport(o *cooldownOutcome, pol *policyOutcome) scanCooldownRepor
 		Enabled: o.result != nil, RuleID: cooldown.RuleID,
 		MinimumReleaseAge: o.setting.Text, MinimumReleaseAgeSeconds: int64(o.setting.Age / time.Second),
 		EvaluatedAt: o.now.UTC(), Enforced: o.enforced,
-		Indexes:    append([]cooldownIndex{}, o.indexes...),
-		Violations: []scanCooldownFinding{}, Exempt: []scanCooldownFinding{}, Excepted: []scanCooldownFinding{},
+		Indexes:          append([]cooldownIndex{}, o.indexes...),
 		NotCheckedCounts: []scanCooldownCount{}, NotChecked: []scanCooldownItem{}, NotApplicable: []scanCooldownItem{},
 	}
 	if o.result == nil {
@@ -243,17 +241,11 @@ func newCooldownReport(o *cooldownOutcome, pol *policyOutcome) scanCooldownRepor
 		}
 		switch c.Status {
 		case cooldown.Violation:
-			// Every file with the version has the same verdict.
-			fs := cooldownFindings(c, o.now, pol)
-			if len(fs) > 0 && fs[0].Policy != nil && fs[0].Policy.Action == domain.PolicyIgnore {
+			if cooldownStatus(c, pol) == releaseExcepted {
 				rep.Summary.Excepted++
-				rep.Excepted = append(rep.Excepted, fs...)
-				continue
+			} else {
+				rep.Summary.Violations++
 			}
-			rep.Summary.Violations++
-			rep.Violations = append(rep.Violations, fs...)
-		case cooldown.Exempt:
-			rep.Exempt = append(rep.Exempt, cooldownFindings(c, o.now, pol)...)
 		case cooldown.Unknown:
 			rep.NotChecked = append(rep.NotChecked, item)
 			counts[scanCooldownCount{Ecosystem: item.Ecosystem, Reason: item.Reason}]++
@@ -271,38 +263,36 @@ func newCooldownReport(o *cooldownOutcome, pol *policyOutcome) scanCooldownRepor
 	return rep
 }
 
-func cooldownFindings(c *cooldown.Check, now time.Time, pol *policyOutcome) []scanCooldownFinding {
-	out := make([]scanCooldownFinding, 0, len(c.Findings))
-	for _, f := range c.Findings {
-		sf := scanCooldownFinding{
-			ID: string(f.ID), Kind: string(f.Kind), RuleID: f.RuleID, Policy: pol.verdict(f.ID),
-			Package:   packageJSON(f.Package),
-			Location:  scanLocation{Path: f.Location.Path, Line: f.Location.Line},
-			Published: c.Published.UTC(), Age: int64(now.Sub(c.Published) / time.Second),
-			Paths: append([][]string{}, f.Paths...), Evidence: []scanEvidence{},
+// cooldownStatus is the outcome of a check that has findings. Every file with
+// the version has the same verdict.
+func cooldownStatus(c *cooldown.Check, pol *policyOutcome) string {
+	if c.Status == cooldown.Exempt {
+		return releaseExempt
+	}
+	if len(c.Findings) > 0 {
+		if v := pol.verdict(c.Findings[0].ID); v != nil && v.Action == domain.PolicyIgnore {
+			return releaseExcepted
 		}
-		if c.Status == cooldown.Exempt {
-			sf.Label = cooldown.ExemptLabel
+	}
+	return releaseViolation
+}
+
+func releaseJSON(c *cooldown.Check, now time.Time, pol *policyOutcome) *scanRelease {
+	out := &scanRelease{
+		Status: cooldownStatus(c, pol), Published: c.Published.UTC(), Age: int64(now.Sub(c.Published) / time.Second),
+	}
+	if out.Status == releaseExempt {
+		out.Label = cooldown.ExemptLabel
+	}
+	if x := c.Exemption; x != nil {
+		out.Exemption = &scanCooldownExemption{
+			Granted: c.Status == cooldown.Exempt, AdvisoryID: string(x.Fix.AdvisoryID), Aliases: ids(x.Fix.Aliases),
+			FixedIn: x.Fix.FixedIn, Rating: x.Fix.Rating, KEV: x.Fix.KEV != nil,
+			Provenance: string(x.Provenance), Blockers: []string{},
 		}
-		for _, e := range f.Evidence {
-			se := scanEvidence{Kind: string(e.Kind), Source: e.Source, Facts: e.Facts, ObservedAt: optTime(e.ObservedAt)}
-			if e.Location != nil {
-				se.Location = &scanLocation{Path: e.Location.Path, Line: e.Location.Line}
-			}
-			sf.Evidence = append(sf.Evidence, se)
+		for _, b := range x.Blockers {
+			out.Exemption.Blockers = append(out.Exemption.Blockers, string(b))
 		}
-		if x := c.Exemption; x != nil {
-			sx := &scanCooldownExemption{
-				Granted: c.Status == cooldown.Exempt, AdvisoryID: string(x.Fix.AdvisoryID), Aliases: ids(x.Fix.Aliases),
-				FixedIn: x.Fix.FixedIn, Rating: x.Fix.Rating, KEV: x.Fix.KEV != nil,
-				Provenance: string(x.Provenance), Blockers: []string{},
-			}
-			for _, b := range x.Blockers {
-				sx.Blockers = append(sx.Blockers, string(b))
-			}
-			sf.Exemption = sx
-		}
-		out = append(out, sf)
 	}
 	return out
 }
@@ -338,9 +328,16 @@ func (a *app) cooldownText(c scanCooldownReport) string {
 
 // writeCooldownText lists the violations, the exempt versions, and what
 // the cooldown could not check.
-func (a *app) writeCooldownText(b *strings.Builder, c scanCooldownReport) {
+func (a *app) writeCooldownText(b *strings.Builder, rep *scanReport) {
+	c := rep.Cooldown
 	verbose := a.cfg.LogLevel == config.LogInfo || a.cfg.LogLevel == config.LogDebug
-	list := func(heading string, fs []scanCooldownFinding, tag string, paint func(string) string) {
+	list := func(heading, status, tag string, paint func(string) string) {
+		var fs []*scanFinding
+		for _, f := range rep.findingsOf(checkCooldown) {
+			if f.Release.Status == status {
+				fs = append(fs, f)
+			}
+		}
 		if len(fs) == 0 {
 			return
 		}
@@ -355,7 +352,7 @@ func (a *app) writeCooldownText(b *strings.Builder, c scanCooldownReport) {
 		for _, f := range fs[:n] {
 			fmt.Fprintf(b, "  [%s] %s  %s %s (%s)\n", tag, f.RuleID, quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
 			b.WriteString("      " + a.loc.T("cooldown_published", map[string]any{
-				"Published": f.Published.Format(time.RFC3339), "Age": formatAge(max(0, time.Duration(f.Age)*time.Second)),
+				"Published": f.Release.Published.Format(time.RFC3339), "Age": formatAge(max(0, time.Duration(f.Release.Age)*time.Second)),
 			}) + "\n")
 			where := f.Location.Path
 			if f.Location.Line > 0 {
@@ -366,14 +363,14 @@ func (a *app) writeCooldownText(b *strings.Builder, c scanCooldownReport) {
 				b.WriteString("      " + a.loc.T("scan_finding_path", map[string]any{"Path": quote(strings.Join(f.Paths[0], " > "))}) + "\n")
 			}
 			b.WriteString(a.verdictText(f.Policy))
-			if x := f.Exemption; x != nil {
+			if x := f.Release.Exemption; x != nil {
 				fix := "cooldown_fixes_critical"
 				if x.KEV {
 					fix = "cooldown_fixes_kev"
 				}
 				b.WriteString("      " + a.loc.T(fix, map[string]any{"Advisory": x.AdvisoryID, "Version": quote(x.FixedIn)}) + "\n")
 				if x.Granted {
-					b.WriteString("      " + a.loc.T("cooldown_granted", map[string]any{"Label": f.Label}) + "\n")
+					b.WriteString("      " + a.loc.T("cooldown_granted", map[string]any{"Label": f.Release.Label}) + "\n")
 				}
 				for _, bl := range x.Blockers {
 					b.WriteString("      " + a.loc.T("cooldown_not_exempt", map[string]any{
@@ -387,9 +384,9 @@ func (a *app) writeCooldownText(b *strings.Builder, c scanCooldownReport) {
 		}
 	}
 	list(a.loc.T("cooldown_violations_heading", map[string]any{"Age": c.MinimumReleaseAge}),
-		c.Violations, a.loc.T("cooldown_tag_fail"), console.Red)
-	list(a.loc.T("cooldown_excepted_heading"), c.Excepted, a.loc.T("cooldown_tag_excepted"), console.Yellow)
-	list(a.loc.T("cooldown_exempt_heading"), c.Exempt, a.loc.T("cooldown_tag_warn"), console.Yellow)
+		releaseViolation, a.loc.T("cooldown_tag_fail"), console.Red)
+	list(a.loc.T("cooldown_excepted_heading"), releaseExcepted, a.loc.T("cooldown_tag_excepted"), console.Yellow)
+	list(a.loc.T("cooldown_exempt_heading"), releaseExempt, a.loc.T("cooldown_tag_warn"), console.Yellow)
 
 	if len(c.NotCheckedCounts) > 0 {
 		b.WriteString("\n" + a.loc.T("cooldown_not_checked_heading") + "\n")

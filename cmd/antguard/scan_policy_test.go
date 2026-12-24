@@ -37,13 +37,13 @@ func TestScanPolicyException(t *testing.T) {
 
 	r := scan(cooldownException("2027-01-05"), "--output", "json")
 	rep := decodeScan(t, r)
-	if r.code != domain.ExitOK || len(rep.Cooldown.Violations) != 0 || len(rep.Cooldown.Excepted) != 1 ||
+	if r.code != domain.ExitOK || releaseCounts(rep) != [3]int{0, 0, 1} ||
 		rep.Cooldown.Summary.Excepted != 1 || rep.Cooldown.Summary.Violations != 0 {
 		t.Fatalf("applied: exit %d cooldown %+v", r.code, rep.Cooldown)
 	}
-	v := rep.Cooldown.Excepted[0].Policy
+	v := rep.findingsOf(checkCooldown)[0].Policy
 	if v.Action != domain.PolicyIgnore || v.Reason != "Urgent fix, reviewed by hand" || v.Expires != "2027-01-05T00:00:00Z" ||
-		len(rep.Cooldown.Excepted[0].Evidence) == 0 {
+		len(rep.findingsOf(checkCooldown)[0].Evidence) == 0 {
 		t.Errorf("verdict = %+v", v)
 	}
 	if x := rep.Policy.Exceptions; len(x) != 1 || x[0].Status != "applied" {
@@ -55,7 +55,7 @@ func TestScanPolicyException(t *testing.T) {
 
 	r = scan(cooldownException("2026-12-24"), "--output", "json")
 	rep = decodeScan(t, r)
-	if r.code != domain.ExitPolicyFail || len(rep.Cooldown.Violations) != 1 || rep.Policy.Exceptions[0].Status != "expired" {
+	if r.code != domain.ExitPolicyFail || releaseCounts(rep) != [3]int{1, 0, 0} || rep.Policy.Exceptions[0].Status != "expired" {
 		t.Errorf("expired: exit %d policy %+v", r.code, rep.Policy)
 	}
 	if r = scan(cooldownException("2027-06-01")); r.code != domain.ExitIncomplete || !strings.Contains(r.stderr, "more than 90 days") {
@@ -96,7 +96,7 @@ func TestScanWarningsDoNotFail(t *testing.T) {
 	if got := integritySummary(rep); r.code != domain.ExitOK || !slices.Equal(got, []string{"004 medium semver"}) {
 		t.Fatalf("exit %d findings %v", r.code, got)
 	}
-	if rep.Policy.Status != policyWarn || rep.Integrity.Findings[0].Policy.Action != domain.PolicyWarn {
+	if rep.Policy.Status != policyWarn || rep.findingsOf(checkIntegrity)[0].Policy.Action != domain.PolicyWarn {
 		t.Errorf("policy = %+v", rep.Policy)
 	}
 	if r = scanIn(t, dir, "scan", "--db-path", db); !strings.Contains(r.stdout, "Policy: passed with warnings (1)") {

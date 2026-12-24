@@ -18,32 +18,10 @@ import (
 // scanIntegrity is the lockfile integrity part of the scan report.
 type scanIntegrity struct {
 	// Records counts the lockfile entries that were examined.
-	Records  int                    `json:"records"`
-	Findings []scanIntegrityFinding `json:"findings"`
+	Records int `json:"records"`
 	// NotChecked lists what the files do not record, so that it is never
 	// mistaken for a passed check.
 	NotChecked []scanIntegrityGap `json:"not_checked"`
-}
-
-type scanIntegrityFinding struct {
-	ID     string `json:"id"`
-	Kind   string `json:"kind"`
-	RuleID string `json:"rule_id"`
-	// Package is absent for a registry declared by a file and for a
-	// dependency without a known version.
-	Package    *scanPackage      `json:"package,omitempty"`
-	Location   scanLocation      `json:"location"`
-	Evidence   []scanEvidence    `json:"evidence"`
-	Confidence scanConfidence    `json:"confidence"`
-	Risk       scanIntegrityRisk `json:"risk"`
-	Policy     *scanVerdict      `json:"policy"`
-}
-
-type scanIntegrityRisk struct {
-	Level       domain.RiskLevel `json:"level"`
-	Model       string           `json:"model"`
-	Rules       []string         `json:"rules"`
-	EvaluatedAt time.Time        `json:"evaluated_at"`
 }
 
 type scanIntegrityGap struct {
@@ -66,38 +44,10 @@ func (a *app) checkIntegrity(res *scanner.Result, now time.Time) (*lockintegrity
 	return lockintegrity.Check(in, now)
 }
 
-func newIntegrityReport(r *lockintegrity.Result, pol *policyOutcome) *scanIntegrity {
-	out := &scanIntegrity{Records: r.Records, Findings: ruleFindingsJSON(r.Findings, pol), NotChecked: []scanIntegrityGap{}}
+func newIntegrityReport(r *lockintegrity.Result) scanIntegrity {
+	out := scanIntegrity{Records: r.Records, NotChecked: []scanIntegrityGap{}}
 	for _, g := range r.Gaps {
 		out.NotChecked = append(out.NotChecked, scanIntegrityGap(g))
-	}
-	return out
-}
-
-// ruleFindingsJSON returns the JSON form of rule findings.
-func ruleFindingsJSON(findings []domain.Finding, pol *policyOutcome) []scanIntegrityFinding {
-	out := []scanIntegrityFinding{}
-	for i := range findings {
-		f := &findings[i]
-		sf := scanIntegrityFinding{
-			ID: string(f.ID), Kind: string(f.Kind), RuleID: f.RuleID,
-			Location:   scanLocation{Path: f.Location.Path, Line: f.Location.Line},
-			Evidence:   []scanEvidence{},
-			Confidence: scanConfidence{PackageIdentification: f.Confidence.PackageIdentification},
-			Risk:       scanIntegrityRisk{Level: f.Risk.Level, Model: f.Risk.Model, Rules: f.Risk.Rules, EvaluatedAt: f.Risk.EvaluatedAt},
-			Policy:     pol.verdict(f.ID),
-		}
-		if f.Package != nil {
-			p := packageJSON(f.Package)
-			sf.Package = &p
-		}
-		for _, e := range f.Evidence {
-			sf.Evidence = append(sf.Evidence, scanEvidence{
-				Kind: string(e.Kind), Source: e.Source, Facts: e.Facts,
-				Location: &scanLocation{Path: e.Location.Path, Line: e.Location.Line},
-			})
-		}
-		out = append(out, sf)
 	}
 	return out
 }
@@ -131,8 +81,9 @@ var (
 
 // writeIntegrityText adds the lockfile integrity section to the text
 // report.
-func (a *app) writeIntegrityText(b *strings.Builder, in *scanIntegrity) {
-	if in == nil || (in.Records == 0 && len(in.Findings) == 0) {
+func (a *app) writeIntegrityText(b *strings.Builder, rep *scanReport) {
+	in, findings := rep.Integrity, rep.findingsOf(checkIntegrity)
+	if in.Records == 0 && len(findings) == 0 {
 		return
 	}
 	limit := func(n int) int {
@@ -146,9 +97,9 @@ func (a *app) writeIntegrityText(b *strings.Builder, in *scanIntegrity) {
 			b.WriteString("  " + a.loc.T("scan_gaps_more", map[string]any{"Count": rest}) + "\n")
 		}
 	}
-	b.WriteString("\n" + a.loc.T("integrity_heading", map[string]any{"Records": in.Records, "Count": len(in.Findings)}) + "\n")
-	n := limit(len(in.Findings))
-	for _, f := range in.Findings[:n] {
+	b.WriteString("\n" + a.loc.T("integrity_heading", map[string]any{"Records": in.Records, "Count": len(findings)}) + "\n")
+	n := limit(len(findings))
+	for _, f := range findings[:n] {
 		head := fmt.Sprintf("  %s %s", a.riskTag(f.Risk.Level), f.RuleID)
 		if p := f.Package; p != nil {
 			head += fmt.Sprintf("  %s %s (%s)", quote(p.Name), quote(p.Version), p.Ecosystem)
@@ -170,7 +121,7 @@ func (a *app) writeIntegrityText(b *strings.Builder, in *scanIntegrity) {
 		}
 		b.WriteString(a.verdictText(f.Policy))
 	}
-	more(len(in.Findings) - n)
+	more(len(findings) - n)
 	if len(in.NotChecked) == 0 {
 		return
 	}

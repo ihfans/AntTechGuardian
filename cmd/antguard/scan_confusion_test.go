@@ -38,9 +38,10 @@ func confusionFiles(t *testing.T, name string) map[string]string {
 
 // confusionSummary lists "rule level file name" of the findings and
 // "unknown reason name" of the entries that were not checked, sorted.
-func confusionSummary(c *scanConfusion) []string {
+func confusionSummary(rep *scanReport) []string {
+	c := rep.Confusion
 	var out []string
-	for _, f := range c.Findings {
+	for _, f := range rep.findingsOf(checkConfusion) {
 		out = append(out, fmt.Sprintf("%s %s %s %s", strings.TrimPrefix(f.RuleID, "AG-DEPCONF-"), f.Risk.Level, f.Location.Path, f.Evidence[0].Facts["name"]))
 	}
 	for _, g := range c.NotChecked {
@@ -78,14 +79,15 @@ func TestScanDetectsDependencyConfusion(t *testing.T) {
 			if r.code != tt.code {
 				t.Errorf("exit %d, want %d; stderr: %s", r.code, tt.code, r.stderr)
 			}
-			c := decodeScan(t, r).Confusion
-			if got := confusionSummary(c); !slices.Equal(got, tt.want) {
+			rep := decodeScan(t, r)
+			c := rep.Confusion
+			if got := confusionSummary(&rep); !slices.Equal(got, tt.want) {
 				t.Errorf("got:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tt.want, "\n"))
 			}
 			if c.Private != tt.private || c.OtherSource != tt.other {
 				t.Errorf("private %d, other %d, want %d and %d", c.Private, c.OtherSource, tt.private, tt.other)
 			}
-			for _, f := range c.Findings {
+			for _, f := range rep.findingsOf(checkConfusion) {
 				if f.Kind != "rule" || !strings.HasPrefix(f.ID, "agf1-") || f.Risk.Model != "dependency-confusion/v1" ||
 					f.Policy == nil || f.Policy.Action != domain.PolicyFail {
 					t.Errorf("incomplete finding %+v", f)
@@ -95,7 +97,8 @@ func TestScanDetectsDependencyConfusion(t *testing.T) {
 			_, rest, _ := strings.Cut(files[".antguard.yaml"], "registries:")
 			files[".antguard.yaml"] = "registries:" + rest
 			r = scanIn(t, temprepo.New(t, files, temprepo.Options{}), "scan", "--db-path", db, "--output", "json")
-			if c := decodeScan(t, r).Confusion; c == nil || len(c.Declared) != 0 || len(c.Findings) != 0 || c.Records != 0 {
+			rep = decodeScan(t, r)
+			if c := rep.Confusion; len(c.Declared) != 0 || len(rep.findingsOf(checkConfusion)) != 0 || c.Records != 0 {
 				t.Errorf("without a declaration: %+v", c)
 			}
 		})
@@ -140,7 +143,7 @@ func TestScanConfusionPolicy(t *testing.T) {
 	files[".antguard.yaml"] += "policy:\n  fail_severity: critical\n"
 	r := scanIn(t, temprepo.New(t, files, temprepo.Options{}), "scan", "--db-path", db, "--output", "json")
 	rep := decodeScan(t, r)
-	if r.code != domain.ExitOK || len(rep.Confusion.Findings) != 3 || rep.Policy.Status != policyWarn {
-		t.Errorf("exit %d, %d findings, status %s", r.code, len(rep.Confusion.Findings), rep.Policy.Status)
+	if r.code != domain.ExitOK || len(rep.findingsOf(checkConfusion)) != 3 || rep.Policy.Status != policyWarn {
+		t.Errorf("exit %d, %d findings, status %s", r.code, len(rep.findingsOf(checkConfusion)), rep.Policy.Status)
 	}
 }

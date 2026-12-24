@@ -196,7 +196,7 @@ func TestCompromiseNeverHidesTheFinding(t *testing.T) {
 			damage(gitfixture.Init(t, dir))
 			r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
 			rep := decodeScan(t, r)
-			if r.code != domain.ExitPolicyFail || rep.Summary.Malicious != 1 || rep.Compromise == nil {
+			if r.code != domain.ExitPolicyFail || rep.Summary.Malicious == nil || *rep.Summary.Malicious != 1 || rep.Compromise == nil {
 				t.Fatalf("exit %d, summary %+v", r.code, rep.Summary)
 			}
 			if e := rep.Compromise.Guides[0].Lockfiles[0]; e.Status != compromise.HistoryUnknown || e.Reason == "" || e.Introduced != nil {

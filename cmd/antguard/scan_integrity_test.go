@@ -40,7 +40,7 @@ func injectionFiles(t *testing.T, name string) map[string]string {
 // reported source.
 func integritySummary(rep scanReport) []string {
 	var out []string
-	for _, f := range rep.Integrity.Findings {
+	for _, f := range rep.findingsOf(checkIntegrity) {
 		subject := f.Evidence[0].Facts["source"]
 		if f.Package != nil {
 			subject = strings.TrimPrefix(strings.TrimPrefix(f.Package.Name, "@antguard-fixture/"), "antguard-fixture-")
@@ -101,7 +101,7 @@ func TestScanDetectsLockfileInjection(t *testing.T) {
 			if got := integritySummary(rep); !slices.Equal(got, want) {
 				t.Errorf("findings:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 			}
-			for _, f := range rep.Integrity.Findings {
+			for _, f := range rep.findingsOf(checkIntegrity) {
 				if f.Kind != "rule" || !strings.HasPrefix(f.ID, "agf1-") || f.Risk.Model != "lockfile-integrity/v1" || f.Location.Path == "" {
 					t.Errorf("incomplete finding %+v", f)
 				}

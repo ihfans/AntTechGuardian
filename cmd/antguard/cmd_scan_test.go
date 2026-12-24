@@ -32,6 +32,7 @@ func decodeScan(t *testing.T, r result) scanReport {
 	if err := json.Unmarshal([]byte(r.stdout), &rep); err != nil {
 		t.Fatalf("invalid JSON (%v):\n%s", err, r.stdout)
 	}
+	checkReport(t, r.stdout, &rep)
 	return rep
 }
 

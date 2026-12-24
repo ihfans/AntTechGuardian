@@ -4,7 +4,6 @@ package main
 
 import (
 	"context"
-	"path/filepath"
 	"slices"
 	"time"
 
@@ -254,11 +253,7 @@ func (a *app) compromiseFor(ctx context.Context, target string, st *storage.Stor
 		rep.Guides = append(rep.Guides, scanGuide{Advisories: ids(advisories), FindingIDs: []string{}})
 	}
 
-	dir := target
-	if !filepath.IsAbs(dir) {
-		dir = filepath.Join(a.inv.workdir, dir)
-	}
-	res, err := compromise.Build(ctx, dir, subjects)
+	res, err := compromise.Build(ctx, a.targetDir(target), subjects)
 	if err != nil {
 		return nil, err
 	}

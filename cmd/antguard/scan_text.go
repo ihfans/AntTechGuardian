@@ -46,7 +46,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	fields = append(fields, textField{a.loc.T("scan_label_database"), a.databaseText(rep.Database, s.NotMatched)})
 	if rep.Database.Status != dbNotNeeded && rep.Database.Status != dbMissing {
 		fields = append(fields, textField{a.loc.T("scan_label_matching"), a.loc.T("scan_matching_value", map[string]any{
-			"Packages": s.Compared, "Advisories": s.Advisories, "Findings": s.Findings, "Undetermined": s.Undetermined,
+			"Packages": s.Compared, "Advisories": s.Advisories, "Findings": len(rep.findingsOf(checkAdvisory)), "Undetermined": s.Undetermined,
 		})})
 	}
 	fields = append(fields, textField{a.loc.T("cooldown_label"), a.cooldownText(rep.Cooldown)})
@@ -129,9 +129,9 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 
 	a.writeMatchText(&b, rep)
 	a.writeCompromiseText(&b, rep.Compromise, false)
-	a.writeCooldownText(&b, rep.Cooldown)
-	a.writeIntegrityText(&b, rep.Integrity)
-	a.writeConfusionText(&b, rep.Confusion)
+	a.writeCooldownText(&b, &rep)
+	a.writeIntegrityText(&b, &rep)
+	a.writeConfusionText(&b, &rep)
 	a.writeExceptionsText(&b, rep.Policy)
 
 	if len(rep.Unresolved) > 0 {
@@ -210,14 +210,15 @@ type scanTally struct {
 	// policy action.
 	Total, Failing, Warning, Accepted int
 	// Rated counts the findings with a risk assessment per level. Release
-	// cooldown findings have none and are counted in TooNew.
-	Rated map[domain.RiskLevel]int
+	// cooldown findings have none and are counted in Unrated.
+	Rated   map[domain.RiskLevel]int
+	Unrated int
 	// Vulnerabilities, Fixable, KEV and Ransomware count known
 	// vulnerabilities; Malicious counts malicious packages.
 	Vulnerabilities, Fixable, KEV, Ransomware, Malicious int
-	// TooNew counts the cooldown findings that no exemption or exception
-	// accepted.
-	TooNew int
+	// Cooldown counts the cooldown findings, TooNew those that no exemption
+	// or exception accepted.
+	Cooldown, TooNew int
 	// Integrity and Confusion count the findings about package sources.
 	Integrity, Confusion int
 }
@@ -239,40 +240,37 @@ func tallyFindings(rep *scanReport) scanTally {
 	for i := range rep.Findings {
 		f := &rep.Findings[i]
 		count(f.Policy)
-		t.Rated[f.Risk.Level]++
-		if f.Kind == string(domain.FindingMalicious) {
-			t.Malicious++
+		if f.Risk != nil {
+			t.Rated[f.Risk.Level]++
 		} else {
-			t.Vulnerabilities++
-			if f.Risk.FixAvail {
-				t.Fixable++
+			t.Unrated++
+		}
+		switch f.Check {
+		case checkIntegrity:
+			t.Integrity++
+		case checkConfusion:
+			t.Confusion++
+		case checkCooldown:
+			t.Cooldown++
+			if f.Release.Status == releaseViolation {
+				t.TooNew++
+			}
+		case checkAdvisory:
+			if f.Kind == string(domain.FindingMalicious) {
+				t.Malicious++
+			} else {
+				t.Vulnerabilities++
+				if f.Risk.FixAvail {
+					t.Fixable++
+				}
+			}
+			if k := f.Risk.KEV; k != nil {
+				t.KEV++
+				if k.RansomwareUse == string(domain.RansomwareKnown) {
+					t.Ransomware++
+				}
 			}
 		}
-		if k := f.Risk.KEV; k != nil {
-			t.KEV++
-			if k.RansomwareUse == string(domain.RansomwareKnown) {
-				t.Ransomware++
-			}
-		}
-	}
-	for _, fs := range [][]scanCooldownFinding{rep.Cooldown.Violations, rep.Cooldown.Exempt, rep.Cooldown.Excepted} {
-		for i := range fs {
-			count(fs[i].Policy)
-		}
-	}
-	t.TooNew = len(rep.Cooldown.Violations)
-	rules := func(fs []scanIntegrityFinding) int {
-		for i := range fs {
-			count(fs[i].Policy)
-			t.Rated[fs[i].Risk.Level]++
-		}
-		return len(fs)
-	}
-	if rep.Integrity != nil {
-		t.Integrity = rules(rep.Integrity.Findings)
-	}
-	if rep.Confusion != nil {
-		t.Confusion = rules(rep.Confusion.Findings)
 	}
 	return t
 }
@@ -347,9 +345,9 @@ func (a *app) writeSummaryText(b *strings.Builder, rep scanReport) {
 	}
 	fields = append(fields,
 		textField{a.loc.T("scan_summary_cooldown", map[string]any{"Age": rep.Cooldown.MinimumReleaseAge}), cooldown},
-		textField{a.loc.T("scan_summary_integrity"), a.ruleCountText(t.Integrity, rep.Integrity != nil && rep.Integrity.Records > 0,
-			rep.Integrity == nil || len(rep.Integrity.NotChecked) > 0)})
-	if rep.Confusion != nil && len(rep.Confusion.Declared) > 0 {
+		textField{a.loc.T("scan_summary_integrity"), a.ruleCountText(t.Integrity, rep.Integrity.Records > 0,
+			len(rep.Integrity.NotChecked) > 0)})
+	if len(rep.Confusion.Declared) > 0 {
 		fields = append(fields, textField{a.loc.T("scan_summary_confusion"),
 			a.ruleCountText(t.Confusion, rep.Confusion.Records > 0, len(rep.Confusion.NotChecked) > 0)})
 	}

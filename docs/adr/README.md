@@ -34,6 +34,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0026](0026-built-in-policy.md) | Built-in policy | Accepted |
 | [0027](0027-dependency-confusion.md) | Dependency confusion rules | Accepted |
 | [0028](0028-compromise-guidance.md) | Guidance for malicious packages | Accepted |
+| [0029](0029-json-report.md) | JSON report and its schema | Accepted |
 
 ## Adding an ADR
 

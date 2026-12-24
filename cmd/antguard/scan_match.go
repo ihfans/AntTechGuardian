@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -39,9 +40,17 @@ const (
 // scanDatabase is the database part of the scan report.
 type scanDatabase struct {
 	Status string `json:"status"`
-	Path   string `json:"path,omitempty"`
+	// Path is left out of the JSON report: it usually names a home
+	// directory.
+	Path string `json:"-"`
+	// hasAdvisories is true when the database has advisory data for at
+	// least one ecosystem of the project.
+	hasAdvisories bool
 	// Sources are the sources the scan relied on, with their freshness.
 	Sources []scanDBSource `json:"sources"`
+	// Licenses are the licenses of the data of those sources, with the
+	// attribution to show.
+	Licenses []licenseJSON `json:"licenses"`
 	// MissingEcosystems lists ecosystems of the project without data in
 	// the database.
 	MissingEcosystems []string `json:"missing_ecosystems"`
@@ -131,6 +140,7 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 	policy := a.freshnessPolicy()
 	out := &matchOutcome{db: scanDatabase{
 		Sources:           []scanDBSource{},
+		Licenses:          []licenseJSON{},
 		MissingEcosystems: []string{},
 		Enforced:          policy.Enforced(),
 		MaxAgeOverride:    a.cfg.DB.MaxAgeText,
@@ -156,7 +166,7 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 	st, err := storage.Open(ctx, file, storage.Options{ReadOnly: true})
 	if errors.Is(err, storage.ErrMissing) {
 		out.db.Status = dbMissing
-		out.reasons = append(out.reasons, domain.ExitReason{Code: domain.ReasonDBMissing, Subject: file})
+		out.reasons = append(out.reasons, domain.ExitReason{Code: domain.ReasonDBMissing, Subject: filepath.Base(file)})
 		return out, nil
 	}
 	if errors.Is(err, storage.ErrSchemaVersion) {
@@ -192,12 +202,18 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		}
 		relevant = append(relevant, s)
 	}
+	for _, l := range meta.Licenses {
+		if slices.ContainsFunc(relevant, func(s storage.SourceFreshness) bool { return s.Source == l.Source }) {
+			out.db.Licenses = append(out.db.Licenses, licenseJSON(l))
+		}
+	}
 	for _, e := range ecos {
 		if !have[e] {
 			out.db.MissingEcosystems = append(out.db.MissingEcosystems, string(e))
 			out.reasons = append(out.reasons, domain.ExitReason{Code: domain.ReasonDBMissing, Subject: string(e)})
 		}
 	}
+	out.db.hasAdvisories = len(have) > 0
 	out.db.Status = dbFresh
 	if len(out.db.MissingEcosystems) > 0 {
 		out.db.Status = dbIncomplete
@@ -231,25 +247,6 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 	out.notMatched = m.NotMatched
 	out.reasons = append(out.reasons, m.ExitReasons()...)
 	return out, a.scanCooldown(ctx, res, out, st)
-}
-
-// scanFinding is the JSON form of a finding.
-type scanFinding struct {
-	ID            string       `json:"id"`
-	Kind          string       `json:"kind"`
-	AdvisoryID    string       `json:"advisory_id"`
-	Aliases       []string     `json:"aliases"`
-	Package       scanPackage  `json:"package"`
-	Location      scanLocation `json:"location"`
-	FixedVersions []string     `json:"fixed_versions"`
-	// FixCommits are source code commits, not versions to install.
-	FixCommits []scanFixCommit `json:"fix_commits"`
-	Paths      [][]string      `json:"paths"`
-	Evidence   []scanEvidence  `json:"evidence"`
-	Confidence scanConfidence  `json:"confidence"`
-	Risk       scanRisk        `json:"risk"`
-	// Policy is absent where no policy is evaluated ("antguard explain").
-	Policy *scanVerdict `json:"policy,omitempty"`
 }
 
 // scanFixCommit is a commit that fixes a vulnerability in the source code.
@@ -286,24 +283,6 @@ func (a *app) fixCommitsText(cs []scanFixCommit) string {
 	return text
 }
 
-// scanRisk is the risk assessment of a finding.
-type scanRisk struct {
-	Level       domain.RiskLevel `json:"level"`
-	Model       string           `json:"model"`
-	Rules       []string         `json:"rules"`
-	Rating      domain.Rating    `json:"cvss_rating"`
-	KEV         *scanKEV         `json:"kev"`
-	Malicious   bool             `json:"malicious"`
-	FixAvail    bool             `json:"fix_available"`
-	EvaluatedAt time.Time        `json:"evaluated_at"`
-}
-
-type scanKEV struct {
-	DateAdded     string `json:"date_added"`
-	DueDate       string `json:"due_date"`
-	RansomwareUse string `json:"known_ransomware_campaign_use"`
-}
-
 // scanNotMatched is a package of an ecosystem without advisory data.
 type scanNotMatched struct {
 	Ecosystem string `json:"ecosystem"`
@@ -325,22 +304,6 @@ type scanPackage struct {
 type scanLocation struct {
 	Path string `json:"path"`
 	Line int    `json:"line,omitempty"`
-}
-
-type scanEvidence struct {
-	Kind       string            `json:"kind"`
-	Source     string            `json:"source"`
-	Location   *scanLocation     `json:"location,omitempty"`
-	Facts      map[string]string `json:"facts"`
-	ObservedAt *time.Time        `json:"observed_at,omitempty"`
-}
-
-type scanConfidence struct {
-	PackageIdentification domain.ConfidenceLevel `json:"package_identification"`
-	VulnerabilityMatch    domain.ConfidenceLevel `json:"vulnerability_match"`
-	AffectedVersion       domain.ConfidenceLevel `json:"affected_version"`
-	Reachability          domain.ConfidenceLevel `json:"reachability"`
-	Remediation           domain.ConfidenceLevel `json:"remediation"`
 }
 
 type scanUndetermined struct {
@@ -374,15 +337,13 @@ func packageJSON(p *domain.Package) scanPackage {
 	}
 }
 
-// addMatch adds the database and matching results to the report. pol is
-// nil when no policy was evaluated.
-func (rep *scanReport) addMatch(mo *matchOutcome, pol *policyOutcome) {
+// addMatch adds the database and matching results to the report, except the
+// findings.
+func (rep *scanReport) addMatch(mo *matchOutcome) {
 	rep.Database = mo.db
-	rep.Findings = []scanFinding{}
 	rep.Undetermined = []scanUndetermined{}
 	rep.NotChecked = []scanNotChecked{}
 	rep.NotMatched = []scanNotMatched{}
-	rep.Summary.ByRisk = map[string]int{}
 	for _, p := range mo.notMatched {
 		nm := scanNotMatched{Ecosystem: string(p.Ecosystem), Name: p.Name, Version: p.Version, PURL: p.PURL.ToString()}
 		if len(p.Locations) > 0 {
@@ -397,54 +358,6 @@ func (rep *scanReport) addMatch(mo *matchOutcome, pol *policyOutcome) {
 	}
 	rep.Summary.Compared = m.Packages
 	rep.Summary.Advisories = m.Advisories
-	for _, f := range m.Findings {
-		sf := scanFinding{
-			ID: string(f.ID), Kind: string(f.Kind), AdvisoryID: string(f.AdvisoryID), Aliases: ids(f.Aliases),
-			Package:       packageJSON(f.Package),
-			Location:      scanLocation{Path: f.Location.Path, Line: f.Location.Line},
-			FixedVersions: append([]string{}, f.FixedVersions...),
-			FixCommits:    fixCommitsJSON(f.FixCommits),
-			Paths:         append([][]string{}, f.Paths...),
-			Evidence:      []scanEvidence{},
-			Confidence: scanConfidence{
-				PackageIdentification: f.Confidence.PackageIdentification,
-				VulnerabilityMatch:    f.Confidence.VulnerabilityMatch,
-				AffectedVersion:       f.Confidence.AffectedVersion,
-				Reachability:          f.Confidence.Reachability,
-				Remediation:           f.Confidence.Remediation,
-			},
-			Risk: scanRisk{
-				Level: f.Risk.Level, Model: f.Risk.Model, Rules: append([]string{}, f.Risk.Rules...),
-				Rating: f.Risk.Signals.Rating, Malicious: f.Risk.Signals.Malicious,
-				FixAvail: f.Risk.Signals.FixAvailable, EvaluatedAt: f.Risk.EvaluatedAt,
-			},
-		}
-		if pol != nil {
-			sf.Policy = pol.verdict(f.ID)
-		}
-		if k := f.Risk.Signals.KEV; k != nil {
-			sf.Risk.KEV = &scanKEV{
-				DateAdded: k.DateAdded.UTC().Format(time.DateOnly), DueDate: k.DueDate.UTC().Format(time.DateOnly),
-				RansomwareUse: string(k.RansomwareUse),
-			}
-		}
-		rep.Summary.ByRisk[f.Risk.Level.String()]++
-		for _, e := range f.Evidence {
-			se := scanEvidence{Kind: string(e.Kind), Source: e.Source, Facts: e.Facts}
-			if e.Location != nil {
-				se.Location = &scanLocation{Path: e.Location.Path, Line: e.Location.Line}
-			}
-			if !e.ObservedAt.IsZero() {
-				t := e.ObservedAt.UTC()
-				se.ObservedAt = &t
-			}
-			sf.Evidence = append(sf.Evidence, se)
-		}
-		if f.Kind == domain.FindingMalicious {
-			rep.Summary.Malicious++
-		}
-		rep.Findings = append(rep.Findings, sf)
-	}
 	for _, u := range m.Undetermined {
 		p := u.Package
 		rep.Undetermined = append(rep.Undetermined, scanUndetermined{
@@ -461,7 +374,6 @@ func (rep *scanReport) addMatch(mo *matchOutcome, pol *policyOutcome) {
 			Path: n.Location.Path, Line: n.Location.Line, Advisories: ids(n.Advisories),
 		})
 	}
-	rep.Summary.Findings = len(rep.Findings)
 	rep.Summary.Undetermined = len(rep.Undetermined)
 	rep.Summary.NotChecked = len(rep.NotChecked)
 }
@@ -521,10 +433,10 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 			b.WriteString("  " + a.loc.T("scan_gaps_more", map[string]any{"Count": rest}) + "\n")
 		}
 	}
-	if len(rep.Findings) > 0 {
-		b.WriteString("\n" + a.loc.T("scan_findings_heading", map[string]any{"Count": len(rep.Findings)}) + "\n")
-		n := limit(len(rep.Findings))
-		for _, f := range rep.Findings[:n] {
+	if findings := rep.findingsOf(checkAdvisory); len(findings) > 0 {
+		b.WriteString("\n" + a.loc.T("scan_findings_heading", map[string]any{"Count": len(findings)}) + "\n")
+		n := limit(len(findings))
+		for _, f := range findings[:n] {
 			head := fmt.Sprintf("  %s %s  %s %s (%s)", a.riskTag(f.Risk.Level), f.AdvisoryID, quote(f.Package.Name), quote(f.Package.Version), f.Package.Ecosystem)
 			if k := f.Risk.KEV; k != nil {
 				key := "scan_finding_kev"
@@ -562,7 +474,7 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 				b.WriteString("      " + a.loc.T("scan_finding_path", map[string]any{"Path": quote(strings.Join(f.Paths[0], " > "))}) + "\n")
 			}
 		}
-		more(len(rep.Findings) - n)
+		more(len(findings) - n)
 	}
 	if len(rep.Undetermined) > 0 {
 		b.WriteString("\n" + a.loc.T("scan_undetermined_heading") + "\n")
@@ -626,7 +538,7 @@ func (a *app) matchVerdict(rep scanReport) string {
 	if m := rep.Database.MissingEcosystems; len(m) > 0 {
 		return a.loc.T("scan_verdict_no_data", map[string]any{"Ecosystems": strings.Join(m, ", ")})
 	}
-	if s.Findings > 0 {
+	if len(rep.findingsOf(checkAdvisory)) > 0 {
 		return ""
 	}
 	return a.loc.T("scan_verdict_none", map[string]any{"Packages": s.Compared})
