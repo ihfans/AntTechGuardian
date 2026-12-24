@@ -37,10 +37,11 @@ const (
 	sourceCISAKEV   = kev.SourceName
 )
 
-// (sourceReleaseIndex, the release index source, is in cmd_db_releases.go.)
+// (sourceReleaseIndex, the release index source, is in cmd_db_releases.go,
+// and the GitHub Advisory Database sources are in cmd_db_ghsa.go.)
 
 // supportedSources lists the --source values for messages.
-const supportedSources = sourceOSVDirect + ", " + sourceCISAKEV + ", " + sourceReleaseIndex
+const supportedSources = sourceOSVDirect + ", " + sourceGHSA + ", " + sourceGHSAMalware + ", " + sourceCISAKEV + ", " + sourceReleaseIndex
 
 // Test hooks: tests point the providers at local servers, shorten the
 // retry backoff and move the clock. They are never set by the binary
@@ -82,7 +83,7 @@ func newDBUpdateCmd(a *app) *cobra.Command {
 		Use:     "update",
 		Short:   a.loc.T("db_update_short"),
 		Long:    a.loc.T("db_update_long"),
-		Example: "  antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io\n  antguard db update --source cisa-kev",
+		Example: "  antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io\n  antguard db update --source ghsa\n  antguard db update --source cisa-kev",
 		Args:    a.noArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return a.dbUpdate(cmd.Context(), cmd, f)
@@ -96,7 +97,7 @@ func newDBUpdateCmd(a *app) *cobra.Command {
 	fl.BoolVar(&f.fresh, "fresh", false, a.loc.T("db_flag_fresh"))
 	fl.StringVarP(&f.output, "output", "o", outputText, a.loc.T("db_flag_output"))
 	_ = cmd.RegisterFlagCompletionFunc("source", cobra.FixedCompletions(
-		[]cobra.Completion{sourceOSVDirect, sourceCISAKEV, sourceReleaseIndex}, cobra.ShellCompDirectiveNoFileComp))
+		[]cobra.Completion{sourceOSVDirect, sourceGHSA, sourceGHSAMalware, sourceCISAKEV, sourceReleaseIndex}, cobra.ShellCompDirectiveNoFileComp))
 	_ = cmd.RegisterFlagCompletionFunc("output", cobra.FixedCompletions(
 		[]cobra.Completion{outputText, outputJSON}, cobra.ShellCompDirectiveNoFileComp))
 	return cmd
@@ -158,6 +159,10 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 		if len(f.ecosystems) > 0 || f.fresh || f.window != "" {
 			return newUsageError(path, a.loc.T("db_err_kev_flags"))
 		}
+	case sourceGHSA, sourceGHSAMalware:
+		if len(f.ecosystems) > 0 || f.fresh || f.window != "" {
+			return newUsageError(path, a.loc.T("db_err_ghsa_flags", map[string]any{"Source": f.source}))
+		}
 	case sourceReleaseIndex:
 		if len(f.ecosystems) == 0 {
 			return newUsageError(path, a.loc.T("db_err_release_ecosystem_required", map[string]any{"Supported": strings.Join(releaseEcosystems, ", ")}))
@@ -197,6 +202,8 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 	switch f.source {
 	case sourceCISAKEV:
 		return a.dbUpdateKEV(ctx, cmd, file, lock, f.output)
+	case sourceGHSA, sourceGHSAMalware:
+		return a.dbUpdateGHSA(ctx, cmd, f, file, lock)
 	case sourceReleaseIndex:
 		return a.dbUpdateReleases(ctx, cmd, f, file, lock)
 	}
@@ -673,11 +680,14 @@ func (a *app) printStatus(w io.Writer, s statusJSON, fr freshness.Report) error 
 	if len(s.Sources) == 0 {
 		b.WriteString("  " + a.loc.T("db_status_none") + "\n")
 	}
-	osvDirect := false
+	osvDirect, fromGHSA := false, false
 	for i, f := range s.Sources {
 		v := fr.Sources[i]
 		if strings.HasPrefix(f.Source, dbupdate.SourcePrefix) {
 			osvDirect = true
+		}
+		if f.Source == sourceGHSA || f.Source == sourceGHSAMalware {
+			fromGHSA = true
 		}
 		upstream := a.loc.T("db_status_unknown")
 		if f.UpstreamModified != nil {
@@ -722,6 +732,9 @@ func (a *app) printStatus(w io.Writer, s statusJSON, fr freshness.Report) error 
 	}
 	if osvDirect {
 		b.WriteString("\n" + a.loc.T("db_note_osv_direct") + "\n")
+	}
+	if fromGHSA {
+		b.WriteString("\n" + a.loc.T("db_note_ghsa_https") + "\n" + a.loc.T("db_note_ghsa_osv") + "\n")
 	}
 	b.WriteString("\n" + attribution.Terminal() + "\n")
 	_, err := io.WriteString(w, b.String())

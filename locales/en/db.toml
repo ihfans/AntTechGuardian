@@ -18,6 +18,14 @@ to import with --ecosystem, spelled as OSV publishes it (for example Go,
 npm, PyPI, crates.io). Only bulk public data is downloaded: no project data
 or package names are sent.
 
+--source ghsa downloads the advisories GitHub reviewed, for every ecosystem
+including GitHub Actions, from the public repository of the GitHub Advisory
+Database. --source ghsa-malware reads the malicious package advisories of
+the last 14 days, later the changes since the last update, from the public
+GitHub API. Neither needs an account or a token. They complement the OSV
+exports: a scan reports a vulnerability that both have once, and still needs
+osv-direct for every ecosystem of the project.
+
 --source cisa-kev downloads the CISA Known Exploited Vulnerabilities
 catalog (https://www.cisa.gov/known-exploited-vulnerabilities-catalog) and
 replaces the stored copy. KEV entries reach advisories through their CVE
@@ -29,8 +37,8 @@ The update works on a copy of the database and replaces the file only when
 the import is complete, so a failed or interrupted update leaves the
 previous database unchanged. Only one update of a database runs at a time:
 a second one fails at once. osv-direct data is protected by HTTPS and the
-checksums the source publishes only, the KEV catalog by HTTPS only; neither
-is signed.
+checksums the source publishes only, the GitHub data and the KEV catalog by
+HTTPS only; none of them is signed.
 
 In air-gapped mode (--airgapped) this command is disabled because it would
 use the network.'''
@@ -47,7 +55,7 @@ In CI (CI=true or --ci) and in air-gapped mode a stale database makes this
 command exit with code 3 (DB_STALE), so it can guard a pipeline; otherwise
 it prints a warning.'''
 
-db_flag_source = "where to get data from (supported: osv-direct, cisa-kev, release-index)"
+db_flag_source = "where to get data from (supported: osv-direct, ghsa, ghsa-malware, cisa-kev, release-index)"
 db_flag_ecosystem = "OSV ecosystem to import, for example Go or crates.io (repeatable)"
 db_flag_db_path = "database file (default: vulndb.sqlite in the antguard cache directory)"
 db_flag_fresh = "build a new database instead of updating a copy of the current one"
@@ -131,3 +139,17 @@ db_status_releases = "Release index:"
 db_status_release = "{{.Ecosystem}}: {{.Releases}} releases published {{.From}} to {{.To}}"
 db_status_release_listed = "all versions up to the end of this period are listed; a later version has an unknown age"
 db_status_release_tagged = "tagged releases only (no pseudo-versions)"
+
+# GitHub Advisory Database (db update --source ghsa, ghsa-malware).
+db_err_ghsa_flags = "--ecosystem, --fresh and --window do not apply to --source {{.Source}}, which always covers every ecosystem and keeps the data of other sources"
+db_ghsa_imported = "GitHub Advisory Database: commit {{.Commit}} ({{.Date}}): {{.Stored}} reviewed advisories imported (invalid records skipped: {{.Rejected}}, withdrawn: {{.Withdrawn}}), {{.Size}} downloaded"
+db_ghsa_not_modified = "GitHub Advisory Database: unchanged since the last update"
+db_ghsa_unreviewed = "Not imported: {{.Count}} advisories that GitHub has not reviewed. Almost none of them names a package."
+db_ghsa_missing = "{{.Count}} stored advisories are no longer in the GitHub Advisory Database. They were not withdrawn, so they are kept; the warning above lists them."
+db_ghsa_linked = "Same vulnerability as an OSV record in this database: {{.Linked}} of {{.Stored}}; a scan reports those once. Only from GitHub: {{.Only}}."
+db_ghsa_malware_imported = "GitHub malicious package advisories: {{.Stored}} imported (invalid records skipped: {{.Rejected}}, withdrawn: {{.Withdrawn}}), {{.Requests}} API requests, covering changes since {{.Since}}"
+db_ghsa_malware_incomplete = "the GitHub API limit for requests without an account ended this update early. Every change up to {{.Reached}} was imported, and the source counts as current only up to then. Run the command again in an hour to continue."
+db_note_ghsa_malware = "Note: older malicious package reports come from the OSV exports (--source osv-direct); this source only adds the recent ones."
+db_note_ghsa_malware_separate = "Note: the repository does not contain GitHub's malicious package advisories; --source ghsa-malware reads the recent ones."
+db_note_ghsa_osv = "Note: GitHub advisories complement the OSV exports and do not replace them. A scan still needs --source osv-direct for every ecosystem of the project."
+db_note_ghsa_https = "Note: GitHub Advisory Database data is protected by HTTPS only; GitHub publishes no checksum or signature for it."

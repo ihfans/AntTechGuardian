@@ -17,6 +17,7 @@ English | [Bahasa Indonesia](cli.id.md)
 | `antguard why <package> [path]` | Show why a package is in a project. See [antguard why](#antguard-why). |
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
+| `antguard db update --source ghsa` | Download the advisories GitHub reviewed, for every ecosystem. `--source ghsa-malware` reads GitHub's recent malicious package advisories. See [GitHub Advisory Database](#github-advisory-database). |
 | `antguard db update --source cisa-kev` | Download the CISA Known Exploited Vulnerabilities catalog into the local database and print how many KEV CVEs map to advisories. See [CISA KEV](#cisa-kev). |
 | `antguard db update --source release-index` | Build the index of recently published Go, PyPI and crates.io versions that the release cooldown reads offline. See [Release index](#release-index). |
 | `antguard db status` | Show the location, size, advisory count, source freshness, the stored KEV catalog with its mapping coverage and the data licenses of the local database, and apply the [freshness rules](#freshness). Offline. |
@@ -656,7 +657,7 @@ antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
 
 | Flag | Meaning |
 | --- | --- |
-| `--source osv-direct` | Read the official per-ecosystem exports of [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) directly. `--source` is required; the other values are `cisa-kev` (see [CISA KEV](#cisa-kev)) and `release-index` (see [Release index](#release-index)). A signed database distribution is planned. |
+| `--source osv-direct` | Read the official per-ecosystem exports of [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) directly. `--source` is required; the other values are `ghsa` and `ghsa-malware` (see [GitHub Advisory Database](#github-advisory-database)), `cisa-kev` (see [CISA KEV](#cisa-kev)) and `release-index` (see [Release index](#release-index)). A signed database distribution is planned. |
 | `--ecosystem <name>` | Required with `osv-direct`, repeatable. An OSV ecosystem name as listed in [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), for example `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Case is ignored. An unknown name is a usage error (exit `2`). |
 | `--db-path <file>` | Database file to update. Created if it does not exist. |
 | `--fresh` | Build a new database instead of updating a copy of the current one. Use it to replace a database that cannot be read. |
@@ -704,6 +705,56 @@ the output says so.
 Records already in the database stay there when they disappear from a later
 export (OSV marks retracted advisories as withdrawn instead of deleting
 them). Use `--fresh` to rebuild the database from the current exports.
+
+### GitHub Advisory Database
+
+```
+antguard db update --source ghsa
+antguard db update --source ghsa-malware
+```
+
+Reads advisories from GitHub itself, next to the copies in the OSV exports.
+Neither source needs an account, and antguard never reads or sends a GitHub
+token.
+
+| Source | Content |
+| --- | --- |
+| `ghsa` | Every advisory GitHub reviewed, for all ecosystems including GitHub Actions, from the public repository (one archive, about 152 MiB; not downloaded again while it is unchanged). |
+| `ghsa-malware` | Malicious package advisories, which the repository does not contain, from the public API: the last 14 days at first, afterwards the changes since the last update. |
+
+Both work like `osv-direct`: on a copy of the database, under the update
+lock, refused in air-gapped mode, and a failure leaves the database
+unchanged and exits with `3` (`DB_UPDATE_FAILED`). `--ecosystem`, `--fresh`
+and `--window` do not apply (exit `2`).
+
+- **They complement OSV and do not replace it.** What they add is mostly
+  time: a new or changed advisory is at GitHub some hours before it is in
+  the OSV export. A scan still needs `osv-direct` for every ecosystem of the
+  project and reports `DB_MISSING` without it.
+- **One vulnerability stays one finding.** Every source keeps its own
+  record, original data and provenance, and an update only touches records
+  of its own source. A scan merges records with the same ID or a common
+  alias; `antguard explain` lists each of them.
+- An advisory counts as withdrawn only when every source that has it
+  withdrew it. A finding is malicious when one of its records is.
+- Once imported, `ghsa` and `ghsa-malware` have the 24 hour
+  [freshness](#freshness) limit like the OSV exports: update them as often.
+- An archive older than the stored one is refused. Advisories that GitHub
+  no longer lists as reviewed, but did not withdraw, are kept and named in
+  a warning.
+- GitHub answers 60 API requests per hour and network address. When they
+  run out during `ghsa-malware`, what was read is stored, a warning says up
+  to when it is complete, and the source counts as current only up to then;
+  run the command again after an hour. In JSON: `complete` and `reached`.
+- A malware version range that antguard cannot read is treated as every
+  version.
+
+Limits: unreviewed advisories are not imported (almost none names a
+package). Older malware advisories come from OSV only. `antguard` cannot
+compare versions of GitHub Actions yet, so those advisories are stored but
+do not produce findings. The import covers all ecosystems and can add
+several hundred MiB to the database. The data is protected by HTTPS only:
+GitHub publishes no checksum or signature for it.
 
 ### CISA KEV
 
@@ -826,7 +877,7 @@ The feeds are protected by HTTPS only; they are not signed.
 
 Prints the database path, schema version, time of the last update, number
 of advisories, file size, the freshness of every source (`osv-direct/<ecosystem>`,
-`cisa-kev`, `release-index/<ecosystem>`), the stored KEV catalog (version,
+`ghsa`, `ghsa-malware`, `cisa-kev`, `release-index/<ecosystem>`), the stored KEV catalog (version,
 release time, entries, entries with known ransomware use, mapping
 coverage), the release index per ecosystem (covered period, number of
 releases, scope) and the data license
@@ -924,6 +975,10 @@ else from the source license listed on the
 identifier prefix. Sources whose license is not a single SPDX license there
 are recorded as `NOASSERTION`. `antguard db status` lists every license with
 the attribution to show.
+
+Data read from the GitHub Advisory Database directly (`ghsa`,
+`ghsa-malware`) is recorded as CC-BY-4.0 with the attribution "GitHub
+Advisory Database" ([license](https://github.com/github/advisory-database/blob/main/LICENSE.md)).
 
 The CISA KEV catalog is distributed by CISA under CC0 1.0
 ([license statement](https://www.cisa.gov/sites/default/files/licenses/kev/license.txt)).

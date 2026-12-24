@@ -195,7 +195,7 @@ func TestDBUpdateKEVUsage(t *testing.T) {
 		}
 	}
 	r := exec(t, nil, "db", "update", "--db-path", db)
-	if r.code != domain.ExitUsage || !strings.Contains(r.stderr, "supported: osv-direct, cisa-kev") {
+	if r.code != domain.ExitUsage || !strings.Contains(r.stderr, "supported: osv-direct, ghsa, ghsa-malware, cisa-kev") {
 		t.Errorf("no source: exit %d, stderr %s", r.code, r.stderr)
 	}
 	// Air-gapped mode refuses before any request.

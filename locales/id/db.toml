@@ -18,6 +18,14 @@ ekosistem yang ingin diimpor dengan --ecosystem, dengan ejaan seperti yang
 dipublikasikan OSV (misalnya Go, npm, PyPI, crates.io). Hanya data publik
 massal yang diunduh: tidak ada data project atau nama paket yang dikirim.
 
+--source ghsa mengunduh advisory yang sudah ditinjau GitHub, untuk semua
+ekosistem termasuk GitHub Actions, dari repositori publik GitHub Advisory
+Database. --source ghsa-malware membaca advisory paket berbahaya 14 hari
+terakhir, lalu perubahan sejak pembaruan terakhir, dari API publik GitHub.
+Keduanya tidak membutuhkan akun atau token. Keduanya melengkapi ekspor OSV:
+scan melaporkan kerentanan yang ada di keduanya satu kali, dan tetap
+membutuhkan osv-direct untuk setiap ekosistem project.
+
 --source cisa-kev mengunduh katalog CISA Known Exploited Vulnerabilities
 (https://www.cisa.gov/known-exploited-vulnerabilities-catalog) dan
 menggantikan salinan yang tersimpan. Entri KEV terhubung ke advisory lewat
@@ -30,8 +38,8 @@ Pembaruan dikerjakan pada salinan database dan baru menggantikan file setelah
 impor selesai, jadi pembaruan yang gagal atau dibatalkan tidak mengubah
 database sebelumnya. Hanya satu pembaruan per database yang berjalan pada satu
 waktu: pembaruan kedua langsung gagal. Data osv-direct hanya dilindungi HTTPS
-dan checksum yang dipublikasikan sumbernya, katalog KEV hanya oleh HTTPS;
-keduanya tidak ditandatangani.
+dan checksum yang dipublikasikan sumbernya, data GitHub dan katalog KEV hanya
+oleh HTTPS; semuanya tidak ditandatangani.
 
 Dalam mode air-gapped (--airgapped) perintah ini dinonaktifkan karena akan
 memakai jaringan.'''
@@ -48,7 +56,7 @@ ini. Di CI (CI=true atau --ci) dan dalam mode air-gapped, database yang basi
 membuat perintah ini keluar dengan kode 3 (DB_STALE), sehingga bisa dipakai
 sebagai penjaga pipeline; selain itu hanya muncul peringatan.'''
 
-db_flag_source = "sumber data (didukung: osv-direct, cisa-kev, release-index)"
+db_flag_source = "sumber data (didukung: osv-direct, ghsa, ghsa-malware, cisa-kev, release-index)"
 db_flag_ecosystem = "ekosistem OSV yang diimpor, misalnya Go atau crates.io (bisa diulang)"
 db_flag_db_path = "file database (default: vulndb.sqlite di direktori cache antguard)"
 db_flag_fresh = "bangun database baru alih-alih memperbarui salinan database yang ada"
@@ -132,3 +140,17 @@ db_status_releases = "Indeks rilis:"
 db_status_release = "{{.Ecosystem}}: {{.Releases}} rilis terbit {{.From}} sampai {{.To}}"
 db_status_release_listed = "semua versi sampai akhir periode ini terdaftar; umur versi yang lebih baru tidak diketahui"
 db_status_release_tagged = "hanya rilis bertag (tanpa pseudo-version)"
+
+# GitHub Advisory Database (db update --source ghsa, ghsa-malware).
+db_err_ghsa_flags = "--ecosystem, --fresh, dan --window tidak berlaku untuk --source {{.Source}}, yang selalu mencakup semua ekosistem dan mempertahankan data sumber lain"
+db_ghsa_imported = "GitHub Advisory Database: commit {{.Commit}} ({{.Date}}): {{.Stored}} advisory yang sudah ditinjau diimpor (record tidak valid dilewati: {{.Rejected}}, ditarik: {{.Withdrawn}}), {{.Size}} diunduh"
+db_ghsa_not_modified = "GitHub Advisory Database: tidak berubah sejak pembaruan terakhir"
+db_ghsa_unreviewed = "Tidak diimpor: {{.Count}} advisory yang belum ditinjau GitHub. Hampir tidak ada yang menyebut nama paket."
+db_ghsa_missing = "{{.Count}} advisory yang tersimpan tidak ada lagi di GitHub Advisory Database. Advisory itu tidak ditarik, jadi tetap disimpan; peringatan di atas menampilkan daftarnya."
+db_ghsa_linked = "Kerentanan yang sama dengan record OSV di database ini: {{.Linked}} dari {{.Stored}}; scan melaporkannya satu kali. Hanya dari GitHub: {{.Only}}."
+db_ghsa_malware_imported = "Advisory paket berbahaya GitHub: {{.Stored}} diimpor (record tidak valid dilewati: {{.Rejected}}, ditarik: {{.Withdrawn}}), {{.Requests}} permintaan API, mencakup perubahan sejak {{.Since}}"
+db_ghsa_malware_incomplete = "batas API GitHub untuk permintaan tanpa akun menghentikan pembaruan ini lebih awal. Semua perubahan sampai {{.Reached}} sudah diimpor, dan sumber ini dianggap terkini hanya sampai waktu itu. Jalankan lagi perintahnya satu jam lagi untuk melanjutkan."
+db_note_ghsa_malware = "Catatan: laporan paket berbahaya yang lebih lama berasal dari ekspor OSV (--source osv-direct); sumber ini hanya menambah yang terbaru."
+db_note_ghsa_malware_separate = "Catatan: repositori ini tidak memuat advisory paket berbahaya GitHub; --source ghsa-malware membaca yang terbaru."
+db_note_ghsa_osv = "Catatan: advisory GitHub melengkapi ekspor OSV dan tidak menggantikannya. Scan tetap membutuhkan --source osv-direct untuk setiap ekosistem project."
+db_note_ghsa_https = "Catatan: data GitHub Advisory Database hanya dilindungi HTTPS; GitHub tidak menerbitkan checksum atau tanda tangan untuknya."

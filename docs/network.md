@@ -4,7 +4,7 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 
 ## Current state
 
-`antguard` makes outbound connections in exactly one situation: when you run `antguard db update` (with `--source osv-direct`, `--source cisa-kev` or `--source release-index`) outside air-gapped mode. Every other command (`scan`, `version`, `db status`, `completion`, `help`) works entirely offline; checking the freshness of the database reads only the local file. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
+`antguard` makes outbound connections in exactly one situation: when you run `antguard db update` (with `--source osv-direct`, `ghsa`, `ghsa-malware`, `cisa-kev` or `release-index`) outside air-gapped mode. Every other command (`scan`, `version`, `db status`, `completion`, `help`) works entirely offline; checking the freshness of the database reads only the local file. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
 
 ### `antguard db update --source osv-direct`
 
@@ -19,6 +19,34 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 | Timeouts | 15 s TLS handshake, 1 minute until response headers, 30 minutes for one complete download. Ctrl+C stops the download immediately. |
 | Failure | If a source cannot be reached, answers with an error or serves invalid data, the command exits with code `3` and reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
 | Concurrency | The update takes a lock on `<database>.lock` before its first request. A second update of the same database fails at once, before contacting the network. |
+
+### `antguard db update --source ghsa`
+
+| | |
+| --- | --- |
+| When | Only while `antguard db update --source ghsa` runs. Nothing runs in the background and nothing is scheduled. |
+| Host | `codeload.github.com` (HTTPS, port 443): the public repository [github/advisory-database](https://github.com/github/advisory-database). Standard proxy environment variables are honoured. |
+| Requests | One `GET https://codeload.github.com/github/advisory-database/tar.gz/refs/heads/main` per run. Failed requests and truncated responses are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s, or the server's `Retry-After`, at most 1 minute). |
+| Data sent | Only what any HTTP client sends: the URL above, `User-Agent: antguard/<version>`, and `If-None-Match` with the ETag of the previous download. No project data, package names, file paths, cookies or credentials. A GitHub token in the environment or of the `gh` tool is never read or sent. |
+| Data received | One archive, about 152 MiB (December 2026), at most 1 GiB; at most 16 GiB uncompressed, 10,000,000 entries and 16 MiB per advisory. It is written to a temporary file next to the database and deleted afterwards. Its content is read as a stream and never unpacked to disk; an unsafe path in it rejects the archive. |
+| Integrity | HTTPS with certificate verification (TLS 1.2 or later); redirects are only followed on the same host. GitHub publishes no checksum or signature for the archive; the output says so. The length and CRC-32 of the archive are checked, which finds damage, not a compromised source. An archive whose commit is older than the stored one, or dated in the future, is refused. |
+| Timeouts | 15 s TLS handshake, 1 minute until response headers, 30 minutes for one complete download. Ctrl+C stops it immediately. |
+| Failure | Unreachable host, HTTP error or invalid archive: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
+| Concurrency | The same update lock as `osv-direct`, taken before the request. |
+
+### `antguard db update --source ghsa-malware`
+
+| | |
+| --- | --- |
+| When | Only while `antguard db update --source ghsa-malware` runs. Nothing runs in the background and nothing is scheduled. |
+| Host | `api.github.com` (HTTPS, port 443): the public [global security advisories API](https://docs.github.com/en/rest/security-advisories/global-advisories). Standard proxy environment variables are honoured. |
+| Requests | `GET https://api.github.com/advisories?type=malware&...` with a change time, 100 advisories per request, at most 50 requests per run. The first run reads the last 14 days (9 requests in December 2026), later runs the changes since the last one. GitHub allows 60 requests per hour and address without an account; when they are used up the update stops early and says so. Other failed requests are retried as above. |
+| Data sent | Only what any HTTP client sends: the URL above (which carries a time and a page position, never a package name), `Accept`, `X-GitHub-Api-Version` and `User-Agent: antguard/<version>`. No project data, package names, file paths, cookies or credentials. A GitHub token in the environment or of the `gh` tool is never read or sent. |
+| Data received | JSON lists, at most 64 MiB per response, validated before anything is stored. |
+| Integrity | HTTPS with certificate verification (TLS 1.2 or later); redirects and links to the next page are only followed on the same host. There is no checksum or signature; the output says so. |
+| Timeouts | 15 s TLS handshake, 1 minute until response headers. Ctrl+C stops it immediately. |
+| Failure | Unreachable host, HTTP error, invalid response or no request left at the start: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. When the quota ends a run halfway, what was read is stored and the source counts as current only up to that point. |
+| Concurrency | The same update lock as `osv-direct`, taken before the first request. |
 
 ### `antguard db update --source cisa-kev`
 
@@ -52,7 +80,7 @@ AntTechGuardian is local-first. This document lists every outbound network conne
 
 With `--airgapped`, `db.mode: airgapped` in the configuration or `ANTGUARD_DB_MODE=airgapped`, antguard makes **no** network connection for the vulnerability database: `antguard db update` is refused (exit code `2`) before the provider is even created, and there is no online freshness or delta check. The database is copied in as a file, and its age is enforced against the explicit `db.max_age` limit (see [cli.md](cli.md#air-gapped-mode)). An automated test runs `db update` in this mode against a local server and asserts that the server received no request.
 
-You can verify this yourself: `net/http` is only used by `internal/intelligence/osv`, `internal/intelligence/kev`, `internal/intelligence/inet` and `internal/intelligence/releases`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
+You can verify this yourself: `net/http` is only used by `internal/intelligence/osv`, `internal/intelligence/ghsa`, `internal/intelligence/kev`, `internal/intelligence/inet` and `internal/intelligence/releases`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
 
 ## Principles
 
@@ -68,12 +96,12 @@ These apply to all future network features:
 
 ## Planned connections
 
-None of the following exists yet. They are listed so that users and reviewers know what to expect and can hold the project to it. Hosts may change before release; this table will be updated when each feature lands. (Downloading the OSV exports, the CISA KEV catalog and the release feeds directly is implemented, see above.)
+None of the following exists yet. They are listed so that users and reviewers know what to expect and can hold the project to it. Hosts may change before release; this table will be updated when each feature lands. (Downloading the OSV exports, the GitHub Advisory Database, the CISA KEV catalog and the release feeds directly is implemented, see above.)
 
 | Purpose | Destination (planned) | Data sent | Default |
 | --- | --- | --- | --- |
 | Vulnerability database download and update verification | OCI registry hosting the signed database (for example `ghcr.io`) and its TUF metadata, see [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Standard HTTPS/OCI requests; no project or package data | On when the user runs a scan or `db update`; disabled with `--airgapped` |
-| Building the database locally from original sources (`antguard db build`) | OSV data exports and the CISA KEV catalog (as above), GitHub Security Advisories, FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
+| Building the database locally from original sources (`antguard db build`) | OSV data exports, the GitHub Advisory Database and the CISA KEV catalog (as above), FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
 | Registry lookups for release age (cooldown) and provenance | Package registries (for example npm, PyPI) | Package names and versions | **Off**, explicit opt-in |
 | Container image scanning from a registry | The registry the user names | Image reference and the user's registry credentials (if configured) | Only when the user scans a remote image |
 | Third-party canary services | The service the user configures | Canary identifiers | **Off**, explicit opt-in |

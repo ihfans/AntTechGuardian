@@ -36,7 +36,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 - `antguard scan` mem-parse Go modules (`go.mod`, `go.sum`).
 - Integritas lockfile: `antguard scan` melaporkan paket yang oleh lockfile diambil dari host tidak dikenal, dari git, lewat HTTP biasa, tanpa hash, atau dari URL milik paket lain, dan mencantumkan apa yang tidak dicatat oleh suatu format.
 - Dependency confusion: `antguard scan` melaporkan paket yang dideklarasikan internal di `.antguard.yaml` tetapi diambil dari, atau ikut dicari di, registry publik (npm, PyPI, crates.io).
-- Pencocokan kerentanan: `antguard scan` mencocokkan setiap paket yang versinya diketahui dengan advisory OSV di database lokal (isi dengan `antguard db update --source osv-direct --ecosystem <nama>`), menggabungkan record untuk kerentanan yang sama lewat aliasnya, dan menjelaskan setiap temuan beserta buktinya. Database yang tidak ada atau basi dan advisory yang tidak bisa dievaluasi bersifat fail-closed (kode exit 3).
+- Pencocokan kerentanan: `antguard scan` mencocokkan setiap paket yang versinya diketahui dengan advisory OSV di database lokal (isi dengan `antguard db update --source osv-direct --ecosystem <nama>`, opsional juga `--source ghsa` untuk salinan milik GitHub sendiri), menggabungkan record untuk kerentanan yang sama lewat aliasnya, dan menjelaskan setiap temuan beserta buktinya. Database yang tidak ada atau basi dan advisory yang tidak bisa dievaluasi bersifat fail-closed (kode exit 3).
 - `antguard explain <id>` menjelaskan kaitan suatu advisory (CVE, GHSA, PYSEC, GO, RUSTSEC, atau MAL) atau temuan dengan project: bukti, dependency path, versi perbaikan, konteks risiko, dan confidence, serta alasannya bila tidak ada yang cocok. `antguard why <paket>` menampilkan bagaimana suatu paket masuk ke project.
 - [Cooldown rilis](docs/release-cooldown.id.md): `antguard scan` gagal untuk versi paket yang dipublikasikan kurang dari `minimum_release_age` lalu (default 3 hari), memakai indeks rilis lokal (sejauh ini Go, PyPI, dan crates.io); versi yang umurnya tidak diketahui ditampilkan sebagai tidak diperiksa.
 - [Policy](docs/policy.id.md): paket berbahaya, kerentanan yang dieksploitasi (CISA KEV), versi dalam masa cooldown, dan temuan berisiko tinggi atau kritis menggagalkan scan (kode exit 1); risiko di bawahnya menjadi peringatan. Ambang dan pengecualian cooldown yang berkedaluwarsa diatur di `.antguard.yaml`.
@@ -46,7 +46,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 ## Roadmap (direncanakan, belum tersedia)
 
 - Scan project untuk Go, npm, dan PyPI lebih dulu, lalu ekosistem lain.
-- Sumber advisory tambahan (GitHub, CISA KEV, EPSS) dan rating severity.
+- Sumber advisory tambahan (misalnya EPSS) dan rating severity.
 - Model risiko berbasis aturan yang transparan, memakai CVSS, CISA KEV, dan EPSS ([draf](docs/risk-model.md), dalam bahasa Inggris).
 - Database kerentanan offline yang ditandatangani dan diverifikasi dengan TUF, didistribusikan sebagai OCI artifact.
 - Deteksi paket berbahaya dan pertahanan supply chain software.

@@ -36,6 +36,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0028](0028-compromise-guidance.md) | Guidance for malicious packages | Accepted |
 | [0029](0029-json-report.md) | JSON report and its schema | Accepted |
 | [0030](0030-github-actions-references.md) | GitHub Actions references | Accepted |
+| [0031](0031-github-advisory-database.md) | GitHub Advisory Database | Accepted |
 | [0032](0032-dependency-confusion-exceptions.md) | Exceptions for dependency confusion | Accepted |
 | [0033](0033-exit-codes.md) | Exit codes of the command line | Accepted |
 | [0034](0034-dependency-scope.md) | Scope of a package in the dependency graph | Accepted |

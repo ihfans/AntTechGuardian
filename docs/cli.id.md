@@ -17,6 +17,7 @@
 | `antguard why <paket> [path]` | Menampilkan kenapa suatu paket ada di project. Lihat [antguard why](#antguard-why). |
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
+| `antguard db update --source ghsa` | Mengunduh advisory yang sudah ditinjau GitHub, untuk semua ekosistem. `--source ghsa-malware` membaca advisory paket berbahaya terbaru dari GitHub. Lihat [GitHub Advisory Database](#github-advisory-database). |
 | `antguard db update --source cisa-kev` | Mengunduh katalog CISA Known Exploited Vulnerabilities ke database lokal dan mencetak berapa CVE KEV yang terpetakan ke advisory. Lihat [CISA KEV](#cisa-kev). |
 | `antguard db update --source release-index` | Membangun indeks versi Go, PyPI, dan crates.io yang baru dipublikasikan, yang dibaca cooldown rilis secara offline. Lihat [Indeks rilis](#indeks-rilis). |
 | `antguard db status` | Menampilkan lokasi, ukuran, jumlah advisory, kesegaran sumber, katalog KEV yang tersimpan beserta cakupan pemetaannya, dan lisensi data dari database lokal, lalu menerapkan [aturan kesegaran](#kesegaran). Offline. |
@@ -666,7 +667,7 @@ antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
 
 | Flag | Arti |
 | --- | --- |
-| `--source osv-direct` | Membaca ekspor resmi [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) per ekosistem secara langsung. `--source` wajib diisi; nilai lainnya `cisa-kev` (lihat [CISA KEV](#cisa-kev)) dan `release-index` (lihat [Indeks rilis](#indeks-rilis)). Distribusi database bertanda tangan direncanakan. |
+| `--source osv-direct` | Membaca ekspor resmi [OSV.dev](https://google.github.io/osv.dev/data/#data-dumps) per ekosistem secara langsung. `--source` wajib diisi; nilai lainnya `ghsa` dan `ghsa-malware` (lihat [GitHub Advisory Database](#github-advisory-database)), `cisa-kev` (lihat [CISA KEV](#cisa-kev)) dan `release-index` (lihat [Indeks rilis](#indeks-rilis)). Distribusi database bertanda tangan direncanakan. |
 | `--ecosystem <nama>` | Wajib untuk `osv-direct`, bisa diulang. Nama ekosistem OSV seperti di [ecosystems.txt](https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt), misalnya `Go`, `npm`, `PyPI`, `Maven`, `crates.io`, `RubyGems`, `NuGet`, `Packagist`. Huruf besar/kecil diabaikan. Nama yang tidak dikenal adalah error penggunaan (exit `2`). |
 | `--db-path <file>` | File database yang diperbarui. Dibuat jika belum ada. |
 | `--fresh` | Bangun database baru alih-alih memperbarui salinan database yang ada. Pakai untuk mengganti database yang tidak bisa dibaca. |
@@ -718,6 +719,59 @@ Record yang sudah ada di database tetap tersimpan jika hilang dari ekspor
 berikutnya (OSV menandai advisory yang ditarik sebagai withdrawn, bukan
 menghapusnya). Pakai `--fresh` untuk membangun ulang database dari ekspor
 terbaru.
+
+### GitHub Advisory Database
+
+```
+antguard db update --source ghsa
+antguard db update --source ghsa-malware
+```
+
+Membaca advisory langsung dari GitHub, di samping salinannya di ekspor OSV.
+Kedua sumber tidak membutuhkan akun, dan antguard tidak pernah membaca atau
+mengirim token GitHub.
+
+| Sumber | Isi |
+| --- | --- |
+| `ghsa` | Semua advisory yang sudah ditinjau GitHub, untuk semua ekosistem termasuk GitHub Actions, dari repositori publik (satu arsip, sekitar 152 MiB; tidak diunduh lagi selama tidak berubah). |
+| `ghsa-malware` | Advisory paket berbahaya, yang tidak ada di repositori itu, dari API publik: awalnya 14 hari terakhir, setelah itu perubahan sejak pembaruan terakhir. |
+
+Cara kerja keduanya sama dengan `osv-direct`: pada salinan database, di
+bawah lock pembaruan, ditolak dalam mode air-gapped, dan kegagalan tidak
+mengubah database serta keluar dengan `3` (`DB_UPDATE_FAILED`).
+`--ecosystem`, `--fresh`, dan `--window` tidak berlaku (exit `2`).
+
+- **Melengkapi OSV, bukan menggantikannya.** Tambahannya terutama waktu:
+  advisory baru atau yang berubah ada di GitHub beberapa jam sebelum masuk
+  ekspor OSV. Scan tetap membutuhkan `osv-direct` untuk setiap ekosistem
+  project dan melaporkan `DB_MISSING` tanpanya.
+- **Satu kerentanan tetap satu temuan.** Setiap sumber menyimpan record,
+  data asli, dan asal-usulnya sendiri, dan pembaruan hanya menyentuh record
+  sumbernya sendiri. Scan menggabungkan record dengan ID yang sama atau
+  alias yang sama; `antguard explain` menampilkan masing-masing.
+- Advisory dianggap ditarik hanya bila semua sumber yang memilikinya sudah
+  menariknya. Temuan dianggap berbahaya (malicious) bila salah satu
+  recordnya demikian.
+- Setelah diimpor, `ghsa` dan `ghsa-malware` memakai batas
+  [kesegaran](#kesegaran) 24 jam seperti ekspor OSV: perbarui sesering itu.
+- Arsip yang lebih tua dari yang tersimpan ditolak. Advisory yang tidak
+  lagi tercantum sebagai sudah ditinjau, tetapi tidak ditarik, tetap
+  disimpan dan disebut dalam peringatan.
+- GitHub menjawab 60 permintaan API per jam per alamat jaringan. Bila habis
+  saat `ghsa-malware` berjalan, yang sudah dibaca disimpan, peringatan
+  menyebut sampai kapan datanya lengkap, dan sumber itu dianggap terkini
+  hanya sampai waktu tersebut; jalankan lagi setelah satu jam. Di JSON:
+  `complete` dan `reached`.
+- Range versi malware yang tidak bisa dibaca antguard dianggap mencakup
+  semua versi.
+
+Batasan: advisory yang belum ditinjau tidak diimpor (hampir tidak ada yang
+menyebut nama paket). Advisory malware yang lebih lama hanya berasal dari
+OSV. `antguard` belum bisa membandingkan versi GitHub Actions, jadi advisory
+itu disimpan tetapi belum menghasilkan temuan. Impor mencakup semua
+ekosistem dan bisa menambah beberapa ratus MiB ke database. Data hanya
+dilindungi HTTPS: GitHub tidak menerbitkan checksum atau tanda tangan
+untuknya.
 
 ### CISA KEV
 
@@ -844,7 +898,7 @@ Feed hanya dilindungi HTTPS; tidak ditandatangani.
 
 Menampilkan path database, versi skema, waktu pembaruan terakhir, jumlah
 advisory, ukuran file, kesegaran setiap sumber (`osv-direct/<ekosistem>`,
-`cisa-kev`, `release-index/<ekosistem>`), katalog KEV yang tersimpan
+`ghsa`, `ghsa-malware`, `cisa-kev`, `release-index/<ekosistem>`), katalog KEV yang tersimpan
 (versi, waktu rilis, jumlah entri, entri yang diketahui dipakai ransomware,
 cakupan pemetaan), indeks rilis per ekosistem (periode yang tercakup,
 jumlah rilis, cakupan), dan lisensi data
@@ -946,6 +1000,10 @@ itu sendiri, atau dari lisensi sumber yang tercantum di
 prefiks ID. Sumber yang lisensinya di sana bukan satu lisensi SPDX dicatat
 sebagai `NOASSERTION`. `antguard db status` menampilkan setiap lisensi
 beserta atribusi yang wajib ditampilkan.
+
+Data yang dibaca langsung dari GitHub Advisory Database (`ghsa`,
+`ghsa-malware`) dicatat sebagai CC-BY-4.0 dengan atribusi "GitHub Advisory
+Database" ([lisensi](https://github.com/github/advisory-database/blob/main/LICENSE.md)).
 
 Katalog CISA KEV didistribusikan CISA dengan lisensi CC0 1.0
 ([pernyataan lisensi](https://www.cisa.gov/sites/default/files/licenses/kev/license.txt)).

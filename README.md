@@ -36,7 +36,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 - `antguard scan` parses Go modules (`go.mod`, `go.sum`).
 - Lockfile integrity: `antguard scan` reports packages that a lockfile takes from an unknown host, from git, over plain HTTP, without a hash or from the URL of another package, and lists what a format does not record.
 - Dependency confusion: `antguard scan` reports packages declared as internal in `.antguard.yaml` that a file takes from, or also looks up in, a public registry (npm, PyPI, crates.io).
-- Vulnerability matching: `antguard scan` compares every package with a known version against the OSV advisories in the local database (fill it with `antguard db update --source osv-direct --ecosystem <name>`), merges records of the same vulnerability through their aliases and explains each finding with its evidence. A missing or stale database and advisories that cannot be evaluated fail closed (exit code 3).
+- Vulnerability matching: `antguard scan` compares every package with a known version against the OSV advisories in the local database (fill it with `antguard db update --source osv-direct --ecosystem <name>`, optionally also `--source ghsa` for GitHub's own copy), merges records of the same vulnerability through their aliases and explains each finding with its evidence. A missing or stale database and advisories that cannot be evaluated fail closed (exit code 3).
 - `antguard explain <id>` explains how an advisory (CVE, GHSA, PYSEC, GO, RUSTSEC or MAL) or a finding concerns the project: evidence, dependency paths, fixed versions, risk context and confidence, and why there is no match when there is none. `antguard why <package>` shows how a package enters the project.
 - [Release cooldown](docs/release-cooldown.md): `antguard scan` fails on package versions published less than `minimum_release_age` ago (default 3 days), using a local release index (Go, PyPI and crates.io so far); versions whose age is unknown are listed as not checked.
 - [Policy](docs/policy.md): malicious packages, exploited vulnerabilities (CISA KEV), versions inside the cooldown and findings of high or critical risk fail the scan (exit code 1); lower risk is a warning. The threshold and expiring cooldown exceptions are set in `.antguard.yaml`.
@@ -46,7 +46,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 ## Roadmap (planned, not implemented)
 
 - Project scanning for Go, npm and PyPI first, then more ecosystems.
-- More advisory sources (GitHub, CISA KEV, EPSS) and severity ratings.
+- More advisory sources (for example EPSS) and severity ratings.
 - A transparent, rule-based risk model using CVSS, CISA KEV and EPSS ([draft](docs/risk-model.md)).
 - A signed, TUF-verified offline vulnerability database distributed as an OCI artifact.
 - Malicious package detection and software supply chain defences.
