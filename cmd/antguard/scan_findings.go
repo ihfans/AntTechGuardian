@@ -14,13 +14,14 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 )
 
-// Checks that produce findings. The values of the last three are also the
+// Checks that produce findings. The values of the last four are also the
 // names of the report objects that say what those checks examined.
 const (
 	checkAdvisory  = "advisory"
 	checkCooldown  = "release_cooldown"
 	checkIntegrity = "lockfile_integrity"
 	checkConfusion = "dependency_confusion"
+	checkHardening = "ci_hardening"
 )
 
 // scanFinding is the JSON form of a finding, the same for every check.
@@ -149,7 +150,7 @@ func findingJSON(check string, f *domain.Finding, pol *policyOutcome) scanFindin
 
 // addFindings adds the findings of every check and their counts. The other
 // parts of the report must be complete: they say which checks ran.
-func (rep *scanReport) addFindings(mo *matchOutcome, integrity, confusion []domain.Finding, pol *policyOutcome) {
+func (rep *scanReport) addFindings(mo *matchOutcome, integrity, confusion, hardening []domain.Finding, pol *policyOutcome) {
 	rep.Findings = []scanFinding{}
 	add := func(check string, fs []domain.Finding) {
 		for i := range fs {
@@ -171,6 +172,7 @@ func (rep *scanReport) addFindings(mo *matchOutcome, integrity, confusion []doma
 	}
 	add(checkIntegrity, integrity)
 	add(checkConfusion, confusion)
+	add(checkHardening, hardening)
 
 	level := func(f *scanFinding) int {
 		if f.Risk == nil {
@@ -208,6 +210,7 @@ func (rep *scanReport) countFindings() {
 		checkCooldown:  count(rep.Cooldown.Summary.Older > 0, t.Cooldown),
 		checkIntegrity: count(rep.Integrity.Records > 0, t.Integrity),
 		checkConfusion: count(rep.Confusion.Records > 0, t.Confusion),
+		checkHardening: count(rep.Hardening.Workflows+rep.Hardening.Actions > 0, t.Hardening),
 	}
 	s.Malicious, s.Vulnerabilities = count(matched, t.Malicious), count(matched, t.Vulnerabilities)
 	s.FixAvailable = count(matched, t.Fixable)

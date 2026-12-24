@@ -30,12 +30,12 @@
     "undetermined": 0,
     "not_checked": 0,
     "not_matched": 0,
-    "findings": 0,
+    "findings": 2,
     "by_risk": {
       "critical": 0,
       "high": 0,
       "informational": 0,
-      "low": 0,
+      "low": 2,
       "medium": 0,
       "unknown": 0
     },
@@ -43,10 +43,11 @@
     "by_action": {
       "fail": 0,
       "ignore": 0,
-      "warn": 0
+      "warn": 2
     },
     "by_check": {
       "advisory": null,
+      "ci_hardening": 2,
       "dependency_confusion": null,
       "lockfile_integrity": null,
       "release_cooldown": null
@@ -143,7 +144,126 @@
       ]
     }
   ],
-  "findings": [],
+  "findings": [
+    {
+      "id": "agf1-ad771dbf69cca3f1c70d40681bed9e89",
+      "kind": "rule",
+      "check": "ci_hardening",
+      "rule_id": "AG-CI-001",
+      "aliases": [],
+      "package": {
+        "ecosystem": "GitHub Actions",
+        "name": "actions/checkout",
+        "version": "v4",
+        "purl": "pkg:github/actions/checkout@v4",
+        "scope": "prod",
+        "relationship": "direct"
+      },
+      "location": {
+        "path": ".github/workflows/ci.yml",
+        "line": 1
+      },
+      "fixed_versions": [],
+      "fix_commits": [],
+      "paths": [],
+      "evidence": [
+        {
+          "kind": "ci_workflow",
+          "source": "ci-hardening",
+          "location": {
+            "path": ".github/workflows/ci.yml",
+            "line": 1
+          },
+          "facts": {
+            "certainty": "certain",
+            "issue": "ref_can_move_github_owned",
+            "ref_kind": "tag_or_branch",
+            "uses": "actions/checkout@v4"
+          }
+        }
+      ],
+      "confidence": {
+        "package_identification": "high",
+        "vulnerability_match": "not_available",
+        "affected_version": "not_available",
+        "reachability": "not_available",
+        "remediation": "not_available"
+      },
+      "risk": {
+        "level": "low",
+        "model": "ci-hardening/v1",
+        "rules": [
+          "AG-CI-001"
+        ],
+        "cvss_rating": "unknown",
+        "kev": null,
+        "malicious": false,
+        "fix_available": false,
+        "evaluated_at": "2026-12-24T12:00:00Z"
+      },
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "id": "agf1-bbd72d58deca6ce11079229c16cbbdf1",
+      "kind": "rule",
+      "check": "ci_hardening",
+      "rule_id": "AG-CI-004",
+      "aliases": [],
+      "location": {
+        "path": ".github/workflows/ci.yml",
+        "line": 1
+      },
+      "fixed_versions": [],
+      "fix_commits": [],
+      "paths": [],
+      "evidence": [
+        {
+          "kind": "ci_workflow",
+          "source": "ci-hardening",
+          "location": {
+            "path": ".github/workflows/ci.yml",
+            "line": 1
+          },
+          "facts": {
+            "certainty": "possible",
+            "issue": "permissions_not_set",
+            "job": "a",
+            "reason": "repository_default_not_shown"
+          }
+        }
+      ],
+      "confidence": {
+        "package_identification": "not_available",
+        "vulnerability_match": "not_available",
+        "affected_version": "not_available",
+        "reachability": "not_available",
+        "remediation": "not_available"
+      },
+      "risk": {
+        "level": "low",
+        "model": "ci-hardening/v1",
+        "rules": [
+          "AG-CI-004"
+        ],
+        "cvss_rating": "unknown",
+        "kev": null,
+        "malicious": false,
+        "fix_available": false,
+        "evaluated_at": "2026-12-24T12:00:00Z"
+      },
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
   "undetermined": [],
   "not_checked": [],
   "not_matched": [],
@@ -201,10 +321,21 @@
     "other_source": 0,
     "not_checked": []
   },
+  "ci_hardening": {
+    "workflows": 1,
+    "actions": 0,
+    "not_checked": []
+  },
   "policy": {
     "status": "incomplete",
     "fail_severity": "high",
-    "rules": [],
+    "rules": [
+      {
+        "id": "severity-threshold",
+        "action": "warn",
+        "findings": 2
+      }
+    ],
     "exceptions": []
   },
   "exit": {

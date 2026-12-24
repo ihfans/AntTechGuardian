@@ -1,0 +1,5 @@
+on: workflow_call
+jobs:
+  build: # gap 004 permissions_from_caller
+    runs-on: ubuntu-latest
+    steps: [{ run: make }]

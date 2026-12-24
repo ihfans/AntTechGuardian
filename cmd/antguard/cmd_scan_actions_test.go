@@ -68,7 +68,7 @@ func TestScanActions(t *testing.T) {
 		t.Fatalf("exit %d summary %+v; stderr: %s", r.code, rep.Summary, r.stderr)
 	}
 	got := map[string]string{}
-	for _, f := range rep.Findings {
+	for _, f := range rep.findingsOf(checkAdvisory) {
 		got[f.AdvisoryID+" "+f.Package.PURL] = fmt.Sprintf("%s:%d %s", f.Location.Path, f.Location.Line, strings.Join(f.FixedVersions, ","))
 		if f.Confidence.AffectedVersion != domain.ConfidenceMedium {
 			t.Errorf("%s: confidence of a tag is %v", f.AdvisoryID, f.Confidence.AffectedVersion)
@@ -123,7 +123,7 @@ func TestScanUncheckedActionsKeepExitCode(t *testing.T) {
 	}
 	r := scanIn(t, dir, "--ci", "scan", "--db-path", db, "--output", "json")
 	rep := decodeScan(t, r)
-	if r.code != domain.ExitOK || len(rep.Exit.Reasons) != 0 || len(rep.Findings) != 0 || len(rep.Undetermined) != 0 ||
+	if r.code != domain.ExitOK || len(rep.Exit.Reasons) != 0 || len(rep.findingsOf(checkAdvisory)) != 0 || len(rep.Undetermined) != 0 ||
 		rep.Summary.Compared != 0 || rep.Summary.NotChecked != 4 || rep.Summary.Vulnerabilities != nil {
 		t.Errorf("exit %d %+v summary %+v", r.code, rep.Exit, rep.Summary)
 	}

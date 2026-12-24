@@ -239,7 +239,7 @@ func TestSchemaEnums(t *testing.T) {
 		return out
 	}
 	levels := names(int(domain.RiskCritical)+1, func(i int) string { return domain.RiskLevel(i).String() })
-	checks := []string{checkAdvisory, checkCooldown, checkIntegrity, checkConfusion}
+	checks := []string{checkAdvisory, checkCooldown, checkIntegrity, checkConfusion, checkHardening}
 	actions := []string{string(domain.PolicyFail), string(domain.PolicyWarn), string(domain.PolicyIgnore)}
 	for path, want := range map[string][]string{
 		"$defs/risk_level/enum": levels,

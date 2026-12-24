@@ -1,0 +1,9 @@
+on: issues
+permissions: {}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ steps.x.outputs.title }}" # gap 005 value_not_followed
+      - run: echo "${{ env.SET_EARLIER }}" # gap 005 value_not_followed
+      - run: echo "${{ "double quotes" }}" # gap 005 expression_not_understood

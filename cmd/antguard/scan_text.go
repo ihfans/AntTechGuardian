@@ -136,6 +136,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	a.writeCooldownText(&b, &rep)
 	a.writeIntegrityText(&b, &rep)
 	a.writeConfusionText(&b, &rep)
+	a.writeHardeningText(&b, &rep)
 	a.writeExceptionsText(&b, rep.Policy)
 
 	if len(rep.Unresolved) > 0 {
@@ -225,6 +226,8 @@ type scanTally struct {
 	Cooldown, TooNew int
 	// Integrity and Confusion count the findings about package sources.
 	Integrity, Confusion int
+	// Hardening counts the findings about CI workflows.
+	Hardening int
 }
 
 func tallyFindings(rep *scanReport) scanTally {
@@ -254,6 +257,8 @@ func tallyFindings(rep *scanReport) scanTally {
 			t.Integrity++
 		case checkConfusion:
 			t.Confusion++
+		case checkHardening:
+			t.Hardening++
 		case checkCooldown:
 			t.Cooldown++
 			if f.Release.Status == releaseViolation {
@@ -355,10 +360,14 @@ func (a *app) writeSummaryText(b *strings.Builder, rep scanReport) {
 		fields = append(fields, textField{a.loc.T("scan_summary_confusion"),
 			a.ruleCountText(t.Confusion, rep.Confusion.Records > 0, len(rep.Confusion.NotChecked) > 0)})
 	}
+	if rep.Hardening.Workflows+rep.Hardening.Actions > 0 {
+		fields = append(fields, textField{a.loc.T("scan_summary_hardening"),
+			a.ruleCountText(t.Hardening, true, len(rep.Hardening.NotChecked) > 0)})
+	}
 	writeFields(b, "  ", fields)
 }
 
-// ruleCountText is the summary value of a check on package sources.
+// ruleCountText is the summary value of a check with fixed rules.
 // examined is false when the check had no entry to look at; gaps is true
 // when some entries could not be checked.
 func (a *app) ruleCountText(n int, examined, gaps bool) string {

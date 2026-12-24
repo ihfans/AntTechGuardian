@@ -1,0 +1,14 @@
+on:
+  workflow_run:
+    workflows: [Nightly]
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium upstream_not_known
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - run: make report # want 003 medium upstream_not_known

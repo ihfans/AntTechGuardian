@@ -1,0 +1,41 @@
+on:
+  issues:
+  issue_comment:
+  pull_request_target:
+permissions:
+  issues: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: one line
+        run: echo "${{ github.event.issue.title }}" # want 005 high
+      - name: block
+        run: |
+          echo start
+          echo '${{ github.event.comment.body }}' # want 005 high
+          echo "${{ github.event.pull_request.title }} ${{ github.event.pull_request.body }}" # want 005 high, want 005 high
+      - name: choice
+        run: echo "${{ github.event.issue.body || 'empty' }}" # want 005 high
+      - name: function
+        run: echo "${{ format('{0}', github.event.issue.title) }}" # want 005 high
+      - name: json
+        run: echo '${{ toJSON(github.event.issue) }}' # want 005 high
+      - name: env context
+        run: echo "${{ env.BRANCH }}" # want 005 high
+      - name: index
+        run: echo "${{ github.event['issue']['title'] }}" # want 005 high
+      - name: script
+        uses: actions/github-script@0123456789abcdef0123456789abcdef01234567
+        with:
+          script: console.log("${{ github.event.comment.body }}") # want 005 high
+      - name: guarded
+        if: github.event.comment.author_association == 'OWNER'
+        run: echo "${{ github.event.comment.body }}" # want 005 medium guarded
+  read-only:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium job_has_no_secrets

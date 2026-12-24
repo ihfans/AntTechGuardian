@@ -1,0 +1,26 @@
+name: pinning
+on: push
+permissions: {}
+jobs:
+  steps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: antguard-fixture/tag@v1 # want 001 medium, gap 002 advisories_not_compared
+      - uses: antguard-fixture/exact@v1.2.3 # want 001 medium, gap 002 advisories_not_compared
+      - uses: antguard-fixture/branch@main # want 001 medium, gap 002 advisories_not_compared
+      - uses: antguard-fixture/short@0123abc # want 001 medium, gap 002 advisories_not_compared
+      - uses: antguard-fixture/tag@v1 # want 001 medium, gap 002 advisories_not_compared
+      - uses: antguard-fixture/pinned@0123456789abcdef0123456789abcdef01234567 # gap 001 impostor_commit, gap 002 advisories_not_compared
+      # GitHub runs the workflow anyway: reported, but lower.
+      - uses: actions/checkout@v4 # want 001 low, gap 002 advisories_not_compared
+      - uses: GitHub/codeql-action/init@v3 # want 001 low, gap 002 advisories_not_compared
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # gap 001 impostor_commit, gap 002 advisories_not_compared
+      # An owner whose name only starts the same is a third party.
+      - uses: actions-fixture/checkout@v4 # want 001 medium, gap 002 advisories_not_compared
+      # Part of the same commit, or not a git ref.
+      - uses: ./tools/local
+      - uses: docker://alpine:3.20
+  called:
+    uses: antguard-fixture/flows/.github/workflows/build.yml@v2 # want 001 medium, gap 002 advisories_not_compared
+  called-pinned:
+    uses: antguard-fixture/flows/.github/workflows/build.yml@0123456789abcdef0123456789abcdef01234567 # gap 001 impostor_commit, gap 002 advisories_not_compared

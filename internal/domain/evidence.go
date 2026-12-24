@@ -51,6 +51,12 @@ const (
 	// "source" (credentials, query and fragment removed), "host",
 	// "expected", "integrity", "commit", "allowed".
 	EvidenceLockfileSource EvidenceKind = "lockfile_source"
+	// EvidenceWorkflow: a setting of a CI workflow and why it is reported.
+	// Facts: "issue" and "certainty" (stable identifiers) and, as far as
+	// they apply, "reason", "job", "step", "trigger", "context" (the
+	// expression that selects or holds the reported value), "uses",
+	// "ref_kind".
+	EvidenceWorkflow EvidenceKind = "ci_workflow"
 )
 
 // Valid reports whether k is a defined kind.
@@ -59,7 +65,7 @@ func (k EvidenceKind) Valid() bool {
 	case EvidencePackageIdentity, EvidenceVersionInRange, EvidenceAdvisorySource,
 		EvidenceVersionOrigin, EvidenceDependencyPath, EvidenceReachability,
 		EvidenceExploitation, EvidenceSeverity, EvidenceReleaseAge,
-		EvidenceLockfileSource:
+		EvidenceLockfileSource, EvidenceWorkflow:
 		return true
 	}
 	return false

@@ -1,0 +1,7 @@
+# A key without a value sets nothing.
+on: push
+permissions:
+jobs:
+  build: # want 004 low repository_default_not_shown
+    runs-on: ubuntu-latest
+    steps: [{ run: make }]

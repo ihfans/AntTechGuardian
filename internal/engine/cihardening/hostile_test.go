@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package cihardening
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestHostileFiles: a file made to keep the rules busy ends quickly. When it
+// is not judged completely, that is an error and never a clean result.
+func TestHostileFiles(t *testing.T) {
+	const head = "on: [pull_request_target, issues]\npermissions: write-all\n"
+	many := func(s string, n int) string { return strings.Repeat(s, n) }
+	var paths strings.Builder
+	for i := range 4000 {
+		fmt.Fprintf(&paths, "      - uses: actions/checkout@v4\n        with: {path: p%d, ref: '${{ github.event.pull_request.head.sha }}'}\n", i)
+	}
+	for name, tc := range map[string]struct {
+		data    string
+		refused bool
+	}{
+		"env values that use each other": {head + "env:\n  A: '" + many("${{ env.B }}", 3000) + "'\n  B: '" + many("${{ github.event.issue.title }}", 3000) + "'\n" +
+			"jobs:\n  a:\n    env: {A: '" + many("${{ env.A }}", 3000) + "'}\n    steps:\n      - run: echo " + many("${{ env.A }}", 3000) + "\n", true},
+		"many checkouts": {head + "jobs:\n  a:\n    steps:\n" + paths.String() + many("      - run: echo a; echo b\n", 4000), true},
+		"long script":    {head + "jobs:\n  a:\n    steps:\n" + many("      - run: |\n          "+many("echo ${{ github.event.issue.title }} ", 3000)+"\n", 20), true},
+		"many lines":     {head + "jobs:\n  a:\n    steps:\n      - run: |\n" + many("          ${{ github.sha }}\n", 200000), true},
+		"many shared steps": {head + "jobs:\n  a:\n    steps: &s\n      - run: echo '" + many("x ", 200000) + "${{ github.event.issue.title }}'\n" +
+			func() string {
+				var b strings.Builder
+				for i := range 100 {
+					fmt.Fprintf(&b, "  j%d: {steps: *s}\n", i)
+				}
+				return b.String()
+			}(), true},
+		"long condition": {head + "jobs:\n  a:\n    steps:\n      - if: " + many("github.actor == 'x' || ", 50000) + "true\n        run: echo\n", false},
+		"git words":      {head + "jobs:\n  a:\n    steps:\n      - run: " + many("git gh pr ", 100000) + "\n", false},
+	} {
+		in := input(t, map[string]string{testFile: tc.data})
+		start := time.Now()
+		_, err := Check(in, testNow)
+		if (err != nil) != tc.refused {
+			t.Errorf("%s: err = %v, want an error: %v", name, err, tc.refused)
+		}
+		if d := time.Since(start); d > 30*time.Second { // slow machines and the race detector
+			t.Errorf("%s took %s", name, d)
+		}
+	}
+}

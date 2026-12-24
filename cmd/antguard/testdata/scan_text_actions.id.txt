@@ -44,8 +44,67 @@ Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berar
   GitHub Actions: 8, tidak ada indeks rilis untuk ekosistem ini di database
   GitHub Actions: 4, versinya tidak ditentukan oleh file yang dipindai
 
+Hardening CI (workflow diperiksa: 3, file action: 0, temuan: 13). Ini pengaturan yang perlu diperketat, bukan kerentanan yang sudah diketahui:
+  [● SEDANG] AG-CI-001  TJ-Actions/changed-files@v45.0.7
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/affected.yml:6
+      perbaikan: ganti ref dengan SHA commit penuh dari rilisnya dan simpan versinya sebagai komentar, atau kunci action-nya dengan gh actions-lock
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  azure/setup-kubectl@refs/tags/v2.0.0
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/affected.yml:7
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  super-linter/super-linter@v8.0.0
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/affected.yml:8
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  tj-actions/changed-files@v46.0.1
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/fixed.yml:6
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  azure/setup-kubectl@v3.0.0
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/fixed.yml:7
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  acme/other@v1.2.3
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/fixed.yml:8
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  tj-actions/changed-files@v45
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/unknown.yml:7
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  reviewdog/action-setup@v1
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/unknown.yml:8
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  pytorch/pytorch@main
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/unknown.yml:9
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  pytorch/pytorch@viable/strict
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/unknown.yml:10
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-004
+      "permissions" tidak diatur, jadi token memakai default repositori: file ini tidak menunjukkannya, dan itu bisa berupa akses tulis
+      di .github/workflows/affected.yml:3: job a
+      perbaikan: atur "permissions: {}" untuk workflow dan beri setiap job hanya yang dibutuhkannya
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-004
+      "permissions" tidak diatur, jadi token memakai default repositori: file ini tidak menunjukkannya, dan itu bisa berupa akses tulis
+      di .github/workflows/fixed.yml:3: job a
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-004
+      "permissions" tidak diatur, jadi token memakai default repositori: file ini tidak menunjukkannya, dan itu bisa berupa akses tulis
+      di .github/workflows/unknown.yml:3: job a
+      policy: peringatan (severity-threshold)
+  Tidak diperiksa (ini bukan berarti lolos):
+    AG-CI-001: apakah commit yang di-pin memang milik repositori yang disebut dan bukan milik fork-nya, karena butuh jaringan (tempat: 2)
+    AG-CI-002: action yang punya advisory, tetapi ref-nya tidak menyebut versinya; lihat paket yang tidak dibandingkan (action: 4)
+
 Ringkasan:
-  ✖ kritis 0  ▲ tinggi 2  ● sedang 0  ○ rendah 1
+  ✖ kritis 0  ▲ tinggi 2  ● sedang 10  ○ rendah 4
   Paket berbahaya           : 0
   Kerentanan yang diketahui : 3
   Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
@@ -53,9 +112,10 @@ Ringkasan:
   Reachability              : tidak dianalisis
   Rilis < 3d lalu           : 0 (12 TIDAK DIPERIKSA)
   Integritas lockfile       : TIDAK DIPERIKSA
+  Hardening CI              : 13 (sebagian entri TIDAK DIPERIKSA)
 
 ✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
-✖ Temuan: 3 (2 menggagalkan policy, 1 peringatan, 0 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+✖ Temuan: 16 (2 menggagalkan policy, 14 peringatan, 0 diterima lewat pengecualian). Ini bukan hasil yang bersih.
 ✖ Policy: GAGAL (severity-threshold)
 
 by:sumberdev · https://sumberdev.com

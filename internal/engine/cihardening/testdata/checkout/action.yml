@@ -1,0 +1,9 @@
+name: composite
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # gap 003 access_from_caller
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+    - run: make
+      shell: bash

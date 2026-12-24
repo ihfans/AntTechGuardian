@@ -1,0 +1,12 @@
+on: pull_request_target
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps: [{ run: echo hello }]
+  release:
+    runs-on: ubuntu-latest
+    permissions: # a broad but explicit choice is not reported
+      contents: write
+      packages: write
+    steps: [{ run: echo hello }]

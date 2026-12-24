@@ -1,0 +1,24 @@
+on:
+  pull_request_target:
+  workflow_call:
+permissions:
+  contents: write
+jobs:
+  output:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # gap 003 checkout_ref_not_known
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+      - run: make
+  other-file:
+    uses: ./.github/workflows/build.yml # gap 003 passed_to_other_file
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+  local-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - uses: ./tools/build # gap 003 passed_to_other_file
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}

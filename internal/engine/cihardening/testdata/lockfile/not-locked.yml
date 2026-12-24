@@ -1,0 +1,7 @@
+on: push
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: antguard-fixture/tag@v1 # want 001 medium, gap 002 advisories_not_compared

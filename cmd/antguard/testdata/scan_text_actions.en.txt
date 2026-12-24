@@ -44,8 +44,67 @@ Not checked by the release cooldown (the age of these versions is unknown; they 
   GitHub Actions: 8, no release index for this ecosystem in the database
   GitHub Actions: 4, the version is not determined by the scanned files
 
+CI hardening (workflows examined: 3, action files: 0, findings: 13). These are settings to tighten, not known vulnerabilities:
+  [● MEDIUM] AG-CI-001  TJ-Actions/changed-files@v45.0.7
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/affected.yml:6
+      fix: replace the ref with the full commit SHA of the release and keep the version as a comment, or lock the actions with gh actions-lock
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  azure/setup-kubectl@refs/tags/v2.0.0
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/affected.yml:7
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  super-linter/super-linter@v8.0.0
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/affected.yml:8
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  tj-actions/changed-files@v46.0.1
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/fixed.yml:6
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  azure/setup-kubectl@v3.0.0
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/fixed.yml:7
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  acme/other@v1.2.3
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/fixed.yml:8
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  tj-actions/changed-files@v45
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/unknown.yml:7
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  reviewdog/action-setup@v1
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/unknown.yml:8
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  pytorch/pytorch@main
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/unknown.yml:9
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  pytorch/pytorch@viable/strict
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/unknown.yml:10
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-004
+      "permissions" is not set, so the token gets the default of the repository: this file does not show it, and it can be write access
+      in .github/workflows/affected.yml:3: job a
+      fix: set "permissions: {}" for the workflow and give each job only what it needs
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-004
+      "permissions" is not set, so the token gets the default of the repository: this file does not show it, and it can be write access
+      in .github/workflows/fixed.yml:3: job a
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-004
+      "permissions" is not set, so the token gets the default of the repository: this file does not show it, and it can be write access
+      in .github/workflows/unknown.yml:3: job a
+      policy: warning (severity-threshold)
+  Not checked (this is not a pass):
+    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 2)
+    AG-CI-002: an action that has an advisory, but whose ref does not say which version it is; see the packages that were not compared (actions: 4)
+
 Summary:
-  ✖ critical 0  ▲ high 2  ● medium 0  ○ low 1
+  ✖ critical 0  ▲ high 2  ● medium 10  ○ low 4
   Malicious packages    : 0
   Known vulnerabilities : 3
   Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
@@ -53,9 +112,10 @@ Summary:
   Reachability          : not analyzed
   Released < 3d ago     : 0 (12 NOT CHECKED)
   Lockfile integrity    : NOT CHECKED
+  CI hardening          : 13 (some entries NOT CHECKED)
 
 ✔ Scan completed: every file found was parsed.
-✖ Findings: 3 (2 fail the policy, 1 warnings, 0 accepted by exceptions). This is not a clean result.
+✖ Findings: 16 (2 fail the policy, 14 warnings, 0 accepted by exceptions). This is not a clean result.
 ✖ Policy: FAILED (severity-threshold)
 
 by:sumberdev · https://sumberdev.com

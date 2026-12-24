@@ -29,19 +29,28 @@ Cooldown rilis tidak berlaku untuk 1 dependency git, URL, atau path: itu bukan r
 
 Integritas lockfile (entri diperiksa: 1, temuan: 0):
 
+Hardening CI (workflow diperiksa: 1, file action: 0, temuan: 1). Ini pengaturan yang perlu diperketat, bukan kerentanan yang sudah diketahui:
+  [○ RENDAH] AG-CI-004
+      "permissions" tidak diatur, jadi token memakai default repositori: file ini tidak menunjukkannya, dan itu bisa berupa akses tulis
+      di .github/workflows/ci.yml:3: job a
+      perbaikan: atur "permissions: {}" untuk workflow dan beri setiap job hanya yang dibutuhkannya
+      policy: peringatan (severity-threshold)
+
 Dependency yang dideklarasikan tanpa versi yang di-pin (confidence rendah, tidak ada versi yang diasumsikan):
   path     ./tools (.github/workflows/ci.yml:6)
 
 Ringkasan:
-  ✖ kritis 0  ▲ tinggi 0  ● sedang 0  ○ rendah 0
+  ✖ kritis 0  ▲ tinggi 0  ● sedang 0  ○ rendah 1
   Paket berbahaya           : 0
   Kerentanan yang diketahui : 0
   Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
   Rilis < 3d lalu           : 0 (1 TIDAK DIPERIKSA)
   Integritas lockfile       : 0
+  Hardening CI              : 1
 
 ! Scan tidak mencakup seluruh project: scope.exclude mengecualikan 3 manifest dan lockfile.
+! Temuan: 1 (0 menggagalkan policy, 1 peringatan, 0 diterima lewat pengecualian). Ini bukan hasil yang bersih.
   Tidak ada advisory yang diketahui cocok dengan 1 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
-✔ Policy: lolos, tidak ada aturan yang gagal.
+! Policy: lolos dengan peringatan (1). Temuan di atas tetap perlu ditinjau.
 
 by:sumberdev · https://sumberdev.com

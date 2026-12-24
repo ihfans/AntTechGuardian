@@ -1,0 +1,10 @@
+on:
+  workflow_run:
+    workflows: [Nightly]
+permissions:
+  contents: write
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event.workflow_run.head_branch }}" # want 005 medium upstream_not_known

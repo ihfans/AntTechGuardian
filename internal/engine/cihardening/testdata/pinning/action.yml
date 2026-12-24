@@ -1,0 +1,5 @@
+name: composite
+runs:
+  using: composite
+  steps:
+    - uses: antguard-fixture/tag@v1 # want 001 medium, gap 002 advisories_not_compared

@@ -1,0 +1,9 @@
+on: push
+permissions: write-all # want 004 medium
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    steps: [{ run: make }]
+  second:
+    runs-on: ubuntu-latest
+    steps: [{ run: make }]

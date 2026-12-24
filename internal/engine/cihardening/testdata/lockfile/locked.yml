@@ -1,0 +1,21 @@
+on: pull_request_target
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # The lockfile records the commit GitHub runs, also for a commit SHA.
+      - uses: antguard-fixture/tag@v1 # gap 002 advisories_not_compared
+      - uses: AntGuard-Fixture/Tag/sub@v1 # gap 002 advisories_not_compared
+      - uses: antguard-fixture/pinned@0123456789abcdef0123456789abcdef01234567 # gap 002 advisories_not_compared
+      - uses: antguard-fixture/not-listed@v1 # want 001 medium, gap 002 advisories_not_compared
+      - uses: antguard-fixture/tag@v2 # want 001 medium, gap 002 advisories_not_compared
+      # The recorded commit can be older than the newest v4.
+      - uses: actions/checkout@v4 # want 003 medium checkout_version_not_known, gap 002 advisories_not_compared
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium checkout_version_not_known
+  # Lockfiles do not cover reusable workflows.
+  called:
+    uses: antguard-fixture/tag/.github/workflows/x.yml@v1 # want 001 medium, gap 002 advisories_not_compared

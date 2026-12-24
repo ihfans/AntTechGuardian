@@ -29,19 +29,28 @@ Release cooldown does not apply to 1 git, URL or path dependencies: they are not
 
 Lockfile integrity (entries examined: 1, findings: 0):
 
+CI hardening (workflows examined: 1, action files: 0, findings: 1). These are settings to tighten, not known vulnerabilities:
+  [○ LOW] AG-CI-004
+      "permissions" is not set, so the token gets the default of the repository: this file does not show it, and it can be write access
+      in .github/workflows/ci.yml:3: job a
+      fix: set "permissions: {}" for the workflow and give each job only what it needs
+      policy: warning (severity-threshold)
+
 Declared dependencies without a pinned version (low confidence, no version is assumed):
   path     ./tools (.github/workflows/ci.yml:6)
 
 Summary:
-  ✖ critical 0  ▲ high 0  ● medium 0  ○ low 0
+  ✖ critical 0  ▲ high 0  ● medium 0  ○ low 1
   Malicious packages    : 0
   Known vulnerabilities : 0
   Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
   Released < 3d ago     : 0 (1 NOT CHECKED)
   Lockfile integrity    : 0
+  CI hardening          : 1
 
 ! The scan does not cover the whole project: scope.exclude left out 3 manifests and lockfiles.
+! Findings: 1 (0 fail the policy, 1 warnings, 0 accepted by exceptions). This is not a clean result.
   No known advisory matched the 1 packages compared. This does not prove that they are safe.
-✔ Policy: passed, no rule failed.
+! Policy: passed with warnings (1). The findings above still need a review.
 
 by:sumberdev · https://sumberdev.com

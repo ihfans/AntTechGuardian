@@ -1,0 +1,30 @@
+on: [issues, pull_request_target, workflow_dispatch]
+permissions:
+  issues: write
+jobs:
+  run:
+    name: ${{ github.event.issue.title }}
+    runs-on: ubuntu-latest
+    steps:
+      # The value is an argument of the program, not part of the script.
+      - run: echo "$TITLE"
+        env:
+          TITLE: ${{ github.event.issue.title }}
+      # Only true or false reaches the script.
+      - run: echo "${{ contains(github.event.issue.body, 'x') }} ${{ github.head_ref == 'main' }}"
+      # Values that cannot hold shell syntax, or need write access.
+      - run: echo "${{ github.event.issue.number }} ${{ github.actor }} ${{ github.sha }} ${{ github.repository }}"
+      - run: echo "${{ inputs.version }} ${{ github.event.inputs.version }}"
+      # No trigger of this workflow sets this one.
+      - run: echo "${{ github.event.discussion.title }}"
+      - if: github.event_name == 'workflow_dispatch'
+        run: echo "${{ github.event.issue.title }}"
+      # An input of an action is not a script.
+      - uses: antguard-fixture/comment@0123456789abcdef0123456789abcdef01234567
+        with:
+          body: ${{ github.event.issue.title }}
+      - uses: actions/github-script@0123456789abcdef0123456789abcdef01234567
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        with:
+          script: console.log(process.env.TITLE)

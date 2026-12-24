@@ -1,0 +1,12 @@
+on: [push, workflow_dispatch]
+jobs:
+  first: # want 004 low repository_default_not_shown
+    runs-on: ubuntu-latest
+    steps: [{ run: make }]
+  second: # want 004 low repository_default_not_shown
+    runs-on: ubuntu-latest
+    steps: [{ run: make }]
+  limited:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps: [{ run: make }]

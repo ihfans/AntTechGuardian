@@ -1,0 +1,59 @@
+on: pull_request_target
+permissions:
+  contents: read
+jobs:
+  secret:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: npm ci && npm test # want 003 high
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+  write:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: refs/pull/${{ github.event.number }}/merge
+          path: pr
+      - run: | # want 003 high
+          cd pr
+          ./build.sh
+  fork-by-name:
+    runs-on: ubuntu-latest
+    permissions: write-all # want 004 medium
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.head_ref }}
+      - uses: ./tools/setup # want 003 high
+  command:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: gh pr checkout "$NUMBER" # want 003 high
+        env:
+          NUMBER: ${{ github.event.number }}
+      - run: make # want 003 high
+  script:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/github-script@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          script: require('./scripts/comment.js')({ github })

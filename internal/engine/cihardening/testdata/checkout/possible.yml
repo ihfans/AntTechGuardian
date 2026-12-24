@@ -1,0 +1,56 @@
+on:
+  pull_request_target:
+permissions:
+  contents: write
+jobs:
+  execution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium execution_not_shown
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: antguard-fixture/lint@0123456789abcdef0123456789abcdef01234567 # want 003 medium execution_not_shown
+  condition:
+    runs-on: ubuntu-latest
+    if: contains(github.event.pull_request.labels.*.name, 'reviewed')
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  environment:
+    runs-on: ubuntu-latest
+    environment: reviewed
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  earlier-step:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api "repos/x/collaborators/$ACTOR"
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  earlier-job:
+    runs-on: ubuntu-latest
+    needs: environment
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  git:
+    runs-on: ubuntu-latest
+    steps:
+      - run: git fetch origin "pull/$NUMBER/head" && git checkout FETCH_HEAD # want 003 medium execution_not_shown
+        env:
+          NUMBER: ${{ github.event.number }}
+      - run: make # want 003 medium execution_not_shown

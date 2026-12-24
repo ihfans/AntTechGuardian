@@ -25,6 +25,7 @@
     "release_cooldown",
     "lockfile_integrity",
     "dependency_confusion",
+    "ci_hardening",
     "policy",
     "exit",
     "attribution"
@@ -313,6 +314,9 @@
     },
     "dependency_confusion": {
       "$ref": "#/$defs/dependency_confusion"
+    },
+    "ci_hardening": {
+      "$ref": "#/$defs/ci_hardening"
     },
     "compromise": {
       "$ref": "#/$defs/compromise",
@@ -821,7 +825,8 @@
           "type": "string",
           "examples": [
             "risk-model/v0",
-            "lockfile-integrity/v1"
+            "lockfile-integrity/v1",
+            "ci-hardening/v1"
           ]
         },
         "rules": {
@@ -880,7 +885,8 @@
             "exploitation",
             "severity",
             "release_age",
-            "lockfile_source"
+            "lockfile_source",
+            "ci_workflow"
           ]
         },
         "source": {
@@ -1070,7 +1076,8 @@
             "advisory",
             "release_cooldown",
             "lockfile_integrity",
-            "dependency_confusion"
+            "dependency_confusion",
+            "ci_hardening"
           ]
         },
         "advisory_id": {
@@ -1082,7 +1089,8 @@
         "rule_id": {
           "type": "string",
           "examples": [
-            "AG-LOCK-001"
+            "AG-LOCK-001",
+            "AG-CI-001"
           ]
         },
         "aliases": {
@@ -1661,6 +1669,69 @@
             }
           },
           "description": "Entries whose registry is not known. This is not a pass."
+        }
+      }
+    },
+    "ci_hardening": {
+      "type": "object",
+      "description": "What the CI hardening rules examined. Their findings are in findings.",
+      "required": [
+        "workflows",
+        "actions",
+        "not_checked"
+      ],
+      "properties": {
+        "workflows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "GitHub Actions workflow files."
+        },
+        "actions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "action.yml files."
+        },
+        "not_checked": {
+          "type": "array",
+          "description": "What the rules could not check. This is not a pass.",
+          "items": {
+            "type": "object",
+            "required": [
+              "rule_id",
+              "reason",
+              "locations"
+            ],
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "examples": [
+                  "AG-CI-002"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "description": "More can be added.",
+                "examples": [
+                  "impostor_commit",
+                  "lockfile_not_understood",
+                  "advisories_not_compared",
+                  "advisory_version_not_known",
+                  "checkout_ref_not_known",
+                  "passed_to_other_file",
+                  "access_from_caller",
+                  "permissions_from_caller",
+                  "value_not_followed",
+                  "expression_not_understood"
+                ]
+              },
+              "locations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/location"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2398,7 +2469,8 @@
             "advisory",
             "release_cooldown",
             "lockfile_integrity",
-            "dependency_confusion"
+            "dependency_confusion",
+            "ci_hardening"
           ],
           "properties": {
             "advisory": {
@@ -2423,6 +2495,13 @@
               "minimum": 0
             },
             "dependency_confusion": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "ci_hardening": {
               "type": [
                 "integer",
                 "null"

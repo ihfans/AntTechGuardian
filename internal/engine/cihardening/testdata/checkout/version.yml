@@ -1,0 +1,85 @@
+# Current releases of actions/checkout refuse the code of forks in these
+# workflows, unless the input "allow-unsafe-pr-checkout" allows it.
+on: pull_request_target
+permissions:
+  contents: write
+jobs:
+  job-1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v1 # want 003 high, want 001 low
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  job-2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.3.1 # want 003 high, want 001 low
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  job-3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@refs/tags/v6.0.2 # want 003 high, want 001 low
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  job-4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4 # want 003 low checkout_action_refuses_forks, want 001 low
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 low checkout_action_refuses_forks
+  job-5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.1.0 # want 003 low checkout_action_refuses_forks, want 001 low
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 low checkout_action_refuses_forks
+  job-6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v8 # want 003 low checkout_action_refuses_forks, want 001 low
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 low checkout_action_refuses_forks
+  job-7:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main # want 003 low checkout_action_refuses_forks, want 001 low
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 low checkout_action_refuses_forks
+  job-8:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 # want 003 high, want 001 low
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  job-9:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 # want 003 medium checkout_version_not_known, want 001 low
+        with:
+          allow-unsafe-pr-checkout: ${{ vars.ALLOW }}
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium checkout_version_not_known
+  job-10:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium checkout_version_not_known
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium checkout_version_not_known
+  job-11:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6-beta # want 003 medium checkout_version_not_known, want 001 low
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium checkout_version_not_known

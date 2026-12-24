@@ -1,0 +1,294 @@
+CI hardening (workflows examined: 18, action files: 3, findings: 64). These are settings to tighten, not known vulnerabilities:
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-run.yml:8: job secret, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-run.yml:12: job secret, event pull_request_target, runs the code
+      fix: build the pull request in a workflow with the event "pull_request", or do not check out its code here
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-run.yml:20: job write, event pull_request_target, refs/pull/
+      in .github/workflows/checkout-run.yml:25: job write, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-run.yml:32: job fork-by-name, event pull_request_target, github.head_ref
+      in .github/workflows/checkout-run.yml:37: job fork-by-name, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-run.yml:44: job command, event pull_request_target, gh pr checkout
+      in .github/workflows/checkout-run.yml:47: job command, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-run.yml:53: job script, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-run.yml:57: job script, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-version.yml:10: job job-1, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:13: job job-1, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-version.yml:17: job job-2, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:20: job job-2, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-version.yml:24: job job-3, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:27: job job-3, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-version.yml:59: job job-8, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:63: job job-8, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:14: job run, step one line, event issues, github.event.issue.title
+      fix: pass the value through "env" and use it in the script as a quoted variable
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:18: job run, step block, event issue_comment, github.event.comment.body
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:19: job run, step block, event pull_request_target, github.event.pull_request.body
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:19: job run, step block, event pull_request_target, github.event.pull_request.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:21: job run, step choice, event issues, github.event.issue.body
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:23: job run, step function, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:25: job run, step json, event issues, github.event.issue
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:27: job run, step env context, event pull_request_target, github.head_ref
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:29: job run, step index, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-outsiders.yml:33: job run, step script, event issue_comment, github.event.comment.body
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-upstream-after-ci.yml:10: job report, event workflow_run, github.event.workflow_run.head_branch
+      policy: FAILS the scan (severity-threshold)
+  [● MEDIUM] AG-CI-001  antguard-fixture/tag@v1
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/pinning-workflow.yml:8
+      in .github/workflows/pinning-workflow.yml:12
+      fix: replace the ref with the full commit SHA of the release and keep the version as a comment, or lock the actions with gh actions-lock
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  antguard-fixture/exact@v1.2.3
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/pinning-workflow.yml:9
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  antguard-fixture/branch@main
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/pinning-workflow.yml:10
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  antguard-fixture/short@0123abc
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/pinning-workflow.yml:11
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  actions-fixture/checkout@v4
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/pinning-workflow.yml:19
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  antguard-fixture/flows@v2
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in .github/workflows/pinning-workflow.yml:24
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-001  antguard-fixture/tag@v1
+      third-party action or workflow that is not pinned to a full commit SHA: its owner can change what this name runs
+      in tools/pinning/action.yml:5
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: whether a later step runs it is not clear from the file
+      in .github/workflows/checkout-possible.yml:9: job execution, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-possible.yml:13: job execution, event pull_request_target, comes after the checkout
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/checkout-possible.yml:18: job condition, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-possible.yml:22: job condition, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/checkout-possible.yml:27: job environment, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-possible.yml:31: job environment, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/checkout-possible.yml:36: job earlier-step, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-possible.yml:40: job earlier-step, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/checkout-possible.yml:45: job earlier-job, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-possible.yml:49: job earlier-job, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: whether a later step runs it is not clear from the file
+      in .github/workflows/checkout-possible.yml:53: job git, event pull_request_target, git checkout
+      in .github/workflows/checkout-possible.yml:56: job git, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: current releases of actions/checkout refuse pull requests from forks here, but the commit does not say which release it is
+      in .github/workflows/checkout-version.yml:67: job job-9, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:71: job job-9, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: current releases of actions/checkout refuse pull requests from forks here, but the commit does not say which release it is
+      in .github/workflows/checkout-version.yml:75: job job-10, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:78: job job-10, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: current releases of actions/checkout refuse pull requests from forks here, but the commit does not say which release it is
+      in .github/workflows/checkout-version.yml:82: job job-11, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:85: job job-11, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-004
+      the token gets write access to everything (write-all)
+      in .github/workflows/checkout-run.yml:30: job fork-by-name
+      fix: set "permissions: {}" for the workflow and give each job only what it needs
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-004
+      "permissions" is not set, and GitHub documents a token that can write for the event pull_request_target
+      in .github/workflows/permissions-pull-request-target.yml:4: job label
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-004
+      the token gets write access to everything (write-all)
+      in .github/workflows/permissions-write-all-job.yml:6: job release
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-004
+      the token gets write access to everything (write-all)
+      in .github/workflows/permissions-write-all-workflow.yml:2
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: the text arrives with a change that somebody with write access accepted
+      in .github/workflows/injection-less.yml:7: job run, event push, github.event.head_commit.message
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: runs for pull requests from forks normally have no secrets and a read-only token
+      in .github/workflows/injection-less.yml:8: job run, event pull_request, github.head_ref
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-outsiders.yml:36: job run, step guarded, event issue_comment, github.event.comment.body
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: the job has a read-only token and names no secret
+      in .github/workflows/injection-outsiders.yml:41: job read-only, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: the scanned files do not show that the workflow that starts this one runs for pull requests, but it may
+      in .github/workflows/injection-upstream-after-nightly.yml:10: job report, event workflow_run, github.event.workflow_run.head_branch
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: the event depends on who calls this file
+      in tools/injection/action.yml:7: github.event.issue.title
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v1
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:10
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v4.3.1
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:17
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@refs/tags/v6.0.2
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:24
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v4
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:31
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v6.1.0
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:38
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v8
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:45
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@main
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:52
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v7
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:59
+      in .github/workflows/checkout-version.yml:67
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v6-beta
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/checkout-version.yml:82
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v4
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/pinning-workflow.yml:15
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  GitHub/codeql-action@v3
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/pinning-workflow.yml:16
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: this release of actions/checkout refuses pull requests from forks here; an older copy does not
+      in .github/workflows/checkout-version.yml:31: job job-4, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:34: job job-4, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: this release of actions/checkout refuses pull requests from forks here; an older copy does not
+      in .github/workflows/checkout-version.yml:38: job job-5, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:41: job job-5, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: this release of actions/checkout refuses pull requests from forks here; an older copy does not
+      in .github/workflows/checkout-version.yml:45: job job-6, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:48: job job-6, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: this release of actions/checkout refuses pull requests from forks here; an older copy does not
+      in .github/workflows/checkout-version.yml:52: job job-7, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-version.yml:55: job job-7, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-004
+      "permissions" is not set, so the token gets the default of the repository: this file does not show it, and it can be write access
+      in .github/workflows/permissions-called-and-push.yml:5: job build
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-004
+      "permissions" is not set, so the token gets the default of the repository: this file does not show it, and it can be write access
+      in .github/workflows/permissions-empty-key.yml:5: job build
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-004
+      "permissions" is not set, so the token gets the default of the repository: this file does not show it, and it can be write access
+      in .github/workflows/permissions-not-set.yml:3: job first
+      in .github/workflows/permissions-not-set.yml:6: job second
+      policy: warning (severity-threshold)
+  Not checked (this is not a pass):
+    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 20)
+    AG-CI-003: a reusable workflow or an action checks out a pull request; its caller decides whether secrets are within reach (places: 1)
+    AG-CI-003: which code is checked out is only known when the workflow runs (places: 1)
+    AG-CI-003: the commit of a pull request is passed to another workflow or a local action, which is not followed (places: 2)
+    AG-CI-004: a reusable workflow gets its permissions from the workflow that calls it (places: 1)
+    AG-CI-005: an expression that antguard does not understand (places: 1)
+    AG-CI-005: a script contains an input, an output or a variable set by an earlier step, whose origin is not followed (places: 3)

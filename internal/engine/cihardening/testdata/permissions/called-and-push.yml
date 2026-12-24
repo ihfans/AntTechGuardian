@@ -1,0 +1,7 @@
+on:
+  push:
+  workflow_call:
+jobs:
+  build: # want 004 low repository_default_not_shown, gap 004 permissions_from_caller
+    runs-on: ubuntu-latest
+    steps: [{ run: make }]

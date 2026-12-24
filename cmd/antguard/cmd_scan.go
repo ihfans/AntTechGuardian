@@ -120,7 +120,11 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	if err != nil {
 		return err
 	}
-	pol, err := a.evaluatePolicy(ctx, mo, slices.Concat(integrity.Findings, confusion.Findings), now)
+	hardening, err := a.checkHardening(ctx, target, res, mo, now)
+	if err != nil {
+		return err
+	}
+	pol, err := a.evaluatePolicy(ctx, mo, slices.Concat(integrity.Findings, confusion.Findings, hardening.Findings), now)
 	if err != nil {
 		return err
 	}
@@ -132,8 +136,9 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	rep.Cooldown = newCooldownReport(mo.cooldown, pol)
 	rep.Integrity = newIntegrityReport(integrity)
 	rep.Confusion = newConfusionReport(confusion)
+	rep.Hardening = newHardeningReport(hardening)
 	rep.Policy = a.newPolicyReport(pol, exit.Code())
-	rep.addFindings(mo, integrity.Findings, confusion.Findings, pol)
+	rep.addFindings(mo, integrity.Findings, confusion.Findings, hardening.Findings, pol)
 	rep.Packages = inventoryJSON(res, mo)
 	if rep.Compromise, err = a.scanCompromise(ctx, target, res, mo); err != nil {
 		return err
@@ -322,6 +327,8 @@ type scanReport struct {
 	Integrity scanIntegrity `json:"lockfile_integrity"`
 	// Confusion is the result of the dependency confusion rules.
 	Confusion scanConfusion `json:"dependency_confusion"`
+	// Hardening is the result of the CI hardening rules.
+	Hardening scanHardening `json:"ci_hardening"`
 	// Compromise is what to do about malicious packages; absent when none
 	// was found.
 	Compromise *scanCompromise `json:"compromise,omitempty"`

@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package cihardening
+
+import (
+	"cmp"
+	"path"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/githubactions"
+)
+
+// workflow holds what the rules derive from one file.
+type workflow struct {
+	c    *checker
+	file *githubactions.File
+	// events are the triggers; one empty name when they are not known, as
+	// for a composite action or a workflow that others call.
+	events []string
+	jobs   map[string]*githubactions.Job
+	reach  map[reachKey]reach
+	// fileSecret is true when the env of the workflow names a secret.
+	fileSecret bool
+	// facts of steps, which jobs can share through aliases.
+	guard  map[*githubactions.Step]bool
+	secret map[*githubactions.Step]bool
+	// started is the result of [workflow.upstream], once known.
+	started *bool
+	meter   *meter
+}
+
+type reachKey struct {
+	job   *githubactions.Job
+	event string
+}
+
+// reach says whether an outsider gets a job to run.
+type reach struct {
+	// never is true when a condition excludes it.
+	never bool
+	// guarded is true when a condition, an environment or an earlier check
+	// may exclude it.
+	guarded bool
+}
+
+func newWorkflow(c *checker, f *githubactions.File) *workflow {
+	w := &workflow{
+		c: c, file: f, meter: &meter{}, jobs: map[string]*githubactions.Job{}, reach: map[reachKey]reach{},
+		guard: map[*githubactions.Step]bool{}, secret: map[*githubactions.Step]bool{},
+	}
+	for _, t := range f.Triggers {
+		event := t.Event
+		if event == "workflow_call" {
+			event = ""
+		}
+		if !slices.Contains(w.events, event) {
+			w.events = append(w.events, event)
+		}
+	}
+	if len(w.events) == 0 {
+		w.events = []string{""}
+	}
+	for _, j := range f.Jobs {
+		w.jobs[j.ID] = j
+	}
+	for _, v := range f.Env {
+		w.fileSecret = w.fileSecret || namesSecret(v.Text)
+	}
+	return w
+}
+
+func (w *workflow) at(line int) domain.Location {
+	return domain.Location{Path: w.file.Path, Line: line}
+}
+
+// namesSecret reports whether a text uses a secret other than the token
+// every job has, whose power "permissions" decides.
+func namesSecret(text string) bool {
+	if !strings.Contains(text, "${{") {
+		return false
+	}
+	found := false
+	for _, p := range split(text) {
+		if p.expr == nil {
+			continue
+		}
+		p.expr.walk(func(e *expr) {
+			if e.kind == exprRef && e.path[0] == "secrets" && (len(e.path) < 2 || e.path[1] != "github_token") {
+				found = true
+			}
+		})
+	}
+	return found
+}
+
+// access reports whether a job has something worth stealing: a secret, or a
+// token that can write. A token whose permissions are not set can write.
+func (w *workflow) access(j *githubactions.Job) bool {
+	p := j.Permissions
+	if p == nil {
+		p = w.file.Permissions
+	}
+	if p == nil || p.All == "write-all" || w.fileSecret {
+		return true
+	}
+	for _, v := range p.Scopes {
+		if v == "write" {
+			return true
+		}
+	}
+	if slices.ContainsFunc(j.Strings, namesSecret) {
+		return true
+	}
+	return slices.ContainsFunc(j.Steps, func(s *githubactions.Step) bool {
+		found, ok := w.secret[s]
+		if !ok {
+			found = slices.ContainsFunc(s.Strings, namesSecret)
+			w.secret[s] = found
+		}
+		return found
+	})
+}
+
+// checkRe matches words of steps that look up who caused an event.
+var checkRe = regexp.MustCompile(`(?i)\bpermissions?\b|\bcollaborators?\b|author_association|\bmemberships?\b|safe.to.test|\bis[-_]?(?:org[-_]?|team[-_]?)?member`)
+
+// isCheck reports whether a step may stop the job for outsiders.
+func (w *workflow) isCheck(s *githubactions.Step) bool {
+	found, ok := w.guard[s]
+	if !ok {
+		found = slices.ContainsFunc(s.Strings, checkRe.MatchString) ||
+			strings.Contains(s.Run.Text, "exit") && parseCondition(s.If.Text).guards()
+		w.guard[s] = found
+	}
+	return found
+}
+
+// reachable returns whether an outsider gets the job to run with an event.
+func (w *workflow) reachable(j *githubactions.Job, event string) reach {
+	k := reachKey{j, event}
+	if r, ok := w.reach[k]; ok {
+		return r
+	}
+	w.reach[k] = reach{guarded: true} // for jobs that need each other
+	if !w.meter.spend(partCost + len(j.If.Text) + len(w.file.Triggers) + len(j.Needs)) {
+		return w.reach[k]
+	}
+	cond := parseCondition(j.If.Text)
+	r := reach{
+		never:   cond.eval(scope{event: event}) == no,
+		guarded: cond.mayExclude(scope{event: event}) || j.Environment || w.onlyLabeled(event),
+	}
+	for _, id := range j.Needs {
+		need := w.jobs[id]
+		if need == nil || !w.meter.spend(len(need.Steps)) {
+			continue
+		}
+		n := w.reachable(need, event)
+		if n.never && !cond.ignoresFailure() {
+			r.never = true
+		}
+		r.guarded = r.guarded || n.guarded || slices.ContainsFunc(need.Steps, w.isCheck)
+	}
+	w.reach[k] = r
+	return r
+}
+
+// onlyLabeled reports whether an event only starts the workflow when
+// somebody with the right to do so sets a label.
+func (w *workflow) onlyLabeled(event string) bool {
+	for _, t := range w.file.Triggers {
+		if t.Event == event && len(t.Types) > 0 {
+			return !slices.ContainsFunc(t.Types, func(s string) bool { return s != "labeled" && s != "unlabeled" })
+		}
+	}
+	return false
+}
+
+// upstream reports whether a scanned workflow that starts this one with
+// "workflow_run" runs for pull requests. Without one it may still happen:
+// the workflow can be missing in the scan, and a pull request can change
+// the events of the workflows it brings along.
+func (w *workflow) upstream() bool {
+	if w.started == nil {
+		found := w.findUpstream()
+		w.started = &found
+	}
+	return *w.started
+}
+
+func (w *workflow) findUpstream() bool {
+	for _, t := range w.file.Triggers {
+		if t.Event != "workflow_run" {
+			continue
+		}
+		for _, f := range w.c.files {
+			if !w.meter.spend(len(t.Workflows)) {
+				return false
+			}
+			name := cmp.Or(f.Name, ".github/workflows/"+path.Base(f.Path))
+			if f.Workflow && path.Dir(f.Path) == path.Dir(w.file.Path) && slices.Contains(t.Workflows, name) &&
+				slices.ContainsFunc(f.Triggers, func(t githubactions.Trigger) bool { return strings.HasPrefix(t.Event, "pull_request") }) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// label identifies a step without its position, which changes when steps
+// are added.
+func label(s *githubactions.Step) string { return cmp.Or(s.ID, s.Name) }
+
+// usesAction reports whether a step uses the action owner/repo.
+func usesAction(s *githubactions.Step, name string) bool {
+	ref, _, _ := strings.Cut(s.Uses.Text, "@")
+	return strings.EqualFold(ref, name)
+}

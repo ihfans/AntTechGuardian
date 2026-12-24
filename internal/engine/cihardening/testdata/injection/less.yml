@@ -1,0 +1,8 @@
+on: [push, pull_request]
+permissions: {}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event.head_commit.message }}" # want 005 medium arrives_with_a_push
+      - run: echo "${{ github.head_ref }}" # want 005 medium fork_runs_have_no_secrets

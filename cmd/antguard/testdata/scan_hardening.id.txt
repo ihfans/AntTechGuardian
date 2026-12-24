@@ -1,0 +1,294 @@
+Hardening CI (workflow diperiksa: 18, file action: 3, temuan: 64). Ini pengaturan yang perlu diperketat, bukan kerentanan yang sudah diketahui:
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-run.yml:8: job secret, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-run.yml:12: job secret, event pull_request_target, menjalankan kodenya
+      perbaikan: build pull request di workflow dengan event "pull_request", atau jangan checkout kodenya di sini
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-run.yml:20: job write, event pull_request_target, refs/pull/
+      di .github/workflows/checkout-run.yml:25: job write, event pull_request_target, menjalankan kodenya
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-run.yml:32: job fork-by-name, event pull_request_target, github.head_ref
+      di .github/workflows/checkout-run.yml:37: job fork-by-name, event pull_request_target, menjalankan kodenya
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-run.yml:44: job command, event pull_request_target, gh pr checkout
+      di .github/workflows/checkout-run.yml:47: job command, event pull_request_target, menjalankan kodenya
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-run.yml:53: job script, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-run.yml:57: job script, event pull_request_target, menjalankan kodenya
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-version.yml:10: job job-1, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:13: job job-1, event pull_request_target, menjalankan kodenya
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-version.yml:17: job job-2, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:20: job job-2, event pull_request_target, menjalankan kodenya
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-version.yml:24: job job-3, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:27: job job-3, event pull_request_target, menjalankan kodenya
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-version.yml:59: job job-8, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:63: job job-8, event pull_request_target, menjalankan kodenya
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:14: job run, langkah one line, event issues, github.event.issue.title
+      perbaikan: teruskan nilainya lewat "env" dan pakai di skrip sebagai variabel yang diberi tanda kutip
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:18: job run, langkah block, event issue_comment, github.event.comment.body
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:19: job run, langkah block, event pull_request_target, github.event.pull_request.body
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:19: job run, langkah block, event pull_request_target, github.event.pull_request.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:21: job run, langkah choice, event issues, github.event.issue.body
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:23: job run, langkah function, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:25: job run, langkah json, event issues, github.event.issue
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:27: job run, langkah env context, event pull_request_target, github.head_ref
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:29: job run, langkah index, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:33: job run, langkah script, event issue_comment, github.event.comment.body
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-upstream-after-ci.yml:10: job report, event workflow_run, github.event.workflow_run.head_branch
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [● SEDANG] AG-CI-001  antguard-fixture/tag@v1
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/pinning-workflow.yml:8
+      di .github/workflows/pinning-workflow.yml:12
+      perbaikan: ganti ref dengan SHA commit penuh dari rilisnya dan simpan versinya sebagai komentar, atau kunci action-nya dengan gh actions-lock
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  antguard-fixture/exact@v1.2.3
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/pinning-workflow.yml:9
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  antguard-fixture/branch@main
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/pinning-workflow.yml:10
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  antguard-fixture/short@0123abc
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/pinning-workflow.yml:11
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  actions-fixture/checkout@v4
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/pinning-workflow.yml:19
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  antguard-fixture/flows@v2
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di .github/workflows/pinning-workflow.yml:24
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-001  antguard-fixture/tag@v1
+      action atau workflow pihak ketiga yang tidak di-pin ke SHA commit penuh: pemiliknya bisa mengubah apa yang dijalankan nama ini
+      di tools/pinning/action.yml:5
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: file ini tidak menunjukkan dengan jelas apakah langkah berikutnya menjalankannya
+      di .github/workflows/checkout-possible.yml:9: job execution, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-possible.yml:13: job execution, event pull_request_target, berjalan setelah checkout
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/checkout-possible.yml:18: job condition, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-possible.yml:22: job condition, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/checkout-possible.yml:27: job environment, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-possible.yml:31: job environment, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/checkout-possible.yml:36: job earlier-step, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-possible.yml:40: job earlier-step, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/checkout-possible.yml:45: job earlier-job, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-possible.yml:49: job earlier-job, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: file ini tidak menunjukkan dengan jelas apakah langkah berikutnya menjalankannya
+      di .github/workflows/checkout-possible.yml:53: job git, event pull_request_target, git checkout
+      di .github/workflows/checkout-possible.yml:56: job git, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: rilis actions/checkout terbaru menolak pull request dari fork di sini, tetapi SHA commit-nya tidak menyebut rilis yang mana
+      di .github/workflows/checkout-version.yml:67: job job-9, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:71: job job-9, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: rilis actions/checkout terbaru menolak pull request dari fork di sini, tetapi SHA commit-nya tidak menyebut rilis yang mana
+      di .github/workflows/checkout-version.yml:75: job job-10, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:78: job job-10, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: rilis actions/checkout terbaru menolak pull request dari fork di sini, tetapi SHA commit-nya tidak menyebut rilis yang mana
+      di .github/workflows/checkout-version.yml:82: job job-11, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:85: job job-11, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-004
+      token mendapat akses tulis ke semuanya (write-all)
+      di .github/workflows/checkout-run.yml:30: job fork-by-name
+      perbaikan: atur "permissions: {}" untuk workflow dan beri setiap job hanya yang dibutuhkannya
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-004
+      "permissions" tidak diatur, dan menurut dokumentasi GitHub token untuk event pull_request_target bisa menulis
+      di .github/workflows/permissions-pull-request-target.yml:4: job label
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-004
+      token mendapat akses tulis ke semuanya (write-all)
+      di .github/workflows/permissions-write-all-job.yml:6: job release
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-004
+      token mendapat akses tulis ke semuanya (write-all)
+      di .github/workflows/permissions-write-all-workflow.yml:2
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: teksnya masuk bersama perubahan yang diterima oleh orang dengan akses tulis
+      di .github/workflows/injection-less.yml:7: job run, event push, github.event.head_commit.message
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: run untuk pull request dari fork biasanya tidak punya secret dan token-nya hanya baca
+      di .github/workflows/injection-less.yml:8: job run, event pull_request, github.head_ref
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-outsiders.yml:36: job run, langkah guarded, event issue_comment, github.event.comment.body
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: job ini memakai token hanya baca dan tidak menyebut secret
+      di .github/workflows/injection-outsiders.yml:41: job read-only, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: file yang dipindai tidak menunjukkan bahwa workflow yang memicu workflow ini berjalan untuk pull request, tetapi itu mungkin terjadi
+      di .github/workflows/injection-upstream-after-nightly.yml:10: job report, event workflow_run, github.event.workflow_run.head_branch
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: event-nya bergantung pada siapa yang memanggil file ini
+      di tools/injection/action.yml:7: github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@v1
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:10
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@v4.3.1
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:17
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@refs/tags/v6.0.2
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:24
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@v4
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:31
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@v6.1.0
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:38
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@v8
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:45
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@main
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:52
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@v7
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:59
+      di .github/workflows/checkout-version.yml:67
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@v6-beta
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/checkout-version.yml:82
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  actions/checkout@v4
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/pinning-workflow.yml:15
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-001  GitHub/codeql-action@v3
+      action atau workflow milik GitHub sendiri yang tidak di-pin ke SHA commit penuh
+      di .github/workflows/pinning-workflow.yml:16
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: rilis actions/checkout ini menolak pull request dari fork di sini; salinan yang lebih lama tidak
+      di .github/workflows/checkout-version.yml:31: job job-4, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:34: job job-4, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: rilis actions/checkout ini menolak pull request dari fork di sini; salinan yang lebih lama tidak
+      di .github/workflows/checkout-version.yml:38: job job-5, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:41: job job-5, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: rilis actions/checkout ini menolak pull request dari fork di sini; salinan yang lebih lama tidak
+      di .github/workflows/checkout-version.yml:45: job job-6, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:48: job job-6, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-003
+      kode dari pull request di-checkout di job yang punya akses ke secret atau token yang bisa menulis: rilis actions/checkout ini menolak pull request dari fork di sini; salinan yang lebih lama tidak
+      di .github/workflows/checkout-version.yml:52: job job-7, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-version.yml:55: job job-7, event pull_request_target, menjalankan kodenya
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-004
+      "permissions" tidak diatur, jadi token memakai default repositori: file ini tidak menunjukkannya, dan itu bisa berupa akses tulis
+      di .github/workflows/permissions-called-and-push.yml:5: job build
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-004
+      "permissions" tidak diatur, jadi token memakai default repositori: file ini tidak menunjukkannya, dan itu bisa berupa akses tulis
+      di .github/workflows/permissions-empty-key.yml:5: job build
+      policy: peringatan (severity-threshold)
+  [○ RENDAH] AG-CI-004
+      "permissions" tidak diatur, jadi token memakai default repositori: file ini tidak menunjukkannya, dan itu bisa berupa akses tulis
+      di .github/workflows/permissions-not-set.yml:3: job first
+      di .github/workflows/permissions-not-set.yml:6: job second
+      policy: peringatan (severity-threshold)
+  Tidak diperiksa (ini bukan berarti lolos):
+    AG-CI-001: apakah commit yang di-pin memang milik repositori yang disebut dan bukan milik fork-nya, karena butuh jaringan (tempat: 20)
+    AG-CI-003: reusable workflow atau action men-checkout pull request; pemanggilnya yang menentukan apakah secret bisa dijangkau (tempat: 1)
+    AG-CI-003: kode mana yang di-checkout baru diketahui saat workflow berjalan (tempat: 1)
+    AG-CI-003: commit dari pull request diteruskan ke workflow lain atau action lokal, yang tidak ditelusuri (tempat: 2)
+    AG-CI-004: reusable workflow mendapat permissions dari workflow yang memanggilnya (tempat: 1)
+    AG-CI-005: ekspresi yang tidak dipahami antguard (tempat: 1)
+    AG-CI-005: sebuah skrip memuat input, output, atau variabel dari langkah sebelumnya, yang asalnya tidak ditelusuri (tempat: 3)
