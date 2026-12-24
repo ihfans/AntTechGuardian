@@ -434,7 +434,7 @@ func minimumFixed(p *domain.Package, fixed []string, records []*domain.Advisory)
 func (e *explanation) reasons(res *scanner.Result, mo *matchOutcome, q explainQuery, dbFile string, now time.Time) []domain.ExitReason {
 	out := res.ExitReasons(now)
 	for _, r := range mo.reasons {
-		if r.Code != domain.ReasonPolicyFail && r.Code != domain.ReasonMatchIncomplete {
+		if r.Code != domain.ReasonMatchIncomplete {
 			out = append(out, r)
 		}
 	}
@@ -504,7 +504,7 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 	base := newScanReport(target, res, exit, nil, now)
 	base.addMatch(&matchOutcome{db: mo.db, result: &matching.Result{
 		Findings: e.findings, Undetermined: e.undetermined, NotChecked: e.notChecked,
-	}})
+	}}, nil)
 	rep := explainReport{
 		Tool: base.Tool, Target: target, Query: q, Status: e.status,
 		Advisories: []explainAdvisory{}, KEV: []explainKEV{}, KEVAvailable: e.kevAvailable,

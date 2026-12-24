@@ -85,9 +85,11 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   punya sumber advisory (misalnya referensi image container) tidak
   dicocokkan dan dicantumkan di `not_matched`; ekosistem itu tidak
   membutuhkan data di database.
-- **Temuan.** Sampai policy bisa diatur, setiap temuan (kerentanan atau
-  paket berbahaya) menggagalkan scan dengan kode exit `1` (`POLICY_FAIL`,
-  satu alasan per temuan).
+- **Temuan.** [Policy](policy.id.md) menentukan temuan mana yang
+  menggagalkan scan dengan kode exit `1` (`POLICY_FAIL`, satu alasan per
+  aturan yang gagal): paket berbahaya, entri KEV, risiko tinggi dan
+  kritis, serta temuan tanpa severity. Risiko sedang ke bawah menjadi
+  peringatan.
 - **Versi tidak diketahui.** Dependency yang versinya tidak ditentukan oleh
   file (range di manifest tanpa lockfile, sumber git atau URL) tidak
   dicocokkan. Yang punya advisory dicantumkan di `not_checked`.
@@ -138,8 +140,10 @@ file.
   seperti itu dihitung di bagian "Tidak bisa diperiksa" (`not_checked` di
   JSON) beserta alasannya. Itu bukan berarti lolos, dan tidak mengubah exit
   code.
-- **Exit code.** Sampai policy bisa diatur, setiap temuan menghasilkan `1`
-  (`POLICY_FAIL`), termasuk dependency git yang memang disengaja.
+- **Exit code.** [Policy](policy.id.md) menilai temuan ini menurut
+  tingkatnya: tinggi dan kritis menggagalkan scan dengan `1`
+  (`POLICY_FAIL`), sedangkan yang sedang, misalnya dependency git yang
+  di-pin ke commit, menjadi peringatan.
 - **Laporan.** Laporan JSON memuat `lockfile_integrity` dengan `records`,
   `findings`, dan `not_checked`. Kredensial, query string, dan fragment
   dari URL tidak pernah ditampilkan.
@@ -278,7 +282,8 @@ atribusi kecuali dengan `--quiet`. `--output json` mencetak objek JSON:
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
-| `exit` | `code` dan `reasons[]` (`code`, `exit_code`, `message` berisi nama file). |
+| `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`), dan `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Setiap temuan scan juga punya objek `policy` berisi `action` (`fail`, `warn`, `ignore`) dan `rules`. Lihat [policy](policy.id.md). |
+| `exit` | `code` dan `reasons[]` (`code`, `exit_code`, `message` berisi nama file atau aturan policy). |
 | `attribution` | `organization`, `url`, `text`; selalu ada. |
 
 Laporan JSON masih pra-alfa: field masih bisa bertambah sebelum skema
@@ -408,6 +413,7 @@ sumber di atasnya:
 | `minimum_release_age` (misalnya `7d`, `36h`; `0` mematikannya; maksimal `90d`; lihat [cooldown rilis](release-cooldown.id.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | tidak ada | `3d` |
 | `scope.acknowledge_unsupported` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (daftar URL https; lihat [integritas lockfile](#integritas-lockfile)) | tidak ada | tidak ada | registry publik |
+| `policy.fail_severity` (`critical`, `high`, `medium`, `low`) dan `policy.exceptions` (daftar `rule`, `package`, `reason`, `expires`); lihat [policy](policy.id.md) | tidak ada | tidak ada | `high`, tanpa pengecualian |
 
 Contoh: jika lingkungan berisi `CI=true`, `ANTGUARD_CI=false` atau
 `--ci=false` mematikan mode CI lagi. Dengan cara yang sama,

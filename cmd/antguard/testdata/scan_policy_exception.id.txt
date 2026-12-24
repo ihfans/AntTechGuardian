@@ -1,0 +1,24 @@
+AntTechGuardian: scan
+
+Target         : .
+File           : 2 ditemukan (2 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 1 (direct 1, transitive 0)
+Cakupan        : lengkap
+Database       : 1 sumber, yang tertua diambil 1h00m lalu
+Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 0 TIDAK DIPERIKSA; 1 diterima lewat pengecualian
+
+Cooldown rilis: terlalu baru, tetapi diterima lewat pengecualian policy:
+  [DIKECUALIKAN] AG-REL-001  semver 7.5.2 (npm)
+      dipublikasikan 2026-12-23T12:00:00Z, 1d lalu
+      di package-lock.json:3
+      policy: diterima lewat pengecualian (release-cooldown)
+
+Integritas lockfile (entri diperiksa: 1, temuan: 0):
+
+Pengecualian policy (policy.exceptions):
+  release-cooldown pkg:npm/semver@7.5.2: DITERIMA sampai 2027-01-05: Urgent fix, reviewed by hand
+
+Scan selesai: semua file yang ditemukan berhasil di-parse.
+Tidak ada advisory yang diketahui cocok dengan 1 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+Policy: lolos, tidak ada aturan yang gagal.

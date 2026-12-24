@@ -24,6 +24,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/console"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/policy"
 	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 )
@@ -86,6 +87,9 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 			"Supported": outputText + ", " + outputJSON,
 		}))
 	}
+	if err := a.checkPolicy(); err != nil {
+		return err
+	}
 	res, err := a.scanTarget(ctx, "antguard scan", target, opts)
 	if err != nil {
 		return err
@@ -109,18 +113,23 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 			"findings", len(mo.result.Findings), "undetermined", len(mo.result.Undetermined))
 	}
 
-	now := time.Now()
-	integrity, integrityReasons, err := a.checkIntegrity(res, now)
+	now := clock()
+	integrity, err := a.checkIntegrity(res, now)
 	if err != nil {
 		return err
 	}
-	reasons := domain.SortExitReasons(slices.Concat(res.ExitReasons(now), mo.reasons, mo.cooldown.reasons, integrityReasons))
+	pol, err := a.evaluatePolicy(ctx, mo, integrity.Findings, now)
+	if err != nil {
+		return err
+	}
+	reasons := domain.SortExitReasons(slices.Concat(res.ExitReasons(now), mo.reasons, mo.cooldown.reasons, pol.result.ExitReasons()))
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
 	rep := newScanReport(target, res, &exit, a.cfg.Scope.AcknowledgeUnsupported, now)
-	rep.addMatch(mo)
-	rep.Cooldown = newCooldownReport(mo.cooldown)
-	rep.Integrity = integrity
+	rep.addMatch(mo, pol)
+	rep.Cooldown = newCooldownReport(mo.cooldown, pol)
+	rep.Integrity = newIntegrityReport(integrity, pol)
+	rep.Policy = a.newPolicyReport(pol, exit.Code())
 
 	switch f.output {
 	case outputJSON:
@@ -142,11 +151,9 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	key := "scan_err_incomplete"
 	switch reasons[0].Code {
 	case domain.ReasonPolicyFail:
-		key = "scan_err_findings"
-		if rep.Summary.Findings == 0 && rep.Cooldown.Summary.Violations > 0 {
+		key = "policy_err_failed"
+		if policyRules(rep.Policy, domain.PolicyFail) == policy.RuleReleaseCooldown {
 			key = "cooldown_err_violations"
-		} else if rep.Summary.Findings == 0 && len(integrity.Findings) > 0 {
-			key = "integrity_err_findings"
 		}
 	case domain.ReasonDBMissing, domain.ReasonDBStale:
 		key = "scan_err_database"
@@ -156,6 +163,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	return exitcode.New(reasons[0].Code, fmt.Errorf("%s", a.loc.T(key, map[string]any{
 		"Code":  int(exit.Code()),
 		"Count": len(reasons),
+		"Rules": policyRules(rep.Policy, domain.PolicyFail),
 	})))
 }
 
@@ -274,7 +282,9 @@ type scanReport struct {
 	// Cooldown is the outcome of the release cooldown.
 	Cooldown scanCooldownReport `json:"cooldown"`
 	// Integrity is the result of the lockfile integrity rules.
-	Integrity   *scanIntegrity       `json:"lockfile_integrity"`
+	Integrity *scanIntegrity `json:"lockfile_integrity"`
+	// Policy is the policy evaluated over the findings of every check.
+	Policy      scanPolicy           `json:"policy"`
 	Exit        exitcode.Summary     `json:"exit"`
 	Attribution attribution.Metadata `json:"attribution"`
 }
@@ -577,6 +587,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	a.writeMatchText(&b, rep)
 	a.writeCooldownText(&b, rep.Cooldown)
 	a.writeIntegrityText(&b, rep.Integrity)
+	a.writeExceptionsText(&b, rep.Policy)
 
 	if len(rep.Unresolved) > 0 {
 		b.WriteString("\n" + a.loc.T("scan_unresolved_heading") + "\n")
@@ -625,6 +636,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 		b.WriteString(a.loc.T("scan_result_complete") + "\n")
 	}
 	b.WriteString(a.matchVerdict(rep) + "\n")
+	b.WriteString(a.policyStatusText(rep.Policy) + "\n")
 
 	if a.cfg.LogLevel != config.LogError {
 		b.WriteString("\n" + attribution.Terminal() + "\n")

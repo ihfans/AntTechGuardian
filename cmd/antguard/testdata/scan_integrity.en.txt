@@ -3,19 +3,24 @@ Lockfile integrity (entries examined: 6, findings: 5):
       the file belongs to another package or version than the lockfile entry
       in bun.lock:46: https://registry.npmjs.org/@antguard-fixture/evil/-/evil-1.0.0.tgz
       expected: @antguard-fixture/other/-/other-1.0.0.tgz
+      policy: FAILS the scan (severity-threshold)
   [HIGH] AG-LOCK-003  @antguard-fixture/http 1.0.0 (npm)
       fetched without encryption or without verifying the server
       in bun.lock:34: http://registry.npmjs.org/@antguard-fixture/http/-/http-1.0.0.tgz
+      policy: FAILS the scan (severity-threshold)
   [HIGH] AG-LOCK-001  @antguard-fixture/host 1.0.0 (npm)
       downloaded from a source that is not a configured registry
       in bun.lock:28: https://example.invalid/@antguard-fixture/host/-/host-1.0.0.tgz
+      policy: FAILS the scan (severity-threshold)
   [MEDIUM] AG-LOCK-002  @antguard-fixture/git github:antguard-fixture/git#0123456 (npm)
       installed from a version control repository, not from a registry
       in bun.lock:23: ssh://github.com/antguard-fixture/git
+      policy: warning (severity-threshold)
   [MEDIUM] AG-LOCK-004  @antguard-fixture/nohash 1.0.0 (npm)
       no usable integrity hash, although this format records one
       in bun.lock:40
+      policy: warning (severity-threshold)
   Not checkable (this is not a pass):
     bun.lock: registry host: not recorded in the file (entries: 2)
 ---
-Error: lockfile integrity problems found (exit code 1); see the findings listed
+Error: policy failed (exit code 1): severity-threshold; see the findings listed

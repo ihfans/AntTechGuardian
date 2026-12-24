@@ -34,9 +34,10 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 - Layered configuration (`.antguard.yaml`, `ANTGUARD_*` environment variables, flags), stable exit codes 0/1/2/3, and an English and Bahasa Indonesia interface (`--lang`).
 - `antguard scan` parses Go modules (`go.mod`, `go.sum`).
 - Lockfile integrity: `antguard scan` reports packages that a lockfile takes from an unknown host, from git, over plain HTTP, without a hash or from the URL of another package, and lists what a format does not record.
-- Vulnerability matching: `antguard scan` compares every package with a known version against the OSV advisories in the local database (fill it with `antguard db update --source osv-direct --ecosystem <name>`), merges records of the same vulnerability through their aliases and explains each finding with its evidence. A missing or stale database and advisories that cannot be evaluated fail closed (exit code 3); until policies can be configured, any finding exits with code 1.
+- Vulnerability matching: `antguard scan` compares every package with a known version against the OSV advisories in the local database (fill it with `antguard db update --source osv-direct --ecosystem <name>`), merges records of the same vulnerability through their aliases and explains each finding with its evidence. A missing or stale database and advisories that cannot be evaluated fail closed (exit code 3).
 - `antguard explain <id>` explains how an advisory (CVE, GHSA, PYSEC, GO, RUSTSEC or MAL) or a finding concerns the project: evidence, dependency paths, fixed versions, risk context and confidence, and why there is no match when there is none. `antguard why <package>` shows how a package enters the project.
 - [Release cooldown](docs/release-cooldown.md): `antguard scan` fails on package versions published less than `minimum_release_age` ago (default 3 days), using a local release index (Go, PyPI and crates.io so far); versions whose age is unknown are listed as not checked.
+- [Policy](docs/policy.md): malicious packages, exploited vulnerabilities (CISA KEV), versions inside the cooldown and findings of high or critical risk fail the scan (exit code 1); lower risk is a warning. The threshold and expiring cooldown exceptions are set in `.antguard.yaml`.
 - Build, test, lint and fuzz tooling (`make build test lint fuzz`).
 
 ## Roadmap (planned, not implemented)
@@ -48,7 +49,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 - Malicious package detection and software supply chain defences.
 - GitHub Actions and CI/CD hardening checks.
 - SBOM (CycloneDX, SPDX) and VEX input and output; SARIF and JSON reports.
-- A policy engine for CI gating.
+- Policy expressions, presets and organisation policies.
 - English and Bahasa Indonesia user interface.
 
 Priorities and scope may change. Design decisions are recorded in [docs/adr](docs/adr/README.md).

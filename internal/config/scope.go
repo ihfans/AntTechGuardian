@@ -67,13 +67,8 @@ func (s *Scope) resolve() error {
 			seen[a.Path] = i
 		}
 		a.Reason = strings.TrimSpace(a.Reason)
-		switch {
-		case a.Reason == "":
-			errs = append(errs, fmt.Errorf("%s: reason is required", where))
-		case len(a.Reason) > maxReasonLen:
-			errs = append(errs, fmt.Errorf("%s: reason is longer than %d bytes", where, maxReasonLen))
-		case !printable(a.Reason):
-			errs = append(errs, fmt.Errorf("%s: reason contains control characters", where))
+		if err := checkReason(a.Reason); err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", where, err))
 		}
 		exp, err := parseExpires(a.ExpiresText)
 		if err != nil {

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages of the policy evaluation of the "scan" command.
+policy_err_invalid = "invalid policy: {{.Error}}"
+policy_err_failed = "policy failed (exit code {{.Code}}): {{.Rules}}; see the findings listed"
+policy_finding_fail = "policy: FAILS the scan ({{.Rules}})"
+policy_finding_warn = "policy: warning ({{.Rules}})"
+policy_finding_ignore = "policy: accepted by an exception ({{.Rules}})"
+policy_exceptions_heading = "Policy exceptions (policy.exceptions):"
+policy_exception_applied = "{{.Rule}} {{.Package}}: ACCEPTED until {{.Expires}}: {{.Reason}}"
+policy_exception_expired = "{{.Rule}} {{.Package}}: EXPIRED on {{.Expires}}, accepts nothing: {{.Reason}}"
+policy_exception_unused = "{{.Rule}} {{.Package}}: not needed by this scan, can be removed (expires {{.Expires}}): {{.Reason}}"
+policy_status_fail = "Policy: FAILED ({{.Rules}})"
+policy_status_incomplete = "Policy: no rule failed, but the scan is incomplete, so this is not a pass."
+policy_status_warn = "Policy: passed with warnings ({{.Count}}). The findings above still need a review."
+policy_status_pass = "Policy: passed, no rule failed."
+policy_threshold = "Policy threshold changed in the configuration: fail_severity is {{.Level}} (default {{.Default}})."

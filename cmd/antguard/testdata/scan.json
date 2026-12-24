@@ -92,12 +92,14 @@
     "summary": {
       "violations": 0,
       "exempt": 0,
+      "excepted": 0,
       "older": 0,
       "not_checked": 0,
       "not_applicable": 0
     },
     "violations": [],
     "exempt": [],
+    "excepted": [],
     "not_checked_counts": [],
     "not_checked": [],
     "not_applicable": []
@@ -106,6 +108,12 @@
     "records": 0,
     "findings": [],
     "not_checked": []
+  },
+  "policy": {
+    "status": "incomplete",
+    "fail_severity": "high",
+    "rules": [],
+    "exceptions": []
   },
   "exit": {
     "code": 3,

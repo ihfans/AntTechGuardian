@@ -74,10 +74,10 @@ func TestScanMatchesVulnerablePackage(t *testing.T) {
 		f.Location.Path != "package-lock.json" || !strings.HasPrefix(f.ID, "agf1-") || f.Confidence.AffectedVersion != domain.ConfidenceHigh {
 		t.Errorf("finding = %+v", f)
 	}
-	if got := reasonCodes(rep); len(got) != 1 || got[0] != "POLICY_FAIL GHSA-c2qf-rxjj-qqgw pkg:npm/semver@7.5.1" {
+	if got := reasonCodes(rep); len(got) != 1 || got[0] != "POLICY_FAIL severity-threshold" {
 		t.Errorf("reasons = %v", got)
 	}
-	if !strings.Contains(r.stderr, "known vulnerabilities or malicious packages found") {
+	if !strings.Contains(r.stderr, "policy failed (exit code 1): severity-threshold") {
 		t.Errorf("stderr = %q", r.stderr)
 	}
 
@@ -85,7 +85,7 @@ func TestScanMatchesVulnerablePackage(t *testing.T) {
 	for _, s := range []string{
 		"Findings (1):", "GHSA-c2qf-rxjj-qqgw  semver 7.5.1 (npm)", "aliases: CVE-2022-25883",
 		"fixed in: 7.5.2, 6.3.1, 5.7.2", "1 packages compared with 1 advisories: 1 findings",
-		"any finding fails the scan (exit code 1)",
+		"policy: FAILS the scan (severity-threshold)", "Policy: FAILED (severity-threshold)",
 	} {
 		if !strings.Contains(r.stdout, s) {
 			t.Errorf("text lacks %q:\n%s", s, r.stdout)
@@ -200,11 +200,12 @@ func TestScanUndeterminedAdvisoryFailsClosed(t *testing.T) {
 		t.Errorf("text:\n%s", r.stdout)
 	}
 
-	// An affected version is a finding: the group is decided.
+	// An affected version is a finding: the group is decided. Its risk is
+	// medium, so the policy only warns.
 	dir = temprepo.New(t, map[string]string{"requirements.txt": "Requests==2.30.0\n"}, temprepo.Options{})
 	r = scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
 	rep = decodeScan(t, r)
-	if r.code != domain.ExitPolicyFail || len(rep.Findings) != 1 || rep.Findings[0].AdvisoryID != "GHSA-j8r2-6x86-q33q" {
+	if r.code != domain.ExitOK || rep.Policy.Status != policyWarn || len(rep.Findings) != 1 || rep.Findings[0].AdvisoryID != "GHSA-j8r2-6x86-q33q" {
 		t.Errorf("2.30.0: exit %d findings %+v", r.code, rep.Findings)
 	}
 }

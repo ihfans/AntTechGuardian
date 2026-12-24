@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan evaluasi policy untuk perintah "scan".
+policy_err_invalid = "policy tidak valid: {{.Error}}"
+policy_err_failed = "policy gagal (kode exit {{.Code}}): {{.Rules}}; lihat temuan yang tercantum"
+policy_finding_fail = "policy: MENGGAGALKAN scan ({{.Rules}})"
+policy_finding_warn = "policy: peringatan ({{.Rules}})"
+policy_finding_ignore = "policy: diterima lewat pengecualian ({{.Rules}})"
+policy_exceptions_heading = "Pengecualian policy (policy.exceptions):"
+policy_exception_applied = "{{.Rule}} {{.Package}}: DITERIMA sampai {{.Expires}}: {{.Reason}}"
+policy_exception_expired = "{{.Rule}} {{.Package}}: KEDALUWARSA pada {{.Expires}}, tidak menerima apa pun: {{.Reason}}"
+policy_exception_unused = "{{.Rule}} {{.Package}}: tidak dibutuhkan scan ini, bisa dihapus (kedaluwarsa {{.Expires}}): {{.Reason}}"
+policy_status_fail = "Policy: GAGAL ({{.Rules}})"
+policy_status_incomplete = "Policy: tidak ada aturan yang gagal, tetapi scan tidak lengkap, jadi ini bukan lolos."
+policy_status_warn = "Policy: lolos dengan peringatan ({{.Count}}). Temuan di atas tetap perlu ditinjau."
+policy_status_pass = "Policy: lolos, tidak ada aturan yang gagal."
+policy_threshold = "Ambang policy diubah di konfigurasi: fail_severity bernilai {{.Level}} (default {{.Default}})."

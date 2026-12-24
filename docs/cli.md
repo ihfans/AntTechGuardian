@@ -86,9 +86,10 @@ selects another database file. The scan never uses the network.
   no advisory source exists (for example container image references) are
   not matched and are listed under `not_matched`; they do not require
   data in the database.
-- **Findings.** Until policies can be configured, any finding (a
-  vulnerability or a malicious package) fails the scan with exit code `1`
-  (`POLICY_FAIL`, one reason per finding).
+- **Findings.** The [policy](policy.md) decides which findings fail the
+  scan with exit code `1` (`POLICY_FAIL`, one reason per failing rule):
+  malicious packages, KEV entries, high and critical risk, and findings
+  without a severity. Medium and lower risk is a warning.
 - **Unknown versions.** Dependencies whose version the files do not
   determine (ranges in a manifest without a lockfile, git or URL sources)
   are not compared. Those with advisories are listed under `not_checked`.
@@ -136,8 +137,9 @@ else under a familiar name. The checks read files only.
   later, Bun and poetry for the default registry) or a hash. Such entries
   are counted under "Not checkable" (`not_checked` in JSON) with the
   reason. They are not a pass and do not change the exit code.
-- **Exit code.** Until policies can be configured, any finding exits with
-  `1` (`POLICY_FAIL`), including a git dependency you intended.
+- **Exit code.** The [policy](policy.md) judges these findings by level:
+  high and critical fail the scan with `1` (`POLICY_FAIL`), medium ones,
+  such as a git dependency pinned to a commit, are warnings.
 - **Report.** The JSON report has `lockfile_integrity` with `records`,
   `findings` and `not_checked`. Credentials, query strings and fragments of
   URLs are never shown.
@@ -277,7 +279,8 @@ JSON object:
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
-| `exit` | `code` and `reasons[]` (`code`, `exit_code`, `message` naming the file). |
+| `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`) and `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Every finding of the scan also has a `policy` object with `action` (`fail`, `warn`, `ignore`) and `rules`. See [policy](policy.md). |
+| `exit` | `code` and `reasons[]` (`code`, `exit_code`, `message` naming the file or the policy rule). |
 | `attribution` | `organization`, `url`, `text`; always present. |
 
 The JSON report is pre-alpha: fields may still be added before a schema
@@ -407,6 +410,7 @@ ones:
 | `minimum_release_age` (for example `7d`, `36h`; `0` turns it off; at most `90d`; see [release cooldown](release-cooldown.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | none | `3d` |
 | `scope.acknowledge_unsupported` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (lists of https URLs; see [lockfile integrity](#lockfile-integrity)) | none | none | the public registries |
+| `policy.fail_severity` (`critical`, `high`, `medium`, `low`) and `policy.exceptions` (list of `rule`, `package`, `reason`, `expires`); see [policy](policy.md) | none | none | `high`, no exceptions |
 
 Example: with `CI=true` in the environment, `ANTGUARD_CI=false` or
 `--ci=false` turns CI mode off again. In the same way `--airgapped=false`

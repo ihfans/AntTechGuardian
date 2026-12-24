@@ -13,6 +13,7 @@ Release cooldown: versions published less than 3d ago (each one fails the scan):
   [TOO NEW] AG-REL-001  demo-new 1.0 (PyPI)
       published 2026-12-23T10:00:00Z, 1d2h ago
       in requirements.txt:1
+      policy: FAILS the scan (release-cooldown)
 
 Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
   PyPI: 1, not from the public registry that the release index describes
@@ -32,3 +33,4 @@ Declared dependencies without a pinned version (low confidence, no version is as
 
 Scan completed: every file found was parsed.
 No known advisory matched the 4 packages compared. This does not prove that they are safe.
+Policy: FAILED (release-cooldown)

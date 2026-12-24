@@ -36,6 +36,7 @@ antguard db update --source release-index --ecosystem PyPI --ecosystem Go --wind
 | Outcome | Meaning | Effect |
 | --- | --- | --- |
 | Too new | Published less than the minimum age ago | Finding `AG-REL-001`, exit code `1` (`POLICY_FAIL`) |
+| Excepted | Too new, but accepted by an [exception](#exceptions) | Listed; does not change the exit code |
 | Exempt | Too new, but covered by the [emergency exemption](#emergency-exemption) | Warning with the label `cooldown-emergency-exempt` |
 | Older per the index | The index covers the whole cooldown period and does not contain the version in it | None |
 | Not checked | The age is unknown | Listed with counts per ecosystem and reason. It did **not** pass the cooldown |
@@ -66,7 +67,22 @@ A cooldown must not hold back the release that repairs a vulnerability under att
 3. The advisory data is complete and current, no advisory reports the version as malicious, and none is undetermined for it.
 4. The provenance of the version is verified.
 
-> **Limitation: the exemption is never granted today.** AntTechGuardian has no source of provenance data yet, so condition 4 is always unknown and an emergency patch still fails the scan. The report names the vulnerability that is fixed and every condition that is not met, so you can decide. To accept the patch, check the release yourself and lower `minimum_release_age` for that run, for example `ANTGUARD_MINIMUM_RELEASE_AGE=12h antguard scan`. This applies to every package of the scan; exceptions for a single package are not available yet.
+> **Limitation: the exemption is never granted today.** AntTechGuardian has no source of provenance data yet, so condition 4 is always unknown and an emergency patch still fails the scan. The report names the vulnerability that is fixed and every condition that is not met, so you can decide. To accept the patch, check the release yourself and add an [exception](#exceptions) for that version.
+
+## Exceptions
+
+An exception in `.antguard.yaml` accepts one version until it expires, at most 90 days ahead:
+
+```yaml
+policy:
+  exceptions:
+    - rule: release-cooldown
+      package: pkg:pypi/example@1.2.3
+      reason: Fixes an outage, release reviewed by hand
+      expires: 2027-01-15
+```
+
+The version stays in the report, marked as accepted (`cooldown.excepted[]` in JSON). See [policy](policy.md) for the details.
 
 ## Limits
 

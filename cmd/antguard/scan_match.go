@@ -69,8 +69,8 @@ type matchOutcome struct {
 	result *matching.Result
 	// notMatched are packages of ecosystems without an advisory source.
 	notMatched []domain.Package
-	// reasons are the database and matching reasons that fail the run,
-	// including the built-in rule that fails on any finding.
+	// reasons are the database and matching reasons that make the run
+	// incomplete. Findings are judged by the policy.
 	reasons []domain.ExitReason
 	// cooldown is the release cooldown, nil until it was evaluated.
 	cooldown *cooldownOutcome
@@ -228,15 +228,6 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 	out.result = m
 	out.notMatched = m.NotMatched
 	out.reasons = append(out.reasons, m.ExitReasons()...)
-	// Until policies can be configured, the built-in rule fails the run
-	// on any finding, so a scan in CI never passes with known
-	// vulnerabilities or malicious packages.
-	for _, f := range m.Findings {
-		out.reasons = append(out.reasons, domain.ExitReason{
-			Code:    domain.ReasonPolicyFail,
-			Subject: string(f.AdvisoryID) + " " + f.Package.PURL.ToString(),
-		})
-	}
 	return out, a.scanCooldown(ctx, res, out, st)
 }
 
@@ -253,6 +244,8 @@ type scanFinding struct {
 	Evidence      []scanEvidence `json:"evidence"`
 	Confidence    scanConfidence `json:"confidence"`
 	Risk          scanRisk       `json:"risk"`
+	// Policy is absent where no policy is evaluated ("antguard explain").
+	Policy *scanVerdict `json:"policy,omitempty"`
 }
 
 // scanRisk is the risk assessment of a finding.
@@ -343,8 +336,9 @@ func packageJSON(p *domain.Package) scanPackage {
 	}
 }
 
-// addMatch adds the database and matching results to the report.
-func (rep *scanReport) addMatch(mo *matchOutcome) {
+// addMatch adds the database and matching results to the report. pol is
+// nil when no policy was evaluated.
+func (rep *scanReport) addMatch(mo *matchOutcome, pol *policyOutcome) {
 	rep.Database = mo.db
 	rep.Findings = []scanFinding{}
 	rep.Undetermined = []scanUndetermined{}
@@ -385,6 +379,9 @@ func (rep *scanReport) addMatch(mo *matchOutcome) {
 				Rating: f.Risk.Signals.Rating, Malicious: f.Risk.Signals.Malicious,
 				FixAvail: f.Risk.Signals.FixAvailable, EvaluatedAt: f.Risk.EvaluatedAt,
 			},
+		}
+		if pol != nil {
+			sf.Policy = pol.verdict(f.ID)
 		}
 		if k := f.Risk.Signals.KEV; k != nil {
 			sf.Risk.KEV = &scanKEV{
@@ -525,6 +522,7 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 				"Rating": a.loc.T(ratingKeys[f.Risk.Rating]), "Model": f.Risk.Model,
 				"Rules": strings.Join(f.Risk.Rules, ", "),
 			}) + "\n")
+			b.WriteString(a.verdictText(f.Policy))
 			if len(f.Paths) > 0 && len(f.Paths[0]) > 1 {
 				b.WriteString("      " + a.loc.T("scan_finding_path", map[string]any{"Path": quote(strings.Join(f.Paths[0], " > "))}) + "\n")
 			}

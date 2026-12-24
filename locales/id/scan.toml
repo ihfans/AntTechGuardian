@@ -33,8 +33,14 @@ kerentanan lokal (lihat "antguard db update"). Database wajib memuat data
 untuk setiap ekosistem yang dipakai project; database atau ekosistem yang
 tidak ada menghasilkan exit 3, dan di CI database yang basi juga. Advisory
 yang tidak bisa dievaluasi untuk versi terpasang (misalnya range yang hanya
-berupa commit git) juga menghasilkan exit 3. Sampai policy bisa diatur,
-setiap temuan menggagalkan scan dengan exit 1.
+berupa commit git) juga menghasilkan exit 3.
+
+Policy lalu menilai temuannya. Paket berbahaya, kerentanan di katalog CISA
+KEV, versi yang masih dalam cooldown rilis, dan temuan berisiko tinggi atau
+kritis menggagalkan scan (exit 1), begitu juga temuan tanpa severity. Temuan
+sedang dan rendah menjadi peringatan. Ambang dan pengecualian cooldown diatur
+di bagian "policy" pada .antguard.yaml; policy yang tidak valid menghasilkan
+exit 3.
 
 Tidak ada temuan bukan bukti bahwa paketnya aman: hanya advisory yang
 diketahui dan sudah dipublikasikan yang dicocokkan.'''
@@ -102,10 +108,9 @@ scan_not_checked_heading = "Ada advisory untuk dependency ini, tetapi versinya t
 scan_not_checked_value = "{{.Count}} advisory ({{.IDs}})"
 scan_verdict_no_packages = "Tidak ada paket yang ditemukan, jadi pencocokan kerentanan tidak diperlukan."
 scan_verdict_no_database = "Pencocokan kerentanan tidak dijalankan: database kerentanan tidak ada."
-scan_verdict_findings = "{{.Count}} temuan: {{.Critical}} kritis, {{.High}} tinggi, {{.Medium}} sedang, {{.Low}} rendah, {{.Unknown}} tak diketahui atau info ({{.Malicious}} paket berbahaya). Sampai policy bisa diatur, setiap temuan menggagalkan scan (kode exit 1)."
+scan_verdict_findings = "{{.Count}} temuan: {{.Critical}} kritis, {{.High}} tinggi, {{.Medium}} sedang, {{.Low}} rendah, {{.Unknown}} tak diketahui atau info ({{.Malicious}} paket berbahaya)."
 scan_verdict_undetermined = "{{.Count}} advisory tidak bisa dievaluasi; hasilnya tidak lengkap."
 scan_verdict_none = "Tidak ada advisory yang diketahui cocok dengan {{.Packages}} paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman."
-scan_err_findings = "ditemukan kerentanan yang diketahui atau paket berbahaya (kode exit {{.Code}}); lihat temuan yang tercantum"
 scan_err_database = "database kerentanan tidak ada, tidak lengkap, atau basi (kode exit {{.Code}}); jalankan antguard db update untuk ekosistem yang tercantum"
 scan_err_undetermined = "beberapa advisory tidak bisa dievaluasi untuk versi terpasang (kode exit {{.Code}}); hasilnya tidak lengkap"
 scan_err_db_schema = "{{.Error}}; jalankan antguard db update untuk memigrasi database dari antguard versi lama, atau perbarui antguard jika databasenya lebih baru"

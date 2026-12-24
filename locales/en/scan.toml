@@ -33,8 +33,14 @@ local vulnerability database (see "antguard db update"). The database must
 hold data for every ecosystem the project uses; a missing database or
 ecosystem exits with code 3, and in CI a stale database does too. An
 advisory that cannot be evaluated for an installed version (for example a
-range given only as git commits) also exits with code 3. Until policies
-can be configured, any finding fails the scan with exit code 1.
+range given only as git commits) also exits with code 3.
+
+The policy then judges the findings. Malicious packages, vulnerabilities in
+the CISA KEV catalog, versions inside the release cooldown and findings of
+high or critical risk fail the scan (exit code 1), and so do findings
+without a severity. Medium and low findings are warnings. The threshold and
+exceptions for the cooldown are set under "policy" in .antguard.yaml; an
+invalid policy exits with code 3.
 
 No finding does not prove that the packages are safe: only known, published
 advisories are matched.'''
@@ -102,10 +108,9 @@ scan_not_checked_heading = "Advisories exist for these dependencies, but their v
 scan_not_checked_value = "{{.Count}} advisories ({{.IDs}})"
 scan_verdict_no_packages = "No packages were found, so no vulnerability matching was needed."
 scan_verdict_no_database = "Vulnerability matching did not run: the vulnerability database is missing."
-scan_verdict_findings = "{{.Count}} findings: {{.Critical}} critical, {{.High}} high, {{.Medium}} medium, {{.Low}} low, {{.Unknown}} unknown or info ({{.Malicious}} malicious packages). Until policies can be configured, any finding fails the scan (exit code 1)."
+scan_verdict_findings = "{{.Count}} findings: {{.Critical}} critical, {{.High}} high, {{.Medium}} medium, {{.Low}} low, {{.Unknown}} unknown or info ({{.Malicious}} malicious packages)."
 scan_verdict_undetermined = "{{.Count}} advisories could not be evaluated; the result is incomplete."
 scan_verdict_none = "No known advisory matched the {{.Packages}} packages compared. This does not prove that they are safe."
-scan_err_findings = "known vulnerabilities or malicious packages found (exit code {{.Code}}); see the findings listed"
 scan_err_database = "the vulnerability database is missing, incomplete or stale (exit code {{.Code}}); run antguard db update for the ecosystems listed"
 scan_err_undetermined = "some advisories could not be evaluated for the installed versions (exit code {{.Code}}); the result is incomplete"
 scan_err_db_schema = "{{.Error}}; run antguard db update to migrate a database written by an older antguard, or upgrade antguard if the database is newer"

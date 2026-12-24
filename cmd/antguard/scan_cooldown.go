@@ -37,7 +37,7 @@ type cooldownOutcome struct {
 	// result is nil when the cooldown is turned off.
 	result  *cooldown.Result
 	indexes []cooldownIndex
-	// reasons fail a scan. They are kept apart from the matching reasons
+	// reasons make a scan incomplete. They are kept apart from the matching reasons
 	// because commands that only look up advisories ignore the cooldown.
 	reasons []domain.ExitReason
 }
@@ -55,9 +55,9 @@ type cooldownIndex struct {
 }
 
 // scanCooldown applies the release cooldown to the scanned packages and
-// stores the outcome in mo, with the reasons that fail the scan: a
-// version that violates the cooldown, and a stale index of an ecosystem in
-// use when freshness is enforced. st is nil when no database is open.
+// stores the outcome in mo, with the reasons that make the scan
+// incomplete: a stale index of an ecosystem in use when freshness is
+// enforced. Violations are judged by the policy. st is nil when no database is open.
 func (a *app) scanCooldown(ctx context.Context, res *scanner.Result, mo *matchOutcome, st *storage.Store) error {
 	policy := a.freshnessPolicy()
 	out := &cooldownOutcome{setting: a.cfg.MinimumReleaseAge, now: clock(), enforced: policy.Enforced()}
@@ -126,7 +126,6 @@ func (a *app) scanCooldown(ctx context.Context, res *scanner.Result, mo *matchOu
 	if out.result, err = cooldown.Evaluate(ctx, res.Graph, res.Requirements, opts); err != nil {
 		return err
 	}
-	out.reasons = append(out.reasons, out.result.ExitReasons()...)
 	mo.cooldown = out
 	a.logger.Info("release cooldown finished", "minimum_release_age", out.setting.Text,
 		"violations", out.result.Count(cooldown.Violation), "exempt", out.result.Count(cooldown.Exempt),
@@ -148,9 +147,11 @@ type scanCooldownReport struct {
 	// Indexes are the release indexes of the ecosystems in use.
 	Indexes []cooldownIndex     `json:"indexes"`
 	Summary scanCooldownSummary `json:"summary"`
-	// Violations fail the scan; Exempt are warnings.
+	// Violations fail the scan; Exempt are warnings; Excepted are
+	// violations accepted by a policy exception.
 	Violations []scanCooldownFinding `json:"violations"`
 	Exempt     []scanCooldownFinding `json:"exempt"`
+	Excepted   []scanCooldownFinding `json:"excepted"`
 	// NotCheckedCounts groups NotChecked by ecosystem and reason.
 	NotCheckedCounts []scanCooldownCount `json:"not_checked_counts"`
 	// NotChecked lists the dependencies whose age is unknown. They did not
@@ -161,10 +162,11 @@ type scanCooldownReport struct {
 }
 
 type scanCooldownSummary struct {
-	// Violations and Exempt count package versions; a version found in
-	// several files is listed once per file.
+	// Violations, Exempt and Excepted count package versions; a version
+	// found in several files is listed once per file.
 	Violations int `json:"violations"`
 	Exempt     int `json:"exempt"`
+	Excepted   int `json:"excepted"`
 	// Older counts versions published before the cooldown period.
 	Older         int `json:"older"`
 	NotChecked    int `json:"not_checked"`
@@ -175,7 +177,7 @@ type scanCooldownFinding struct {
 	ID        string         `json:"id"`
 	Kind      string         `json:"kind"`
 	RuleID    string         `json:"rule_id"`
-	Action    string         `json:"action"`
+	Policy    *scanVerdict   `json:"policy"`
 	Label     string         `json:"label,omitempty"`
 	Package   scanPackage    `json:"package"`
 	Location  scanLocation   `json:"location"`
@@ -215,21 +217,21 @@ type scanCooldownItem struct {
 	Reason    string `json:"reason"`
 }
 
-func newCooldownReport(o *cooldownOutcome) scanCooldownReport {
+func newCooldownReport(o *cooldownOutcome, pol *policyOutcome) scanCooldownReport {
 	rep := scanCooldownReport{
 		Enabled: o.result != nil, RuleID: cooldown.RuleID,
 		MinimumReleaseAge: o.setting.Text, MinimumReleaseAgeSeconds: int64(o.setting.Age / time.Second),
 		EvaluatedAt: o.now.UTC(), Enforced: o.enforced,
 		Indexes:    append([]cooldownIndex{}, o.indexes...),
-		Violations: []scanCooldownFinding{}, Exempt: []scanCooldownFinding{},
+		Violations: []scanCooldownFinding{}, Exempt: []scanCooldownFinding{}, Excepted: []scanCooldownFinding{},
 		NotCheckedCounts: []scanCooldownCount{}, NotChecked: []scanCooldownItem{}, NotApplicable: []scanCooldownItem{},
 	}
 	if o.result == nil {
 		return rep
 	}
 	rep.Summary = scanCooldownSummary{
-		Violations: o.result.Count(cooldown.Violation), Exempt: o.result.Count(cooldown.Exempt),
-		Older: o.result.Count(cooldown.Older), NotChecked: o.result.Count(cooldown.Unknown),
+		Exempt: o.result.Count(cooldown.Exempt),
+		Older:  o.result.Count(cooldown.Older), NotChecked: o.result.Count(cooldown.Unknown),
 		NotApplicable: o.result.Count(cooldown.NotApplicable),
 	}
 	counts := map[scanCooldownCount]int{}
@@ -241,9 +243,17 @@ func newCooldownReport(o *cooldownOutcome) scanCooldownReport {
 		}
 		switch c.Status {
 		case cooldown.Violation:
-			rep.Violations = append(rep.Violations, cooldownFindings(c, o.now)...)
+			// Every file with the version has the same verdict.
+			fs := cooldownFindings(c, o.now, pol)
+			if len(fs) > 0 && fs[0].Policy != nil && fs[0].Policy.Action == domain.PolicyIgnore {
+				rep.Summary.Excepted++
+				rep.Excepted = append(rep.Excepted, fs...)
+				continue
+			}
+			rep.Summary.Violations++
+			rep.Violations = append(rep.Violations, fs...)
 		case cooldown.Exempt:
-			rep.Exempt = append(rep.Exempt, cooldownFindings(c, o.now)...)
+			rep.Exempt = append(rep.Exempt, cooldownFindings(c, o.now, pol)...)
 		case cooldown.Unknown:
 			rep.NotChecked = append(rep.NotChecked, item)
 			counts[scanCooldownCount{Ecosystem: item.Ecosystem, Reason: item.Reason}]++
@@ -261,18 +271,18 @@ func newCooldownReport(o *cooldownOutcome) scanCooldownReport {
 	return rep
 }
 
-func cooldownFindings(c *cooldown.Check, now time.Time) []scanCooldownFinding {
+func cooldownFindings(c *cooldown.Check, now time.Time, pol *policyOutcome) []scanCooldownFinding {
 	out := make([]scanCooldownFinding, 0, len(c.Findings))
 	for _, f := range c.Findings {
 		sf := scanCooldownFinding{
-			ID: string(f.ID), Kind: string(f.Kind), RuleID: f.RuleID, Action: string(domain.PolicyFail),
+			ID: string(f.ID), Kind: string(f.Kind), RuleID: f.RuleID, Policy: pol.verdict(f.ID),
 			Package:   packageJSON(f.Package),
 			Location:  scanLocation{Path: f.Location.Path, Line: f.Location.Line},
 			Published: c.Published.UTC(), Age: int64(now.Sub(c.Published) / time.Second),
 			Paths: append([][]string{}, f.Paths...), Evidence: []scanEvidence{},
 		}
 		if c.Status == cooldown.Exempt {
-			sf.Action, sf.Label = string(domain.PolicyWarn), cooldown.ExemptLabel
+			sf.Label = cooldown.ExemptLabel
 		}
 		for _, e := range f.Evidence {
 			se := scanEvidence{Kind: string(e.Kind), Source: e.Source, Facts: e.Facts, ObservedAt: optTime(e.ObservedAt)}
@@ -307,6 +317,9 @@ func (a *app) cooldownText(c scanCooldownReport) string {
 		"Age": c.MinimumReleaseAge, "Violations": s.Violations, "Exempt": s.Exempt,
 		"Older": s.Older, "NotChecked": s.NotChecked,
 	})
+	if s.Excepted > 0 {
+		text += "; " + a.loc.T("cooldown_excepted", map[string]any{"Count": s.Excepted})
+	}
 	var stale []string
 	for _, ix := range c.Indexes {
 		if ix.Stale {
@@ -352,6 +365,7 @@ func (a *app) writeCooldownText(b *strings.Builder, c scanCooldownReport) {
 			if len(f.Paths) > 0 && len(f.Paths[0]) > 1 {
 				b.WriteString("      " + a.loc.T("scan_finding_path", map[string]any{"Path": quote(strings.Join(f.Paths[0], " > "))}) + "\n")
 			}
+			b.WriteString(a.verdictText(f.Policy))
 			if x := f.Exemption; x != nil {
 				fix := "cooldown_fixes_critical"
 				if x.KEV {
@@ -374,6 +388,7 @@ func (a *app) writeCooldownText(b *strings.Builder, c scanCooldownReport) {
 	}
 	list(a.loc.T("cooldown_violations_heading", map[string]any{"Age": c.MinimumReleaseAge}),
 		c.Violations, a.loc.T("cooldown_tag_fail"), console.Red)
+	list(a.loc.T("cooldown_excepted_heading"), c.Excepted, a.loc.T("cooldown_tag_excepted"), console.Yellow)
 	list(a.loc.T("cooldown_exempt_heading"), c.Exempt, a.loc.T("cooldown_tag_warn"), console.Yellow)
 
 	if len(c.NotCheckedCounts) > 0 {

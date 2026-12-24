@@ -37,6 +37,7 @@ type scanIntegrityFinding struct {
 	Evidence   []scanEvidence    `json:"evidence"`
 	Confidence scanConfidence    `json:"confidence"`
 	Risk       scanIntegrityRisk `json:"risk"`
+	Policy     *scanVerdict      `json:"policy"`
 }
 
 type scanIntegrityRisk struct {
@@ -53,24 +54,21 @@ type scanIntegrityGap struct {
 	Packages int    `json:"packages"`
 }
 
-// checkIntegrity applies the lockfile integrity rules to a scan. Until
-// policies can be configured every finding fails the run, like the findings
-// of the vulnerability matching.
-func (a *app) checkIntegrity(res *scanner.Result, now time.Time) (*scanIntegrity, []domain.ExitReason, error) {
+// checkIntegrity applies the lockfile integrity rules to a scan.
+func (a *app) checkIntegrity(res *scanner.Result, now time.Time) (*lockintegrity.Result, error) {
 	allowed, err := a.cfg.Registries.ByEcosystem()
 	if err != nil {
-		return nil, nil, exitcode.New(domain.ReasonConfigInvalid, err)
+		return nil, exitcode.New(domain.ReasonConfigInvalid, err)
 	}
 	in := lockintegrity.Input{Requirements: res.Requirements, Registries: res.Registries, Allowed: allowed}
 	for _, n := range res.Graph.Nodes() {
 		in.Packages = append(in.Packages, n.Package)
 	}
-	r, err := lockintegrity.Check(in, now)
-	if err != nil {
-		return nil, nil, err
-	}
+	return lockintegrity.Check(in, now)
+}
+
+func newIntegrityReport(r *lockintegrity.Result, pol *policyOutcome) *scanIntegrity {
 	out := &scanIntegrity{Records: r.Records, Findings: []scanIntegrityFinding{}, NotChecked: []scanIntegrityGap{}}
-	var reasons []domain.ExitReason
 	for i := range r.Findings {
 		f := &r.Findings[i]
 		sf := scanIntegrityFinding{
@@ -79,12 +77,11 @@ func (a *app) checkIntegrity(res *scanner.Result, now time.Time) (*scanIntegrity
 			Evidence:   []scanEvidence{},
 			Confidence: scanConfidence{PackageIdentification: f.Confidence.PackageIdentification},
 			Risk:       scanIntegrityRisk{Level: f.Risk.Level, Model: f.Risk.Model, Rules: f.Risk.Rules, EvaluatedAt: f.Risk.EvaluatedAt},
+			Policy:     pol.verdict(f.ID),
 		}
-		subject := f.Location.Path
 		if f.Package != nil {
 			p := packageJSON(f.Package)
 			sf.Package = &p
-			subject = p.PURL
 		}
 		for _, e := range f.Evidence {
 			sf.Evidence = append(sf.Evidence, scanEvidence{
@@ -93,12 +90,11 @@ func (a *app) checkIntegrity(res *scanner.Result, now time.Time) (*scanIntegrity
 			})
 		}
 		out.Findings = append(out.Findings, sf)
-		reasons = append(reasons, domain.ExitReason{Code: domain.ReasonPolicyFail, Subject: f.RuleID + " " + subject})
 	}
 	for _, g := range r.Gaps {
 		out.NotChecked = append(out.NotChecked, scanIntegrityGap(g))
 	}
-	return out, reasons, nil
+	return out
 }
 
 // Messages of the rules, the checks and the reasons for a missing check.
@@ -176,6 +172,7 @@ func (a *app) writeIntegrityText(b *strings.Builder, in *scanIntegrity) {
 				b.WriteString("      " + a.loc.T("integrity_expected", map[string]any{"Expected": quoteASCII(s)}) + "\n")
 			}
 		}
+		b.WriteString(a.verdictText(f.Policy))
 	}
 	more(len(in.Findings) - n)
 	if len(in.NotChecked) == 0 {

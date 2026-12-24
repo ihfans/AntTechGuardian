@@ -114,10 +114,6 @@ func TestViolationFindings(t *testing.T) {
 			t.Errorf("finding %+v: %v", f, f.Validate())
 		}
 	}
-	got := r.ExitReasons()
-	if len(got) != 1 || got[0].Code != domain.ReasonPolicyFail || got[0].Subject != "AG-REL-001 pkg:pypi/demo@1.0" {
-		t.Errorf("reasons = %+v", got)
-	}
 }
 
 func TestUnknownIsNeverPassed(t *testing.T) {

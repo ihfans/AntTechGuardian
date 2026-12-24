@@ -96,6 +96,9 @@ type Config struct {
 	// Registries lists the registries packages may come from. It is read
 	// from the configuration file only.
 	Registries Registries `koanf:"registries"`
+	// Policy decides which findings fail a scan. It is read from the
+	// configuration file only.
+	Policy Policy `koanf:"-"`
 
 	// File is the configuration file that was loaded, if any.
 	File string `koanf:"-"`
@@ -120,6 +123,7 @@ func Defaults() Config {
 	return Config{
 		LogLevel: LogWarn, DB: DB{Mode: DBModeOnline},
 		MinimumReleaseAge: ReleaseAge{Text: DefaultMinimumReleaseAge, Age: 72 * time.Hour},
+		Policy:            Policy{FailSeverity: DefaultFailSeverity},
 	}
 }
 
@@ -240,6 +244,10 @@ func Load(src Source) (Config, error) {
 	cfg.MinimumReleaseAge = age
 	if err := cfg.Registries.resolve(); err != nil {
 		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+	}
+	cfg.Policy = parsePolicy(k.Get(keyPolicy))
+	if k.Exists("policies") {
+		cfg.Policy.Err = errors.Join(errors.New(`"policies" is not supported by this version; use "policy" with fail_severity and exceptions`), cfg.Policy.Err)
 	}
 	return cfg, nil
 }

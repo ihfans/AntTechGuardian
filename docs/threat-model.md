@@ -57,7 +57,7 @@ This document describes what AntTechGuardian defends against, the assumptions it
 
 | Threat | Required control | State |
 | --- | --- | --- |
-| Policy weakened in the same pull request it is supposed to check | Read policy from the base branch in CI; organisation-level enforced policies; CODEOWNERS on policy files | Planned |
+| Policy weakened in the same pull request it is supposed to check | Malware and KEV findings cannot be relaxed; exceptions need one exact version, a reason and an expiry; the report shows the threshold and every exception ([ADR-0026](adr/0026-built-in-policy.md)). Planned: read policy from the base branch in CI, organisation-level enforced policies | Partial |
 | Forged scan results uploaded to a server | Per-project, write-only upload tokens; signed attestations that prove origin only; the server recomputes findings from the SBOM itself | Planned |
 
 ### 3.4 Network

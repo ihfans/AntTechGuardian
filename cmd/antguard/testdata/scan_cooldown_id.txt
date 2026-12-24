@@ -13,6 +13,7 @@ Cooldown rilis: versi yang dipublikasikan kurang dari 3d lalu (masing-masing men
   [TERLALU BARU] AG-REL-001  demo-new 1.0 (PyPI)
       dipublikasikan 2026-12-23T10:00:00Z, 1d2h lalu
       di requirements.txt:1
+      policy: MENGGAGALKAN scan (release-cooldown)
 
 Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
   PyPI: 1, bukan dari registry publik yang dicakup indeks rilis
@@ -32,3 +33,4 @@ Dependency yang dideklarasikan tanpa versi yang di-pin (confidence rendah, tidak
 
 Scan selesai: semua file yang ditemukan berhasil di-parse.
 Tidak ada advisory yang diketahui cocok dengan 4 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+Policy: GAGAL (release-cooldown)

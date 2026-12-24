@@ -210,17 +210,6 @@ func (r *Result) Count(s Status) int {
 	return n
 }
 
-// ExitReasons returns one POLICY_FAIL reason per violating version.
-func (r *Result) ExitReasons() []domain.ExitReason {
-	var out []domain.ExitReason
-	for i := range r.Checks {
-		if c := &r.Checks[i]; c.Status == Violation {
-			out = append(out, domain.ExitReason{Code: domain.ReasonPolicyFail, Subject: RuleID + " " + c.PURL})
-		}
-	}
-	return domain.SortExitReasons(out)
-}
-
 type evaluator struct {
 	Options
 	since     time.Time

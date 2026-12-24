@@ -36,6 +36,7 @@ antguard db update --source release-index --ecosystem PyPI --ecosystem Go --wind
 | Hasil | Arti | Akibat |
 | --- | --- | --- |
 | Terlalu baru | Dipublikasikan kurang dari umur minimum | Temuan `AG-REL-001`, kode exit `1` (`POLICY_FAIL`) |
+| Diterima | Terlalu baru, tetapi diterima lewat [pengecualian](#pengecualian) | Ditampilkan; tidak mengubah kode exit |
 | Dikecualikan | Terlalu baru, tetapi memenuhi [pengecualian darurat](#pengecualian-darurat) | Peringatan dengan label `cooldown-emergency-exempt` |
 | Lebih lama menurut indeks | Indeks mencakup seluruh masa cooldown dan tidak memuat versi itu di dalamnya | Tidak ada |
 | Tidak diperiksa | Umurnya tidak diketahui | Ditampilkan dengan jumlah per ekosistem dan alasan. Ini **bukan** berarti lolos cooldown |
@@ -66,7 +67,22 @@ Cooldown tidak boleh menahan rilis yang memperbaiki kerentanan yang sedang diser
 3. Data advisory lengkap dan masih segar, tidak ada advisory yang melaporkan versi itu berbahaya, dan tidak ada yang gagal diputuskan untuk versi itu.
 4. Provenance versi itu terverifikasi.
 
-> **Keterbatasan: saat ini pengecualian tidak pernah diberikan.** AntTechGuardian belum punya sumber data provenance, jadi syarat 4 selalu tidak diketahui dan patch darurat tetap menggagalkan scan. Laporan menyebut kerentanan yang diperbaiki dan setiap syarat yang belum terpenuhi, supaya Anda bisa memutuskan. Untuk menerima patch itu, periksa sendiri rilisnya lalu turunkan `minimum_release_age` untuk scan tersebut, misalnya `ANTGUARD_MINIMUM_RELEASE_AGE=12h antguard scan`. Ini berlaku untuk semua paket dalam scan; pengecualian untuk satu paket belum tersedia.
+> **Keterbatasan: saat ini pengecualian tidak pernah diberikan.** AntTechGuardian belum punya sumber data provenance, jadi syarat 4 selalu tidak diketahui dan patch darurat tetap menggagalkan scan. Laporan menyebut kerentanan yang diperbaiki dan setiap syarat yang belum terpenuhi, supaya Anda bisa memutuskan. Untuk menerima patch itu, periksa sendiri rilisnya lalu tambahkan [pengecualian](#pengecualian) untuk versi tersebut.
+
+## Pengecualian
+
+Pengecualian di `.antguard.yaml` menerima satu versi sampai kedaluwarsa, paling lama 90 hari ke depan:
+
+```yaml
+policy:
+  exceptions:
+    - rule: release-cooldown
+      package: pkg:pypi/example@1.2.3
+      reason: Memperbaiki gangguan, rilis sudah diperiksa manual
+      expires: 2027-01-15
+```
+
+Versi itu tetap ada di laporan dan ditandai sebagai diterima (`cooldown.excepted[]` di JSON). Lihat [policy](policy.id.md) untuk detailnya.
 
 ## Batasan
 

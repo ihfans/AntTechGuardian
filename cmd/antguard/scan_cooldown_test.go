@@ -70,11 +70,11 @@ func TestScanCooldownEmergencyExemption(t *testing.T) {
 	if r.code != domain.ExitPolicyFail || len(rep.Cooldown.Violations) != 1 || len(rep.Cooldown.Exempt) != 0 {
 		t.Fatalf("without provenance: exit %d, cooldown %+v", r.code, rep.Cooldown)
 	}
-	if got := reasonCodes(rep); len(got) != 1 || got[0] != "POLICY_FAIL AG-REL-001 pkg:npm/semver@7.5.2" {
+	if got := reasonCodes(rep); len(got) != 1 || got[0] != "POLICY_FAIL release-cooldown" {
 		t.Errorf("reasons = %v", got)
 	}
 	f := rep.Cooldown.Violations[0]
-	if f.Kind != "rule" || f.RuleID != "AG-REL-001" || f.Action != "fail" || f.Label != "" || !strings.HasPrefix(f.ID, "agf1-") ||
+	if f.Kind != "rule" || f.RuleID != "AG-REL-001" || f.Policy.Action != "fail" || f.Label != "" || !strings.HasPrefix(f.ID, "agf1-") ||
 		f.Exemption == nil || !f.Exemption.KEV || !slices.Equal(f.Exemption.Blockers, []string{"provenance_unknown"}) {
 		t.Errorf("violation = %+v %+v", f, f.Exemption)
 	}
@@ -90,7 +90,7 @@ func TestScanCooldownEmergencyExemption(t *testing.T) {
 		t.Fatalf("with provenance: exit %d, cooldown %+v", r.code, rep.Cooldown)
 	}
 	f = rep.Cooldown.Exempt[0]
-	if f.Action != "warn" || f.Label != "cooldown-emergency-exempt" || !f.Exemption.Granted || f.ID != id {
+	if f.Policy.Action != "warn" || f.Label != "cooldown-emergency-exempt" || !f.Exemption.Granted || f.ID != id {
 		t.Errorf("exempt = %+v %+v", f, f.Exemption)
 	}
 	for lang, want := range map[string]string{"en": "emergency exemptions (warning only)", "id": "pengecualian darurat (hanya peringatan)"} {

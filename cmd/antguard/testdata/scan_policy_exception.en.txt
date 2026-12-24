@@ -1,0 +1,24 @@
+AntTechGuardian: scan
+
+Target           : .
+Files            : 2 found (2 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 1 (direct 1, transitive 0)
+Coverage         : complete
+Database         : 1 sources, oldest fetched 1h00m ago
+Matching         : 1 packages compared with 0 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 0 NOT CHECKED; 1 accepted by exceptions
+
+Release cooldown: too new, but accepted by a policy exception:
+  [EXCEPTED] AG-REL-001  semver 7.5.2 (npm)
+      published 2026-12-23T12:00:00Z, 1d ago
+      in package-lock.json:3
+      policy: accepted by an exception (release-cooldown)
+
+Lockfile integrity (entries examined: 1, findings: 0):
+
+Policy exceptions (policy.exceptions):
+  release-cooldown pkg:npm/semver@7.5.2: ACCEPTED until 2027-01-05: Urgent fix, reviewed by hand
+
+Scan completed: every file found was parsed.
+No known advisory matched the 1 packages compared. This does not prove that they are safe.
+Policy: passed, no rule failed.
