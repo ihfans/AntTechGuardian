@@ -67,6 +67,8 @@ func TestNormalization(t *testing.T) {
 	for in, want := range map[string]string{
 		"https://user:pass@h.example/x?token=1#egg=a": "https://h.example/x#egg=a",
 		"git+https://tok@h.example/r.git@v1":          "git+https://h.example/r.git@v1",
+		"https://https://user:pass@h.example/x":       "https://https:/...@h.example/x",
+		"a==https://h.example/x?token=1#egg=a":        "a==https://h.example/x#egg=a",
 		"./local/path":                                "./local/path",
 		"https://h.example/simple":                    "https://h.example/simple",
 	} {

@@ -16,6 +16,7 @@ import (
 	"github.com/package-url/packageurl-go"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 	"github.com/ihfans/AntTechGuardian/internal/version/pep440"
 )
@@ -156,6 +157,7 @@ func stripCredentials(s string) string {
 	if !strings.Contains(s, "://") {
 		return s
 	}
+	s = registryurl.HideMisplacedCredentials(s)
 	u, err := url.Parse(s)
 	if err != nil {
 		// Not parseable: drop everything between the scheme and the last
@@ -172,7 +174,14 @@ func stripCredentials(s string) string {
 				// text before it. Keep the URL recognizably ambiguous.
 				return s[:i] + `\` + rest[at+1:]
 			}
-			return s[:i] + rest[at+1:]
+			s = s[:i] + rest[at+1:]
+		}
+		if q := strings.IndexByte(s, '?'); q >= 0 {
+			_, fragment, ok := strings.Cut(s[q:], "#")
+			s = s[:q]
+			if ok {
+				s += "#" + fragment
+			}
 		}
 		return s
 	}

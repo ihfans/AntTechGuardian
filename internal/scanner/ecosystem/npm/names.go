@@ -11,6 +11,7 @@ import (
 	"github.com/package-url/packageurl-go"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 	"github.com/ihfans/AntTechGuardian/internal/version/npm"
 )
 
@@ -79,6 +80,7 @@ func purlFor(name, version string) (string, error) {
 // report. The user "git" of an SSH URL is not a secret and stays. The
 // fragment stays too: it names the commit or branch.
 func withoutSecrets(version string) string {
+	version = registryurl.HideMisplacedCredentials(version)
 	i := strings.Index(version, "://")
 	if i < 0 {
 		return version

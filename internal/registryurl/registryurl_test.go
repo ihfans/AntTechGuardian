@@ -42,6 +42,13 @@ func TestParse(t *testing.T) {
 		{"https://registry..org/a", "", IssueHost},
 		{"https://r\u0435gistry.npmjs.org/a", "", IssueIDN}, // Cyrillic
 		{"https://xn--rgistry-3of.npmjs.org/a", "", IssueIDN},
+		{"https://https://u:pw@h.example/a", "", IssueAmbiguous},
+		{"https://https//u:pw@h.example/a", "", IssueAmbiguous},
+		{"https://https://token@h.example/a", "", IssueAmbiguous},
+		{"https://https:/u%3Apw%40h.example/a", "", IssueAmbiguous},
+		{"https://h.example/a.git@v1.0", "https://h.example/a.git@v1.0", ""},
+		{"https://h.example//@scope/a", "https://h.example//@scope/a", ""},
+		{"https://h.example/npm:x/@scope/a", "https://h.example/npm:x/@scope/a", ""},
 		{"registry.npmjs.org/a", "", IssueMalformed},
 		{"https:///a", "", IssueMalformed},
 		{"https://h:port/a", "", IssueMalformed},
@@ -55,6 +62,65 @@ func TestParse(t *testing.T) {
 			t.Errorf("Parse(%q) = %q, %v; want %q, issue %q", tt.raw, u, err, tt.want, tt.issue)
 		}
 	}
+}
+
+func TestHideMisplacedCredentials(t *testing.T) {
+	for raw, want := range map[string]string{
+		"https://https://u:pw@h.example/a?x#y":  "https://https:/...@h.example/a?x#y",
+		"https://https://token@h.example/a":     "https://https:/...@h.example/a",
+		"https://https://u:p/w@h.example/@s/a":  "https://https:/...@h.example/@s/a",
+		"https://https://u:p?w@h.example/a":     "https://https://...",
+		"https://h/u%3Apw%40h.example":          "https://h/...@h.example",
+		"https://h/u%253Apw%2540h.example":      "https://h/...@h.example",
+		"git+ssh://git@h.example:org/r.git#a@b": "git+ssh://git@h.example:org/r.git#a@b",
+		"https://h/@scope/a/-/a-1.0.0.tgz":      "https://h/@scope/a/-/a-1.0.0.tgz",
+		"git+https://h/r.git@v1":                "git+https://h/r.git@v1",
+		"https://u:p/w@h.example/a":             "https://...@h.example/a",
+		"https://u:p#w@h.example/a":             "https://...",
+		"https://h.example:8080/r.git@v1":       "https://h.example:8080/r.git@v1",
+		"https://u:pw@h":                        "https://u:pw@h", // user information is the caller's
+		"npm:a@1.0.0":                           "npm:a@1.0.0",
+	} {
+		if got := HideMisplacedCredentials(raw); got != want {
+			t.Errorf("HideMisplacedCredentials(%q) = %q, want %q", raw, got, want)
+		}
+	}
+}
+
+func TestRedactText(t *testing.T) {
+	for text, want := range map[string]string{
+		`bad "a@https://u:s3cret@h.example/a": x`:         `bad "a@https://...@h.example/a": x`,
+		`https://https://u:s3cret@h.example/a`:            `https://https:/...@h.example/a`,
+		`https://s3cret@h.example and http://u:s3cret@h2`: `https://...@h.example and http://...@h2`,
+		`"https://u:s3/cret@h.example/a"`:                 `"https://...@h.example/a"`,
+		`"https://u:s3#cret@h.example/a"`:                 `"https://..."`,
+		`"https://u:s3?cret@h.example/a"`:                 `"https://..."`,
+		`"https://h.example/a?token=s3cret": bad`:         `"https://h.example/a?...": bad`,
+		`git+ssh://git@h.example/o/r.git#main`:            `git+ssh://git@h.example/o/r.git#main`,
+		`https://h.example:8080/r.git@v1`:                 `https://h.example:8080/r.git@v1`,
+		`https://h.example:8080/@scope/a`:                 `https://h.example:8080/@scope/a`,
+		`name a@1.0.0: no URL`:                            `name a@1.0.0: no URL`,
+	} {
+		if got := RedactText(text); got != want {
+			t.Errorf("RedactText(%q) = %q, want %q", text, got, want)
+		}
+	}
+}
+
+// FuzzRedactText checks that a password is gone wherever a URL with one is
+// quoted, also when the URL was pasted twice.
+func FuzzRedactText(f *testing.F) {
+	f.Add("line 1: \"", "https://", "/a?b#c@d")
+	f.Add("a@", "https://https://", "\" x")
+	f.Add("", "git+ssh://git@h/", "")
+	f.Fuzz(func(t *testing.T, before, scheme, after string) {
+		if !strings.HasSuffix(scheme, "://") || strings.ContainsAny(scheme, " \t\r\n\v\f") {
+			return
+		}
+		if got := RedactText(before + scheme + "u:S3CRETVALUE@h.example" + after); strings.Contains(got, "S3CRETVALUE") {
+			t.Fatalf("password in %q", got)
+		}
+	})
 }
 
 func TestWithin(t *testing.T) {

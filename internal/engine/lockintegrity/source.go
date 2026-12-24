@@ -275,6 +275,7 @@ const maxShown = 200
 // show returns a source that could not be parsed without the parts that can
 // hold credentials.
 func show(raw string) string {
+	raw = registryurl.HideMisplacedCredentials(raw)
 	scheme := ""
 	if m := schemeRe.FindString(raw); m != "" && strings.HasPrefix(raw[len(m):], "//") {
 		scheme = raw[:len(m)+2]

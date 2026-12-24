@@ -345,6 +345,9 @@ func TestSanitize(t *testing.T) {
 	if got := sanitize("a\x1b[2Jb\nc\x00\xffd"); got != "a?[2Jb?c??d" {
 		t.Errorf("sanitize = %q", got)
 	}
+	if got := sanitize(`line 3: source "https://u:s3cret@h.example/a" is not valid`); got != `line 3: source "https://...@h.example/a" is not valid` {
+		t.Errorf("credentials: %q", got)
+	}
 	if got := sanitize(strings.Repeat("é", 1000)); len(got) > maxDetail+3 {
 		t.Errorf("sanitize did not truncate: %d bytes", len(got))
 	}

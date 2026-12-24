@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"net/url"
 	"path"
+	"regexp"
 	"strings"
 )
 
@@ -33,7 +34,7 @@ const (
 	IssueMalformed Issue = "malformed_url"
 	// IssueAmbiguous: URL parsers disagree about the text (backslashes,
 	// white space, control characters, several "@", encoded or relative
-	// path segments).
+	// path segments), or the path looks like it holds credentials.
 	IssueAmbiguous Issue = "ambiguous_url"
 	// IssueIDN: the host has characters outside ASCII or an "xn--" label,
 	// so it can look like another host.
@@ -66,6 +67,105 @@ type URL struct {
 	Query, Fragment string
 	// Userinfo reports that the URL had user information.
 	Userinfo bool
+}
+
+// pathCredentialsRe matches user information in a path, as written or
+// percent-encoded: "user:password@" in one segment, and anything before an
+// "@" after "//" ("https://https://token@host/"). An "@" that starts a
+// segment is an npm scope.
+var pathCredentialsRe = regexp.MustCompile(`//[^/]+?` + atRe + `|//.*` + colonRe + `.*[^/]` + atRe + `|/[^/]*` + colonRe + `[^/]*` + atRe)
+
+const (
+	atRe    = `(?:@|%(?:25)*40)`
+	colonRe = `(?::|%(?:25)*3[aA])`
+)
+
+var colonAfterSlashesRe = regexp.MustCompile(`//.*` + colonRe)
+
+// HideMisplacedCredentials replaces what looks like user information outside
+// its place in a URL with "...", where removing the user information does
+// not reach it. A URL that was pasted twice
+// ("https://https://user:password@host/") has the host "https" and the
+// password in its path; a password with an unescaped "/", "?" or "#" ends
+// the host early. Text that is not a URL is returned unchanged.
+func HideMisplacedCredentials(raw string) string {
+	i := strings.Index(raw, "://")
+	if i < 0 {
+		return raw
+	}
+	start := strings.IndexAny(raw[i+3:], "/?#")
+	if start < 0 {
+		return raw
+	}
+	start += i + 3
+	if authority := raw[i+3 : start]; !strings.Contains(authority, "@") && !portRe.MatchString(authority) {
+		if at := strings.LastIndexByte(raw, '@'); at > start {
+			if strings.ContainsAny(raw[start:at], "?#") {
+				return raw[:i+3] + "..." // both sides of "@" can be secret
+			}
+			return raw[:i+3] + "..." + raw[at:]
+		}
+	}
+	if raw[start] != '/' {
+		return raw
+	}
+	head, p, tail := raw[:start], raw[start:], ""
+	if j := strings.IndexAny(p, "?#"); j >= 0 {
+		p, tail = p[:j], p[j:]
+	}
+	if strings.Contains(tail, "@") && colonAfterSlashesRe.MatchString(p) {
+		// A password with "?" or "#": both sides of "@" can be secret.
+		before, _, _ := strings.Cut(p, "//")
+		return head + before + "//..."
+	}
+	return head + pathCredentialsRe.ReplaceAllString(p, "/...@") + tail
+}
+
+var (
+	urlInTextRe = regexp.MustCompile(`://\S+`)
+	portRe      = regexp.MustCompile(`^[^:]*(:[0-9]*)?$|^\[[^\]]*\](:[0-9]*)?$`)
+)
+
+// RedactText hides what can be a credential in every URL of a message, such
+// as a parse error that quotes a line of a lockfile. It hides more than
+// needed rather than less: everything before an "@", except the user "git",
+// an npm scope and a git reference after a plain path.
+func RedactText(text string) string {
+	return urlInTextRe.ReplaceAllStringFunc(text, func(raw string) string {
+		// Punctuation at the end belongs to the message.
+		u := strings.TrimRight(raw, "\"'`),;:.")
+		end := raw[len(u):]
+		if len(u) < len("://") {
+			return raw
+		}
+		rest := HideMisplacedCredentials("x" + u)[len("x://"):]
+		if at := secretEnd(rest); at >= 0 {
+			rest = "..." + rest[at:]
+		}
+		if q := strings.IndexByte(rest, '?'); q >= 0 {
+			rest = rest[:q] + "?..."
+		}
+		return "://" + rest + end
+	})
+}
+
+// secretEnd returns the index of the last "@" that can follow a credential
+// in a URL without its scheme, or -1.
+func secretEnd(rest string) int {
+	last := strings.LastIndexByte(rest, '@')
+	for ; last > 0 && rest[last-1] == '/'; last = strings.LastIndexByte(rest[:last], '@') {
+		// An npm scope.
+	}
+	if last < 0 {
+		return -1
+	}
+	before := strings.TrimPrefix(rest[:last], "git@")
+	plain := strings.Contains(before, "/") && !strings.Contains(before, "//") && !strings.ContainsAny(before, "@?#") &&
+		(!strings.Contains(before, ":") || portRe.MatchString(before[:strings.IndexByte(before, '/')]) && strings.Count(before, ":") == 1)
+	if rest[:last] == "git" || plain {
+		return -1
+	}
+	return last
 }
 
 var defaultPorts = map[string]string{"https": "443", "http": "80", "ssh": "22", "git": "9418"}
@@ -109,7 +209,7 @@ func Parse(raw string) (URL, error) {
 	if err := checkHost(out.Host, strings.HasPrefix(u.Host, "[")); err != nil {
 		return URL{}, err
 	}
-	if ambiguousPath(out.Path) {
+	if ambiguousPath(out.Path) || HideMisplacedCredentials(raw) != raw {
 		return URL{}, &Error{IssueAmbiguous}
 	}
 	return out, nil

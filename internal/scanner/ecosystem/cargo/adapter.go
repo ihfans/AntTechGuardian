@@ -16,6 +16,7 @@ import (
 	"github.com/package-url/packageurl-go"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 )
 
@@ -122,6 +123,7 @@ func stripCredentials(s string, query bool) string {
 	if !strings.Contains(s, "://") {
 		return s
 	}
+	s = registryurl.HideMisplacedCredentials(s)
 	u, err := url.Parse(s)
 	if err != nil {
 		// Not parseable: drop everything between the scheme and the last
@@ -198,16 +200,16 @@ func parseSource(raw string) (source, error) {
 	}
 	u, err := url.Parse(rest)
 	if err != nil || u.Scheme == "" || (u.Host == "" && u.Scheme != "file") {
-		return s, fmt.Errorf("invalid source URL %q", raw)
+		return s, fmt.Errorf("invalid source URL %q", stripCredentials(raw, true))
 	}
 	s.url = rest
 	if s.kind == sourceGit {
 		s.commit = u.Fragment
 		if s.commit == "" {
-			return s, fmt.Errorf("git source %q has no locked commit", raw)
+			return s, fmt.Errorf("git source %q has no locked commit", stripCredentials(raw, true))
 		}
 	} else if u.Fragment != "" {
-		return s, fmt.Errorf("registry source %q has a fragment", raw)
+		return s, fmt.Errorf("registry source %q has a fragment", stripCredentials(raw, true))
 	}
 	return s, nil
 }

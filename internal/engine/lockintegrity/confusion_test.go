@@ -282,6 +282,7 @@ func FuzzConfusion(f *testing.F) {
 	for _, s := range []string{
 		"https://registry.npmjs.org/a/-/a-1.0.0.tgz", "acme-a@npm:1.0.0", "https://u:SECRETVALUE@pypi.org/simple", "$X", "@#://",
 		"registry+https://github.com/rust-lang/crates.io-index", `https://u:SECRETVALUE\@x/`, "file:a",
+		"https://https://u:SECRETVALUE@pypi.org/simple", "https://ups//u:SECRETVALUE@pypi.org/simple",
 	} {
 		f.Add(s, s, true)
 	}

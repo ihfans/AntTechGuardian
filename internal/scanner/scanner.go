@@ -65,6 +65,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 )
 
@@ -616,9 +617,11 @@ func matchAdapter(adapters []domain.EcosystemAdapter, p string) (domain.Ecosyste
 	return nil, nil
 }
 
-// sanitize makes a diagnostic safe to store and print: control characters
-// are replaced and the text is truncated to maxDetail bytes.
+// sanitize makes a diagnostic safe to store and print: credentials in URLs
+// are removed, control characters are replaced and the text is truncated to
+// maxDetail bytes.
 func sanitize(s string) string {
+	s = registryurl.RedactText(s)
 	var b strings.Builder
 	for _, r := range s {
 		if r == utf8.RuneError || unicode.IsControl(r) {

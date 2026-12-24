@@ -11,6 +11,7 @@ import (
 	"github.com/BurntSushi/toml"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 )
 
 // uvLockVersion is the lockfile schema version this parser reads. uv
@@ -340,7 +341,7 @@ func uvQualifiers(s uvSource) (map[string]string, error) {
 		return map[string]string{"repository_url": stripCredentials(s.Registry)}, nil
 	case s.Git != "":
 		// uv writes "https://host/repo?rev=...#<commit>".
-		base, commit, _ := strings.Cut(s.Git, "#")
+		base, commit, _ := strings.Cut(registryurl.HideMisplacedCredentials(s.Git), "#")
 		base = stripCredentials(base)
 		if commit == "" {
 			return map[string]string{"vcs_url": "git+" + base}, nil
