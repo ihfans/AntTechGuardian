@@ -205,7 +205,8 @@ registries:
   `check` `dependency_confusion`; the object of that name says what was
   examined. Whether a finding
   fails the scan is decided by the [policy](policy.md); by default both rules
-  fail it.
+  fail it. One version can be accepted for up to 90 days with an
+  [exception](policy.md#settings).
 
 See [ADR-0027](adr/0027-dependency-confusion.md) for the details and limits.
 

@@ -1,0 +1,57 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 2 ditemukan (2 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 6 (direct 6, transitive 0)
+Cakupan        : lengkap
+Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+Pencocokan     : 6 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 5 TIDAK DIPERIKSA
+
+Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
+  npm: 3, tidak ada indeks rilis untuk ekosistem ini di database
+  npm: 2, bukan dari registry publik yang dicakup indeks rilis
+
+Cooldown rilis tidak berlaku untuk 1 dependency git, URL, atau path: itu bukan rilis registry.
+
+Integritas lockfile (entri diperiksa: 6, temuan: 2):
+  [▲ TINGGI] AG-LOCK-001  @antguard-fixture/unknown 1.0.0 (npm)
+      diunduh dari sumber yang bukan registry terkonfigurasi
+      di package-lock.json:29: https://other.example.invalid/@antguard-fixture/unknown/-/unknown-1.0.0.tgz
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [● SEDANG] AG-LOCK-002  @antguard-fixture/git 1.0.0 (npm)
+      dipasang dari repositori version control, bukan dari registry
+      di package-lock.json:34: ssh://example.invalid/git.git
+      policy: peringatan (severity-threshold)
+
+Paket internal (entri diperiksa: 5, dari registry privat: 1, dari git atau file lokal: 1, tidak bisa diperiksa: 1, temuan: 2):
+  [▲ TINGGI] AG-DEPCONF-001  @antguard-fixture/public 1.0.0 (npm)
+      dideklarasikan internal (@antguard-fixture/*) tetapi diambil dari registry publik
+      di package-lock.json:19: https://registry.npmjs.org/@antguard-fixture/public/-/public-1.0.0.tgz
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-DEPCONF-001  antguard-fixture-public 1.0.0 (npm)
+      dideklarasikan internal (antguard-fixture-*) tetapi diambil dari registry publik
+      di package-lock.json:38: https://registry.npmjs.org/antguard-fixture-public/-/antguard-fixture-public-1.0.0.tgz
+      policy: diterima lewat pengecualian (severity-threshold)
+  Registry tidak diketahui (ini bukan berarti lolos):
+    package-lock.json:29: @antguard-fixture/unknown 1.0.0: registry tidak tercantum di "registries" pada .antguard.yaml
+  Dideklarasikan, tetapi tidak cocok dengan dependency mana pun dari luar project (periksa ejaannya): @antgaurd-fixture/* (npm)
+
+Pengecualian policy (policy.exceptions):
+  AG-DEPCONF-001 pkg:npm/antguard-fixture-public@1.0.0: DITERIMA sampai 2027-01-05: Name reserved by us, checked by hand
+  AG-DEPCONF-001 pkg:npm/%40antguard-fixture/public@1.0.0: KEDALUWARSA pada 2026-12-24, tidak menerima apa pun: Name reserved by us, checked by hand
+  AG-DEPCONF-001 pkg:npm/antguard-fixture-public@2.0.0: tidak dibutuhkan scan ini, bisa dihapus (kedaluwarsa 2027-01-05): Name reserved by us, checked by hand
+
+Ringkasan:
+  ✖ kritis 0  ▲ tinggi 3  ● sedang 1  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 0
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0 (5 TIDAK DIPERIKSA)
+  Integritas lockfile       : 2
+  Dependency confusion      : 2 (sebagian entri TIDAK DIPERIKSA)
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+✖ Temuan: 4 (2 menggagalkan policy, 1 peringatan, 1 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+  Tidak ada advisory yang diketahui cocok dengan 6 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+✖ Policy: GAGAL (severity-threshold)

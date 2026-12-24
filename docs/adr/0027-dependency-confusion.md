@@ -40,7 +40,7 @@ What the files say about the registry differs:
 ## Consequences
 
 - Positive: works offline, and also finds the risk before an attack, when a requirements file merely allows the public registry.
-- There is no exception for a single package yet. The ways out are to fix the source (for pip, one private index that proxies the public one, set with `--index-url`), or to remove a name that is not internal from the declaration.
+- A single version can be accepted for a limited time ([ADR-0032](0032-dependency-confusion-exceptions.md)). The lasting ways out are to fix the source (for pip, one private index that proxies the public one, set with `--index-url`), or to remove a name that is not internal from the declaration.
 - Names an organisation publishes publicly itself, including private packages on npmjs.com, must not be declared: the public registry is their correct source.
 - Because of the magic value, an npm lockfile can name `registry.npmjs.org` although a machine is configured to use a private registry. This is still reported: on any machine without that configuration the public package is installed.
 - Not detected: a private registry or an unlisted public mirror under `registries` that passes on public packages without showing it in the URLs; index settings outside the scanned files (`pip.conf`, environment variables, `.npmrc`); an internal name used as an npm alias for another package, because packages are compared by their real name.

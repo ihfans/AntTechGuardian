@@ -12,7 +12,7 @@ Setelah scan mencocokkan paket dan memeriksa lockfile, policy menentukan temuan 
 | `kev-block` | Kerentanan di katalog CISA Known Exploited Vulnerabilities | Gagal |
 | `kev-ransomware` | Entri KEV yang diketahui dipakai ransomware | Gagal |
 | `release-cooldown` | Versi yang dipublikasikan kurang dari `minimum_release_age` lalu (`AG-REL-001`, lihat [cooldown rilis](release-cooldown.id.md)) | Gagal; peringatan jika kena pengecualian darurat; diterima lewat pengecualian |
-| `severity-threshold` | Semua temuan lain yang punya tingkat risiko, termasuk [integritas lockfile](cli.id.md#integritas-lockfile) dan [dependency confusion](cli.id.md#dependency-confusion) | Gagal mulai dari `policy.fail_severity` (default `high`), peringatan di bawahnya |
+| `severity-threshold` | Semua temuan lain yang punya tingkat risiko, termasuk [integritas lockfile](cli.id.md#integritas-lockfile) dan [dependency confusion](cli.id.md#dependency-confusion) | Gagal mulai dari `policy.fail_severity` (default `high`), peringatan di bawahnya; temuan dependency confusion bisa diterima lewat pengecualian |
 | `severity-unknown` | Temuan tanpa tingkat risiko, misalnya advisory tanpa vector CVSS | Gagal: data yang tidak ada bukan berarti risikonya rendah |
 
 Beberapa aturan bisa berlaku untuk satu temuan; akibat yang terberat yang dipakai. `block-malware`, `kev-block`, `kev-ransomware`, dan `severity-unknown` tidak bisa dimatikan atau diberi pengecualian. Tingkat risiko dijelaskan di [model risiko](risk-model.md).
@@ -28,10 +28,16 @@ policy:
       package: pkg:pypi/example@1.2.3    # satu versi persis
       reason: Memperbaiki gangguan, rilis sudah diperiksa manual
       expires: 2027-01-15                # atau waktu RFC 3339
+    - rule: AG-DEPCONF-001
+      package: pkg:npm/%40acme/tool@2.0.0
+      reason: Paket kami sendiri, tidak sengaja dipublikasikan, sudah diperiksa manual
+      expires: 2027-01-31
 ```
 
 - `fail_severity: medium` atau `low` membuat scan lebih ketat. `critical` mengubah temuan berisiko tinggi menjadi peringatan, kecuali untuk aturan di atas yang selalu gagal.
-- Hanya `release-cooldown` yang menerima pengecualian. Pengecualian menyebut satu versi sebagai Package URL tanpa qualifier, jadi rilis berikutnya diperiksa lagi. Pengecualian berlaku untuk versi itu di semua file, dan hanya untuk cooldown: jika kemudian ada advisory yang melaporkan versi itu berbahaya atau rentan, temuan itu dinilai seperti biasa.
+- Hanya `release-cooldown`, `AG-DEPCONF-001`, dan `AG-DEPCONF-002` yang menerima pengecualian, dan setiap entri berlaku untuk salah satunya. Pengecualian menyebut satu versi sebagai Package URL tanpa qualifier, jadi rilis berikutnya diperiksa lagi. Pengecualian berlaku untuk versi itu di semua file, dan hanya untuk temuan aturannya: jika kemudian ada advisory yang melaporkan versi itu berbahaya atau rentan, temuan itu dinilai seperti biasa.
+- Untuk aturan [dependency confusion](cli.id.md#dependency-confusion), paketnya harus berupa nama npm, PyPI, atau crates.io yang valid dengan versi yang valid, bukan scope, prefix, atau rentang. Requirement yang tidak di-pin tidak bisa diberi pengecualian; pin dulu versinya. Entri yang tercantum sebagai "Registry tidak diketahui" bukan temuan, dan tidak ada pengecualian yang menyembunyikannya. Putusan temuan yang diterima menyebut `severity-threshold`, yaitu aturan yang seharusnya menilainya.
+- Pengecualian yang kedaluwarsa tidak menerima apa pun, dan yang tidak cocok dengan temuan mana pun ditampilkan sebagai tidak dibutuhkan. Periksa ejaan dan versinya jika seharusnya berlaku: nama npm membedakan huruf besar dan kecil, dan `1.0` bukan `1.0.0`.
 - `reason` dan `expires` wajib diisi. Tanggal berarti 00:00 UTC hari itu, dan pada hari itu pengecualian sudah tidak berlaku. Kedaluwarsa lebih dari 90 hari setelah scan tidak valid.
 - Bagian ini hanya dibaca dari file konfigurasi, tidak dari variabel lingkungan.
 
@@ -54,4 +60,4 @@ Temuan yang diterima atau hanya menjadi peringatan tetap ada di laporan beserta 
 
 Paket yang tidak bisa diperiksa, misalnya paket npm tanpa indeks rilis, bukan temuan. Paket itu ditampilkan sebagai tidak diperiksa dan tidak mengubah kode exit.
 
-Kondisi berupa ekspresi, preset, dan policy organisasi belum tersedia. Rancangannya dicatat di [ADR-0026](adr/0026-built-in-policy.md).
+Kondisi berupa ekspresi, preset, dan policy organisasi belum tersedia. Rancangannya dicatat di [ADR-0026](adr/0026-built-in-policy.md) dan [ADR-0032](adr/0032-dependency-confusion-exceptions.md).

@@ -58,6 +58,112 @@ func TestPolicyValid(t *testing.T) {
 	}
 }
 
+// TestConfusionException: the package of a dependency confusion exception is
+// brought into the form a scan reports, or is an error.
+func TestConfusionException(t *testing.T) {
+	load := func(rule, pkg string) Policy {
+		return loadPolicy(t, "policy:\n  exceptions:\n    - rule: "+rule+"\n      package: \""+pkg+"\"\n      reason: ok\n      expires: 2027-01-05\n")
+	}
+	for in, want := range map[string]string{
+		"pkg:npm/acme-tool@1.0.0":          "pkg:npm/acme-tool@1.0.0",
+		"pkg:npm/%40acme/tool@1.0.0":       "pkg:npm/%40acme/tool@1.0.0",
+		"pkg:npm/@acme/tool@1.0.0":         "pkg:npm/%40acme/tool@1.0.0",
+		"pkg:npm/%40acme%2Ftool@1.0.0":     "pkg:npm/%40acme/tool@1.0.0",
+		"pkg:npm/%40Acme/Tool@1.0.0":       "pkg:npm/%40Acme/Tool@1.0.0", // npm names are case sensitive
+		"pkg:pypi/Acme_.Utils@1.0-RC1":     "pkg:pypi/acme-utils@1.0rc1",
+		"pkg:pypi/acme-utils@1.0":          "pkg:pypi/acme-utils@1.0", // not 1.0.0
+		"pkg:cargo/acme_core@1.0.0-beta.1": "pkg:cargo/acme_core@1.0.0-beta.1",
+		"PKG:CARGO/acme_core@1.0.0+build":  "pkg:cargo/acme_core@1.0.0%2Bbuild",
+	} {
+		for _, rule := range []string{PolicyConfusionPublic, PolicyConfusionSearched} {
+			p := load(rule, in)
+			if p.Err != nil || len(p.Exceptions) != 1 || p.Exceptions[0].Package != want || p.Exceptions[0].Rule != rule {
+				t.Errorf("%s %s: %+v, want %s", rule, in, p, want)
+			}
+		}
+	}
+	for in, want := range map[string]string{
+		"pkg:npm/%40acme@1.0.0":                       "not a scope or prefix",
+		"pkg:npm/%40acme/%2A@1.0.0":                   "not a scope or prefix",
+		"pkg:npm/acme-*@1.0.0":                        "not a scope or prefix",
+		"pkg:npm/*@1.0.0":                             "matches every package",
+		"pkg:npm/%2540acme/tool@1.0.0":                "is not an npm name",
+		"pkg:npm/acme/tool@1.0.0":                     "is not an npm name",
+		"pkg:pypi/acme/tool@1.0.0":                    "is not a Python project name",
+		"pkg:golang/example.com/acme@v1.0.0":          "only cover npm, pypi and cargo",
+		"pkg:npm/acme-tool":                           "one exact version",
+		"pkg:npm/acme-tool@*":                         "one exact version",
+		"pkg:npm/acme-tool@1.x":                       "one exact version",
+		"pkg:npm/acme-tool@^1.0.0":                    "one exact version",
+		"pkg:npm/acme-tool@~1.0.0":                    "one exact version",
+		"pkg:npm/acme-tool@latest":                    "one exact version",
+		"pkg:npm/acme-tool@v1.0.0":                    "one exact version",
+		"pkg:npm/acme-tool@1.0.0%20":                  "one exact version",
+		"pkg:pypi/acme-tool@==1.0":                    "one exact version",
+		"pkg:pypi/acme-tool@1.0?repository_url=x":     "must not have qualifiers",
+		"pkg:pypi/acme-tool@1.0#sub":                  "must not have qualifiers",
+		"acme-tool@1.0.0":                             "is not a Package URL",
+		"pkg:npm/acme-tool@1.0.0,pkg:npm/other@1.0.0": "",
+	} {
+		if p := load(PolicyConfusionPublic, in); p.Err == nil || len(p.Exceptions) != 0 || !strings.Contains(p.Err.Error(), want) {
+			t.Errorf("%s: %+v, want %q", in, p, want)
+		}
+	}
+	for _, rule := range []string{"AG-DEPCONF-*", "AG-DEPCONF", "ag-depconf-001", "AG-DEPCONF-003", "AG-LOCK-005", "severity-threshold", "severity-unknown", "kev-block", "\"*\"", ""} {
+		if p := load(rule, "pkg:npm/acme-tool@1.0.0"); p.Err == nil || !strings.Contains(p.Err.Error(), "does not accept exceptions") {
+			t.Errorf("rule %q: %+v", rule, p)
+		}
+	}
+
+	// One package can have one exception per rule. Different spellings of
+	// the same package are the same exception.
+	entry := func(rule, pkg string) string {
+		return "    - rule: " + rule + "\n      package: " + pkg + "\n      reason: ok\n      expires: 2027-01-05\n"
+	}
+	head := "policy:\n  exceptions:\n"
+	all := head
+	for _, rule := range ExceptionRules() {
+		all += entry(rule, "pkg:pypi/acme-tool@1.0")
+	}
+	if p := loadPolicy(t, all); p.Err != nil || len(p.Exceptions) != 3 {
+		t.Errorf("%+v", p)
+	}
+	dup := head + entry(PolicyConfusionPublic, "pkg:pypi/acme-tool@1.0") + entry(PolicyConfusionPublic, "pkg:pypi/Acme.Tool@1.0")
+	if p := loadPolicy(t, dup); p.Err == nil || !strings.Contains(p.Err.Error(), "already has an exception") {
+		t.Errorf("%+v", p)
+	}
+}
+
+// FuzzConfusionPackage: an accepted package is in canonical form and names
+// one package and one version.
+func FuzzConfusionPackage(f *testing.F) {
+	for _, s := range []string{
+		"pkg:npm/%40acme%2Ftool@1.0.0", "pkg:npm/@acme/tool@1.0.0", "pkg:pypi/Acme_.Utils@1.0-RC1", "pkg:cargo/acme_core@1.0.0+b",
+		"pkg:npm/acme-*@1.0.0", "pkg:npm/%2540a/b@1.0.0", "pkg:pypi/a@1!2.0", "pkg:npm/a@latest",
+	} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		p, err := exceptionPackage(s)
+		if err != nil {
+			return
+		}
+		if p, err = confusionPackage(p); err != nil {
+			return
+		}
+		again, err := exceptionPackage(p)
+		if err != nil {
+			t.Fatalf("%q gives %q: %v", s, p, err)
+		}
+		if again, err = confusionPackage(again); err != nil || again != p {
+			t.Fatalf("%q gives %q, then %q, %v", s, p, again, err)
+		}
+		if strings.ContainsAny(p, "*<>|^, ") || strings.Contains(p, "%2A") || strings.Contains(p, "%2F") {
+			t.Fatalf("%q gives %q", s, p)
+		}
+	})
+}
+
 func TestPolicyInvalid(t *testing.T) {
 	entry := func(rule, pkg, reason, expires string) string {
 		return "policy:\n  exceptions:\n    - rule: " + rule + "\n      package: " + pkg + "\n      reason: " + reason + "\n      expires: " + expires + "\n"

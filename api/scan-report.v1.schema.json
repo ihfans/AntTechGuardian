@@ -35,7 +35,7 @@
       "description": "Version of the report format. The minor number grows when fields or values are added.",
       "pattern": "^1\\.[0-9]+$",
       "examples": [
-        "1.0"
+        "1.1"
       ]
     },
     "tool": {
@@ -1988,10 +1988,17 @@
             ],
             "properties": {
               "rule": {
-                "type": "string"
+                "type": "string",
+                "description": "Rule whose findings the exception accepts. AG-DEPCONF-001 and AG-DEPCONF-002 are values since version 1.1.",
+                "enum": [
+                  "release-cooldown",
+                  "AG-DEPCONF-001",
+                  "AG-DEPCONF-002"
+                ]
               },
               "package": {
-                "type": "string"
+                "type": "string",
+                "description": "Package URL of the one version it covers."
               },
               "reason": {
                 "type": "string"

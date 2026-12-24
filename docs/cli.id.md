@@ -211,7 +211,8 @@ registries:
   `dependency_confusion`; objek dengan nama itu memuat apa yang diperiksa.
   Apakah sebuah
   temuan menggagalkan scan ditentukan oleh [policy](policy.id.md); secara
-  bawaan kedua aturan ini menggagalkannya.
+  bawaan kedua aturan ini menggagalkannya. Satu versi bisa diterima paling
+  lama 90 hari lewat [pengecualian](policy.id.md#pengaturan).
 
 Lihat [ADR-0027](adr/0027-dependency-confusion.md) untuk rincian dan
 batasannya.

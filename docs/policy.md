@@ -12,7 +12,7 @@ After a scan has matched packages and checked lockfiles, the policy decides whic
 | `kev-block` | A vulnerability in the CISA Known Exploited Vulnerabilities catalog | Fails |
 | `kev-ransomware` | A KEV entry with known ransomware use | Fails |
 | `release-cooldown` | A version published less than `minimum_release_age` ago (`AG-REL-001`, see [release cooldown](release-cooldown.md)) | Fails; a warning under the emergency exemption; accepted under an exception |
-| `severity-threshold` | Every other finding with a risk level, including [lockfile integrity](cli.md#lockfile-integrity) and [dependency confusion](cli.md#dependency-confusion) | Fails from `policy.fail_severity` on (default `high`), a warning below it |
+| `severity-threshold` | Every other finding with a risk level, including [lockfile integrity](cli.md#lockfile-integrity) and [dependency confusion](cli.md#dependency-confusion) | Fails from `policy.fail_severity` on (default `high`), a warning below it; dependency confusion findings can be accepted under an exception |
 | `severity-unknown` | A finding without a risk level, for example an advisory without a CVSS vector | Fails: missing data is not low risk |
 
 Several rules can apply to one finding; the strongest effect counts. `block-malware`, `kev-block`, `kev-ransomware` and `severity-unknown` cannot be turned off or given exceptions. The risk level is explained in the [risk model](risk-model.md).
@@ -28,10 +28,16 @@ policy:
       package: pkg:pypi/example@1.2.3    # one exact version
       reason: Fixes an outage, release reviewed by hand
       expires: 2027-01-15                # or an RFC 3339 time
+    - rule: AG-DEPCONF-001
+      package: pkg:npm/%40acme/tool@2.0.0
+      reason: Our own package, published by mistake, checked by hand
+      expires: 2027-01-31
 ```
 
 - `fail_severity: medium` or `low` makes the scan stricter. `critical` turns findings of high risk into warnings, except for the rules above that always fail.
-- Only `release-cooldown` accepts exceptions. An exception names one version as a Package URL without qualifiers, so the next release is checked again. It covers the version in every file, and nothing but the cooldown: if an advisory later reports the version as malicious or vulnerable, that finding is judged as usual.
+- Only `release-cooldown`, `AG-DEPCONF-001` and `AG-DEPCONF-002` accept exceptions, and each entry is for one of them. An exception names one version as a Package URL without qualifiers, so the next release is checked again. It covers the version in every file, and nothing but the findings of its rule: if an advisory later reports the version as malicious or vulnerable, that finding is judged as usual.
+- For the [dependency confusion](cli.md#dependency-confusion) rules the package must be a valid npm, PyPI or crates.io name with a valid version, not a scope, prefix or range. An unpinned requirement cannot have an exception; pin it first. Entries that are listed as "Registry not known" are not findings, and no exception hides them. The verdict of an accepted finding names `severity-threshold`, the rule that would have judged it.
+- An exception that expired accepts nothing, and one that matches no finding is listed as not needed. Check its spelling and version if you expected it to apply: npm names are case sensitive, and `1.0` is not `1.0.0`.
 - `reason` and `expires` are required. A date means 00:00 UTC of that day, and on the day itself the exception no longer applies. An expiry more than 90 days after the scan is invalid.
 - The section is read from the configuration file only, not from environment variables.
 
@@ -54,4 +60,4 @@ Accepted and warned findings stay in the report with their evidence. Every findi
 
 Packages that could not be checked, such as npm packages without a release index, are not findings. They are listed as not checked and do not change the exit code.
 
-Conditions written as expressions, presets and organisation policies are not available yet. The design is recorded in [ADR-0026](adr/0026-built-in-policy.md).
+Conditions written as expressions, presets and organisation policies are not available yet. The design is recorded in [ADR-0026](adr/0026-built-in-policy.md) and [ADR-0032](adr/0032-dependency-confusion-exceptions.md).

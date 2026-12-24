@@ -10,12 +10,13 @@
 //     is a warning under the emergency exemption, and is ignored under an
 //     exception that has not expired.
 //   - severity-threshold: any other finding fails from the configured risk
-//     level on (default high) and is a warning below it.
+//     level on (default high) and is a warning below it. A dependency
+//     confusion finding is ignored under an exception for its rule.
 //   - severity-unknown: a finding without a risk level fails, because
 //     missing data is never taken for low risk.
 //
 // Every finding gets at least one decision, so none can pass unnoticed.
-// The first three rules cannot be relaxed.
+// The first three rules and severity-unknown cannot be relaxed.
 package policy
 
 import (
@@ -27,6 +28,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 )
 
 // Identifiers of the built-in rules.
@@ -86,14 +88,21 @@ func (e *Evaluator) decide(f *domain.Finding) []domain.PolicyDecision {
 	add := func(rule string, action domain.PolicyAction) {
 		out = append(out, domain.PolicyDecision{RuleID: rule, FindingID: f.ID, Action: action})
 	}
+	x := e.exception(f)
+	if x != nil && !e.now.Before(x.Expires) {
+		x = nil
+	}
+	accept := func(rule string) {
+		out = append(out, domain.PolicyDecision{
+			RuleID: rule, FindingID: f.ID, Action: domain.PolicyIgnore, Reason: x.Reason, Expires: x.Expires,
+		})
+	}
 	if isCooldown(f) {
-		switch x := e.exception(f); {
+		switch {
 		case e.exempt[f.ID]:
 			add(RuleReleaseCooldown, domain.PolicyWarn)
-		case x != nil && e.now.Before(x.Expires):
-			out = append(out, domain.PolicyDecision{
-				RuleID: RuleReleaseCooldown, FindingID: f.ID, Action: domain.PolicyIgnore, Reason: x.Reason, Expires: x.Expires,
-			})
+		case x != nil:
+			accept(RuleReleaseCooldown)
 		default:
 			add(RuleReleaseCooldown, domain.PolicyFail)
 		}
@@ -112,6 +121,8 @@ func (e *Evaluator) decide(f *domain.Finding) []domain.PolicyDecision {
 	switch {
 	case f.Risk.Level == domain.RiskUnknown || !f.Risk.Level.Valid():
 		add(RuleSeverityUnknown, domain.PolicyFail)
+	case x != nil:
+		accept(RuleSeverityThreshold)
 	case f.Risk.Level >= e.settings.FailSeverity:
 		add(RuleSeverityThreshold, domain.PolicyFail)
 	default:
@@ -124,12 +135,36 @@ func isCooldown(f *domain.Finding) bool {
 	return f.Kind == domain.FindingRule && f.RuleID == cooldown.RuleID
 }
 
-// exception returns the exception for the package version of f, expired or
-// not, or nil.
+// exceptionRule returns the rule whose exceptions can accept f, or "" when
+// nothing can.
+func exceptionRule(f *domain.Finding) string {
+	switch {
+	case f.Package == nil:
+		return "" // not about one version, such as an unpinned requirement
+	case isCooldown(f):
+		return config.PolicyReleaseCooldown
+	case f.Kind != domain.FindingRule || f.Package.Unresolved || f.Risk.Level == domain.RiskUnknown || !f.Risk.Level.Valid():
+		return ""
+	}
+	switch f.RuleID {
+	case lockintegrity.RulePublic:
+		return config.PolicyConfusionPublic
+	case lockintegrity.RuleSearched:
+		return config.PolicyConfusionSearched
+	}
+	return ""
+}
+
+// exception returns the exception for the rule and package version of f,
+// expired or not, or nil.
 func (e *Evaluator) exception(f *domain.Finding) *config.PolicyException {
+	rule := exceptionRule(f)
+	if rule == "" {
+		return nil
+	}
 	purl := f.Identity().PURL
-	i := slices.IndexFunc(e.settings.Exceptions, func(x config.PolicyException) bool { return x.Package == purl })
-	if i < 0 || purl == "" {
+	i := slices.IndexFunc(e.settings.Exceptions, func(x config.PolicyException) bool { return x.Rule == rule && x.Package == purl })
+	if i < 0 {
 		return nil
 	}
 	return &e.settings.Exceptions[i]
@@ -157,22 +192,25 @@ type ExceptionOutcome struct {
 // Exceptions returns the status of every configured exception for the
 // findings of a scan, in configuration order.
 func (e *Evaluator) Exceptions(findings []domain.Finding) []ExceptionOutcome {
-	used := map[string]bool{}
+	used := map[*config.PolicyException]bool{}
 	for i := range findings {
-		if f := &findings[i]; isCooldown(f) && !e.exempt[f.ID] {
-			used[f.Identity().PURL] = true
+		if f := &findings[i]; !e.exempt[f.ID] {
+			if x := e.exception(f); x != nil {
+				used[x] = true
+			}
 		}
 	}
 	out := make([]ExceptionOutcome, 0, len(e.settings.Exceptions))
-	for _, x := range e.settings.Exceptions {
+	for i := range e.settings.Exceptions {
+		x := &e.settings.Exceptions[i]
 		st := ExceptionUnused
 		switch {
 		case !e.now.Before(x.Expires):
 			st = ExceptionExpired
-		case used[x.Package]:
+		case used[x]:
 			st = ExceptionApplied
 		}
-		out = append(out, ExceptionOutcome{x, st})
+		out = append(out, ExceptionOutcome{*x, st})
 	}
 	return out
 }

@@ -1,0 +1,43 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 1 ditemukan (1 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 4 (direct 4, transitive 0)
+Cakupan        : lengkap
+Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+Pencocokan     : 4 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 4 TIDAK DIPERIKSA
+
+Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
+  PyPI: 2, tidak ada indeks rilis untuk ekosistem ini di database
+  PyPI: 2, bukan dari registry publik yang dicakup indeks rilis
+
+Integritas lockfile (entri diperiksa: 4, temuan: 0):
+
+Paket internal (entri diperiksa: 3, dari registry privat: 1, dari git atau file lokal: 0, tidak bisa diperiksa: 0, temuan: 2):
+  [▲ TINGGI] AG-DEPCONF-001  antguard-fixture-public 1.0.0 (PyPI)
+      dideklarasikan internal (antguard-fixture-*) tetapi diambil dari registry publik
+      di uv.lock:31: https://pypi.org/simple
+      policy: diterima lewat pengecualian (severity-threshold)
+  [▲ TINGGI] AG-DEPCONF-001  antguard-fixture-proxied 1.0.0 (PyPI)
+      dideklarasikan internal (antguard-fixture-*) tetapi diambil dari registry publik
+      di uv.lock:23: https://files.pythonhosted.org/packages/antguard_fixture_proxied-1.0.0-py3-none-any.whl
+      policy: diterima lewat pengecualian (severity-threshold)
+
+Pengecualian policy (policy.exceptions):
+  AG-DEPCONF-001 pkg:pypi/antguard-fixture-proxied@1.0.0: DITERIMA sampai 2027-01-05: Name reserved by us, checked by hand
+  AG-DEPCONF-001 pkg:pypi/antguard-fixture-public@1.0.0: DITERIMA sampai 2027-01-05: Name reserved by us, checked by hand
+
+Ringkasan:
+  ✖ kritis 0  ▲ tinggi 2  ● sedang 0  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 0
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0 (4 TIDAK DIPERIKSA)
+  Integritas lockfile       : 0
+  Dependency confusion      : 2
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+! Temuan: 2 (0 menggagalkan policy, 0 peringatan, 2 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+  Tidak ada advisory yang diketahui cocok dengan 4 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+✔ Policy: lolos, tidak ada aturan yang gagal.

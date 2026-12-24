@@ -268,7 +268,7 @@ const (
 // names the schema file api/scan-report.v1.schema.json and changes when a
 // field is removed, renamed or changes meaning; the minor number changes
 // when a field or a value is added.
-const scanSchemaVersion = "1.0"
+const scanSchemaVersion = "1.1"
 
 // scanReport is the JSON form of "antguard scan". Field names are stable
 // and never translated. The published schema in api/ describes every field;

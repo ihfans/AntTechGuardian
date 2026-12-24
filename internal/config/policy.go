@@ -11,14 +11,31 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/pkgpattern"
+	"github.com/ihfans/AntTechGuardian/internal/version/pep440"
+	"github.com/ihfans/AntTechGuardian/internal/version/semver"
 )
 
 // keyPolicy is the policy section. It is read from the configuration file
 // only, so that every relaxation is written down where it is reviewed.
 const keyPolicy = "policy"
 
-// PolicyReleaseCooldown is the only policy rule that accepts exceptions.
-const PolicyReleaseCooldown = "release-cooldown"
+// Rules that accept exceptions. Every other rule always applies.
+const (
+	// PolicyReleaseCooldown is the policy rule for the release cooldown.
+	PolicyReleaseCooldown = "release-cooldown"
+	// PolicyConfusionPublic and PolicyConfusionSearched are the dependency
+	// confusion rules. Each needs its own exception: that a package may
+	// come from a public registry says nothing about where else it is
+	// searched.
+	PolicyConfusionPublic   = "AG-DEPCONF-001"
+	PolicyConfusionSearched = "AG-DEPCONF-002"
+)
+
+// ExceptionRules returns the rules that accept exceptions.
+func ExceptionRules() []string {
+	return []string{PolicyReleaseCooldown, PolicyConfusionPublic, PolicyConfusionSearched}
+}
 
 // DefaultFailSeverity is the lowest risk level that fails a scan when
 // policy.fail_severity is not set.
@@ -46,7 +63,7 @@ type Policy struct {
 // PolicyException accepts the violation of one rule by one package version
 // until it expires.
 type PolicyException struct {
-	// Rule is the policy rule, always [PolicyReleaseCooldown].
+	// Rule is one of [ExceptionRules].
 	Rule string
 	// Package is the canonical Package URL with version.
 	Package string
@@ -88,7 +105,8 @@ func parsePolicy(v any) Policy {
 		case len(list) > maxExceptions:
 			errs = append(errs, fmt.Errorf("policy.exceptions has %d entries, more than the limit of %d", len(list), maxExceptions))
 		default:
-			seen := map[string]int{}
+			type key struct{ rule, pkg string }
+			seen := map[key]int{}
 			for i, item := range list {
 				where := fmt.Sprintf("policy.exceptions[%d]", i)
 				x, err := parseException(item)
@@ -96,11 +114,12 @@ func parsePolicy(v any) Policy {
 					errs = append(errs, fmt.Errorf("%s: %w", where, err))
 					continue
 				}
-				if first, dup := seen[x.Package]; dup {
-					errs = append(errs, fmt.Errorf("%s: %s already has an exception in entry %d", where, x.Package, first))
+				k := key{x.Rule, x.Package}
+				if first, dup := seen[k]; dup {
+					errs = append(errs, fmt.Errorf("%s: %s already has an exception from %s in entry %d", where, x.Package, x.Rule, first))
 					continue
 				}
-				seen[x.Package] = i
+				seen[k] = i
 				p.Exceptions = append(p.Exceptions, x)
 			}
 		}
@@ -120,11 +139,15 @@ func parseException(v any) (PolicyException, error) {
 		return strings.TrimSpace(s)
 	}
 	x := PolicyException{Rule: text("rule"), Reason: text("reason")}
-	if x.Rule != PolicyReleaseCooldown {
-		errs = append(errs, fmt.Errorf("rule %q does not accept exceptions (only %s does)", x.Rule, PolicyReleaseCooldown))
+	if !slices.Contains(ExceptionRules(), x.Rule) {
+		errs = append(errs, fmt.Errorf("rule %q does not accept exceptions (only %s do)", x.Rule, strings.Join(ExceptionRules(), ", ")))
 	}
 	var err error
-	if x.Package, err = exceptionPackage(text("package")); err != nil {
+	x.Package, err = exceptionPackage(text("package"))
+	if err == nil && (x.Rule == PolicyConfusionPublic || x.Rule == PolicyConfusionSearched) {
+		x.Package, err = confusionPackage(x.Package)
+	}
+	if err != nil {
 		errs = append(errs, fmt.Errorf("package %w", err))
 	}
 	if err := checkReason(x.Reason); err != nil {
@@ -155,6 +178,46 @@ func exceptionPackage(s string) (string, error) {
 		return "", fmt.Errorf("%q must name one exact version", s)
 	case len(p.Qualifiers) > 0 || p.Subpath != "":
 		return "", fmt.Errorf("%q must not have qualifiers or a subpath", s)
+	}
+	return p.ToString(), nil
+}
+
+// confusionPackage returns the form in which a scan reports the package of a
+// dependency confusion exception. Names and versions that no lockfile entry
+// can have are errors: such an exception would never apply.
+func confusionPackage(s string) (string, error) {
+	p, err := domain.ParsePURL(s)
+	if err != nil {
+		return "", err
+	}
+	eco, _ := domain.EcosystemForPURLType(p.Type)
+	if !pkgpattern.Supported(eco) {
+		return "", fmt.Errorf("%q: the dependency confusion rules only cover npm, pypi and cargo packages", s)
+	}
+	name := p.Name
+	if p.Namespace != "" {
+		name = p.Namespace + "/" + name
+	}
+	pat, err := pkgpattern.Parse(eco, name)
+	switch {
+	case err != nil:
+		return "", fmt.Errorf("%q: %w", s, err)
+	case strings.HasSuffix(pat.String(), "*"):
+		return "", fmt.Errorf("%q must name one package, not a scope or prefix", s)
+	}
+	if eco == domain.EcosystemPyPI {
+		name = pkgpattern.Normalize(eco, name)
+		p.Version, err = pep440.Normalize(p.Version)
+	} else {
+		_, err = semver.Parse(p.Version)
+	}
+	if err != nil {
+		return "", fmt.Errorf("%q must name one exact version: %w", s, err)
+	}
+	// A scope can also be written with an encoded slash.
+	p.Namespace, p.Name = "", name
+	if i := strings.LastIndexByte(name, '/'); i >= 0 {
+		p.Namespace, p.Name = name[:i], name[i+1:]
 	}
 	return p.ToString(), nil
 }

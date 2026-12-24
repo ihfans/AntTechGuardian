@@ -3,7 +3,9 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -103,6 +105,14 @@ var (
 	}
 )
 
+// acceptedRank is 1 for a finding that a policy exception accepts.
+func acceptedRank(f *scanFinding) int {
+	if f.Policy != nil && f.Policy.Action == domain.PolicyIgnore {
+		return 1
+	}
+	return 0
+}
+
 // writeConfusionText adds the dependency confusion section to the text
 // report when internal packages are declared.
 func (a *app) writeConfusionText(b *strings.Builder, rep *scanReport) {
@@ -130,6 +140,9 @@ func (a *app) writeConfusionText(b *strings.Builder, rep *scanReport) {
 	b.WriteString("\n" + a.loc.T("confusion_heading", map[string]any{
 		"Records": c.Records, "Private": c.Private, "Other": c.OtherSource, "Count": len(findings), "NotChecked": len(c.NotChecked),
 	}) + "\n")
+	// Accepted findings come last, so that they never push one that fails
+	// the scan out of a shortened list.
+	slices.SortStableFunc(findings, func(x, y *scanFinding) int { return cmp.Compare(acceptedRank(x), acceptedRank(y)) })
 	n := limit(len(findings))
 	for _, f := range findings[:n] {
 		first := f.Evidence[0].Facts

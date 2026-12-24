@@ -17,6 +17,7 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
+	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
@@ -266,6 +267,8 @@ func TestSchemaEnums(t *testing.T) {
 		"$defs/summary/properties/by_risk/properties":              levels,
 		"$defs/summary/properties/by_action/properties":            actions,
 		"$defs/summary/properties/by_check/properties":             checks,
+
+		"$defs/policy/properties/exceptions/items/properties/rule/enum": config.ExceptionRules(),
 	} {
 		var got []string
 		switch v := at(path).(type) {

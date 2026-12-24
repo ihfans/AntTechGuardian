@@ -1,0 +1,57 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 2 found (2 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 6 (direct 6, transitive 0)
+Coverage         : complete
+Database         : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
+Matching         : 6 packages compared with 0 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 5 NOT CHECKED
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  npm: 3, no release index for this ecosystem in the database
+  npm: 2, not from the public registry that the release index describes
+
+Release cooldown does not apply to 1 git, URL or path dependencies: they are not registry releases.
+
+Lockfile integrity (entries examined: 6, findings: 2):
+  [▲ HIGH] AG-LOCK-001  @antguard-fixture/unknown 1.0.0 (npm)
+      downloaded from a source that is not a configured registry
+      in package-lock.json:29: https://other.example.invalid/@antguard-fixture/unknown/-/unknown-1.0.0.tgz
+      policy: FAILS the scan (severity-threshold)
+  [● MEDIUM] AG-LOCK-002  @antguard-fixture/git 1.0.0 (npm)
+      installed from a version control repository, not from a registry
+      in package-lock.json:34: ssh://example.invalid/git.git
+      policy: warning (severity-threshold)
+
+Internal packages (entries examined: 5, from a private registry: 1, from git or local files: 1, not checkable: 1, findings: 2):
+  [▲ HIGH] AG-DEPCONF-001  @antguard-fixture/public 1.0.0 (npm)
+      declared internal (@antguard-fixture/*) but taken from a public registry
+      in package-lock.json:19: https://registry.npmjs.org/@antguard-fixture/public/-/public-1.0.0.tgz
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-DEPCONF-001  antguard-fixture-public 1.0.0 (npm)
+      declared internal (antguard-fixture-*) but taken from a public registry
+      in package-lock.json:38: https://registry.npmjs.org/antguard-fixture-public/-/antguard-fixture-public-1.0.0.tgz
+      policy: accepted by an exception (severity-threshold)
+  Registry not known (this is not a pass):
+    package-lock.json:29: @antguard-fixture/unknown 1.0.0: the registry is not listed under "registries" in .antguard.yaml
+  Declared, but matching no dependency from outside the project (check the spelling): @antgaurd-fixture/* (npm)
+
+Policy exceptions (policy.exceptions):
+  AG-DEPCONF-001 pkg:npm/antguard-fixture-public@1.0.0: ACCEPTED until 2027-01-05: Name reserved by us, checked by hand
+  AG-DEPCONF-001 pkg:npm/%40antguard-fixture/public@1.0.0: EXPIRED on 2026-12-24, accepts nothing: Name reserved by us, checked by hand
+  AG-DEPCONF-001 pkg:npm/antguard-fixture-public@2.0.0: not needed by this scan, can be removed (expires 2027-01-05): Name reserved by us, checked by hand
+
+Summary:
+  ✖ critical 0  ▲ high 3  ● medium 1  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 0 (5 NOT CHECKED)
+  Lockfile integrity    : 2
+  Dependency confusion  : 2 (some entries NOT CHECKED)
+
+✔ Scan completed: every file found was parsed.
+✖ Findings: 4 (2 fail the policy, 1 warnings, 1 accepted by exceptions). This is not a clean result.
+  No known advisory matched the 6 packages compared. This does not prove that they are safe.
+✖ Policy: FAILED (severity-threshold)

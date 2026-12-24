@@ -12,6 +12,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/risk"
 )
 
@@ -147,6 +148,70 @@ func TestCooldownExceptions(t *testing.T) {
 	r, vs := evaluate(t, exception("pkg:pypi/demo@1.0", time.Hour), nil, tooNew, malware)
 	if vs[0].Action != domain.PolicyIgnore || vs[1].Action != domain.PolicyFail || !r.Failed() {
 		t.Errorf("verdicts = %+v", vs)
+	}
+}
+
+func TestConfusionExceptions(t *testing.T) {
+	high := domain.Risk{Level: domain.RiskHigh, Model: lockintegrity.ConfusionModel}
+	public := finding(t, domain.FindingRule, lockintegrity.RulePublic, high)
+	const demo = "pkg:pypi/demo@1.0"
+	unresolved := finding(t, domain.FindingRule, lockintegrity.RulePublic, high)
+	unresolved.Package.Unresolved = true
+	noPackage := finding(t, domain.FindingRule, lockintegrity.RulePublic, high)
+	noPackage.Package = nil
+	otherFile := finding(t, domain.FindingRule, lockintegrity.RulePublic, high)
+	otherFile.Location.Path = "other/requirements.txt"
+	for _, f := range []*domain.Finding{&noPackage, &otherFile} {
+		if err := f.AssignID(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tests := []struct {
+		name    string
+		finding domain.Finding
+		rule    string
+		pkg     string
+		in      time.Duration
+		action  domain.PolicyAction
+		status  ExceptionStatus
+	}{
+		{"applied", public, lockintegrity.RulePublic, demo, time.Hour, domain.PolicyIgnore, ExceptionApplied},
+		{"every file", otherFile, lockintegrity.RulePublic, demo, time.Hour, domain.PolicyIgnore, ExceptionApplied},
+		{"other rule applied", finding(t, domain.FindingRule, lockintegrity.RuleSearched, high), lockintegrity.RuleSearched, demo, time.Hour, domain.PolicyIgnore, ExceptionApplied},
+		{"expired", public, lockintegrity.RulePublic, demo, -time.Hour, domain.PolicyFail, ExceptionExpired},
+		{"expires now", public, lockintegrity.RulePublic, demo, 0, domain.PolicyFail, ExceptionExpired},
+		{"other version", public, lockintegrity.RulePublic, "pkg:pypi/demo@1.0.0", time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"other package", public, lockintegrity.RulePublic, "pkg:pypi/demo2@1.0", time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"other ecosystem", public, lockintegrity.RulePublic, "pkg:npm/demo@1.0", time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"other confusion rule", public, lockintegrity.RuleSearched, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"cooldown exception", public, RuleReleaseCooldown, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"no exact version", unresolved, lockintegrity.RulePublic, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"no package", noPackage, lockintegrity.RulePublic, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"no risk level", finding(t, domain.FindingRule, lockintegrity.RulePublic, domain.Risk{}), lockintegrity.RulePublic, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"cooldown finding", finding(t, domain.FindingRule, cooldown.RuleID, domain.Risk{}), lockintegrity.RulePublic, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"lockfile integrity", finding(t, domain.FindingRule, lockintegrity.RuleRegistry, high), lockintegrity.RulePublic, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"vulnerability", finding(t, domain.FindingVulnerability, "CVE-2026-0001", high), lockintegrity.RulePublic, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+		{"malware", finding(t, domain.FindingMalicious, "MAL-2026-1", high), lockintegrity.RulePublic, demo, time.Hour, domain.PolicyFail, ExceptionUnused},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := config.Policy{FailSeverity: domain.RiskHigh, Exceptions: []config.PolicyException{
+				{Rule: tt.rule, Package: tt.pkg, Reason: "reviewed", Expires: now.Add(tt.in)},
+			}}
+			_, vs := evaluate(t, s, nil, tt.finding)
+			v := vs[0]
+			if v.Action != tt.action {
+				t.Errorf("verdict %+v, want %s", v, tt.action)
+			}
+			if v.Action == domain.PolicyIgnore &&
+				(v.Reason != "reviewed" || !v.Expires.Equal(now.Add(tt.in)) || !slices.Equal(v.Rules, []string{RuleSeverityThreshold})) {
+				t.Errorf("verdict %+v", v)
+			}
+			e, _ := New(s, now, nil)
+			if got := e.Exceptions([]domain.Finding{tt.finding}); len(got) != 1 || got[0].Status != tt.status {
+				t.Errorf("exceptions %+v, want %s", got, tt.status)
+			}
+		})
 	}
 }
 
