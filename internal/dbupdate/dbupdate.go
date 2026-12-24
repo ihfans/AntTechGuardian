@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package dbupdate updates the local vulnerability database from the OSV
-// exports ("osv-direct" mode, [Update]) and the CISA KEV catalog
-// ([UpdateKEV]).
+// exports ("osv-direct" mode, [Update]), the CISA KEV catalog ([UpdateKEV])
+// and the GitHub Advisory Database ([UpdateGHSA], [UpdateGHSAMalware]).
 //
 // An update never modifies the database in use. It copies the current
 // database to a temporary file next to it, imports into the copy, checks the

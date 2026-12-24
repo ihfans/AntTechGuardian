@@ -25,6 +25,11 @@ func TestFeedsOf(t *testing.T) {
 	if got := FeedsOf("osv-direct/Go"); len(got) != 2 || got[1] != FeedMalware {
 		t.Errorf("osv-direct: %v", got)
 	}
+	for _, s := range []string{"ghsa", "ghsa-malware"} {
+		if got := FeedsOf(s); len(got) != 2 || got[1] != FeedMalware {
+			t.Errorf("FeedsOf(%q) = %v", s, got)
+		}
+	}
 	if got := FeedsOf("cisa-kev"); len(got) != 1 || got[0] != FeedKEV {
 		t.Errorf("kev: %v", got)
 	}
