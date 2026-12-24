@@ -135,7 +135,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	rep.Policy = a.newPolicyReport(pol, exit.Code())
 	rep.addFindings(mo, integrity.Findings, confusion.Findings, pol)
 	rep.Packages = inventoryJSON(res)
-	if rep.Compromise, err = a.scanCompromise(ctx, target, mo); err != nil {
+	if rep.Compromise, err = a.scanCompromise(ctx, target, res, mo); err != nil {
 		return err
 	}
 
@@ -162,6 +162,8 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 		key = "scan_err_parse"
 	}
 	switch reasons[0].Code {
+	case domain.ReasonScopeEmpty:
+		key = "exclude_err_scope_empty"
 	case domain.ReasonPolicyFail:
 		key = "policy_err_failed"
 		if policyRules(rep.Policy, domain.PolicyFail) == policy.RuleReleaseCooldown {
@@ -192,8 +194,12 @@ func (a *app) scanTarget(ctx context.Context, cmdPath, target string, opts scann
 		return nil, err
 	}
 	opts.Acknowledgements = acks
+	opts.Now = clock()
+	if opts.Exclusions, err = a.scanExclusions(opts.Now); err != nil {
+		return nil, err
+	}
 	a.logger.Info("scan started", "target", target, "allow_partial", opts.AllowPartial,
-		"acknowledgements", len(acks))
+		"acknowledgements", len(acks), "exclusions", len(opts.Exclusions))
 	res, err := scanner.Scan(ctx, dir, opts)
 	switch {
 	case err == nil:
@@ -262,13 +268,15 @@ const (
 	ackScanned = "scanned"
 	// ackNotFound: no candidate file has this path.
 	ackNotFound = "not_found"
+	// ackExcluded: scope.exclude leaves the path out of the scan.
+	ackExcluded = "excluded"
 )
 
 // scanSchemaVersion is the version of the JSON report. The major number
 // names the schema file api/scan-report.v1.schema.json and changes when a
 // field is removed, renamed or changes meaning; the minor number changes
 // when a field or a value is added.
-const scanSchemaVersion = "1.1"
+const scanSchemaVersion = "1.2"
 
 // scanReport is the JSON form of "antguard scan". Field names are stable
 // and never translated. The published schema in api/ describes every field;
@@ -286,6 +294,9 @@ type scanReport struct {
 	// Acknowledgements lists every scope.acknowledge_unsupported entry
 	// with its outcome, in configuration order.
 	Acknowledgements []scanAck `json:"acknowledgements"`
+	// Exclusions lists every scope.exclude entry with what it left out, in
+	// configuration order; absent when there are none.
+	Exclusions []scanExclusion `json:"exclusions,omitempty"`
 	// Database describes the vulnerability database the scan used.
 	Database scanDatabase `json:"database"`
 	// Packages is the inventory of the scan, sorted by Package URL.
@@ -356,6 +367,9 @@ type scanSummary struct {
 	// Acknowledged counts the gaps accepted by an acknowledgement that has
 	// not expired. They are included in Gaps.
 	Acknowledged int `json:"acknowledged"`
+	// Excluded counts the manifests and lockfiles that scope.exclude left
+	// out. They are in none of the counts above.
+	Excluded int `json:"excluded,omitempty"`
 	// Compared counts the packages compared with the database by version.
 	Compared int `json:"compared"`
 	// Advisories counts the advisory records that were evaluated.
@@ -392,7 +406,8 @@ type scanAck struct {
 	Path    string `json:"path"`
 	Reason  string `json:"reason"`
 	Expires string `json:"expires"`
-	// Status is applied, expired, parse_error, scanned or not_found.
+	// Status is applied, expired, parse_error, scanned, not_found or
+	// excluded.
 	Status string `json:"status"`
 }
 
@@ -464,16 +479,18 @@ func newScanReport(target string, res *scanner.Result, exit *exitcode.Result, ac
 			Packages:    res.Graph.Len(),
 		},
 		Coverage: scanCoverage{
-			Complete:     cov.Complete(now) && res.Gaps() == 0,
+			Complete:     cov.Complete(now) && res.Gaps() == 0 && !res.ExclusionsApplied(),
 			AllowPartial: cov.AllowPartial,
 			Files:        []scanFile{},
 		},
 		Skipped:          []scanSkipped{},
 		Unresolved:       []scanUnresolved{},
 		Acknowledgements: []scanAck{},
+		Exclusions:       newExclusionReport(res),
 		Exit:             exit.Summary(),
 		Attribution:      attribution.Meta(),
 	}
+	rep.Summary.Excluded = countExcluded(rep.Exclusions)
 	for _, n := range res.Graph.Nodes() {
 		switch n.Package.Relationship {
 		case domain.RelationshipDirect:
@@ -507,6 +524,10 @@ func newScanReport(target string, res *scanner.Result, exit *exitcode.Result, ac
 			st = ackParseError
 		case domain.FileScanned:
 			st = ackScanned
+		case "":
+			if res.Excluded(a.Path) {
+				st = ackExcluded
+			}
 		}
 		rep.Acknowledgements = append(rep.Acknowledgements, scanAck{
 			Path: a.Path, Reason: a.Reason, Expires: a.Expires.UTC().Format(time.RFC3339), Status: st,

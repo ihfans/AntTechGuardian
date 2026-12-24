@@ -263,10 +263,14 @@ func TestSchemaEnums(t *testing.T) {
 		"properties/unresolved/items/properties/kind/enum": {
 			string(domain.RequirementRegistry), string(domain.RequirementVCS), string(domain.RequirementURL), string(domain.RequirementPath),
 		},
-		"properties/acknowledgements/items/properties/status/enum": {ackApplied, ackExpired, ackParseError, ackScanned, ackNotFound},
-		"$defs/summary/properties/by_risk/properties":              levels,
-		"$defs/summary/properties/by_action/properties":            actions,
-		"$defs/summary/properties/by_check/properties":             checks,
+		"properties/acknowledgements/items/properties/status/enum": {ackApplied, ackExpired, ackParseError, ackScanned, ackNotFound, ackExcluded},
+		"$defs/exclusion/properties/status/enum": {
+			string(scanner.ExclusionApplied), string(scanner.ExclusionExpired), string(scanner.ExclusionNotFound),
+			string(scanner.ExclusionWrongType), string(scanner.ExclusionNoEffect),
+		},
+		"$defs/summary/properties/by_risk/properties":   levels,
+		"$defs/summary/properties/by_action/properties": actions,
+		"$defs/summary/properties/by_check/properties":  checks,
 
 		"$defs/policy/properties/exceptions/items/properties/rule/enum": config.ExceptionRules(),
 	} {

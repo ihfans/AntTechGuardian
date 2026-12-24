@@ -1,0 +1,47 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 3 ditemukan (3 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 1 (direct 1, transitive 0)
+Cakupan        : terbatas (manifest dan lockfile yang dikecualikan: 3)
+Database       : 2026-12-24 03:00 UTC (segar; tertua dari 1 sumber, 9h00m lalu)
+Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
+Belum pasti    : 1 dependency yang dideklarasikan tanpa versi yang di-pin (confidence rendah)
+
+Dikecualikan dari scan (scope.exclude; tidak dibaca, jadi paket dan temuannya tidak ada di sini):
+  testdata/broken/: Broken on purpose (kedaluwarsa 2027-01-15; manifest dan lockfile: 2)
+    testdata/broken/deep/go.mod
+    testdata/broken/package-lock.json
+  tools/action.yml: Broken on purpose (kedaluwarsa 2027-02-01; manifest dan lockfile: 1)
+    file yang di-scan dan merujuk ke sini (1), hasilnya bisa kurang tepat: .github/workflows/ci.yml
+
+Pengecualian yang tidak berlaku (tinjau scope.exclude):
+  docs/: tidak ada manifest atau lockfile di sini; pengecualian ini bisa dihapus
+  Docs/: scan tidak menemukan apa pun dengan path ini; "docs" hanya berbeda huruf besar-kecil atau bentuk Unicode
+  gone/go.mod: scan tidak menemukan apa pun dengan path ini
+  tools2: jenisnya salah, jadi path ini di-scan: direktori harus diakhiri garis miring, file tidak boleh
+
+Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
+  npm: 1, tidak ada indeks rilis untuk ekosistem ini di database
+
+Cooldown rilis tidak berlaku untuk 1 dependency git, URL, atau path: itu bukan rilis registry.
+
+Integritas lockfile (entri diperiksa: 1, temuan: 0):
+
+Dependency yang dideklarasikan tanpa versi yang di-pin (confidence rendah, tidak ada versi yang diasumsikan):
+  path     ./tools (.github/workflows/ci.yml:6)
+
+Ringkasan:
+  ✖ kritis 0  ▲ tinggi 0  ● sedang 0  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 0
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0 (1 TIDAK DIPERIKSA)
+  Integritas lockfile       : 0
+
+! Scan tidak mencakup seluruh project: scope.exclude mengecualikan 3 manifest dan lockfile.
+  Tidak ada advisory yang diketahui cocok dengan 1 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+✔ Policy: lolos, tidak ada aturan yang gagal.
+
+by:sumberdev · https://sumberdev.com

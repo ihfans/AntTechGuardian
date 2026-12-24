@@ -349,6 +349,53 @@ scope:
 - Acknowledgements are read from the configuration file only, never from
   environment variables or flags.
 
+**Excluding a path.** A file that is broken on purpose, such as a test
+fixture, or that belongs to another tool can be left out of the scan:
+
+```yaml
+# .antguard.yaml
+scope:
+  exclude:
+    - path: testdata/broken/         # a directory ends with a slash
+      reason: Malformed lockfiles for the parser tests
+      expires: 2027-03-15
+    - path: tools/action.yml         # one file
+      reason: Not a GitHub action, the tool only uses the same file name
+      expires: 2027-03-15
+```
+
+- `reason` and `expires` are required and work as for acknowledgements: at
+  most 90 days ahead, and on the day itself the path is scanned again, so a
+  broken file exits with `3` again.
+- `path` is one file, or one directory with everything below it. It is
+  relative to the scanned directory, with forward slashes and spelled
+  exactly as on disk, on every system. Whatever stands for the whole project
+  (`.`, `/`, `*`, `**`), other patterns, `..`, absolute paths, duplicates and
+  a path inside another entry are configuration errors (exit `2`).
+- When exclusions leave no scanned file, the scan exits with `3`
+  (`SCOPE_EMPTY`), also with `--allow-partial`.
+- Excluded files are not read and contribute no packages and no findings.
+  The report lists every entry with the names of the manifests and lockfiles
+  it left out, and never calls the coverage complete.
+- For other files an excluded file does not exist. A `package.json` whose
+  lockfile is excluded reports its declared ranges, a workflow that uses an
+  excluded local action lists it as unresolved, and a requirements file that
+  includes an excluded one fails to parse. The report names the scanned files
+  that refer to an excluded path. Dependencies of an excluded workspace
+  member are still reported when a scanned lockfile records them.
+- Entries that do not apply are listed: expired, nothing with this path
+  (with a hint when only letter case or Unicode form differs), a directory
+  written without a slash or a file with one, or no manifest or lockfile
+  there. An entry for a symbolic link covers the link, never its target.
+- The search for traces of a malicious package
+  ([incident response](incident-response.md)) still looks at excluded paths,
+  and the report says so. It only adds information.
+- `antguard explain` and `antguard why` apply and show the same exclusions.
+- Exclusions are read from the configuration file only. Whoever can change
+  that file can hide dependencies, so review it like code.
+
+See [ADR-0036](adr/0036-scope-exclusions.md).
+
 **An empty directory** (or one without any manifest or lockfile) exits
 with `0` and the summary says that nothing was scanned.
 
@@ -409,7 +456,7 @@ by:sumberdev · https://sumberdev.com
 | `project` | `name`: the name of the scanned directory. |
 | `target` | The scanned directory relative to the working directory, or only its name when it is elsewhere. |
 | `scan` | `started_at` and `finished_at`. |
-| `summary` | Coverage and matching: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `compared` (packages compared by version), `advisories` (advisory records evaluated), `undetermined`, `not_checked`, `not_matched`. Findings of every check: `findings` (total), `by_risk` (every level) and `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. A count that was not checked is `null`, never `0`. |
+| `summary` | Coverage and matching: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `excluded` (manifests and lockfiles left out by `scope.exclude`; in no other count; absent when 0), `compared` (packages compared by version), `advisories` (advisory records evaluated), `undetermined`, `not_checked`, `not_matched`. Findings of every check: `findings` (total), `by_risk` (every level) and `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. A count that was not checked is `null`, never `0`. |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
 | `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
@@ -421,7 +468,8 @@ by:sumberdev · https://sumberdev.com
 | `not_matched[]` | Packages of ecosystems that are not matched with advisories: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependencies without a known version that have advisories: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
-| `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
+| `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
+| `exclusions[]` | Every `scope.exclude` entry in configuration order; absent when there are none: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
 | `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`) and `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). See [policy](policy.md). |
@@ -484,7 +532,7 @@ are accepted as in `scan`.
 `paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
 `not_affected[]`, `unnamed_dependencies`, `not_available[]`, `compromise`
 (malicious packages only, as in `scan`), `database`,
-`coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`), `exit`
+`coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`
 and `attribution`.
 
 ## antguard why
@@ -559,6 +607,7 @@ ones:
 | `db.max_age` (for example `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | none | not set: built-in limits |
 | `minimum_release_age` (for example `7d`, `36h`; `0` turns it off; at most `90d`; see [release cooldown](release-cooldown.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | none | `3d` |
 | `scope.acknowledge_unsupported` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
+| `scope.exclude` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (lists of https URLs; see [lockfile integrity](#lockfile-integrity)) | none | none | the public registries |
 | `policy.fail_severity` (`critical`, `high`, `medium`, `low`) and `policy.exceptions` (list of `rule`, `package`, `reason`, `expires`); see [policy](policy.md) | none | none | `high`, no exceptions |
 | `internal_packages.npm`, `internal_packages.pypi`, `internal_packages.cargo` (lists of names; see [dependency confusion](#dependency-confusion)) | none | none | empty |
@@ -621,6 +670,7 @@ incomplete coverage. Machine-readable reports list every condition under
 | `COVERAGE_UNSUPPORTED` | 3 | A file or ecosystem in scope is not supported and was not acknowledged. |
 | `PARSE_ERROR` | 3 | A supported file failed to parse. Not accepted by `--allow-partial`. |
 | `SCAN_ERROR` | 3 | The scan failed for another reason. |
+| `SCOPE_EMPTY` | 3 | Paths were excluded with `scope.exclude` and no scanned file is left. Not accepted by `--allow-partial`. |
 | `DB_MISSING` | 3 | No vulnerability database is available. |
 | `DB_STALE` | 3 | The vulnerability database is older than allowed. |
 | `DB_UNVERIFIED` | 3 | The vulnerability database could not be verified. |

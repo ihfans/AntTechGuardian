@@ -71,6 +71,7 @@ compromise_ioc_none_recorded = "Jejak: advisory tidak mencatat file atau workflo
 compromise_ioc_failed = "Jejak: pencarian gagal: {{.Error}}"
 compromise_ioc_not_found = "Jejak: tidak ditemukan (hash file: {{.Hashes}}, nama file: {{.Paths}}, file yang dilihat: {{.Files}}). Ini bukan bukti bahwa paketnya tidak berjalan."
 compromise_ioc_found = "Jejak ditemukan ({{.Matches}}):"
+compromise_ioc_excluded = "Pencarian jejak juga mencakup path yang dikecualikan dari scan oleh scope.exclude."
 compromise_ioc_incomplete = "Pencarian jejak tidak lengkap (file yang tidak terbaca: {{.Unread}})"
 compromise_ioc_record_incomplete = "Sebagian jejak yang tercatat tidak bisa dibaca dari record advisory"
 compromise_ioc_checked_heading = "Yang dicari:"

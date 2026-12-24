@@ -527,7 +527,7 @@ func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q exp
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
 	rep := newExplainReport(q, target, e, res, mo, &exit, now)
-	if rep.Compromise, err = a.explainCompromise(ctx, target, st, e); err != nil {
+	if rep.Compromise, err = a.explainCompromise(ctx, target, res, st, e); err != nil {
 		return err
 	}
 	if output == outputJSON {
@@ -711,6 +711,7 @@ func (a *app) writeExplainText(w io.Writer, rep *explainReport, g *graph.Graph) 
 	if rep.Unnamed > 0 {
 		b.WriteString(a.warn(a.loc.T("lookup_unnamed", map[string]any{"Count": rep.Unnamed})) + "\n")
 	}
+	a.writeExcludedNote(&b, rep.Coverage)
 	var coverage, database bool
 	for _, r := range rep.Exit.Reasons {
 		switch r.Code {

@@ -35,7 +35,7 @@
       "description": "Version of the report format. The minor number grows when fields or values are added.",
       "pattern": "^1\\.[0-9]+$",
       "examples": [
-        "1.1"
+        "1.2"
       ]
     },
     "tool": {
@@ -121,7 +121,7 @@
       "properties": {
         "complete": {
           "type": "boolean",
-          "description": "False when there is any gap, also an accepted one."
+          "description": "False when there is any gap, also an accepted one, and when an exclusion left something out."
         },
         "allow_partial": {
           "type": "boolean",
@@ -254,10 +254,18 @@
               "expired",
               "parse_error",
               "scanned",
-              "not_found"
+              "not_found",
+              "excluded"
             ]
           }
         }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "description": "Every scope.exclude entry with what it left out of the scan, in configuration order. Absent when there are none.",
+      "items": {
+        "$ref": "#/$defs/exclusion"
       }
     },
     "database": {
@@ -655,6 +663,76 @@
         },
         "acknowledgement": {
           "$ref": "#/$defs/file_acknowledgement"
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "description": "A path left out of the scan by the configuration, and its outcome.",
+      "required": [
+        "path",
+        "reason",
+        "expires",
+        "status",
+        "files",
+        "files_complete",
+        "used_by"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path",
+          "description": "As configured: a directory ends with a slash."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "applied",
+            "expired",
+            "not_found",
+            "wrong_type",
+            "no_effect"
+          ],
+          "description": "Only applied means that something was left out. With expired, not_found and wrong_type nothing was excluded."
+        },
+        "files": {
+          "type": "array",
+          "description": "The manifests and lockfiles that were not read.",
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "ecosystem": {
+                "$ref": "#/$defs/ecosystem"
+              }
+            }
+          }
+        },
+        "files_complete": {
+          "type": "boolean",
+          "description": "False when a part of the directory could not be listed, so files may lack some."
+        },
+        "used_by": {
+          "type": "array",
+          "description": "Scanned files that refer to the path. Their result can be less precise.",
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "similar_path": {
+          "$ref": "#/$defs/path",
+          "description": "With not_found: a path that differs only in letter case or Unicode normalization."
         }
       }
     },
@@ -1921,6 +1999,10 @@
             "unread": {
               "type": "integer",
               "minimum": 0
+            },
+            "excluded_searched": {
+              "type": "boolean",
+              "description": "True when the search also covered paths left out of the scan."
             }
           }
         },
@@ -2189,6 +2271,11 @@
           "type": "integer",
           "minimum": 0,
           "description": "Gaps accepted by a current acknowledgement."
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Manifests and lockfiles left out by scope.exclude. They are in no other count. Absent means 0."
         },
         "compared": {
           "type": "integer",

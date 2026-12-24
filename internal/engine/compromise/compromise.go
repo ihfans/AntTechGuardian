@@ -17,6 +17,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"slices"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 )
@@ -63,9 +64,13 @@ type Result struct {
 }
 
 // Build creates the guidance for the subjects found in the directory dir.
+// The paths for which excluded returns true were left out of the scan: they
+// do not affect how older revisions of the lockfiles are read and are no
+// evidence of where the package ran, but they are searched for traces of
+// the malware. excluded may be nil.
 // Problems with the repository or its files are part of the result. The
 // only error is that of a cancelled ctx.
-func Build(ctx context.Context, dir string, subjects []Subject) (*Result, error) {
+func Build(ctx context.Context, dir string, subjects []Subject, excluded func(string) bool) (*Result, error) {
 	res := &Result{Guides: make([]Guide, len(subjects))}
 	var all []Indicator
 	for i, s := range subjects {
@@ -88,7 +93,7 @@ func Build(ctx context.Context, dir string, subjects []Subject) (*Result, error)
 		}
 	}
 
-	if err := guard(func() error { return history(ctx, dir, subjects, res.Guides) }); ctx.Err() != nil {
+	if err := guard(func() error { return history(ctx, dir, subjects, res.Guides, excluded) }); ctx.Err() != nil {
 		return nil, ctx.Err()
 	} else if err != nil {
 		for i := range res.Guides {
@@ -111,6 +116,10 @@ func Build(ctx context.Context, dir string, subjects []Subject) (*Result, error)
 		res.Search, res.SearchError = nil, err.Error()
 		return res, nil //nolint:nilerr // see above
 	}
+	if excluded != nil {
+		res.Search.CI = slices.DeleteFunc(res.Search.CI, excluded)
+		res.Search.Containers = slices.DeleteFunc(res.Search.Containers, excluded)
+	}
 	for i := range res.Guides {
 		res.Guides[i].Matches = res.Search.matches(res.Guides[i].Indicators)
 	}
@@ -129,7 +138,7 @@ func guard(f func() error) (err error) {
 }
 
 // history fills the exposures of the guides.
-func history(ctx context.Context, dir string, subjects []Subject, guides []Guide) error {
+func history(ctx context.Context, dir string, subjects []Subject, guides []Guide, excluded func(string) bool) error {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		return err
@@ -153,6 +162,12 @@ func history(ctx context.Context, dir string, subjects []Subject, guides []Guide
 					continue
 				}
 				q = &query{path: file}
+				if excluded != nil {
+					q.excluded = func(name string) bool {
+						rel, err := filepath.Rel(abs, filepath.Join(root, filepath.FromSlash(name)))
+						return err == nil && excluded(filepath.ToSlash(rel))
+					}
+				}
 				queries[e.Path] = q
 				repos[root] = append(repos[root], q)
 			}

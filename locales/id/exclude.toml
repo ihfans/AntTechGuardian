@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan tentang path yang dikecualikan dari scan (scope.exclude).
+
+exclude_coverage = "terbatas (manifest dan lockfile yang dikecualikan: {{.Count}})"
+exclude_coverage_also = "manifest dan lockfile yang dikecualikan: {{.Count}}"
+exclude_heading = "Dikecualikan dari scan (scope.exclude; tidak dibaca, jadi paket dan temuannya tidak ada di sini):"
+exclude_item = "{{.Path}}: {{.Reason}} (kedaluwarsa {{.Expires}}; manifest dan lockfile: {{.Count}})"
+exclude_files_incomplete = "daftar ini tidak lengkap: sebagian isi direktori tidak bisa dibaca"
+exclude_used_by = "file yang di-scan dan merujuk ke sini ({{.Count}}), hasilnya bisa kurang tepat: {{.Files}}"
+exclude_unused_heading = "Pengecualian yang tidak berlaku (tinjau scope.exclude):"
+exclude_expired = "kedaluwarsa pada {{.Expires}}, jadi path ini di-scan"
+exclude_not_found = "scan tidak menemukan apa pun dengan path ini"
+exclude_similar = "{{.Path}} hanya berbeda huruf besar-kecil atau bentuk Unicode"
+exclude_wrong_type = "jenisnya salah, jadi path ini di-scan: direktori harus diakhiri garis miring, file tidak boleh"
+exclude_no_effect = "tidak ada manifest atau lockfile di sini; pengecualian ini bisa dihapus"
+exclude_ack_excluded = "path ini dikecualikan oleh scope.exclude; pengakuan ini bisa dihapus"
+exclude_result = "Scan tidak mencakup seluruh project: scope.exclude mengecualikan {{.Count}} manifest dan lockfile."
+exclude_err_term = "konfigurasi tidak valid: entri scope.exclude untuk {{.Path}} kedaluwarsa {{.Expires}}, lebih dari {{.Days}} hari dari sekarang; pakai tanggal yang lebih awal dan tinjau ulang pengecualiannya saat itu"
+exclude_err_scope_empty = "tidak ada yang di-scan (kode exit {{.Code}}): scope.exclude tidak menyisakan manifest atau lockfile yang di-scan; kurangi pengecualiannya"

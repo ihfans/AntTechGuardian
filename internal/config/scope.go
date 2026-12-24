@@ -30,6 +30,8 @@ type Scope struct {
 	// AcknowledgeUnsupported lists unsupported files the user accepts as
 	// coverage gaps, one path at a time.
 	AcknowledgeUnsupported []Acknowledgement `koanf:"acknowledge_unsupported"`
+	// Exclude lists files and directories that are left out of the scan.
+	Exclude []Exclusion `koanf:"exclude"`
 }
 
 // Acknowledgement is one entry of scope.acknowledge_unsupported.
@@ -76,6 +78,7 @@ func (s *Scope) resolve() error {
 		}
 		a.Expires = exp
 	}
+	errs = append(errs, s.resolveExclusions())
 	return errors.Join(errs...)
 }
 

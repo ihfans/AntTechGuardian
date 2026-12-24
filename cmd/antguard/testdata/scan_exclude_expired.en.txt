@@ -1,0 +1,46 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 5 found (3 scanned, 0 unsupported, 2 failed to parse)
+Packages         : 1 (direct 1, transitive 0)
+Coverage         : incomplete (coverage gaps: 2); manifests and lockfiles excluded: 1
+Database         : 2026-12-24 03:00 UTC (fresh; oldest of 1 sources, 9h00m ago)
+Matching         : 1 packages compared with 0 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1 NOT CHECKED
+Unresolved       : 1 declared dependencies without a pinned version (low confidence)
+
+Excluded from the scan (scope.exclude; not read, so their packages and findings are missing here):
+  tools/action.yml: Broken on purpose (expires 2027-02-01; manifests and lockfiles: 1)
+    scanned files that refer to it (1), whose result can be less precise: .github/workflows/ci.yml
+
+Exclusions that do not apply (review scope.exclude):
+  testdata/broken/: expired on 2026-12-24, so the path was scanned
+
+Coverage gaps:
+  parse error   testdata/broken/deep/go.mod: testdata/broken/deep/go.mod:1: unknown directive: not
+  parse error   testdata/broken/package-lock.json: lockfile has no lockfileVersion
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  npm: 1, no release index for this ecosystem in the database
+
+Release cooldown does not apply to 1 git, URL or path dependencies: they are not registry releases.
+
+Lockfile integrity (entries examined: 1, findings: 0):
+
+Declared dependencies without a pinned version (low confidence, no version is assumed):
+  path     ./tools (.github/workflows/ci.yml:6)
+
+Summary:
+  ✖ critical 0  ▲ high 0  ● medium 0  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 0 (1 NOT CHECKED)
+  Lockfile integrity    : 0
+
+! The scan does not cover the whole project: scope.exclude left out 1 manifests and lockfiles.
+✖ Scan incomplete (exit code 3): the result cannot be trusted as complete.
+  No known advisory matched the 1 packages compared. This does not prove that they are safe.
+! Policy: no rule failed, but the scan is incomplete, so this is not a pass.
+
+by:sumberdev · https://sumberdev.com

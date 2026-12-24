@@ -26,6 +26,20 @@ Path relatif terhadap direktori yang di-scan. File itu tetap tercantum di
 laporan; setelah pengakuannya kedaluwarsa, scan kembali keluar dengan kode 3.
 File yang gagal di-parse tidak bisa diakui.
 
+File atau direktori yang sengaja rusak, misalnya fixture test, bisa
+dikecualikan dari scan dengan scope.exclude, juga dengan alasan dan
+kedaluwarsa paling lama 90 hari:
+
+  scope:
+    exclude:
+      - path: testdata/broken/   # direktori diakhiri garis miring
+        reason: Lockfile rusak untuk test parser
+        expires: 2027-03-15
+
+Laporan mencantumkan setiap manifest dan lockfile yang dikecualikan dan tidak
+pernah menyebut scan seperti itu lengkap. Pola dan seluruh project ditolak,
+dan scan yang tidak menyisakan apa pun untuk dibaca keluar dengan kode 3.
+
 Direktori yang di-scan dianggap tidak tepercaya: symbolic link tidak pernah
 diikuti, file khusus tidak pernah dibuka, file lebih dari 64 MiB tidak
 di-parse, dan kode project tidak pernah dijalankan.

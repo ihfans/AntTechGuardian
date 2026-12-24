@@ -33,6 +33,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	default:
 		coverage = a.loc.T("scan_coverage_incomplete", map[string]any{"Gaps": s.Gaps})
 	}
+	coverage = a.exclusionCoverage(coverage, rep.Exclusions, s.Excluded, s.Gaps > 0)
 	fields := []textField{
 		{a.loc.T("scan_label_target"), quote(rep.Target)},
 		{a.loc.T("scan_label_files"), a.loc.T("scan_files_value", map[string]any{
@@ -89,6 +90,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 			gaps = append(gaps, gap{a.loc.T("scan_status_skipped"), sk.Path, sk.Detail})
 		}
 	}
+	a.writeExclusionsText(&b, rep.Exclusions)
 	if len(gaps) > 0 {
 		b.WriteString("\n" + a.loc.T("scan_gaps_heading") + "\n")
 		limit := a.listLimit(len(gaps))
@@ -118,6 +120,8 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 			why = a.loc.T("scan_ack_parse_error")
 		case ackScanned:
 			why = a.loc.T("scan_ack_scanned")
+		case ackExcluded:
+			why = a.loc.T("exclude_ack_excluded")
 		default:
 			continue
 		}
@@ -382,14 +386,20 @@ func (a *app) resultLines(rep scanReport) []string {
 	if rep.Coverage.AllowPartial && accepted > 0 {
 		out = append(out, a.warn(symbolWarn+" "+a.loc.T("scan_result_partial", map[string]any{"Gaps": accepted})))
 	}
+	excluded := exclusionsApplied(rep.Exclusions)
+	if excluded {
+		out = append(out, a.warn(symbolWarn+" "+a.loc.T("exclude_result", map[string]any{"Count": s.Excluded})))
+	}
 	switch {
 	case s.Files == 0 && rep.Exit.Code != domain.ExitIncomplete:
 		out = append(out, a.warn(symbolWarn+" "+a.loc.T("scan_result_nothing")))
 	case rep.Exit.Code == domain.ExitIncomplete:
 		out = append(out, a.alert(symbolFail+" "+a.loc.T("scan_result_incomplete", map[string]any{"Code": int(rep.Exit.Code)})))
-	case len(out) > 0:
+	case rep.Coverage.AllowPartial && accepted > 0:
 	case s.Acknowledged > 0:
 		out = append(out, a.warn(symbolWarn+" "+a.loc.T("scan_result_acknowledged", map[string]any{"Count": s.Acknowledged})))
+	case excluded:
+		// "Every file found was parsed" would hide the exclusions.
 	default:
 		out = append(out, symbolPass+" "+a.loc.T("scan_result_complete"))
 	}

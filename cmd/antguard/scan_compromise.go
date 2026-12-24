@@ -9,6 +9,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/compromise"
+	"github.com/ihfans/AntTechGuardian/internal/scanner"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
 
@@ -54,6 +55,9 @@ type scanSearch struct {
 	Files  int    `json:"files"`
 	Hashed int    `json:"hashed"`
 	Unread int    `json:"unread"`
+	// ExcludedSearched is true when the search also covered paths that were
+	// left out of the scan.
+	ExcludedSearched bool `json:"excluded_searched,omitempty"`
 }
 
 const (
@@ -152,7 +156,7 @@ func isMaliciousFinding(f domain.Finding) bool { return f.Kind == domain.Finding
 
 // scanCompromise returns the guidance for the malicious packages of a scan,
 // or nil when there are none.
-func (a *app) scanCompromise(ctx context.Context, target string, mo *matchOutcome) (*scanCompromise, error) {
+func (a *app) scanCompromise(ctx context.Context, target string, res *scanner.Result, mo *matchOutcome) (*scanCompromise, error) {
 	if mo.result == nil || !slices.ContainsFunc(mo.result.Findings, isMaliciousFinding) {
 		return nil, nil
 	}
@@ -160,13 +164,13 @@ func (a *app) scanCompromise(ctx context.Context, target string, mo *matchOutcom
 	if st != nil {
 		defer st.Close()
 	}
-	return a.compromiseFor(ctx, target, st, err, mo.result.Findings, nil)
+	return a.compromiseFor(ctx, target, res, st, err, mo.result.Findings, nil)
 }
 
 // explainCompromise returns the guidance for an explained advisory. It is
 // also given when the project does not contain the package now, because it
 // may have been installed before.
-func (a *app) explainCompromise(ctx context.Context, target string, st *storage.Store, e *explanation) (*scanCompromise, error) {
+func (a *app) explainCompromise(ctx context.Context, target string, res *scanner.Result, st *storage.Store, e *explanation) (*scanCompromise, error) {
 	var advisories []domain.AdvisoryID
 	for _, r := range e.records {
 		if r.IsMalicious() && !r.IsWithdrawn() {
@@ -178,7 +182,7 @@ func (a *app) explainCompromise(ctx context.Context, target string, st *storage.
 	if !slices.ContainsFunc(e.findings, isMaliciousFinding) && len(advisories) == 0 {
 		return nil, nil
 	}
-	return a.compromiseFor(ctx, target, st, nil, e.findings, advisories)
+	return a.compromiseFor(ctx, target, res, st, nil, e.findings, advisories)
 }
 
 // maliciousRecords returns the active malicious package records with one of
@@ -206,7 +210,7 @@ func maliciousRecords(ctx context.Context, store *advisoryStore, ids []domain.Ad
 // there are none, for the given advisory records alone. storeErr is the
 // error of opening the database. The only error returned is that of a
 // cancelled context.
-func (a *app) compromiseFor(ctx context.Context, target string, st *storage.Store, storeErr error,
+func (a *app) compromiseFor(ctx context.Context, target string, scan *scanner.Result, st *storage.Store, storeErr error,
 	findings []domain.Finding, advisories []domain.AdvisoryID) (*scanCompromise, error) {
 	rep := &scanCompromise{
 		Guides: []scanGuide{}, GeneralSecrets: compromise.GeneralSecrets, ResponseURL: responseURL,
@@ -255,11 +259,16 @@ func (a *app) compromiseFor(ctx context.Context, target string, st *storage.Stor
 		rep.Guides = append(rep.Guides, scanGuide{Advisories: ids(advisories), FindingIDs: []string{}})
 	}
 
-	res, err := compromise.Build(ctx, a.targetDir(target), subjects)
+	var excluded func(string) bool
+	if len(scan.Exclusions) > 0 {
+		excluded = scan.Excluded
+	}
+	res, err := compromise.Build(ctx, a.targetDir(target), subjects, excluded)
 	if err != nil {
 		return nil, err
 	}
 	rep.Search = searchJSON(res)
+	rep.Search.ExcludedSearched = res.Search != nil && scan.ExclusionsApplied()
 	for i := range res.Guides {
 		fillGuide(&rep.Guides[i], &res.Guides[i], subjects[i].Package, res.Search)
 		if len(subjects[i].Records) == 0 {

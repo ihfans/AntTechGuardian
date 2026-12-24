@@ -30,6 +30,12 @@
 // are not walked (see [DefaultIgnoreDirs]): lockfiles, not installed
 // copies, are the source of truth.
 //
+// # Exclusions
+//
+// A path in [Options.Exclusions] is not parsed, and the parsers of other
+// files see it as missing. What was left out is part of the result; see
+// [ExclusionOutcome].
+//
 // # Fail-closed coverage
 //
 // Unsupported files, files that failed to parse, and walk limits that were
@@ -109,6 +115,12 @@ type Options struct {
 	// cannot be acknowledged. Whether it still applies is decided at
 	// report time from its expiry (see [domain.Coverage.ExitReasons]).
 	Acknowledgements map[string]domain.Acknowledgement
+	// Exclusions are files and directories to leave out of the scan. Their
+	// paths must be clean, unique and not inside one another.
+	Exclusions []Exclusion
+	// Now is the time at which exclusions are checked for expiry; zero
+	// means the current time.
+	Now time.Time
 }
 
 func (o Options) withDefaults() Options {
@@ -132,6 +144,9 @@ func (o Options) withDefaults() Options {
 	}
 	if o.ParseTimeout <= 0 {
 		o.ParseTimeout = DefaultParseTimeout
+	}
+	if o.Now.IsZero() {
+		o.Now = time.Now()
 	}
 	return o
 }
@@ -193,6 +208,9 @@ type Result struct {
 	// Registries lists the registries the files declare for all of their
 	// packages, deduplicated and ordered by location.
 	Registries []domain.RegistryRef
+	// Exclusions says for every entry of [Options.Exclusions], in the same
+	// order, what it left out.
+	Exclusions []ExclusionOutcome
 }
 
 // Unresolved returns the requirements whose version is not determined by
@@ -210,8 +228,10 @@ func (r *Result) Unresolved() []domain.Requirement {
 // ExitReasons returns the reasons that make the scan incomplete at time
 // now: the coverage gaps (see [domain.Coverage.ExitReasons]) and a
 // [domain.ReasonScanError] for every skip that leaves a gap. With
-// AllowPartial set, only files that failed to parse are returned. Reasons
-// are sorted.
+// AllowPartial set, only files that failed to parse are returned. A scan
+// whose exclusions leave no scanned file also has a reason, whatever
+// AllowPartial says: an exclusion narrows a scan, it does not switch it off.
+// Reasons are sorted.
 func (r *Result) ExitReasons(now time.Time) []domain.ExitReason {
 	out := r.Coverage.ExitReasons(now)
 	if !r.Coverage.AllowPartial {
@@ -220,6 +240,9 @@ func (r *Result) ExitReasons(now time.Time) []domain.ExitReason {
 				out = append(out, domain.ExitReason{Code: domain.ReasonScanError, Subject: s.Path})
 			}
 		}
+	}
+	if r.ExclusionsApplied() && r.Coverage.Count(domain.FileScanned) == 0 {
+		out = append(out, domain.ExitReason{Code: domain.ReasonScopeEmpty, Subject: "scope.exclude"})
 	}
 	return domain.SortExitReasons(out)
 }
@@ -272,7 +295,8 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 	defer root.Close()
 
 	adapters := opts.Registry.Adapters()
-	cands, skipped, err := walk(ctx, root, adapters, opts)
+	excl := newExclusions(opts.Exclusions, opts.Now)
+	cands, skipped, err := walk(ctx, root, adapters, excl, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -283,12 +307,22 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 	fsys := &safeFS{root: root, maxSize: opts.MaxFileSize}
 	files := make([]domain.FileCoverage, len(cands))
 	parsed := make([]*domain.ParseResult, len(cands))
+	uses := make([][]int, len(cands))
 	jobs := make(chan int)
 	var wg sync.WaitGroup
 	for range min(opts.Concurrency, max(len(cands), 1)) {
 		wg.Go(func() {
 			for i := range jobs {
-				files[i], parsed[i] = process(ctx, fsys, cands[i], opts)
+				if len(excl.matched) == 0 {
+					files[i], parsed[i] = process(ctx, fsys, cands[i], opts)
+				} else {
+					hidden := newExcludeFS(fsys, excl)
+					files[i], parsed[i] = process(ctx, hidden, cands[i], opts)
+					uses[i] = hidden.uses()
+					if files[i].Status == domain.FileParseError {
+						files[i].Detail = sanitize(files[i].Detail + hidden.note())
+					}
+				}
 				if ack, ok := opts.Acknowledgements[files[i].Path]; ok && files[i].Status == domain.FileUnsupported {
 					files[i].Acknowledgement = &ack
 				}
@@ -320,6 +354,11 @@ feed:
 		Requirements: collectRequirements(parsed),
 		Registries:   collectRegistries(parsed),
 	}
+	paths := make([]string, len(cands))
+	for i := range cands {
+		paths[i] = cands[i].path
+	}
+	res.Exclusions = excl.finish(paths, uses)
 	if err := res.Coverage.Validate(); err != nil {
 		return nil, fmt.Errorf("invalid coverage: %w", err)
 	}
@@ -467,8 +506,9 @@ func parse(ctx context.Context, fsys fs.FS, c candidate, timeout time.Duration) 
 	}
 }
 
-// walk lists the candidate files below the root in lexical order.
-func walk(ctx context.Context, root *os.Root, adapters []domain.EcosystemAdapter, opts Options) ([]candidate, []Skipped, error) {
+// walk lists the candidate files below the root in lexical order, without
+// the excluded ones.
+func walk(ctx context.Context, root *os.Root, adapters []domain.EcosystemAdapter, excl *exclusions, opts Options) ([]candidate, []Skipped, error) {
 	var (
 		cands   []candidate
 		skipped []Skipped
@@ -502,6 +542,17 @@ func walk(ctx context.Context, root *os.Root, adapters []domain.EcosystemAdapter
 			return fs.SkipAll
 		}
 		mode := d.Type()
+		if !d.IsDir() || !ignore[d.Name()] {
+			if e := excl.match(p, d.IsDir()); e != nil {
+				if d.IsDir() {
+					return cmp.Or(excl.list(ctx, root.FS(), e, adapters, ignore, opts), fs.SkipDir)
+				}
+				if mode.IsRegular() || mode&fs.ModeSymlink != 0 {
+					e.add(adapters, p)
+				}
+				return nil
+			}
+		}
 		switch {
 		case mode&fs.ModeSymlink != 0:
 			skipped = append(skipped, Skipped{Path: p, Reason: SkipSymlink})

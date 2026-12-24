@@ -25,6 +25,20 @@ Paths are relative to the scanned directory. The file stays listed in the
 report; once the acknowledgement expires the scan exits with code 3 again.
 Files that fail to parse cannot be acknowledged.
 
+A file or directory that is broken on purpose, such as a test fixture, can
+be left out of the scan with scope.exclude, also with a reason and an
+expiry of at most 90 days:
+
+  scope:
+    exclude:
+      - path: testdata/broken/   # a directory ends with a slash
+        reason: Malformed lockfiles for the parser tests
+        expires: 2027-03-15
+
+The report lists every manifest and lockfile that was left out and never
+calls such a scan complete. Patterns and the whole project are rejected,
+and a scan with nothing left to read exits with code 3.
+
 The scanned directory is treated as untrusted: symbolic links are never
 followed, special files are never opened, files larger than 64 MiB are not
 parsed and no project code is ever run.

@@ -108,6 +108,9 @@ type query struct {
 	path    string // relative to the work tree
 	targets []target
 	out     []*Exposure
+	// excluded, when set, reports the paths of the work tree that were left
+	// out of the scan.
+	excluded func(name string) bool
 }
 
 // historyReason maps an error of gitrepo to a reason.
@@ -429,7 +432,11 @@ func (h *fileHistory) examine(ctx context.Context, tree *gitrepo.TreeFS) (states
 			return rev.states, true, ""
 		}
 	}
-	res, err := scanner.ParseFile(ctx, tree, h.query.path)
+	var fsys fs.FS = tree
+	if h.query.excluded != nil {
+		fsys = scanner.HideFS(tree, h.query.excluded)
+	}
+	res, err := scanner.ParseFile(ctx, fsys, h.query.path)
 	switch {
 	case ctx.Err() != nil:
 		return fill(unknown), true, ReasonLimit

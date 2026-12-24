@@ -250,6 +250,9 @@ func (a *app) writeIndicators(b *strings.Builder, c *scanCompromise, g *scanGuid
 	if hashes+paths > 0 && c.Search.Status == searchIncomplete {
 		line("    ", a.warn(a.loc.T("compromise_ioc_incomplete", map[string]any{"Unread": c.Search.Unread})))
 	}
+	if hashes+paths > 0 && c.Search.ExcludedSearched {
+		line("    ", a.loc.T("compromise_ioc_excluded"))
+	}
 	if in.RecordIncomplete {
 		line("    ", a.loc.T("compromise_ioc_record_incomplete"))
 	}

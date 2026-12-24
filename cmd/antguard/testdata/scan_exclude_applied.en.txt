@@ -1,0 +1,47 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 3 found (3 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 1 (direct 1, transitive 0)
+Coverage         : limited (manifests and lockfiles excluded: 3)
+Database         : 2026-12-24 03:00 UTC (fresh; oldest of 1 sources, 9h00m ago)
+Matching         : 1 packages compared with 0 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1 NOT CHECKED
+Unresolved       : 1 declared dependencies without a pinned version (low confidence)
+
+Excluded from the scan (scope.exclude; not read, so their packages and findings are missing here):
+  testdata/broken/: Broken on purpose (expires 2027-01-15; manifests and lockfiles: 2)
+    testdata/broken/deep/go.mod
+    testdata/broken/package-lock.json
+  tools/action.yml: Broken on purpose (expires 2027-02-01; manifests and lockfiles: 1)
+    scanned files that refer to it (1), whose result can be less precise: .github/workflows/ci.yml
+
+Exclusions that do not apply (review scope.exclude):
+  docs/: there is no manifest or lockfile; this exclusion can be removed
+  Docs/: the scan found nothing with this path; "docs" differs only in letter case or Unicode form
+  gone/go.mod: the scan found nothing with this path
+  tools2: wrong type, so the path was scanned: a directory must end with a slash, a file must not
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  npm: 1, no release index for this ecosystem in the database
+
+Release cooldown does not apply to 1 git, URL or path dependencies: they are not registry releases.
+
+Lockfile integrity (entries examined: 1, findings: 0):
+
+Declared dependencies without a pinned version (low confidence, no version is assumed):
+  path     ./tools (.github/workflows/ci.yml:6)
+
+Summary:
+  ✖ critical 0  ▲ high 0  ● medium 0  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 0 (1 NOT CHECKED)
+  Lockfile integrity    : 0
+
+! The scan does not cover the whole project: scope.exclude left out 3 manifests and lockfiles.
+  No known advisory matched the 1 packages compared. This does not prove that they are safe.
+✔ Policy: passed, no rule failed.
+
+by:sumberdev · https://sumberdev.com

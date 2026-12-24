@@ -195,6 +195,7 @@ func TestReasonCodeTable(t *testing.T) {
 		"COVERAGE_UNSUPPORTED": ExitIncomplete,
 		"PARSE_ERROR":          ExitIncomplete,
 		"SCAN_ERROR":           ExitIncomplete,
+		"SCOPE_EMPTY":          ExitIncomplete,
 		"DB_MISSING":           ExitIncomplete,
 		"DB_STALE":             ExitIncomplete,
 		"DB_UNVERIFIED":        ExitIncomplete,

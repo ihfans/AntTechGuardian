@@ -71,12 +71,14 @@ type lookupCoverage struct {
 	Scanned  int           `json:"scanned"`
 	Gaps     []scanFile    `json:"gaps"`
 	Skipped  []scanSkipped `json:"skipped"`
+	// Exclusions are as in the scan report.
+	Exclusions []scanExclusion `json:"exclusions,omitempty"`
 }
 
 func newLookupCoverage(rep *scanReport) lookupCoverage {
 	c := lookupCoverage{
 		Complete: rep.Coverage.Complete, Files: rep.Summary.Files, Scanned: rep.Summary.Scanned,
-		Gaps: []scanFile{}, Skipped: []scanSkipped{},
+		Gaps: []scanFile{}, Skipped: []scanSkipped{}, Exclusions: rep.Exclusions,
 	}
 	for _, f := range rep.Coverage.Files {
 		if f.Status != string(domain.FileScanned) {
@@ -100,12 +102,22 @@ func (a *app) coverageField(c lookupCoverage) textField {
 	case !c.Complete:
 		value = a.loc.T("scan_coverage_incomplete", map[string]any{"Gaps": len(c.Gaps) + len(c.Skipped)})
 	}
+	gaps := len(c.Gaps) + len(c.Skipped)
+	value = a.exclusionCoverage(value, c.Exclusions, countExcluded(c.Exclusions), gaps > 0 || c.Files == 0)
 	return textField{a.loc.T("scan_label_coverage"), value}
+}
+
+// writeExcludedNote qualifies the closing line of an explain or why report.
+func (a *app) writeExcludedNote(b *strings.Builder, c lookupCoverage) {
+	if exclusionsApplied(c.Exclusions) {
+		b.WriteString(a.warn(a.loc.T("exclude_result", map[string]any{"Count": countExcluded(c.Exclusions)})) + "\n")
+	}
 }
 
 // writeGaps lists the files that were not read, which may hold more of the
 // answer.
 func (a *app) writeGaps(b *strings.Builder, c lookupCoverage) {
+	a.writeExclusionsText(b, c.Exclusions)
 	var lines []string
 	for _, f := range c.Gaps {
 		status := a.loc.T("scan_status_parse_error")

@@ -79,6 +79,9 @@ const (
 	ReasonParseError ReasonCode = "PARSE_ERROR"
 	// ReasonScanError (exit 3): the scan failed for another reason.
 	ReasonScanError ReasonCode = "SCAN_ERROR"
+	// ReasonScopeEmpty (exit 3): paths were excluded from the scan and no
+	// scanned file is left, so the result says nothing about the project.
+	ReasonScopeEmpty ReasonCode = "SCOPE_EMPTY"
 	// ReasonDBMissing (exit 3): no vulnerability database is available.
 	ReasonDBMissing ReasonCode = "DB_MISSING"
 	// ReasonDBStale (exit 3): the database is older than allowed.
@@ -118,6 +121,7 @@ var reasonExitCodes = map[ReasonCode]ExitCode{
 	ReasonCoverageUnsupported: ExitIncomplete,
 	ReasonParseError:          ExitIncomplete,
 	ReasonScanError:           ExitIncomplete,
+	ReasonScopeEmpty:          ExitIncomplete,
 	ReasonDBMissing:           ExitIncomplete,
 	ReasonDBStale:             ExitIncomplete,
 	ReasonDBUnverified:        ExitIncomplete,

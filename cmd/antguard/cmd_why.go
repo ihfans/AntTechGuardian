@@ -305,6 +305,7 @@ func (a *app) writeWhyText(w io.Writer, rep *whyReport, res *scanner.Result) err
 	if rep.Unnamed > 0 && rep.Status != whyFound {
 		b.WriteString(a.warn(a.loc.T("lookup_unnamed", map[string]any{"Count": rep.Unnamed})) + "\n")
 	}
+	a.writeExcludedNote(&b, rep.Coverage)
 	if len(rep.Exit.Reasons) > 0 {
 		b.WriteString(a.warn(a.loc.T("lookup_incomplete_coverage")) + "\n")
 	}

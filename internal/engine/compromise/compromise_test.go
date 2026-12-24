@@ -65,7 +65,7 @@ func exposure(t *testing.T, dir, rel string) Exposure {
 	t.Helper()
 	res, err := Build(t.Context(), dir, []Subject{{
 		Package: npmPackage(t, "@ctrl/tinycolor", "4.1.1"), Lockfiles: []string{rel},
-	}})
+	}}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -314,7 +314,7 @@ func TestBuildCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	dir := temprepo.New(t, files("4.1.1"), temprepo.Options{})
-	if _, err := Build(ctx, dir, []Subject{{Package: npmPackage(t, "a", "1.0.0"), Lockfiles: []string{"package-lock.json"}}}); err == nil {
+	if _, err := Build(ctx, dir, []Subject{{Package: npmPackage(t, "a", "1.0.0"), Lockfiles: []string{"package-lock.json"}}}, nil); err == nil {
 		t.Error("a cancelled run returned a result")
 	}
 }
@@ -347,7 +347,7 @@ func TestIncidentGuides(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.id, func(t *testing.T) {
 			rec := record(t, tt.id)
-			res, err := Build(t.Context(), t.TempDir(), []Subject{{Records: []Record{rec}}})
+			res, err := Build(t.Context(), t.TempDir(), []Subject{{Records: []Record{rec}}}, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -427,7 +427,7 @@ func TestIndicatorSearch(t *testing.T) {
 			"domains":["example.invalid"],"urls":["https://example.invalid/a","https://example.invalid/b"]}`,
 		`{"indicators":{"evidence_files":[{"path":"b.js","sha256":"`+strings.ToUpper(sum("synthetic evidence"))+`"}],
 			"package_integrity":[{"filename":"a-1.0.0.tgz","hashes":{"blake2b_256":"00","sha256":"`+sum("synthetic archive")+`"}}]}}`)
-	res, err := Build(t.Context(), dir, []Subject{{Package: npmPackage(t, "a", "1.0.0"), Records: []Record{rec}}})
+	res, err := Build(t.Context(), dir, []Subject{{Package: npmPackage(t, "a", "1.0.0"), Records: []Record{rec}}}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -456,7 +456,7 @@ func TestIndicatorSearch(t *testing.T) {
 	}
 
 	// Fields of another package of the record do not apply.
-	res, err = Build(t.Context(), dir, []Subject{{Package: npmPackage(t, "other", "1.0.0"), Records: []Record{rec}}})
+	res, err = Build(t.Context(), dir, []Subject{{Package: npmPackage(t, "other", "1.0.0"), Records: []Record{rec}}}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

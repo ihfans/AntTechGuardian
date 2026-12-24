@@ -71,6 +71,7 @@ compromise_ioc_none_recorded = "Traces: the advisory records no file or workflow
 compromise_ioc_failed = "Traces: the search failed: {{.Error}}"
 compromise_ioc_not_found = "Traces: none found (file hashes: {{.Hashes}}, file names: {{.Paths}}, files seen: {{.Files}}). This is not evidence that the package did not run."
 compromise_ioc_found = "Traces found ({{.Matches}}):"
+compromise_ioc_excluded = "The search for traces also covered the paths that scope.exclude leaves out of the scan."
 compromise_ioc_incomplete = "The search for traces was incomplete (files not read: {{.Unread}})"
 compromise_ioc_record_incomplete = "Some recorded traces could not be read from the advisory record"
 compromise_ioc_checked_heading = "Searched for:"

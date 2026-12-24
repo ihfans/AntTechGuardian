@@ -357,6 +357,58 @@ scope:
 - Pengakuan hanya dibaca dari file konfigurasi, tidak pernah dari
   variabel lingkungan atau flag.
 
+**Mengecualikan path.** File yang sengaja rusak, misalnya fixture test, atau
+milik tool lain bisa dikeluarkan dari scan:
+
+```yaml
+# .antguard.yaml
+scope:
+  exclude:
+    - path: testdata/broken/         # direktori diakhiri garis miring
+      reason: Lockfile rusak untuk test parser
+      expires: 2027-03-15
+    - path: tools/action.yml         # satu file
+      reason: Bukan GitHub action, tool ini hanya memakai nama file yang sama
+      expires: 2027-03-15
+```
+
+- `reason` dan `expires` wajib dan berlaku seperti pada pengakuan: paling
+  lama 90 hari ke depan, dan pada hari itu sendiri path kembali di-scan, jadi
+  file yang rusak kembali menghasilkan exit `3`.
+- `path` adalah satu file, atau satu direktori beserta semua isinya. Path
+  relatif terhadap direktori yang di-scan, dengan garis miring `/` dan ejaan
+  persis seperti di disk, di semua sistem. Apa pun yang berarti seluruh
+  project (`.`, `/`, `*`, `**`), pola lain, `..`, path absolut, duplikat, dan
+  path di dalam entri lain adalah kesalahan konfigurasi (exit `2`).
+- Bila pengecualian tidak menyisakan file yang di-scan, scan keluar dengan
+  `3` (`SCOPE_EMPTY`), juga dengan `--allow-partial`.
+- File yang dikecualikan tidak dibaca serta tidak menyumbang paket maupun
+  temuan. Laporan mencantumkan setiap entri beserta nama manifest dan lockfile
+  yang dikecualikan, dan tidak pernah menyebut cakupannya lengkap.
+- Bagi file lain, file yang dikecualikan dianggap tidak ada. `package.json`
+  yang lockfile-nya dikecualikan melaporkan range yang dideklarasikan,
+  workflow yang memakai action lokal yang dikecualikan mencantumkannya sebagai
+  belum pasti, dan file requirements yang meng-include file yang dikecualikan
+  gagal di-parse. Laporan menyebut file ter-scan yang merujuk ke path yang
+  dikecualikan. Dependency milik anggota workspace yang dikecualikan tetap
+  dilaporkan bila tercatat di lockfile yang di-scan.
+- Entri yang tidak berlaku ikut dicantumkan: kedaluwarsa, tidak ada apa pun
+  dengan path itu (dengan petunjuk bila hanya huruf besar-kecil atau bentuk
+  Unicode yang berbeda), direktori tanpa garis miring atau file dengan garis
+  miring, atau tidak ada manifest maupun lockfile di sana. Entri untuk
+  symbolic link mencakup link-nya, bukan targetnya.
+- Pencarian jejak paket berbahaya
+  ([respons insiden](incident-response.id.md)) tetap memeriksa path yang
+  dikecualikan, dan laporan menyebutkannya. Pencarian ini hanya menambah
+  informasi.
+- `antguard explain` dan `antguard why` menerapkan dan menampilkan
+  pengecualian yang sama.
+- Pengecualian hanya dibaca dari file konfigurasi. Siapa pun yang bisa
+  mengubah file itu bisa menyembunyikan dependency, jadi tinjau perubahannya
+  seperti kode.
+
+Lihat [ADR-0036](adr/0036-scope-exclusions.md).
+
 **Direktori kosong** (atau tanpa manifest maupun lockfile) keluar dengan
 kode `0` dan ringkasannya menyatakan bahwa tidak ada yang di-scan.
 
@@ -418,7 +470,7 @@ by:sumberdev · https://sumberdev.com
 | `project` | `name`: nama direktori yang di-scan. |
 | `target` | Direktori yang di-scan, relatif terhadap direktori kerja, atau hanya namanya bila berada di tempat lain. |
 | `scan` | `started_at` dan `finished_at`. |
-| `summary` | Cakupan dan pencocokan: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `undetermined`, `not_checked`, `not_matched`. Temuan semua pemeriksaan: `findings` (total), `by_risk` (semua level) dan `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. Jumlah yang tidak diperiksa bernilai `null`, tidak pernah `0`. |
+| `summary` | Cakupan dan pencocokan: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `excluded` (manifest dan lockfile yang dikecualikan `scope.exclude`; tidak masuk hitungan lain; tidak ada bila 0), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `undetermined`, `not_checked`, `not_matched`. Temuan semua pemeriksaan: `findings` (total), `by_risk` (semua level) dan `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. Jumlah yang tidak diperiksa bernilai `null`, tidak pernah `0`. |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
 | `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
@@ -430,7 +482,8 @@ by:sumberdev · https://sumberdev.com
 | `not_matched[]` | Paket dari ekosistem yang tidak dicocokkan dengan advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependency tanpa versi pasti yang punya advisory: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`. |
-| `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`). |
+| `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
+| `exclusions[]` | Setiap entri `scope.exclude` sesuai urutan konfigurasi; tidak ada bila tidak ada entri: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
 | `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`), dan `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Lihat [policy](policy.id.md). |
@@ -492,7 +545,7 @@ konfigurasi diterima seperti pada `scan`.
 `paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
 `not_affected[]`, `unnamed_dependencies`, `not_available[]`, `compromise`
 (hanya paket berbahaya, seperti pada `scan`), `database`,
-`coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`), `exit`,
+`coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`,
 dan `attribution`.
 
 ## antguard why
@@ -568,6 +621,7 @@ sumber di atasnya:
 | `db.max_age` (misalnya `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | tidak ada | tidak diisi: batas bawaan |
 | `minimum_release_age` (misalnya `7d`, `36h`; `0` mematikannya; maksimal `90d`; lihat [cooldown rilis](release-cooldown.id.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | tidak ada | `3d` |
 | `scope.acknowledge_unsupported` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
+| `scope.exclude` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (daftar URL https; lihat [integritas lockfile](#integritas-lockfile)) | tidak ada | tidak ada | registry publik |
 | `policy.fail_severity` (`critical`, `high`, `medium`, `low`) dan `policy.exceptions` (daftar `rule`, `package`, `reason`, `expires`); lihat [policy](policy.id.md) | tidak ada | tidak ada | `high`, tanpa pengecualian |
 | `internal_packages.npm`, `internal_packages.pypi`, `internal_packages.cargo` (daftar nama; lihat [dependency confusion](#dependency-confusion)) | tidak ada | tidak ada | kosong |
@@ -631,6 +685,7 @@ cakupan yang tidak lengkap. Laporan mesin mencantumkan setiap kondisi di
 | `COVERAGE_UNSUPPORTED` | 3 | File atau ekosistem dalam cakupan tidak didukung dan tidak diakui. |
 | `PARSE_ERROR` | 3 | File yang didukung gagal di-parse. Tidak diterima oleh `--allow-partial`. |
 | `SCAN_ERROR` | 3 | Scan gagal karena sebab lain. |
+| `SCOPE_EMPTY` | 3 | Ada path yang dikecualikan dengan `scope.exclude` dan tidak ada file ter-scan yang tersisa. Tidak diterima oleh `--allow-partial`. |
 | `DB_MISSING` | 3 | Database kerentanan tidak tersedia. |
 | `DB_STALE` | 3 | Database kerentanan melewati batas kesegaran. |
 | `DB_UNVERIFIED` | 3 | Database kerentanan tidak dapat diverifikasi. |

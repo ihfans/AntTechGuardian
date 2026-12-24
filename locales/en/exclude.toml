@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages about paths left out of a scan (scope.exclude).
+
+exclude_coverage = "limited (manifests and lockfiles excluded: {{.Count}})"
+exclude_coverage_also = "manifests and lockfiles excluded: {{.Count}}"
+exclude_heading = "Excluded from the scan (scope.exclude; not read, so their packages and findings are missing here):"
+exclude_item = "{{.Path}}: {{.Reason}} (expires {{.Expires}}; manifests and lockfiles: {{.Count}})"
+exclude_files_incomplete = "this list is not complete: a part of the directory could not be listed"
+exclude_used_by = "scanned files that refer to it ({{.Count}}), whose result can be less precise: {{.Files}}"
+exclude_unused_heading = "Exclusions that do not apply (review scope.exclude):"
+exclude_expired = "expired on {{.Expires}}, so the path was scanned"
+exclude_not_found = "the scan found nothing with this path"
+exclude_similar = "{{.Path}} differs only in letter case or Unicode form"
+exclude_wrong_type = "wrong type, so the path was scanned: a directory must end with a slash, a file must not"
+exclude_no_effect = "there is no manifest or lockfile; this exclusion can be removed"
+exclude_ack_excluded = "the path is excluded by scope.exclude; this acknowledgement can be removed"
+exclude_result = "The scan does not cover the whole project: scope.exclude left out {{.Count}} manifests and lockfiles."
+exclude_err_term = "invalid configuration: scope.exclude entry for {{.Path}} expires {{.Expires}}, more than {{.Days}} days from now; set an earlier expiry and review the exclusion again then"
+exclude_err_scope_empty = "nothing was scanned (exit code {{.Code}}): scope.exclude leaves no scanned manifest or lockfile; exclude less"
