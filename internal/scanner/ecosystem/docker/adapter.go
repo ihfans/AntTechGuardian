@@ -105,30 +105,42 @@ func buildResult(p string, uses []imageUse) (*domain.ParseResult, error) {
 			res.Requirements = append(res.Requirements, unresolvedRequirement(u, loc))
 			continue
 		}
-		ref, err := parseReference(u.expanded)
+		pkg, err := ImagePackage(u.expanded, u.scope, loc)
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", u.line, err)
 		}
-		pkg := &domain.Package{
-			PURL:         ref.PURL(),
-			Ecosystem:    domain.EcosystemContainerImage,
-			Name:         ref.Name(),
-			Version:      ref.Version(),
-			Scope:        u.scope,
-			Relationship: domain.RelationshipDirect,
-			Locations:    []domain.Location{loc},
-			Resolved:     ref.String(),
-			Integrity:    ref.Digest,
-			Unresolved:   ref.Floating(),
-		}
-		if err := pkg.Validate(); err != nil {
-			return nil, fmt.Errorf("line %d: image %s: %w", u.line, ref, err)
-		}
 		if _, err := g.AddPackage(pkg); err != nil {
-			return nil, fmt.Errorf("line %d: image %s: %w", u.line, ref, err)
+			return nil, fmt.Errorf("line %d: image %s: %w", u.line, pkg.Resolved, err)
 		}
 	}
 	return res, nil
+}
+
+// ImagePackage returns the package of an image reference such as
+// "alpine:3.20" or "ghcr.io/owner/app@sha256:...", as a direct dependency.
+// Other adapters use it for the images their files name. The reference must
+// not contain variables.
+func ImagePackage(reference string, scope domain.Scope, loc domain.Location) (*domain.Package, error) {
+	ref, err := parseReference(reference)
+	if err != nil {
+		return nil, err
+	}
+	pkg := &domain.Package{
+		PURL:         ref.PURL(),
+		Ecosystem:    domain.EcosystemContainerImage,
+		Name:         ref.Name(),
+		Version:      ref.Version(),
+		Scope:        scope,
+		Relationship: domain.RelationshipDirect,
+		Locations:    []domain.Location{loc},
+		Resolved:     ref.String(),
+		Integrity:    ref.Digest,
+		Unresolved:   ref.Floating(),
+	}
+	if err := pkg.Validate(); err != nil {
+		return nil, fmt.Errorf("image %s: %w", ref, err)
+	}
+	return pkg, nil
 }
 
 // unresolvedRequirement describes a reference that depends on a value the

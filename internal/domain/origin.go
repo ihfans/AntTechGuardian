@@ -40,6 +40,11 @@ type Origin struct {
 	// platforms and therefore may have no integrity value for it, because
 	// the package manager never downloaded it.
 	Conditional bool
+	// VersionComment is the version that a comment next to a commit SHA
+	// names, for formats where that is the convention (GitHub Actions:
+	// "uses: owner/repo@<sha> # v4.1.1"). It is a claim of whoever wrote
+	// the file: nothing verified that the commit is that version.
+	VersionComment string
 }
 
 // Artifact is one file of a release.
@@ -65,6 +70,7 @@ func CompareOrigins(a, b Origin) int {
 		compareBool(a.VCS, b.VCS),
 		compareBool(a.Bundled, b.Bundled),
 		compareBool(a.Conditional, b.Conditional),
+		strings.Compare(a.VersionComment, b.VersionComment),
 		slices.CompareFunc(a.Artifacts, b.Artifacts, func(x, y Artifact) int {
 			return cmp.Or(strings.Compare(x.URL, y.URL), strings.Compare(x.File, y.File), strings.Compare(x.Integrity, y.Integrity))
 		}),
