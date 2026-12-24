@@ -5,6 +5,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 FUZZTIME="${FUZZTIME:-10s}"
+# Go shrinks every input that reaches new code before it goes on, for up to 60
+# seconds by default. For a slow target one such input uses the whole fuzz
+# time. A limit in runs (10x) instead of time keeps the share spent on
+# shrinking small on slow machines too. A failing input is shrunk with the same
+# limit: raise it (for example FUZZMINIMIZETIME=30s) to get a smaller one.
+FUZZMINIMIZETIME="${FUZZMINIMIZETIME:-10x}"
 found=0
 
 # Go sometimes fails a target with only "context deadline exceeded" when its
@@ -13,12 +19,12 @@ found=0
 run_target() {
   local log status=0
   log="$(mktemp)"
-  go test "$1" -run '^$' -fuzz "^$2\$" -fuzztime "$FUZZTIME" 2>&1 | tee "$log" || status=$?
+  go test "$1" -run '^$' -fuzz "^$2\$" -fuzztime "$FUZZTIME" -fuzzminimizetime "$FUZZMINIMIZETIME" 2>&1 | tee "$log" || status=$?
   if [ "$status" -ne 0 ] && grep -qE '^ +context deadline exceeded$' "$log" &&
     ! grep -qE 'Failing input|panic:|_test\.go:' "$log"; then
     echo "== retrying $2: the fuzz time ended during an input"
     status=0
-    go test "$1" -run '^$' -fuzz "^$2\$" -fuzztime "$FUZZTIME" || status=$?
+    go test "$1" -run '^$' -fuzz "^$2\$" -fuzztime "$FUZZTIME" -fuzzminimizetime "$FUZZMINIMIZETIME" || status=$?
   fi
   rm -f "$log"
   return "$status"
