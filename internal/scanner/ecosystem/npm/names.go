@@ -74,7 +74,33 @@ func purlFor(name, version string) (string, error) {
 	return p.ToString(), nil
 }
 
-// newPackage builds a validated npm package located at loc.
+// withoutSecrets removes user information and the query string from a
+// version that is a URL, so that tokens embedded in it never reach a
+// report. The user "git" of an SSH URL is not a secret and stays. The
+// fragment stays too: it names the commit or branch.
+func withoutSecrets(version string) string {
+	i := strings.Index(version, "://")
+	if i < 0 {
+		return version
+	}
+	head, rest := version[:i+3], version[i+3:]
+	fragment := ""
+	if j := strings.IndexByte(rest, '#'); j >= 0 {
+		rest, fragment = rest[:j], rest[j:]
+	}
+	rest, _, _ = strings.Cut(rest, "?")
+	end := strings.IndexByte(rest, '/')
+	if end < 0 {
+		end = len(rest)
+	}
+	if at := strings.LastIndexByte(rest[:end], '@'); at >= 0 && rest[:at] != "git" {
+		rest = rest[at+1:]
+	}
+	return head + rest + fragment
+}
+
+// newPackage builds a validated npm package located at loc. A
+// version that is a URL is stored without credentials.
 func newPackage(name, version string, scope domain.Scope, loc domain.Location) (*domain.Package, error) {
 	if err := checkName(name); err != nil {
 		return nil, err
@@ -82,6 +108,7 @@ func newPackage(name, version string, scope domain.Scope, loc domain.Location) (
 	if version == "" {
 		return nil, fmt.Errorf("package %q has no version", name)
 	}
+	version = withoutSecrets(version)
 	purl, err := purlFor(name, version)
 	if err != nil {
 		return nil, err
