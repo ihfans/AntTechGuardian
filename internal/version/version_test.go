@@ -10,7 +10,7 @@ import (
 )
 
 func TestForEcosystem(t *testing.T) {
-	for _, e := range []domain.Ecosystem{domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemCratesIO, domain.EcosystemPyPI} {
+	for _, e := range []domain.Ecosystem{domain.EcosystemGo, domain.EcosystemNPM, domain.EcosystemCratesIO, domain.EcosystemPyPI, domain.EcosystemGitHubActions} {
 		c, err := ForEcosystem(e)
 		if err != nil {
 			t.Fatalf("ForEcosystem(%q): %v", e, err)

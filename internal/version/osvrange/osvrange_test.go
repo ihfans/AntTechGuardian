@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
@@ -101,6 +102,36 @@ func TestVersionsList(t *testing.T) {
 	mixed := domain.Affected{Ecosystem: domain.EcosystemPyPI, Name: "x", Versions: []string{"1.0"},
 		Ranges: []domain.Range{rng(domain.RangeGit, intro("0"), fixed("abc"))}}
 	expect(t, mixed, check{"1.0", Affected}, check{"1.1", NotEvaluable})
+}
+
+func TestGitHubActions(t *testing.T) {
+	for _, typ := range []domain.RangeType{domain.RangeEcosystem, domain.RangeSemver} {
+		expect(t, entry(domain.EcosystemGitHubActions, rng(typ, intro("0"), fixed("46.0.1"))),
+			check{"v45.0.7", Affected}, check{"45.0.7", Affected}, check{"refs/tags/v45.0.7", Affected},
+			check{"v46.0.1-rc.1", Affected}, check{"v46.0.1", NotAffected}, check{"v46.0.5", NotAffected},
+			check{"main", NotEvaluable})
+		// Short bounds are complete releases.
+		expect(t, entry(domain.EcosystemGitHubActions, rng(typ, intro("5"), fixed("41"))),
+			check{"v4.9.9", NotAffected}, check{"v5.0.0", Affected}, check{"v40.2.3", Affected}, check{"v41.0.0", NotAffected}, check{"v41.0.3", NotAffected})
+		// "up to 3" may mean 3.0.0 or every 3.x.y.
+		expect(t, entry(domain.EcosystemGitHubActions, rng(typ, intro("0"), last("3"))),
+			check{"v2.9.0", Affected}, check{"v3.0.0", Affected}, check{"v3.0.1", NotEvaluable}, check{"v4.0.0", NotAffected})
+	}
+
+	af := domain.Affected{Ecosystem: domain.EcosystemGitHubActions, Name: "x/y", Versions: []string{"1", "v2.0.1"}}
+	expect(t, af, check{"v1.0.0", Affected}, check{"v1.3.0", NotEvaluable}, check{"v2.0.1", Affected}, check{"2.0.1", Affected},
+		check{"v2.0.2", NotAffected})
+	if r := Evaluate(af, "v1.3.0"); r.Reason != ReasonAmbiguousVersion || !strings.Contains(r.Err().Error(), "versions: ambiguous-version") {
+		t.Errorf("short listed version: %+v", r)
+	}
+
+	// A git range stays undecided for a version outside the version range.
+	git := entry(domain.EcosystemGitHubActions, rng(domain.RangeEcosystem, intro("0"), fixed("1.14.3")), rng(domain.RangeGit, intro("0"), fixed("abc")))
+	expect(t, git, check{"v1.14.2", Affected}, check{"v1.14.3", NotEvaluable})
+
+	// Series are a matter of GitHub Actions only.
+	npm := domain.Affected{Ecosystem: domain.EcosystemNPM, Name: "x", Versions: []string{"1"}}
+	expect(t, npm, check{"1.3.0", NotAffected})
 }
 
 func TestUnsortedEvents(t *testing.T) {

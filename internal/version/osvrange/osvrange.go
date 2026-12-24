@@ -97,13 +97,17 @@ const (
 	// ReasonInvalidRange: the range breaks the schema (unknown type, no
 	// introduced event, an event without exactly one field).
 	ReasonInvalidRange Reason = "invalid-range"
+	// ReasonAmbiguousVersion: the advisory names a short version such as
+	// "1", which can mean one release or every release of a series, and the
+	// answer depends on it.
+	ReasonAmbiguousVersion Reason = "ambiguous-version"
 	// ReasonNoData: the entry has neither ranges nor versions.
 	ReasonNoData Reason = "no-ranges-or-versions"
 )
 
 // Issue records why one range could not be evaluated.
 type Issue struct {
-	// Range is the index in affected[].ranges.
+	// Range is the index in affected[].ranges, or -1 for affected[].versions.
 	Range int
 	// Reason classifies the problem.
 	Reason Reason
@@ -141,6 +145,10 @@ func (r Result) Err() error {
 	}
 	errs := make([]error, len(r.Unevaluated))
 	for i, is := range r.Unevaluated {
+		if is.Range < 0 {
+			errs[i] = fmt.Errorf("versions: %s: %w", is.Reason, is.Err)
+			continue
+		}
 		errs[i] = fmt.Errorf("range[%d]: %s: %w", is.Range, is.Reason, is.Err)
 	}
 	return errors.Join(errs...)
@@ -171,6 +179,14 @@ func Evaluate(af domain.Affected, v string) Result {
 			res.Status, res.Reason, res.Range = Affected, ReasonInRange, i
 		}
 	}
+	if res.Status != Affected {
+		for _, lv := range af.Versions {
+			if issue := ambiguous(cmp, lv, v); issue != nil {
+				issue.Range = -1
+				res.Unevaluated = append(res.Unevaluated, *issue)
+			}
+		}
+	}
 	switch {
 	case res.Status == Affected:
 	case len(res.Unevaluated) > 0:
@@ -199,6 +215,23 @@ func listed(af domain.Affected, v string, cmp domain.VersionComparator) bool {
 		}
 	}
 	return false
+}
+
+// seriesComparator is a comparator of an ecosystem in which a short version
+// can also name a series of releases.
+type seriesComparator interface {
+	// Ambiguous reports whether bound can also mean the series of v.
+	Ambiguous(bound, v string) bool
+}
+
+// ambiguous returns an issue when bound, the last affected or a listed
+// version, does not say whether v is affected.
+func ambiguous(cmp domain.VersionComparator, bound, v string) *Issue {
+	if sc, ok := cmp.(seriesComparator); ok && sc.Ambiguous(bound, v) {
+		return &Issue{Reason: ReasonAmbiguousVersion, Err: fmt.Errorf(
+			"affected version %q can be one release or the series that %q belongs to", bound, v)}
+	}
+	return nil
 }
 
 // ordering compares versions of one range type. parse validates a version
@@ -267,6 +300,10 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 		return false, &Issue{Reason: ReasonGitRange, Err: errors.New("GIT ranges need the repository commit graph")}
 	case domain.RangeSemver:
 		ord = semverOrdering(eco)
+		if eco == domain.EcosystemGitHubActions {
+			// Tags and advisory versions are not strict semantic versions.
+			ord = ecosystemOrdering(cmp)
+		}
 	case domain.RangeEcosystem:
 		if cmp == nil {
 			return false, &Issue{Reason: ReasonNoComparator, Err: cmpErr}
@@ -279,6 +316,7 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 		return false, &Issue{Reason: ReasonInvalidRange, Err: err}
 	}
 	events := make([]event, 0, len(r.Events))
+	var doubt *Issue
 	for _, e := range r.Events {
 		ev, s := event{}, ""
 		switch {
@@ -288,6 +326,9 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 			ev.kind, s = kindFixed, e.Fixed
 		case e.LastAffected != "":
 			ev.kind, s = kindLastAffected, e.LastAffected
+			if doubt == nil {
+				doubt = ambiguous(cmp, s, v)
+			}
 		default:
 			ev.kind, s, ev.inf = kindLimit, e.Limit, strings.Contains(e.Limit, "*")
 		}
@@ -314,7 +355,10 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 		}
 		return ord.cmp(pv, e.ver)
 	}
-	return beforeLimits(events, cmpV) && inEvents(events, ord, cmpV), nil
+	if beforeLimits(events, cmpV) && inEvents(events, ord, cmpV) {
+		return true, nil
+	}
+	return false, doubt
 }
 
 // beforeLimits implements BeforeLimits: true without limit events (an

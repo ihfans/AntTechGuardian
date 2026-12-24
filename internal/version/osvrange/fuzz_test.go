@@ -47,11 +47,13 @@ func FuzzEvaluate(f *testing.F) {
 		{"i:1.21.0-0,f:1.21.4", "go1.21rc2"},
 		{"i:0,f:0.3.7", "0.0.0-20210226181244-39e0b9a8e88d"},
 		{"i:0,f:1.0.post1,a:x", "1.0"},
+		{"i:0,f:46.0.1", "v45.0.7"},
+		{"i:5,a:41", "refs/tags/v41.0.2"},
 		{"", ""},
 	} {
 		f.Add(s.spec, s.v, uint64(1))
 	}
-	ecosystems := []domain.Ecosystem{domain.EcosystemNPM, domain.EcosystemGo, domain.EcosystemPyPI, domain.EcosystemCratesIO, "Debian:12"}
+	ecosystems := []domain.Ecosystem{domain.EcosystemNPM, domain.EcosystemGo, domain.EcosystemPyPI, domain.EcosystemCratesIO, domain.EcosystemGitHubActions, "Debian:12"}
 	f.Fuzz(func(t *testing.T, spec, v string, seed uint64) {
 		events := parseEvents(spec)
 		shuffled := slices.Clone(events)

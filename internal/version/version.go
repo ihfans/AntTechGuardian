@@ -2,7 +2,7 @@
 
 // Package version selects the version comparator for an ecosystem. Each
 // ecosystem has its own implementation in a subpackage (semantic versions,
-// npm, Cargo, Go modules); there is no generic fallback, so an ecosystem
+// npm, Cargo, Go modules, GitHub Actions); there is no generic fallback, so an ecosystem
 // without a comparator is an explicit error rather than a guess.
 package version
 
@@ -11,6 +11,7 @@ import (
 	"fmt"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/version/actions"
 	"github.com/ihfans/AntTechGuardian/internal/version/cargo"
 	"github.com/ihfans/AntTechGuardian/internal/version/golang"
 	"github.com/ihfans/AntTechGuardian/internal/version/npm"
@@ -26,6 +27,8 @@ var comparators = map[domain.Ecosystem]domain.VersionComparator{
 	domain.EcosystemNPM:      npm.Comparator{},
 	domain.EcosystemCratesIO: cargo.Comparator{},
 	domain.EcosystemPyPI:     pep440.Comparator{},
+
+	domain.EcosystemGitHubActions: actions.Comparator{},
 }
 
 // ForEcosystem returns the comparator for e.
