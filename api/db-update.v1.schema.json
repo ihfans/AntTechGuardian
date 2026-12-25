@@ -552,7 +552,8 @@
         "window_seconds",
         "added",
         "pages",
-        "resumed"
+        "resumed",
+        "warnings"
       ],
       "properties": {
         "ecosystem": {
@@ -603,6 +604,41 @@
         "resumed": {
           "type": "boolean",
           "description": "True when the run continued from the stored position, false when it read the whole window."
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/release_warning"
+          },
+          "description": "Problems with the window of this run. Empty when there are none. They do not change the exit code."
+        }
+      }
+    },
+    "release_warning": {
+      "type": "object",
+      "description": "A problem with the window of an update.",
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "window_cuts_index: the stored index reached back further, and the rest was removed. window_below_cooldown: the window is shorter than minimum_release_age, so the cooldown cannot judge older versions. More can be added.",
+          "minLength": 1,
+          "examples": [
+            "window_cuts_index",
+            "window_below_cooldown"
+          ]
+        },
+        "previous_window_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How far back the index reached at the end of the previous update. Only with window_cuts_index."
+        },
+        "minimum_release_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The configured cooldown. Only with window_below_cooldown."
         }
       }
     },

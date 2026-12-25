@@ -37,6 +37,19 @@ func ReleaseWindow(ecosystem string) time.Duration {
 	return DefaultReleaseWindow
 }
 
+// cutTolerance is how much longer than the window of this run the stored
+// index may reach without a report that it is cut. How far it reached is
+// measured at the end of the update that wrote it, so it includes the time
+// that update took: hours for a long Go window.
+const cutTolerance = 12 * time.Hour
+
+// cutsIndex reports whether an update with the given window removes a part of
+// an index that reached back stored. The same window moves on with every
+// update; that is not a cut.
+func cutsIndex(stored, window time.Duration) bool {
+	return stored-window >= min(cutTolerance, window/2)
+}
+
 // maxFutureSkew is how far ahead of the local clock a publication time
 // may lie before the feed is rejected: coverage must never reach into the
 // future.
@@ -53,6 +66,10 @@ type ReleasesOptions struct {
 	Window time.Duration
 	// Fresh rebuilds the whole database instead of updating it.
 	Fresh bool
+	// Planned, if set, is called once before the first feed is read, with
+	// Ecosystem, Source, Window, StoredWindow and Cut of every source. The
+	// database is unchanged until UpdateReleases returns without an error.
+	Planned func([]ReleaseEcosystemReport)
 	// Progress, if set, is called after every page with the ecosystem, the
 	// instant the feed has been read up to and the number of releases
 	// stored so far in this run.
@@ -73,6 +90,12 @@ type ReleaseEcosystemReport struct {
 	Source    string
 	// Window is how far back this run made the index reach.
 	Window time.Duration
+	// StoredWindow is how far back the index reached at the end of the
+	// previous update; zero when there was none.
+	StoredWindow time.Duration
+	// Cut is set when the previous index reached back further than Window,
+	// so that this run removes the rest.
+	Cut bool
 	// Coverage is the stored coverage afterwards.
 	Coverage storage.ReleaseCoverage
 	// Releases is the number of releases in the index.
@@ -117,8 +140,15 @@ func UpdateReleases(ctx context.Context, opts ReleasesOptions) (*ReleasesReport,
 	path, size, err := apply(ctx, copyOptions{
 		Path: opts.Path, Fresh: opts.Fresh, Lock: opts.Lock, Logger: opts.Logger, Now: opts.Now,
 	}, func(st *storage.Store, _ bool) error {
-		for _, src := range opts.Sources {
-			er, err := importReleases(ctx, st, opts, src)
+		plan, err := planReleases(ctx, st, opts)
+		if err != nil {
+			return err
+		}
+		if opts.Planned != nil {
+			opts.Planned(plan)
+		}
+		for i, src := range opts.Sources {
+			er, err := importReleases(ctx, st, opts, src, plan[i])
 			if err != nil {
 				return fmt.Errorf("%s: %w", src.Name(), err)
 			}
@@ -138,16 +168,46 @@ func UpdateReleases(ctx context.Context, opts ReleasesOptions) (*ReleasesReport,
 	return rep, nil
 }
 
-func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions, src releases.Source) (ReleaseEcosystemReport, error) {
-	eco := src.Ecosystem()
-	now := opts.Now().UTC().Truncate(time.Second)
-	window := opts.Window
-	if window <= 0 {
-		window = ReleaseWindow(eco)
+// planReleases compares the window of every source with the stored index.
+func planReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions) ([]ReleaseEcosystemReport, error) {
+	meta, err := st.Metadata(ctx)
+	if err != nil {
+		return nil, err
 	}
-	from := now.Add(-window)
+	updated := map[string]time.Time{}
+	for _, s := range meta.Sources {
+		updated[s.Source] = s.FetchedAt
+	}
+	plan := make([]ReleaseEcosystemReport, len(opts.Sources))
+	for i, src := range opts.Sources {
+		er := ReleaseEcosystemReport{Ecosystem: src.Ecosystem(), Source: src.Name(), Window: opts.Window}
+		if er.Window <= 0 {
+			er.Window = ReleaseWindow(er.Ecosystem)
+		}
+		cov, have, err := st.ReleaseCoverage(ctx, er.Ecosystem)
+		if err != nil {
+			return nil, err
+		}
+		if have {
+			// A snapshot can end long before the update that read it.
+			end := cov.To
+			if at := updated[cov.Source]; at.After(end) {
+				end = at
+			}
+			er.StoredWindow = end.Sub(cov.From)
+			er.Cut = cutsIndex(er.StoredWindow, er.Window)
+		}
+		plan[i] = er
+	}
+	return plan, nil
+}
+
+// importReleases updates the index of one source. er is its plan.
+func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions, src releases.Source, er ReleaseEcosystemReport) (ReleaseEcosystemReport, error) {
+	eco := er.Ecosystem
+	now := opts.Now().UTC().Truncate(time.Second)
+	from := now.Add(-er.Window)
 	scope := storage.ReleaseScope(src.Scope())
-	er := ReleaseEcosystemReport{Ecosystem: eco, Source: src.Name(), Window: window}
 
 	cov, have, err := st.ReleaseCoverage(ctx, eco)
 	if err != nil {

@@ -29,7 +29,7 @@ The scan never asks a registry. Publication times come from the release index in
 antguard db update --source release-index --ecosystem PyPI --ecosystem Go
 ```
 
-The index must reach back at least as far as the cooldown. By default it covers 7 days for Go and 30 days for PyPI and crates.io; for a longer cooldown pass `--window` on every update, for example `--window 14d`. Otherwise the versions are reported as not checked (`window_too_short`). See [release index](cli.md#release-index) for which ecosystems are available and how long the first run takes.
+The index must reach back at least as far as the cooldown. By default it covers 7 days for Go and 30 days for PyPI and crates.io; for a longer cooldown pass `--window` on every update, for example `--window 14d`. Otherwise the versions are reported as not checked (`window_too_short`); `db update` warns when the window is shorter than the `minimum_release_age` it finds in its own configuration. See [release index](cli.md#release-index) for which ecosystems are available and how long the first run takes.
 
 ## Outcomes
 

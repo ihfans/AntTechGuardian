@@ -591,12 +591,17 @@ func (a *app) freshnessVerdict(w io.Writer, r freshness.Report) error {
 		}
 		return exitcode.New(domain.ReasonDBStale, errors.New(a.loc.T(key, map[string]any{"Sources": names})))
 	}
+	a.printWarning(w, a.loc.T("db_warn_stale", map[string]any{"Sources": names}))
+	return nil
+}
+
+// printWarning writes a warning to stderr, which is w.
+func (a *app) printWarning(w io.Writer, text string) {
 	prefix := a.loc.T("warn_prefix")
 	if a.colorErr {
 		prefix = console.Yellow(prefix)
 	}
-	fmt.Fprintln(w, prefix, a.loc.T("db_warn_stale", map[string]any{"Sources": names}))
-	return nil
+	fmt.Fprintln(w, prefix, text)
 }
 
 // formatAge formats a duration in days, hours and minutes.

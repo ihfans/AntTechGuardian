@@ -1173,6 +1173,15 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
   panjang, ada celah) dibaca ulang. Versi yang lebih tua dari jendela
   dihapus, dan awal periode yang tercakup ikut maju: update tanpa `--window`
   memangkas indeks Go 30 hari menjadi 7 hari.
+- Dua peringatan di stderr menyangkut jendela ini. Keduanya muncul sebelum
+  unduhan dimulai, jadi kamu masih bisa membatalkan dan mempertahankan indeks
+  yang tersimpan, dan tidak mengubah exit code. Di JSON keduanya ada di
+  `ecosystems[].warnings` (kosong bila tidak ada):
+
+  | `code` | Arti |
+  | --- | --- |
+  | `window_cuts_index` | Indeks yang tersimpan menjangkau lebih jauh dari jendela, dan sisanya dihapus. `previous_window_seconds` menyebut jangkauan sebelumnya. Selisih di bawah 12 jam tidak dilaporkan, begitu juga pembangunan ulang dengan `--fresh`. |
+  | `window_below_cooldown` | Jendela lebih pendek dari `minimum_release_age` (`minimum_release_age_seconds`) pada konfigurasi yang dipakai, jadi cooldown akan melaporkan versi yang lebih lama sebagai tidak diperiksa. |
 - Sumbernya dicatat sebagai `release-index/go`, `release-index/pypi`, dan
   `release-index/crates.io`
   dengan batas [kesegaran](#kesegaran) 24 jam, dan lisensinya

@@ -29,7 +29,7 @@ Scan tidak pernah bertanya ke registry. Waktu publikasi berasal dari indeks rili
 antguard db update --source release-index --ecosystem PyPI --ecosystem Go
 ```
 
-Indeks harus menjangkau ke belakang minimal sepanjang cooldown. Bawaannya mencakup 7 hari untuk Go dan 30 hari untuk PyPI dan crates.io; untuk cooldown yang lebih panjang, beri `--window` di setiap update, misalnya `--window 14d`. Jika tidak, versinya dilaporkan tidak diperiksa (`window_too_short`). Lihat [indeks rilis](cli.id.md#indeks-rilis) untuk ekosistem yang tersedia dan lamanya proses pertama.
+Indeks harus menjangkau ke belakang minimal sepanjang cooldown. Bawaannya mencakup 7 hari untuk Go dan 30 hari untuk PyPI dan crates.io; untuk cooldown yang lebih panjang, beri `--window` di setiap update, misalnya `--window 14d`. Jika tidak, versinya dilaporkan tidak diperiksa (`window_too_short`); `db update` memberi peringatan bila jendelanya lebih pendek dari `minimum_release_age` di konfigurasinya sendiri. Lihat [indeks rilis](cli.id.md#indeks-rilis) untuk ekosistem yang tersedia dan lamanya proses pertama.
 
 ## Hasil
 

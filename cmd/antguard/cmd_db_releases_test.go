@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -145,6 +146,87 @@ func TestDBUpdateReleaseIndexWindow(t *testing.T) {
 		if tooShort != want {
 			t.Errorf("cooldown %s: not_checked = %+v, want window_too_short %v (exit %d, %s)", age, rep.Cooldown.NotChecked, want, r.code, r.stderr)
 		}
+	}
+}
+
+// The window of an update can cut the stored index and be too short for the
+// cooldown. Both are warnings on stderr, also with --quiet, and in the JSON
+// output, and neither changes the exit code.
+func TestDBUpdateReleaseIndexWarnings(t *testing.T) {
+	g, _ := fakeReleaseFeeds(t)
+	db := t.TempDir() + "/vulndb.sqlite"
+	const day = 24 * 3600
+	cut := func(days int64) releaseWarningJSON {
+		return releaseWarningJSON{Code: warnWindowCutsIndex, PreviousWindowSeconds: days * day}
+	}
+	below := func(days int64) releaseWarningJSON {
+		return releaseWarningJSON{Code: warnWindowBelowCooldown, MinimumReleaseAgeSeconds: days * day}
+	}
+	for _, step := range []struct {
+		name, age, window string
+		want              map[string][]releaseWarningJSON
+		stderr            []string
+	}{
+		{name: "first", window: "30d"},
+		{name: "same", window: "30d"},
+		{
+			name: "default window", want: map[string][]releaseWarningJSON{"Go": {cut(30)}},
+			stderr: []string{"Warning: Go: the stored release index reaches back 30d, but this update keeps only 7d"},
+		},
+		{name: "cooldown as long as the window", age: "7d"},
+		{
+			name: "long cooldown", age: "14d", want: map[string][]releaseWarningJSON{"Go": {below(14)}},
+			stderr: []string{"Warning: Go: this update makes the release index reach back 7d, less than minimum_release_age (14d)", "Pass --window 14d or longer"},
+		},
+		{
+			name: "both", window: "2d", want: map[string][]releaseWarningJSON{"Go": {cut(7), below(3)}, "PyPI": {cut(30), below(3)}},
+			stderr: []string{"Go: the stored", "PyPI: the stored", "less than minimum_release_age (3d)"},
+		},
+		{name: "cooldown off", age: "0", window: "2d"},
+	} {
+		args := []string{"db", "update", "--source", "release-index", "--ecosystem", "Go", "--ecosystem", "PyPI", "--db-path", db, "-o", "json", "--quiet"}
+		if step.window != "" {
+			args = append(args, "--window", step.window)
+		}
+		var env []string
+		if step.age != "" {
+			env = []string{"ANTGUARD_MINIMUM_RELEASE_AGE=" + step.age}
+		}
+		r := exec(t, env, args...)
+		if r.code != domain.ExitOK {
+			t.Fatalf("%s: exit %d: %s", step.name, r.code, r.stderr)
+		}
+		var rep releaseUpdateJSON
+		if err := json.Unmarshal([]byte(r.stdout), &rep); err != nil {
+			t.Fatal(err)
+		}
+		total := 0
+		for _, e := range rep.Ecosystems {
+			total += len(e.Warnings)
+			for i := range e.Warnings {
+				// The previous update took a moment.
+				w := &e.Warnings[i]
+				w.PreviousWindowSeconds -= w.PreviousWindowSeconds % day
+			}
+			if want := step.want[e.Ecosystem]; e.Warnings == nil || !slices.Equal(e.Warnings, want) {
+				t.Errorf("%s: %s warnings = %+v, want %+v", step.name, e.Ecosystem, e.Warnings, want)
+			}
+		}
+		if got := strings.Count(r.stderr, "Warning: "); got != total {
+			t.Errorf("%s: %d warnings on stderr, %d in JSON:\n%s", step.name, got, total, r.stderr)
+		}
+		for _, want := range step.stderr {
+			if !strings.Contains(r.stderr, want) {
+				t.Errorf("%s: stderr lacks %q:\n%s", step.name, want, r.stderr)
+			}
+		}
+	}
+
+	// The warning comes before the feed is read, so also when that fails.
+	g.Fail.Store(500)
+	r := exec(t, []string{"ANTGUARD_MINIMUM_RELEASE_AGE=14d"}, "db", "update", "--source", "release-index", "--ecosystem", "Go", "--db-path", db, "--lang", "id")
+	if r.code != domain.ExitIncomplete || r.stdout != "" || !strings.Contains(r.stderr, "kurang dari minimum_release_age (14d)") {
+		t.Errorf("failed update: exit %d, stdout %q, stderr:\n%s", r.code, r.stdout, r.stderr)
 	}
 }
 

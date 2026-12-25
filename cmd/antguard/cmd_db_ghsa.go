@@ -15,7 +15,6 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/buildinfo"
 	"github.com/ihfans/AntTechGuardian/internal/config"
-	"github.com/ihfans/AntTechGuardian/internal/console"
 	"github.com/ihfans/AntTechGuardian/internal/dbupdate"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
@@ -70,11 +69,7 @@ func (a *app) dbUpdateGHSA(ctx context.Context, cmd *cobra.Command, f dbUpdateFl
 		return err
 	}
 	if m := rep.Malware; m != nil && !m.Complete {
-		prefix := a.loc.T("warn_prefix")
-		if a.colorErr {
-			prefix = console.Yellow(prefix)
-		}
-		fmt.Fprintln(cmd.ErrOrStderr(), prefix, a.loc.T("db_ghsa_malware_incomplete", map[string]any{"Reached": m.Reached.Format(time.RFC3339)}))
+		a.printWarning(cmd.ErrOrStderr(), a.loc.T("db_ghsa_malware_incomplete", map[string]any{"Reached": m.Reached.Format(time.RFC3339)}))
 	}
 	if f.output == outputJSON {
 		return writeJSON(cmd.OutOrStdout(), ghsaUpdateReport(f.source, rep))

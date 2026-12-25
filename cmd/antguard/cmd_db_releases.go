@@ -127,9 +127,6 @@ func (a *app) dbUpdateReleases(ctx context.Context, cmd *cobra.Command, f dbUpda
 	}
 	if a.cfg.LogLevel != config.LogError {
 		progress = cmd.ErrOrStderr()
-		for _, s := range sources {
-			fmt.Fprintln(progress, a.loc.T("db_progress_download", map[string]any{"Ecosystem": s.Ecosystem(), "URL": s.Origin()}))
-		}
 	}
 	rep, err := dbupdate.UpdateReleases(ctx, dbupdate.ReleasesOptions{
 		Path:    file,
@@ -139,6 +136,16 @@ func (a *app) dbUpdateReleases(ctx context.Context, cmd *cobra.Command, f dbUpda
 		Logger:  a.logger,
 		Lock:    lock,
 		Now:     clock,
+		// Before the download, which can take hours, so that the user can
+		// still stop it and keep the stored index.
+		Planned: func(plan []dbupdate.ReleaseEcosystemReport) {
+			for _, e := range plan {
+				a.printReleaseWarnings(cmd.ErrOrStderr(), e)
+			}
+			for _, s := range sources {
+				fmt.Fprintln(progress, a.loc.T("db_progress_download", map[string]any{"Ecosystem": s.Ecosystem(), "URL": s.Origin()}))
+			}
+		},
 		Progress: func(eco string, reached time.Time, stored int64) {
 			if due() {
 				fmt.Fprintln(progress, a.loc.T("db_release_progress", map[string]any{
@@ -157,7 +164,7 @@ func (a *app) dbUpdateReleases(ctx context.Context, cmd *cobra.Command, f dbUpda
 		return err
 	}
 	if f.output == outputJSON {
-		return writeJSON(cmd.OutOrStdout(), releaseUpdateReport(rep))
+		return writeJSON(cmd.OutOrStdout(), releaseUpdateReport(rep, a.cfg.MinimumReleaseAge.Age))
 	}
 	return a.printReleaseUpdate(cmd.OutOrStdout(), rep)
 }
@@ -213,6 +220,55 @@ type releaseEcosystemJSON struct {
 	Added   int64 `json:"added"`
 	Pages   int   `json:"pages"`
 	Resumed bool  `json:"resumed"`
+	// Warnings are about the window of this run; empty when there are none.
+	Warnings []releaseWarningJSON `json:"warnings"`
+}
+
+// Codes of releaseWarningJSON.
+const (
+	// warnWindowCutsIndex: the stored index reached back further than the
+	// window, and the rest was removed.
+	warnWindowCutsIndex = "window_cuts_index"
+	// warnWindowBelowCooldown: the window is shorter than
+	// minimum_release_age, so the cooldown cannot judge older versions.
+	warnWindowBelowCooldown = "window_below_cooldown"
+)
+
+type releaseWarningJSON struct {
+	Code string `json:"code"`
+	// PreviousWindowSeconds is set for window_cuts_index: how far back the
+	// index reached at the end of the previous update.
+	PreviousWindowSeconds int64 `json:"previous_window_seconds,omitempty"`
+	// MinimumReleaseAgeSeconds is set for window_below_cooldown.
+	MinimumReleaseAgeSeconds int64 `json:"minimum_release_age_seconds,omitempty"`
+}
+
+// releaseWarnings says what the window of an update means for the stored
+// index and for a release cooldown of minAge, which is 0 when it is off.
+func releaseWarnings(e dbupdate.ReleaseEcosystemReport, minAge time.Duration) []releaseWarningJSON {
+	out := []releaseWarningJSON{}
+	if e.Cut {
+		out = append(out, releaseWarningJSON{Code: warnWindowCutsIndex, PreviousWindowSeconds: int64(e.StoredWindow / time.Second)})
+	}
+	if e.Window < minAge {
+		out = append(out, releaseWarningJSON{Code: warnWindowBelowCooldown, MinimumReleaseAgeSeconds: int64(minAge / time.Second)})
+	}
+	return out
+}
+
+func (a *app) printReleaseWarnings(w io.Writer, e dbupdate.ReleaseEcosystemReport) {
+	setting := a.cfg.MinimumReleaseAge
+	for _, warning := range releaseWarnings(e, setting.Age) {
+		data := map[string]any{"Ecosystem": e.Ecosystem, "Window": formatAge(e.Window)}
+		switch warning.Code {
+		case warnWindowCutsIndex:
+			data["Stored"] = formatAge(e.StoredWindow)
+			a.printWarning(w, a.loc.T("db_warn_release_cut", data))
+		case warnWindowBelowCooldown:
+			data["Age"] = setting.Text
+			a.printWarning(w, a.loc.T("db_warn_release_cooldown", data))
+		}
+	}
 }
 
 // releaseUpdateJSON is the JSON form of "db update --source release-index". The
@@ -239,7 +295,7 @@ func releaseCoverageReport(c storage.ReleaseCoverage, n int64) releaseCoverageJS
 	}
 }
 
-func releaseUpdateReport(rep *dbupdate.ReleasesReport) releaseUpdateJSON {
+func releaseUpdateReport(rep *dbupdate.ReleasesReport, minAge time.Duration) releaseUpdateJSON {
 	out := releaseUpdateJSON{
 		Source:          sourceReleaseIndex,
 		Path:            rep.Path,
@@ -253,6 +309,7 @@ func releaseUpdateReport(rep *dbupdate.ReleasesReport) releaseUpdateJSON {
 			releaseCoverageJSON: releaseCoverageReport(e.Coverage, e.Releases),
 			WindowSeconds:       int64(e.Window / time.Second),
 			Added:               e.Added, Pages: e.Pages, Resumed: e.Resumed,
+			Warnings: releaseWarnings(e, minAge),
 		})
 	}
 	return out

@@ -372,3 +372,62 @@ func TestUpdateReleasesCrates(t *testing.T) {
 		t.Errorf("the failed update changed the database (%v)", err)
 	}
 }
+
+// A shorter window is reported as a cut of the stored index before a feed is
+// read. The same window, which moves on with every update, is not.
+func TestUpdateReleasesReportsCut(t *testing.T) {
+	day := 24 * time.Hour
+	path := filepath.Join(t.TempDir(), storage.FileName)
+	idx := releasestest.NewGoIndex(t, releasestest.GoEntry{Path: "example.com/a", Version: "v1.0.0", Time: relNow.Add(-2 * day)})
+	now := relNow
+	update := func(window, took time.Duration, fresh bool) ReleaseEcosystemReport {
+		t.Helper()
+		var planned []ReleaseEcosystemReport
+		before := idx.Requests.Load()
+		at := now
+		rep, err := UpdateReleases(t.Context(), ReleasesOptions{
+			Path: path, Sources: []releases.Source{goSource(t, idx.URL)}, Window: window, Fresh: fresh,
+			Now: func() time.Time { return at },
+			Planned: func(p []ReleaseEcosystemReport) {
+				planned = p
+				if idx.Requests.Load() != before {
+					t.Error("the plan is reported after a request")
+				}
+			},
+			Progress: func(string, time.Time, int64) { at = now.Add(took) },
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		e := rep.Ecosystems[0]
+		if len(planned) != 1 || planned[0].Cut != e.Cut || planned[0].StoredWindow != e.StoredWindow || planned[0].Window != e.Window {
+			t.Errorf("planned %+v, reported %+v", planned, e)
+		}
+		return e
+	}
+	for _, step := range []struct {
+		name         string
+		later        time.Duration // since the previous update
+		window, took time.Duration
+		fresh        bool
+		stored       time.Duration
+		cut          bool
+	}{
+		{name: "first", window: 30 * day, took: 3 * time.Hour},
+		{name: "same window a day later", later: day, window: 30 * day, stored: 30*day + 3*time.Hour},
+		{name: "same window after a gap", later: 40 * day, window: 30 * day, stored: 30 * day},
+		{name: "longer window", later: day, window: 45 * day, stored: 30 * day},
+		{name: "default window", later: day, stored: 45 * day, cut: true},
+		{name: "default window again", later: day, stored: 7 * day},
+		{name: "a day shorter", later: day, window: 6 * day, stored: 7 * day, cut: true},
+		{name: "shorter after a gap", later: 40 * day, window: day, stored: 6 * day, cut: true},
+		{name: "hours", later: time.Hour, window: 12 * time.Hour, stored: day, cut: true},
+		{name: "fewer hours", later: time.Hour, window: 6 * time.Hour, stored: 12 * time.Hour, cut: true},
+		{name: "rebuilt", later: time.Hour, window: time.Hour, fresh: true},
+	} {
+		now = now.Add(step.later)
+		if e := update(step.window, step.took, step.fresh); e.Cut != step.cut || e.StoredWindow != step.stored {
+			t.Errorf("%s: cut %t, stored window %s, want %t, %s", step.name, e.Cut, e.StoredWindow, step.cut, step.stored)
+		}
+	}
+}

@@ -248,7 +248,8 @@ func TestOutputSchemaEnums(t *testing.T) {
 		"properties/release_index/items/properties/scope/enum": {"all", string(storage.ScopeTagged)},
 	})
 	checkEnums(t, dbUpdateSchemaFile, map[string][]string{
-		"$defs/ghsa_update/properties/source/enum": {sourceGHSA, sourceGHSAMalware},
+		"$defs/ghsa_update/properties/source/enum":       {sourceGHSA, sourceGHSAMalware},
+		"$defs/release_warning/properties/code/examples": {warnWindowCutsIndex, warnWindowBelowCooldown},
 	})
 	update := readSchema(t, dbUpdateSchemaFile)
 	for form, source := range map[string]string{

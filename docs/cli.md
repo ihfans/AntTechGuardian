@@ -1137,6 +1137,15 @@ unchanged and exits with `3` (`DB_UPDATE_FAILED`).
   gap) it is read again. Versions older than the window are removed, and the
   covered period starts later accordingly: an update without `--window` cuts
   a Go index of 30 days to 7.
+- Two warnings on stderr are about the window. They appear before the
+  download starts, so you can still stop and keep the stored index, and they
+  do not change the exit code. In JSON they are in `ecosystems[].warnings`
+  (empty when there are none):
+
+  | `code` | Meaning |
+  | --- | --- |
+  | `window_cuts_index` | The stored index reaches back further than the window, and the rest is removed. `previous_window_seconds` says how far it reached. A difference of less than 12 hours is not reported, and neither is a rebuild with `--fresh`. |
+  | `window_below_cooldown` | The window is shorter than `minimum_release_age` (`minimum_release_age_seconds`) of the configuration in use, so the cooldown will report older versions as not checked. |
 - The sources are recorded as `release-index/go`, `release-index/pypi` and
   `release-index/crates.io`
   with the 24 hour [freshness](#freshness) limit, and their license as
