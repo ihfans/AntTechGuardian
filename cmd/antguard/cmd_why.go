@@ -15,6 +15,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 )
@@ -55,7 +56,7 @@ func registerWhyCmd(a *app, root *cobra.Command) {
 			q, err := parsePackageQuery(args[0])
 			if err != nil {
 				return newUsageError(cmd.CommandPath(), a.loc.T("why_err_package", map[string]any{
-					"Value": prose(args[0]), "Error": prose(err.Error()),
+					"Value": prose(args[0]), "Error": prose(a.loc.Err(err)),
 				}))
 			}
 			return a.runWhy(cmd.Context(), cmd.OutOrStdout(), cmd.CommandPath(), q, lookupTarget(args), output)
@@ -80,16 +81,16 @@ func parsePackageQuery(s string) (packageQuery, error) {
 	s = strings.TrimSpace(s)
 	q := packageQuery{Input: s, Name: s}
 	if len(s) > maxPackageQuery {
-		return q, fmt.Errorf("longer than %d bytes", maxPackageQuery)
+		return q, i18n.NewError("why_err_package_long", map[string]any{"Max": maxPackageQuery})
 	}
 	if len(s) >= 4 && strings.EqualFold(s[:4], "pkg:") {
 		p, err := domain.ParsePURL(s)
 		if err != nil {
-			return q, err
+			return q, i18n.NewError("why_err_package_purl")
 		}
 		eco, ok := domain.EcosystemForPURLType(p.Type)
 		if !ok {
-			return q, fmt.Errorf("package URL type %q is not supported", p.Type)
+			return q, i18n.NewError("why_err_package_type", map[string]any{"Type": fmt.Sprintf("%q", p.Type)})
 		}
 		q.Ecosystem, q.Name, q.Version = string(eco), purlName(&p), p.Version
 		return q, nil
@@ -98,11 +99,11 @@ func parsePackageQuery(s string) (packageQuery, error) {
 	if i := strings.LastIndexByte(s, '@'); i > 0 {
 		q.Name, q.Version = s[:i], s[i+1:]
 		if q.Version == "" {
-			return q, fmt.Errorf("no version after %q", "@")
+			return q, i18n.NewError("why_err_package_version")
 		}
 	}
 	if q.Name == "" || q.Name == "@" {
-		return q, fmt.Errorf("no package name")
+		return q, i18n.NewError("why_err_package_name")
 	}
 	return q, nil
 }
@@ -144,6 +145,8 @@ type whyReport struct {
 	Tool   scanTool     `json:"tool"`
 	Target string       `json:"target"`
 	Query  packageQuery `json:"query"`
+	// ConfigWarnings are as in the scan report.
+	ConfigWarnings []configWarning `json:"config_warnings,omitempty"`
 	// Status is found, other_versions, declared_only or not_found.
 	Status string `json:"status"`
 	// Packages are the versions that match the query.
@@ -186,7 +189,7 @@ func (a *app) runWhy(ctx context.Context, w io.Writer, cmdPath string, q package
 	exit.AddExitReasons(reasons)
 	base := newScanReport(target, res, &exit, nil, now)
 	rep := whyReport{
-		Tool: base.Tool, Target: target, Query: q,
+		Tool: base.Tool, Target: target, ConfigWarnings: a.configWarnings(), Query: q,
 		Packages: []whyPackage{}, OtherVersions: []string{}, Declared: []scanUnresolved{},
 		Coverage: newLookupCoverage(&base), Exit: base.Exit, Attribution: base.Attribution,
 	}

@@ -58,6 +58,7 @@ func (a *app) runExplainRule(ctx context.Context, w io.Writer, cmdPath string, q
 
 	e := &explanation{status: explainRuleClear}
 	rep := newExplainReport(q, target, e, res, mo, &exit, now)
+	rep.ConfigWarnings = a.configWarnings()
 	part := newIntegrityReport(integrity)
 	part.NotChecked = slices.DeleteFunc(part.NotChecked, func(g scanIntegrityGap) bool {
 		return g.Check != ruleChecks[q.ID] && g.Check != lockintegrity.CheckAll

@@ -132,7 +132,7 @@ func TestExceptionPackage(t *testing.T) {
 		"pkg:golang/example.com/acme@v1.0":                               "one exact version",
 		"pkg:golang/example.com/acme@latest":                             "one exact version",
 		"pkg:golang/example.com/acme@go1.26.0":                           "one exact version",
-		"pkg:golang/example.com/acme@v2.1.0":                             "should be v0 or v1",
+		"pkg:golang/example.com/acme@v2.1.0":                             "major version does not fit",
 	} {
 		p := load(PolicyReleaseCooldown, in)
 		if want == "" && (p.Err != nil || p.Exceptions[0].Package != in) || want != "" && (p.Err == nil || !strings.Contains(p.Err.Error(), want)) {

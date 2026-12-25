@@ -52,3 +52,11 @@ err_unsupported_lang = "unsupported language {{.Lang}} (supported: {{.Languages}
 err_conflicting_flags = "flags {{.Flags}} cannot be used together"
 err_interrupted = "interrupted: the run did not complete and its results are incomplete"
 err_too_many_args = "{{.Command}} accepts at most {{.Max}} argument, got: {{.Args}}"
+
+flag_err_unknown = "unknown flag: --{{.Name}}"
+flag_err_unknown_shorthand = "unknown shorthand flag: {{.Name}} in -{{.Group}}"
+flag_err_no_value = "flag needs an argument: --{{.Name}}"
+flag_err_no_value_shorthand = "flag needs an argument: {{.Name}} in -{{.Group}}"
+flag_err_bool = "{{.Value}} for --{{.Name}} (must be true or false)"
+flag_err_value = "{{.Value}} for --{{.Name}}: {{.Error}}"
+flag_err_syntax = "bad flag syntax: {{.Name}}"

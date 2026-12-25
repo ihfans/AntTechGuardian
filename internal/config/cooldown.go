@@ -3,10 +3,11 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
 
 // KeyMinimumReleaseAge sets the release cooldown: how long ago a package
@@ -39,11 +40,11 @@ func parseReleaseAge(v any) (ReleaseAge, error) {
 		s = strings.TrimSpace(x)
 	case int:
 		if x != 0 {
-			return ReleaseAge{}, fmt.Errorf("invalid %s: %d has no unit (write %dd for days)", KeyMinimumReleaseAge, x, x)
+			return ReleaseAge{}, invalidReleaseAge(i18n.NewError("cfg_age_no_unit", map[string]any{"Value": x}))
 		}
 		s = "0"
 	default:
-		return ReleaseAge{}, fmt.Errorf("invalid %s: %v is not a duration such as 3d or 36h", KeyMinimumReleaseAge, v)
+		return ReleaseAge{}, invalidReleaseAge(i18n.NewError("cfg_age_format", map[string]any{"Value": v, "Example": DefaultMinimumReleaseAge}))
 	}
 	switch s {
 	case "":
@@ -54,11 +55,15 @@ func parseReleaseAge(v any) (ReleaseAge, error) {
 	age, err := ParseAge(s)
 	switch {
 	case err != nil:
-		return ReleaseAge{}, fmt.Errorf("invalid %s: %w", KeyMinimumReleaseAge, err)
+		return ReleaseAge{}, invalidReleaseAge(err)
 	case age > MaxMinimumReleaseAge:
-		return ReleaseAge{}, fmt.Errorf("invalid %s: %q is longer than 90 days, the most the release index can cover", KeyMinimumReleaseAge, s)
+		return ReleaseAge{}, invalidReleaseAge(i18n.NewError("cfg_age_release_long", map[string]any{"Value": fmt.Sprintf("%q", s)}))
 	case age%time.Second != 0:
-		return ReleaseAge{}, errors.New("invalid " + KeyMinimumReleaseAge + ": fractions of a second are not supported")
+		return ReleaseAge{}, invalidReleaseAge(i18n.NewError("cfg_age_fraction"))
 	}
 	return ReleaseAge{Text: s, Age: age}, nil
+}
+
+func invalidReleaseAge(err error) error {
+	return i18n.NewError("cfg_invalid_key", map[string]any{"Key": KeyMinimumReleaseAge, "Error": err})
 }

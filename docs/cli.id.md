@@ -752,6 +752,7 @@ by:sumberdev · https://sumberdev.com
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Setiap entri `scope.exclude` sesuai urutan konfigurasi; tidak ada bila tidak ada entri: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `public_mirrors[]` | Setiap entri `public_mirrors`; tidak ada bila tidak ada entri: `ecosystem`, `url`, `packages` (jumlah versi paket yang diambil sebuah file dari sana). |
+| `config_warnings[]` | [Pengaturan yang diabaikan](#pengaturan-yang-diabaikan); tidak ada bila kosong: `code`, `file`, `name`, `suggestion`. |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`, `not_dependency_file`), `incomplete`, `detail`. |
 | `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
 | `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`), dan `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Lihat [policy](policy.id.md). |
@@ -861,7 +862,7 @@ di-escape.
 
 | Flag | Arti |
 | --- | --- |
-| `--config <file>` | File konfigurasi. Bawaan: `.antguard.yaml` di direktori saat ini, jika ada. File di direktori yang di-scan tidak dibaca. |
+| `--config <file>` | File konfigurasi. Bawaan: `.antguard.yaml` di direktori saat ini, jika ada. File di direktori yang di-scan tidak dibaca; sebuah peringatan menyebutnya. |
 | `--lang en\|id` | Bahasa antarmuka. |
 | `--ci` | Mode CI: output non-interaktif tanpa warna; database kerentanan yang basi menggagalkan proses (lihat [kesegaran](#kesegaran)). |
 | `--airgapped` | Mode air-gapped: jangan pernah memakai jaringan untuk database kerentanan dan terapkan `db.max_age` (lihat [mode air-gapped](#mode-air-gapped)). |
@@ -886,7 +887,7 @@ sumber di atasnya:
    tidak ada `.antguard.yaml` di direktori saat ini (bila file itu ada).
    File yang disebut secara eksplisit wajib ada. File lebih dari 1 MiB
    ditolak.
-3. Variabel lingkungan konvensional: `CI` (`true`/`1` mengaktifkan mode CI)
+3. Variabel lingkungan konvensional: `CI` (`true`, `1`, `yes`, `y`, atau `on` mengaktifkan mode CI)
    dan `NO_COLOR` (nilai apa pun yang tidak kosong mematikan warna).
 4. Variabel lingkungan `ANTGUARD_*`.
 5. Flag baris perintah yang diberikan secara eksplisit.
@@ -975,10 +976,24 @@ Paket dari URL ini lalu dicocokkan dengan advisory dan
 
 Lihat [ADR-0045](adr/0045-declared-public-mirrors.md).
 
-Key yang tidak tercantum di atas saat ini diabaikan, sehingga file bisa
-sudah memuat pengaturan untuk fitur yang masih dibangun; periksa ejaannya.
-Di bawah `policy` key seperti itu adalah error (exit `3`, `POLICY_INVALID`). File atau nilai
-yang tidak valid menghasilkan exit code `2` dengan alasan `CONFIG_INVALID`.
+### Pengaturan yang diabaikan
+
+Pengaturan yang tidak berpengaruh menimbulkan peringatan di stderr, juga
+dengan `--quiet`. Nilainya tidak pernah ditampilkan dan exit code tidak
+berubah. Output JSON `scan`, `explain`, `why`, dan `db status` mencantumkan
+hal yang sama di `config_warnings[]`, dengan `code` dan, bila ada, `file`,
+`name`, dan `suggestion`:
+
+| Kode | Arti |
+| --- | --- |
+| `unknown_key` | File berisi key yang tidak tercantum di atas. |
+| `dotted_key` | File berisi key seperti `db.mode:`, bukan `mode:` di bawah `db:`. |
+| `unknown_variable` | Variabel `ANTGUARD_*` itu tidak ada. |
+| `file_only_key` | Variabel `ANTGUARD_*` menyebut key yang hanya bisa diatur di file. |
+| `unused_file` | Direktori yang di-scan punya `.antguard.yaml` yang bukan file yang dipakai. File itu tidak dibaca. |
+
+Key yang tidak dikenal di bawah `policy` adalah error (exit `3`,
+`POLICY_INVALID`). Lihat [ADR-0060](adr/0060-ignored-settings.md). File atau nilai yang tidak valid menghasilkan exit code `2` dengan alasan `CONFIG_INVALID`.
 
 ## Exit code
 
@@ -1355,7 +1370,8 @@ bersih.
 menggantikan kedua batas bawaan dengan satu nilai eksplisit. Tidak ada cara
 lain untuk melonggarkannya. Pelonggaran ditampilkan di laporan teks dan
 dicatat di laporan JSON (`max_age_override`, `relaxed: true`), jadi tidak
-pernah diam-diam. Nilai yang lebih kecil memperketat batas.
+pernah diam-diam. Nilai 24 jam atau kurang tidak melonggarkan apa pun, dan
+laporan hanya menyebut bahwa batasnya diatur.
 
 ### Mode air-gapped
 

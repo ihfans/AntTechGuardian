@@ -52,3 +52,11 @@ err_unsupported_lang = "bahasa {{.Lang}} tidak didukung (didukung: {{.Languages}
 err_conflicting_flags = "flag {{.Flags}} tidak bisa dipakai bersamaan"
 err_interrupted = "dibatalkan: proses tidak selesai dan hasilnya tidak lengkap"
 err_too_many_args = "{{.Command}} menerima paling banyak {{.Max}} argumen, diberikan: {{.Args}}"
+
+flag_err_unknown = "--{{.Name}} tidak dikenal"
+flag_err_unknown_shorthand = "flag singkat {{.Name}} di -{{.Group}} tidak dikenal"
+flag_err_no_value = "--{{.Name}} butuh nilai"
+flag_err_no_value_shorthand = "{{.Name}} di -{{.Group}} butuh nilai"
+flag_err_bool = "{{.Value}} untuk --{{.Name}} (harus true atau false)"
+flag_err_value = "{{.Value}} untuk --{{.Name}}: {{.Error}}"
+flag_err_syntax = "penulisan {{.Name}} salah"

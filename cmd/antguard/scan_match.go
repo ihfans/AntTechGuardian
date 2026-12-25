@@ -475,7 +475,11 @@ func (a *app) databaseText(db scanDatabase, notMatched int) string {
 		text = a.loc.T(key, map[string]any{"Sources": strings.Join(stale, ", ")})
 	}
 	if db.MaxAgeOverride != "" {
-		text += " " + a.loc.T("scan_db_max_age", map[string]any{"MaxAge": db.MaxAgeOverride})
+		key := "scan_db_max_age"
+		if a.freshnessPolicy().Relaxed() {
+			key = "scan_db_max_age_relaxed"
+		}
+		text += " " + a.loc.T(key, map[string]any{"MaxAge": db.MaxAgeOverride})
 	}
 	return text
 }

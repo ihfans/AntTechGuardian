@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 )
 
@@ -35,15 +36,14 @@ func (r Registries) resolve() error {
 	var errs []error
 	for _, key := range slices.Sorted(maps.Keys(r)) {
 		if _, ok := registryEcosystems[key]; !ok {
-			errs = append(errs, fmt.Errorf("registries: unknown ecosystem %q (want %s)", key,
-				strings.Join(slices.Sorted(maps.Keys(registryEcosystems)), ", ")))
+			errs = append(errs, i18n.NewError("cfg_unknown_ecosystem", map[string]any{"Key": "registries", "Value": fmt.Sprintf("%q", key), "Want": strings.Join(slices.Sorted(maps.Keys(registryEcosystems)), ", ")}))
 			continue
 		}
 		switch n := len(r[key]); {
 		case n == 0:
-			errs = append(errs, fmt.Errorf("registries.%s is empty; list at least one URL or remove it to use the public registry", key))
+			errs = append(errs, i18n.NewError("cfg_registries_empty", map[string]any{"Key": "registries." + key}))
 		case n > maxRegistries:
-			errs = append(errs, fmt.Errorf("registries.%s has %d entries, more than the limit of %d", key, n, maxRegistries))
+			errs = append(errs, i18n.NewError("cfg_too_many", map[string]any{"Key": "registries." + key, "Count": n, "Max": maxRegistries}))
 			continue
 		}
 		for i, raw := range r[key] {

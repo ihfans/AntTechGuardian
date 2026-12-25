@@ -10,6 +10,8 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
 
 // MaxAcknowledgementTerm is the longest an acknowledgement of an
@@ -52,8 +54,7 @@ type Acknowledgement struct {
 // resolve validates the scope and parses the expiry times.
 func (s *Scope) resolve() error {
 	if len(s.AcknowledgeUnsupported) > maxAcknowledgements {
-		return fmt.Errorf("scope.acknowledge_unsupported has %d entries, more than the limit of %d",
-			len(s.AcknowledgeUnsupported), maxAcknowledgements)
+		return i18n.NewError("cfg_too_many", map[string]any{"Key": "scope.acknowledge_unsupported", "Count": len(s.AcknowledgeUnsupported), "Max": maxAcknowledgements})
 	}
 	var errs []error
 	seen := make(map[string]int, len(s.AcknowledgeUnsupported))
@@ -64,7 +65,7 @@ func (s *Scope) resolve() error {
 		if err := checkAckPath(a.Path); err != nil {
 			errs = append(errs, fmt.Errorf("%s: path %w", where, err))
 		} else if first, dup := seen[a.Path]; dup {
-			errs = append(errs, fmt.Errorf("%s: path %q is already acknowledged in entry %d", where, a.Path, first))
+			errs = append(errs, fmt.Errorf("%s: path %w", where, i18n.NewError("cfg_path_acknowledged", map[string]any{"Value": fmt.Sprintf("%q", a.Path), "Entry": first})))
 		} else {
 			seen[a.Path] = i
 		}
@@ -87,17 +88,17 @@ func (s *Scope) resolve() error {
 func checkAckPath(p string) error {
 	switch {
 	case p == "":
-		return errors.New("is required")
+		return i18n.NewError("cfg_required")
 	case !printable(p):
-		return errors.New("contains control characters")
+		return i18n.NewError("cfg_control_characters")
 	case strings.Contains(p, `\`):
-		return fmt.Errorf("%q must use forward slashes", p)
+		return i18n.NewError("cfg_path_slashes", map[string]any{"Value": fmt.Sprintf("%q", p)})
 	case strings.HasPrefix(p, "/") || (len(p) >= 2 && p[1] == ':'):
-		return fmt.Errorf("%q must be relative to the scanned directory", p)
+		return i18n.NewError("cfg_path_relative", map[string]any{"Value": fmt.Sprintf("%q", p)})
 	case strings.ContainsAny(p, "*?["):
-		return fmt.Errorf("%q must name one file: patterns are not supported", p)
+		return i18n.NewError("cfg_path_pattern", map[string]any{"Value": fmt.Sprintf("%q", p)})
 	case path.Clean(p) != p || p == "." || p == ".." || strings.HasPrefix(p, "../"):
-		return fmt.Errorf("%q is not a clean path inside the scanned directory (want for example legacy/Gemfile.lock)", p)
+		return i18n.NewError("cfg_path_unclean", map[string]any{"Value": fmt.Sprintf("%q", p)})
 	}
 	return nil
 }
@@ -108,16 +109,16 @@ func parseExpires(v any) (time.Time, error) {
 	var s string
 	switch x := v.(type) {
 	case nil:
-		return time.Time{}, errors.New("is required (a date such as 2027-03-15)")
+		return time.Time{}, i18n.NewError("cfg_expires_required")
 	case time.Time:
 		return x.UTC(), nil
 	case string:
 		s = strings.TrimSpace(x)
 	default:
-		return time.Time{}, fmt.Errorf("%v is not a date such as 2027-03-15", v)
+		return time.Time{}, i18n.NewError("cfg_expires_type", map[string]any{"Value": v})
 	}
 	if s == "" {
-		return time.Time{}, errors.New("is required (a date such as 2027-03-15)")
+		return time.Time{}, i18n.NewError("cfg_expires_required")
 	}
 	if t, err := time.Parse(time.DateOnly, s); err == nil {
 		return t, nil
@@ -125,7 +126,7 @@ func parseExpires(v any) (time.Time, error) {
 	if t, err := time.Parse(time.RFC3339, s); err == nil {
 		return t.UTC(), nil
 	}
-	return time.Time{}, fmt.Errorf("%q is not a date such as 2027-03-15 or an RFC 3339 time", s)
+	return time.Time{}, i18n.NewError("cfg_expires_format", map[string]any{"Value": fmt.Sprintf("%q", s)})
 }
 
 func printable(s string) bool {

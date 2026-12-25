@@ -57,6 +57,14 @@
         }
       }
     },
+    "config_warnings": {
+      "type": "array",
+      "description": "Settings that are present but have no effect, such as a misspelled key. They do not change the exit code. Absent when there are none.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/config_warning"
+      }
+    },
     "status": {
       "type": "string",
       "description": "other_versions: present, but not in the version asked for. declared_only: declared without a version that the files determine.",
@@ -127,6 +135,42 @@
     }
   },
   "$defs": {
+    "config_warning": {
+      "type": "object",
+      "description": "A setting that has no effect. The value of the setting is never included.",
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "unknown_key: the configuration file has a key that does not exist. dotted_key: a key is written with a dot instead of as a section. unknown_variable: an ANTGUARD_* environment variable does not exist. file_only_key: an environment variable names a key that only the file can set. unused_file: the scanned directory has a configuration file that is not used. More can be added.",
+          "minLength": 1,
+          "examples": [
+            "unknown_key",
+            "dotted_key",
+            "unknown_variable",
+            "file_only_key",
+            "unused_file"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "description": "The configuration file relative to the working directory, or only its name when it is elsewhere. Absent for an environment variable.",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "description": "The key or the environment variable. Absent for unused_file.",
+          "minLength": 1
+        },
+        "suggestion": {
+          "type": "string",
+          "description": "The key or variable that is probably meant. For file_only_key the key to set in the file.",
+          "minLength": 1
+        }
+      }
+    },
     "path": {
       "type": "string",
       "description": "Path relative to the target, with forward slashes.",

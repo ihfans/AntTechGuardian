@@ -93,7 +93,7 @@ func (a *app) checkPolicy() error {
 }
 
 func (a *app) policyError(err error) error {
-	return exitcode.New(domain.ReasonPolicyInvalid, fmt.Errorf("%s", a.loc.T("policy_err_invalid", map[string]any{"Error": err.Error()})))
+	return exitcode.New(domain.ReasonPolicyInvalid, fmt.Errorf("%s", a.loc.T("policy_err_invalid", map[string]any{"Error": a.loc.Err(err)})))
 }
 
 // evaluatePolicy applies the policy to every finding of a scan, whichever

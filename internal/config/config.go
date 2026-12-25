@@ -19,14 +19,20 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/go-viper/mapstructure/v2"
 	"github.com/knadh/koanf/maps"
 	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/providers/env/v2"
 	"github.com/knadh/koanf/v2"
+	yamlv3 "go.yaml.in/yaml/v3"
+
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
 
 // DefaultFile is the configuration file looked up in the working directory.
@@ -108,6 +114,8 @@ type Config struct {
 
 	// File is the configuration file that was loaded, if any.
 	File string `koanf:"-"`
+	// Warnings are the settings that are present but have no effect.
+	Warnings []Warning `koanf:"-"`
 }
 
 // DB holds the database settings.
@@ -149,18 +157,23 @@ type Source struct {
 
 // Error reports an invalid configuration.
 type Error struct {
+	// Source is the configuration file; empty when there is none.
 	Source string
 	Err    error
 }
 
-func (e *Error) Error() string { return e.Source + ": " + e.Err.Error() }
+func (e *Error) Error() string {
+	if e.Source == "" {
+		return e.Err.Error()
+	}
+	return e.Source + ": " + e.Err.Error()
+}
 
 func (e *Error) Unwrap() error { return e.Err }
 
-// Load resolves the configuration from src.
-func Load(src Source) (Config, error) {
-	k := koanf.New(".")
-
+// readSource finds and parses the configuration file of src. file is empty
+// when there is none.
+func readSource(src Source) (file string, values map[string]any, err error) {
 	file, explicit := src.File, src.File != ""
 	if !explicit {
 		file = lookupEnv(src.Environ, EnvConfig)
@@ -169,26 +182,88 @@ func Load(src Source) (Config, error) {
 	if !explicit && src.Dir != "" {
 		file = filepath.Join(src.Dir, DefaultFile)
 	}
-	loadedFile := ""
-	if file != "" {
-		b, err := readFile(file)
-		switch {
-		case err == nil:
-			if err := k.Load(rawBytes(b), yaml.Parser()); err != nil {
-				return Config{}, &Error{Source: file, Err: err}
-			}
-			loadedFile = file
-		case !explicit && errors.Is(err, fs.ErrNotExist):
-			// No default file: nothing to load.
-		default:
-			return Config{}, &Error{Source: file, Err: err}
+	if file == "" {
+		return "", nil, nil
+	}
+	b, err := readFile(file)
+	switch {
+	case err == nil:
+	case !explicit && errors.Is(err, fs.ErrNotExist):
+		return "", nil, nil // No default file: nothing to load.
+	default:
+		return "", nil, &Error{Source: file, Err: fileError(err)}
+	}
+	values, err = yaml.Parser().Unmarshal(b)
+	if err != nil {
+		return "", nil, &Error{Source: file, Err: yamlError(b, err)}
+	}
+	return file, values, nil
+}
+
+// fileError names the usual reasons why a file cannot be read.
+func fileError(err error) error {
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return i18n.NewError("cfg_not_found")
+	case errors.Is(err, fs.ErrPermission):
+		return i18n.NewError("cfg_no_permission")
+	}
+	return err
+}
+
+// yamlError describes a document that is not a set of keys. The text of the
+// parser would repeat what the document holds instead.
+func yamlError(doc []byte, err error) error {
+	var n yamlv3.Node
+	if yamlv3.Unmarshal(doc, &n) == nil && len(n.Content) == 1 && n.Content[0].Kind != yamlv3.MappingNode {
+		return i18n.NewError("cfg_not_a_mapping")
+	}
+	return i18n.NewError("cfg_yaml", map[string]any{"Error": strings.TrimPrefix(err.Error(), "yaml: ")})
+}
+
+// Language returns the interface language that src asks for, or "" to follow
+// the system locale. Unlike [Load] it ignores everything that is invalid, so
+// that the errors of Load can be shown in that language.
+func Language(src Source) string {
+	if v, ok := src.Flags[KeyLang].(string); ok {
+		return strings.TrimSpace(v)
+	}
+	lang, set := "", false
+	for _, kv := range src.Environ {
+		if name, v, ok := strings.Cut(kv, "="); ok && strings.HasPrefix(name, EnvPrefix) && envKey(name) == KeyLang {
+			lang, set = v, true
 		}
+	}
+	if !set {
+		_, values, _ := readSource(src)
+		for key, v := range values {
+			if s, ok := v.(string); ok && (key == KeyLang || lang == "" && strings.EqualFold(key, KeyLang)) {
+				lang = s
+			}
+		}
+	}
+	return strings.TrimSpace(lang)
+}
+
+// Load resolves the configuration from src.
+func Load(src Source) (Config, error) {
+	k := koanf.New(".")
+	loadedFile, values, err := readSource(src)
+	if err != nil {
+		return Config{}, err
+	}
+	if err := k.Load(fileProvider(values), nil); err != nil {
+		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 
 	conventional := map[string]any{}
-	if v := lookupEnv(src.Environ, "CI"); v != "" {
+	// Only a value that says yes counts: any other must not turn off a CI
+	// mode that the file turns on, except for the documented false and 0.
+	if v := strings.TrimSpace(lookupEnv(src.Environ, "CI")); v != "" {
 		if b, err := strconv.ParseBool(v); err == nil {
 			conventional[KeyCI] = b
+		} else if slices.Contains([]string{"yes", "y", "on"}, strings.ToLower(v)) {
+			conventional[KeyCI] = true
 		}
 	}
 	// https://no-color.org: any non-empty value disables color.
@@ -202,14 +277,10 @@ func Load(src Source) (Config, error) {
 	envProvider := env.Provider(".", env.Opt{
 		Prefix:      EnvPrefix,
 		EnvironFunc: func() []string { return src.Environ },
-		TransformFunc: func(key, value string) (string, any) {
-			key = strings.ToLower(strings.TrimPrefix(key, EnvPrefix))
-			if strings.HasPrefix(key, "db_") {
-				// ANTGUARD_DB_MAX_AGE is db.max_age.
-				key = "db." + strings.TrimPrefix(key, "db_")
-			}
+		TransformFunc: func(name, value string) (string, any) {
+			key := envKey(name)
 			if !isKnownKey(key) {
-				return "", nil
+				return "", nil // See ignoredVariables.
 			}
 			return key, value
 		},
@@ -223,9 +294,13 @@ func Load(src Source) (Config, error) {
 	}
 
 	cfg := Defaults()
-	if err := k.Unmarshal("", &cfg); err != nil {
-		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+	var decoded mapstructure.Metadata
+	if err := k.UnmarshalWithConf("", &cfg, koanf.UnmarshalConf{DecoderConfig: &mapstructure.DecoderConfig{
+		Metadata: &decoded, WeaklyTypedInput: true,
+	}}); err != nil {
+		return Config{}, &Error{Source: loadedFile, Err: typeErrors(err)}
 	}
+	cfg.Warnings = append(ignoredKeys(loadedFile, decoded.Unused), ignoredVariables(src.Environ)...)
 	cfg.File = loadedFile
 	cfg.Lang = strings.TrimSpace(cfg.Lang)
 	cfg.LogLevel = strings.ToLower(strings.TrimSpace(cfg.LogLevel))
@@ -233,33 +308,33 @@ func Load(src Source) (Config, error) {
 	case LogError, LogWarn, LogInfo, LogDebug:
 	default:
 		return Config{}, &Error{
-			Source: describe(loadedFile),
-			Err:    fmt.Errorf("invalid log_level %q (want error, warn, info or debug)", cfg.LogLevel),
+			Source: loadedFile,
+			Err:    i18n.NewError("cfg_log_level", map[string]any{"Value": fmt.Sprintf("%q", cfg.LogLevel)}),
 		}
 	}
 	if err := cfg.DB.resolve(); err != nil {
-		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 	if err := cfg.Scope.resolve(); err != nil {
-		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 	age, err := parseReleaseAge(k.Get(KeyMinimumReleaseAge))
 	if err != nil {
-		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 	cfg.MinimumReleaseAge = age
 	if err := cfg.Registries.resolve(); err != nil {
-		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 	if err := cfg.PublicMirrors.resolve(k.Raw()); err != nil {
-		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 	if err := cfg.InternalPackages.resolve(k.Raw()); err != nil {
-		return Config{}, &Error{Source: describe(loadedFile), Err: err}
+		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 	cfg.Policy = parsePolicy(k.Get(keyPolicy))
 	if k.Exists("policies") {
-		cfg.Policy.Err = errors.Join(errors.New(`"policies" is not supported by this version; use "policy" with fail_severity and exceptions`), cfg.Policy.Err)
+		cfg.Policy.Err = errors.Join(i18n.NewError("cfg_policies"), cfg.Policy.Err)
 	}
 	return cfg, nil
 }
@@ -272,19 +347,19 @@ func (d *DB) resolve() error {
 		d.Mode = DBModeOnline
 	case DBModeOnline, DBModeAirgapped:
 	default:
-		return fmt.Errorf("invalid db.mode %q (want %s or %s)", d.Mode, DBModeOnline, DBModeAirgapped)
+		return i18n.NewError("cfg_db_mode", map[string]any{"Value": fmt.Sprintf("%q", d.Mode)})
 	}
 	d.MaxAgeText = strings.TrimSpace(d.MaxAgeText)
 	d.MaxAge = 0
 	if d.MaxAgeText != "" {
 		age, err := ParseAge(d.MaxAgeText)
 		if err != nil {
-			return fmt.Errorf("invalid db.max_age: %w", err)
+			return i18n.NewError("cfg_invalid_key", map[string]any{"Key": KeyDBMaxAge, "Error": err})
 		}
 		d.MaxAge = age
 	}
 	if d.Airgapped() && d.MaxAge == 0 {
-		return errors.New("db.mode airgapped requires an explicit db.max_age (for example 7d, matching how often database files are imported)")
+		return i18n.NewError("cfg_airgapped_max_age")
 	}
 	return nil
 }
@@ -301,7 +376,7 @@ func ParseAge(s string) (time.Duration, error) {
 	if i := strings.IndexByte(rest, 'd'); i >= 0 {
 		days, err := strconv.ParseUint(rest[:i], 10, 16)
 		if err != nil {
-			return 0, fmt.Errorf("%q is not a duration such as 7d or 36h", s)
+			return 0, i18n.NewError("cfg_age_format", map[string]any{"Value": fmt.Sprintf("%q", s), "Example": "7d"})
 		}
 		total = time.Duration(days) * 24 * time.Hour // #nosec G115 -- days fits in 16 bits
 		rest = rest[i+1:]
@@ -309,24 +384,62 @@ func ParseAge(s string) (time.Duration, error) {
 	if rest != "" {
 		d, err := time.ParseDuration(rest)
 		if err != nil || d < 0 || strings.ContainsAny(rest, "+-") {
-			return 0, fmt.Errorf("%q is not a duration such as 7d or 36h", s)
+			return 0, i18n.NewError("cfg_age_format", map[string]any{"Value": fmt.Sprintf("%q", s), "Example": "7d"})
 		}
 		total += d
 	}
 	if total <= 0 {
-		return 0, fmt.Errorf("%q must be greater than zero", s)
+		return 0, i18n.NewError("cfg_age_zero", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
 	if total > maxAgeLimit {
-		return 0, fmt.Errorf("%q is longer than 366 days", s)
+		return 0, i18n.NewError("cfg_age_long", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
 	return total, nil
 }
 
-func describe(file string) string {
-	if file == "" {
-		return "configuration"
+// typeErrors replaces the errors about values of the wrong type, which name
+// Go types, with ones that say what the key accepts.
+func typeErrors(err error) error {
+	var out []error
+	var walk func(err error)
+	walk = func(err error) {
+		if list, ok := any(err).(interface{ Unwrap() []error }); ok {
+			for _, e := range list.Unwrap() {
+				walk(e)
+			}
+			return
+		}
+		d, ok := any(err).(*mapstructure.DecodeError)
+		if !ok {
+			if inner := errors.Unwrap(err); inner != nil {
+				walk(inner)
+				return
+			}
+			out = append(out, err)
+			return
+		}
+		kind := reflect.Struct
+		var parse *mapstructure.ParseError
+		var convert *mapstructure.UnconvertibleTypeError
+		switch {
+		case errors.As(d, &parse):
+			kind = parse.Expected.Kind()
+		case errors.As(d, &convert):
+			kind = convert.Expected.Kind()
+		}
+		id := "cfg_type_section"
+		switch kind {
+		case reflect.Bool:
+			id = "cfg_type_bool"
+		case reflect.String:
+			id = "cfg_type_text"
+		case reflect.Slice:
+			id = "cfg_type_list"
+		}
+		out = append(out, i18n.NewError(id, map[string]any{"Key": d.Name()}))
 	}
-	return file
+	walk(err)
+	return errors.Join(out...)
 }
 
 func isKnownKey(key string) bool {
@@ -362,26 +475,26 @@ func readFile(path string) ([]byte, error) {
 		return nil, err
 	}
 	if !info.Mode().IsRegular() {
-		return nil, errors.New("not a regular file")
+		return nil, i18n.NewError("cfg_not_regular")
 	}
 	b, err := io.ReadAll(io.LimitReader(f, maxFileSize+1))
 	if err != nil {
 		return nil, err
 	}
 	if len(b) > maxFileSize {
-		return nil, fmt.Errorf("file larger than %d bytes", maxFileSize)
+		return nil, i18n.NewError("cfg_too_large", map[string]any{"Max": maxFileSize})
 	}
 	return b, nil
 }
 
-// rawBytes is a koanf.Provider serving an in-memory document.
-type rawBytes []byte
+// fileProvider is a koanf.Provider serving a parsed configuration file.
+type fileProvider map[string]any
 
-func (r rawBytes) ReadBytes() ([]byte, error) { return r, nil }
-
-func (r rawBytes) Read() (map[string]any, error) {
-	return nil, errors.New("rawBytes provider requires a parser")
+func (f fileProvider) ReadBytes() ([]byte, error) {
+	return nil, errors.New("file provider does not support ReadBytes")
 }
+
+func (f fileProvider) Read() (map[string]any, error) { return f, nil }
 
 // mapProvider is a koanf.Provider serving a flat key/value map.
 type mapProvider map[string]any

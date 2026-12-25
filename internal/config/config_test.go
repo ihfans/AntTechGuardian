@@ -62,7 +62,7 @@ func TestPrecedence(t *testing.T) {
 			want:    Config{Lang: "id", LogLevel: LogError, NoColor: true, CI: true},
 		},
 		{
-			name:    "unknown ANTGUARD variables are ignored",
+			name:    "unknown ANTGUARD variables change nothing",
 			environ: []string{"ANTGUARD_SOMETHING=1", "ANTGUARD_=x"},
 			want:    Config{Lang: "id", LogLevel: LogInfo},
 		},
@@ -83,6 +83,7 @@ func TestPrecedence(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			cfg.Warnings = nil // See TestIgnoredKeys and TestIgnoredVariables.
 			tt.want.File = filepath.Join(dir, DefaultFile)
 			tt.want.DB = Defaults().DB
 			tt.want.MinimumReleaseAge = Defaults().MinimumReleaseAge

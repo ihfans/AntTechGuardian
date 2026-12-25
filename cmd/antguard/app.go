@@ -51,6 +51,8 @@ type app struct {
 	// status is the progress line on stderr. Log messages are written
 	// through it.
 	status *console.Status
+	// ignored are the settings that have no effect in this run.
+	ignored []config.Warning
 
 	flags globalFlags
 }
@@ -125,14 +127,14 @@ func resolveLang(inv invocation) string {
 	if pre.Changed("lang") {
 		flags[config.KeyLang] = *lang
 	}
-	cfg, err := config.Load(config.Source{
+	asked := config.Language(config.Source{
 		File:    *file,
 		Dir:     inv.workdir,
 		Environ: inv.environ,
 		Flags:   flags,
 	})
-	if err == nil && cfg.Lang != "" {
-		if l := i18n.Normalize(cfg.Lang); i18n.IsSupported(l) {
+	if asked != "" {
+		if l := i18n.Normalize(asked); i18n.IsSupported(l) {
 			return l
 		}
 		return i18n.Default

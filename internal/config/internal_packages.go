@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 	"github.com/ihfans/AntTechGuardian/internal/pkgpattern"
 )
 
@@ -33,11 +34,11 @@ func (p InternalPackages) resolve(raw map[string]any) error {
 	var errs []error
 	for _, key := range slices.Sorted(maps.Keys(raw)) {
 		if key != KeyInternalPackages && strings.HasPrefix(strings.ToLower(key), "internal") {
-			errs = append(errs, fmt.Errorf("unknown key %q (did you mean %s?)", key, KeyInternalPackages))
+			errs = append(errs, i18n.NewError("cfg_did_you_mean", map[string]any{"Value": fmt.Sprintf("%q", key), "Suggestion": KeyInternalPackages}))
 		}
 	}
 	if _, ok := raw[KeyInternalPackages]; ok && len(p) == 0 {
-		errs = append(errs, errors.New(KeyInternalPackages+" is empty; declare at least one package or remove it"))
+		errs = append(errs, i18n.NewError("cfg_internal_empty", map[string]any{"Key": KeyInternalPackages}))
 	}
 	_, err := p.Patterns()
 	return errors.Join(append(errs, err)...)
@@ -56,18 +57,17 @@ func (p InternalPackages) Patterns() ([]pkgpattern.Pattern, error) {
 		eco, ok := registryEcosystems[key]
 		if !ok {
 			if strings.EqualFold(key, string(domain.EcosystemGo)) {
-				errs = append(errs, errors.New(where+" is not supported: go.sum does not record where a module came from; set GOPRIVATE for private modules"))
+				errs = append(errs, i18n.NewError("cfg_internal_go", map[string]any{"Key": where}))
 				continue
 			}
-			errs = append(errs, fmt.Errorf("%s: unknown ecosystem %q (want %s)", KeyInternalPackages, key,
-				strings.Join(slices.Sorted(maps.Keys(registryEcosystems)), ", ")))
+			errs = append(errs, i18n.NewError("cfg_unknown_ecosystem", map[string]any{"Key": KeyInternalPackages, "Value": fmt.Sprintf("%q", key), "Want": strings.Join(slices.Sorted(maps.Keys(registryEcosystems)), ", ")}))
 			continue
 		}
 		switch n := len(p[key]); {
 		case n == 0:
-			errs = append(errs, fmt.Errorf("%s is empty; declare at least one package or remove it", where))
+			errs = append(errs, i18n.NewError("cfg_internal_empty", map[string]any{"Key": where}))
 		case n > maxInternalPackages:
-			errs = append(errs, fmt.Errorf("%s has %d entries, more than the limit of %d", where, n, maxInternalPackages))
+			errs = append(errs, i18n.NewError("cfg_too_many", map[string]any{"Key": where, "Count": n, "Max": maxInternalPackages}))
 			continue
 		}
 		for i, raw := range p[key] {
@@ -78,7 +78,7 @@ func (p InternalPackages) Patterns() ([]pkgpattern.Pattern, error) {
 				continue
 			}
 			if first, dup := seen[pat]; dup {
-				errs = append(errs, fmt.Errorf("%s: %q is the same as %s", at, raw, first))
+				errs = append(errs, fmt.Errorf("%s: %w", at, i18n.NewError("cfg_internal_same", map[string]any{"Value": fmt.Sprintf("%q", raw), "First": first})))
 				continue
 			}
 			seen[pat] = at

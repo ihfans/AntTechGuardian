@@ -29,6 +29,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
 
 // Identifiers of the built-in rules.
@@ -64,8 +65,7 @@ func New(settings config.Policy, now time.Time, exempt map[domain.FindingID]bool
 	}
 	for i, x := range settings.Exceptions {
 		if x.Expires.Sub(now) > config.MaxExceptionTerm {
-			return nil, fmt.Errorf("policy.exceptions[%d]: %s expires %s, more than %d days from now; set an earlier expiry and review the exception again then",
-				i, x.Package, x.Expires.UTC().Format(time.RFC3339), int(config.MaxExceptionTerm/(24*time.Hour)))
+			return nil, fmt.Errorf("policy.exceptions[%d]: %w", i, i18n.NewError("cfg_exception_term", map[string]any{"Package": x.Package, "Expires": x.Expires.UTC().Format(time.RFC3339), "Days": int(config.MaxExceptionTerm / (24 * time.Hour))}))
 		}
 	}
 	return &Evaluator{settings: settings, now: now, exempt: exempt}, nil

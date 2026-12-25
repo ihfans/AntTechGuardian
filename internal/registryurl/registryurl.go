@@ -13,11 +13,12 @@ package registryurl
 
 import (
 	"errors"
-	"fmt"
 	"net/url"
 	"path"
 	"regexp"
 	"strings"
+
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
 
 // maxLength bounds the URLs accepted from untrusted files.
@@ -297,18 +298,18 @@ func ParseRegistry(raw string) (URL, error) {
 	switch {
 	case err != nil:
 		var e *Error
-		if errors.As(err, &e) && e.Issue == IssueMalformed {
-			return URL{}, errors.New("is not an absolute URL such as https://registry.example.com/npm/")
+		if !errors.As(err, &e) || e.Issue == IssueMalformed {
+			return URL{}, i18n.NewError("url_not_absolute")
 		}
-		return URL{}, fmt.Errorf("is not accepted (%w); use a plain ASCII host and a path without \"..\"", err)
+		return URL{}, i18n.NewError("url_not_accepted", map[string]any{"Issue": string(e.Issue), "Error": err})
 	case u.Userinfo:
-		return URL{}, errors.New("must not contain credentials")
+		return URL{}, i18n.NewError("url_credentials")
 	case u.Scheme != "https":
-		return URL{}, errors.New("must use https")
+		return URL{}, i18n.NewError("url_https")
 	case u.Query != "" || u.Fragment != "" || strings.ContainsAny(raw, "?#"):
-		return URL{}, errors.New("must not have a query or fragment")
+		return URL{}, i18n.NewError("url_query")
 	case strings.Contains(u.Path, "//") || strings.Contains(u.Path, "%") || strings.ContainsAny(u.Path, "*"):
-		return URL{}, errors.New("must have a plain path: patterns, encoded characters and empty segments are not supported")
+		return URL{}, i18n.NewError("url_path")
 	}
 	if u.Path != "" {
 		u.Path = path.Clean(u.Path)

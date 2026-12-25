@@ -4,12 +4,11 @@ package lockintegrity
 
 import (
 	"cmp"
-	"errors"
-	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 )
 
@@ -63,12 +62,12 @@ func (m Mirrors) find(e domain.Ecosystem, u registryurl.URL) (registryurl.URL, b
 func CheckMirror(e domain.Ecosystem, u registryurl.URL) error {
 	for _, s := range separateRegistries[e] {
 		if u.Within(s) || s.Within(u) {
-			return errors.New("holds other packages than the public registry, so it is not a mirror of it")
+			return i18n.NewError("mirror_other_packages")
 		}
 	}
 	for _, p := range publicRegistries[e] {
 		if p.Within(u) && !u.Within(p) {
-			return fmt.Errorf("covers more than the public registry at %s%s; name the path of the mirror", p.Host, p.Path)
+			return i18n.NewError("mirror_too_wide", map[string]any{"Registry": p.Host + p.Path})
 		}
 	}
 	return nil

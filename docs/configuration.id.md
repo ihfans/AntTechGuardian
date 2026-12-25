@@ -10,9 +10,15 @@
 
 Pengaturan dibaca dari file bernama `.antguard.yaml`. Variabel lingkungan mengalahkan file, dan flag mengalahkan keduanya.
 
-> **File itu dicari di direktori tempat `antguard` dijalankan, bukan di direktori yang di-scan.** `antguard scan ./shop` tidak membaca `shop/.antguard.yaml`, dan tidak memberi tahu soal itu. Jalankan `cd shop && antguard scan`, atau sebut filenya: `antguard scan ./shop --config shop/.antguard.yaml`.
+> **File itu dicari di direktori tempat `antguard` dijalankan, bukan di direktori yang di-scan.** `antguard scan ./shop` tidak memakai `shop/.antguard.yaml`; ada peringatan soal itu. Sebuah project tidak boleh menentukan sendiri cara ia di-scan. Jika Anda memercayai file itu, jalankan `cd shop && antguard scan`, atau sebut filenya: `antguard scan ./shop --config shop/.antguard.yaml`.
 
-> **Periksa ejaannya.** Kebanyakan key yang tidak dikenal diabaikan tanpa pesan, misalnya `minimum_relase_age` atau `scope.exlude`. Key yang tidak dikenal di `policy` adalah error. Setelah mengubah sesuatu, cari dampaknya di laporan: di sana tampil cooldown, exclude, acknowledgement, pengecualian, dan mirror yang berlaku.
+> **Perhatikan peringatan.** Key yang tidak dikenal tidak berpengaruh. `antguard` menyebutnya di standard error, beserta key yang mungkin Anda maksud, dan mencantumkannya di laporan JSON pada `config_warnings`:
+>
+> ```text
+> Peringatan: /home/anda/shop/.antguard.yaml: key scope.exlude tidak dikenal dan diabaikan; mungkin maksud Anda scope.exclude?
+> ```
+>
+> Kode exit tidak berubah. Hanya key tidak dikenal di `policy` yang merupakan error.
 
 Daftar seperti `scope`, `policy`, atau `registries` hanya bisa diatur di file.
 
@@ -84,7 +90,7 @@ db:
   mode: online                    # atau airgapped, yang mewajibkan max_age
 ```
 
-`max_age` yang lebih panjang berarti Anda lebih lambat tahu tentang paket berbahaya. Laporan menampilkan bahwa batasnya diubah. Lihat [kesegaran](cli.id.md#kesegaran) dan [mode air-gapped](cli.id.md#mode-air-gapped).
+`max_age` yang lebih panjang berarti Anda lebih lambat tahu tentang paket berbahaya. Laporan menampilkan bahwa batasnya dilonggarkan. `max_age` 24 jam atau kurang tidak melonggarkan apa pun. Lihat [kesegaran](cli.id.md#kesegaran) dan [mode air-gapped](cli.id.md#mode-air-gapped).
 
 ## Antarmuka
 
@@ -99,13 +105,13 @@ Pengaturan ini biasanya diberikan lewat flag atau variabel lingkungan, misalnya 
 
 ## Variabel lingkungan
 
-Setiap key di atas yang bukan daftar punya variabel: `ANTGUARD_` diikuti key dengan huruf besar, dengan `_` sebagai ganti titik, misalnya `ANTGUARD_DB_MAX_AGE` atau `ANTGUARD_MINIMUM_RELEASE_AGE`. Kecuali `policy.fail_severity`, yang hanya bisa diatur di file. `ANTGUARD_CONFIG` menyebut file konfigurasi. Pengaturan ya/tidak menerima `true`, `false`, `1`, dan `0`. Variabel dengan nama yang tidak dikenal diabaikan.
+Setiap key di atas yang bukan daftar punya variabel: `ANTGUARD_` diikuti key dengan huruf besar, dengan `_` sebagai ganti titik, misalnya `ANTGUARD_DB_MAX_AGE` atau `ANTGUARD_MINIMUM_RELEASE_AGE`. Kecuali `policy.fail_severity`, yang hanya bisa diatur di file. `ANTGUARD_CONFIG` menyebut file konfigurasi. Pengaturan ya/tidak menerima `true`, `false`, `1`, dan `0`. Variabel dengan nama yang tidak dikenal tidak berpengaruh, dan sebuah peringatan menyebutnya.
 
 Variabel yang bukan milik `antguard` juga berpengaruh:
 
 | Variabel | Pengaruh |
 | --- | --- |
-| `CI` | `true` atau `1` mengaktifkan mode CI. Nilai lain, seperti `yes`, diabaikan |
+| `CI` | `true`, `1`, `yes`, `y`, atau `on` mengaktifkan mode CI; `false` atau `0` mematikannya. Nilai lain diabaikan |
 | `NO_COLOR` | Nilai apa pun mematikan warna. Begitu juga `TERM=dumb` |
 | `LC_ALL`, `LC_MESSAGES`, `LANG` | Bahasa antarmuka bila tidak diatur |
 | `XDG_CACHE_HOME` (Linux) | Direktori induk untuk direktori database bawaan, sebagai ganti `~/.cache` |
@@ -116,7 +122,7 @@ Variabel yang bukan milik `antguard` juga berpengaruh:
 Nilai yang tidak valid menghentikan proses dengan kode exit `2`, bagian `policy` yang tidak valid dengan `3`. Pesannya menyebut file dan key-nya:
 
 ```text
-Error: invalid configuration: /home/you/shop/.antguard.yaml: invalid minimum_release_age: 3 has no unit (write 3d for days)
+Error: konfigurasi tidak valid: /home/anda/shop/.antguard.yaml: minimum_release_age tidak valid: 3 tidak punya satuan (tulis 3d untuk hari)
 ```
 
 **Siapa pun yang bisa mengubah `.antguard.yaml` bisa menyembunyikan masalah.** Tinjau seperti kode.

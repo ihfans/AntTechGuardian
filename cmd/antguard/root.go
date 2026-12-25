@@ -3,9 +3,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
+	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -77,7 +80,7 @@ func newRootCmd(a *app) *cobra.Command {
 // every command.
 func (a *app) localizeTree(c *cobra.Command) {
 	c.SetFlagErrorFunc(func(cmd *cobra.Command, err error) error {
-		return newUsageError(cmd.CommandPath(), a.loc.T("err_invalid_flag", map[string]any{"Error": err.Error()}))
+		return newUsageError(cmd.CommandPath(), a.loc.T("err_invalid_flag", map[string]any{"Error": a.loc.Err(flagError(err))}))
 	})
 	c.SetHelpFunc(func(cmd *cobra.Command, _ []string) { a.help(cmd) })
 	c.SetUsageFunc(func(cmd *cobra.Command) error { return a.usage(cmd, cmd.OutOrStderr()) })
@@ -88,6 +91,44 @@ func (a *app) localizeTree(c *cobra.Command) {
 	for _, sub := range c.Commands() {
 		a.localizeTree(sub)
 	}
+}
+
+// flagError returns the errors of the flag parser as messages of the
+// catalog.
+func flagError(err error) error {
+	var (
+		unknown *pflag.NotExistError
+		missing *pflag.ValueRequiredError
+		value   *pflag.InvalidValueError
+		syntax  *pflag.InvalidSyntaxError
+	)
+	// A shorthand is named with the group it stands in: 'z' in -xz.
+	group := func(name, shorthands string) map[string]any {
+		r, _ := utf8.DecodeRuneInString(name)
+		return map[string]any{"Name": strconv.QuoteRune(r), "Group": shorthands}
+	}
+	switch {
+	case errors.As(err, &unknown):
+		if s := unknown.GetSpecifiedShortnames(); s != "" {
+			return i18n.NewError("flag_err_unknown_shorthand", group(unknown.GetSpecifiedName(), s))
+		}
+		return i18n.NewError("flag_err_unknown", map[string]any{"Name": unknown.GetSpecifiedName()})
+	case errors.As(err, &missing):
+		if s := missing.GetSpecifiedShortnames(); s != "" {
+			return i18n.NewError("flag_err_no_value_shorthand", group(missing.GetSpecifiedName(), s))
+		}
+		return i18n.NewError("flag_err_no_value", map[string]any{"Name": missing.GetSpecifiedName()})
+	case errors.As(err, &value):
+		data := map[string]any{"Value": strconv.Quote(value.GetValue()), "Name": value.GetFlag().Name}
+		if value.GetFlag().Value.Type() == "bool" {
+			return i18n.NewError("flag_err_bool", data)
+		}
+		data["Error"] = value.Unwrap()
+		return i18n.NewError("flag_err_value", data)
+	case errors.As(err, &syntax):
+		return i18n.NewError("flag_err_syntax", map[string]any{"Name": strconv.Quote(syntax.GetSpecifiedFlag())})
+	}
+	return err
 }
 
 // noSubcommandArgs rejects positional arguments on commands that only
@@ -134,7 +175,7 @@ func (a *app) setup(cmd *cobra.Command, _ []string) error {
 		Flags:   flags,
 	})
 	if err != nil {
-		return exitcode.New(domain.ReasonConfigInvalid, fmt.Errorf("%s", a.loc.T("err_invalid_config", map[string]any{"Error": err.Error()})))
+		return exitcode.New(domain.ReasonConfigInvalid, fmt.Errorf("%s", a.loc.T("err_invalid_config", map[string]any{"Error": a.loc.Err(err)})))
 	}
 	if cfg.Lang != "" && !i18n.IsSupported(i18n.Normalize(cfg.Lang)) {
 		return newUsageError(cmd.CommandPath(), a.loc.T("err_unsupported_lang", map[string]any{
@@ -164,6 +205,7 @@ func (a *app) setup(cmd *cobra.Command, _ []string) error {
 	a.logger.Debug("configuration resolved",
 		"file", cfg.File, "lang", a.loc.Lang(), "ci", cfg.CI,
 		"color_stdout", a.colorOut, "log_level", cfg.LogLevel)
+	a.warnIgnored(cfg.Warnings...)
 	return nil
 }
 

@@ -8,6 +8,8 @@ import (
 	"path"
 	"strings"
 	"time"
+
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
 
 // MaxExclusionTerm is the longest a path may stay excluded, counted from
@@ -36,7 +38,7 @@ type Exclusion struct {
 // resolveExclusions validates scope.exclude and parses the expiry times.
 func (s *Scope) resolveExclusions() error {
 	if len(s.Exclude) > maxExclusions {
-		return fmt.Errorf("scope.exclude has %d entries, more than the limit of %d", len(s.Exclude), maxExclusions)
+		return i18n.NewError("cfg_too_many", map[string]any{"Key": "scope.exclude", "Count": len(s.Exclude), "Max": maxExclusions})
 	}
 	var errs []error
 	seen := make(map[string]int, len(s.Exclude))
@@ -48,7 +50,7 @@ func (s *Scope) resolveExclusions() error {
 		if err := checkExcludePath(x.Path); err != nil {
 			errs = append(errs, fmt.Errorf("%s: path %w", where, err))
 		} else if first, dup := seen[name]; dup {
-			errs = append(errs, fmt.Errorf("%s: path %q is already excluded by entry %d", where, x.Path, first))
+			errs = append(errs, fmt.Errorf("%s: path %w", where, i18n.NewError("cfg_path_excluded", map[string]any{"Value": fmt.Sprintf("%q", x.Path), "Entry": first})))
 		} else {
 			seen[name] = i
 		}
@@ -71,8 +73,7 @@ func (s *Scope) resolveExclusions() error {
 		}
 		for dir := path.Dir(name); dir != "."; dir = path.Dir(dir) {
 			if outer, ok := seen[dir]; ok {
-				errs = append(errs, fmt.Errorf("scope.exclude[%d]: path %q is inside %q of entry %d; keep one of them",
-					i, s.Exclude[i].Path, s.Exclude[outer].Path, outer))
+				errs = append(errs, fmt.Errorf("scope.exclude[%d]: path %w", i, i18n.NewError("cfg_path_inside", map[string]any{"Value": fmt.Sprintf("%q", s.Exclude[i].Path), "Outer": fmt.Sprintf("%q", s.Exclude[outer].Path), "Entry": outer})))
 				break
 			}
 		}
@@ -88,11 +89,11 @@ func checkExcludePath(p string) error {
 	name := strings.TrimSuffix(p, "/")
 	switch c := path.Clean(p); {
 	case p == "":
-		return errors.New("is required")
+		return i18n.NewError("cfg_required")
 	case !strings.Contains(p, `\`) && (c == "." || strings.Trim(c, "/*.") == "" && !strings.HasPrefix(c, "..")):
-		return fmt.Errorf("%q is too broad: it would exclude the whole project; name one file or directory", p)
+		return i18n.NewError("cfg_path_too_broad", map[string]any{"Value": fmt.Sprintf("%q", p)})
 	case strings.ContainsAny(p, "*?["):
-		return fmt.Errorf("%q is a pattern: name one file, or one directory with a slash at the end", p)
+		return i18n.NewError("cfg_path_exclude_pattern", map[string]any{"Value": fmt.Sprintf("%q", p)})
 	}
 	return checkAckPath(name)
 }

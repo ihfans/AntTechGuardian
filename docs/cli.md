@@ -731,6 +731,7 @@ by:sumberdev · https://sumberdev.com
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Every `scope.exclude` entry in configuration order; absent when there are none: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `public_mirrors[]` | Every `public_mirrors` entry; absent when there are none: `ecosystem`, `url`, `packages` (package versions that a file obtains from it). |
+| `config_warnings[]` | [Ignored settings](#ignored-settings); absent when there are none: `code`, `file`, `name`, `suggestion`. |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`, `not_dependency_file`), `incomplete`, `detail`. |
 | `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
 | `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`) and `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). See [policy](policy.md). |
@@ -840,7 +841,7 @@ escaped.
 
 | Flag | Meaning |
 | --- | --- |
-| `--config <file>` | Configuration file. Default: `.antguard.yaml` in the current directory, if it exists. A file in the scanned directory is not read. |
+| `--config <file>` | Configuration file. Default: `.antguard.yaml` in the current directory, if it exists. A file in the scanned directory is not read; a warning names it. |
 | `--lang en\|id` | Interface language. |
 | `--ci` | CI mode: non-interactive output without colors; a stale vulnerability database fails the run (see [freshness](#freshness)). |
 | `--airgapped` | Air-gapped mode: never use the network for the vulnerability database and enforce `db.max_age` (see [air-gapped mode](#air-gapped-mode)). |
@@ -864,7 +865,7 @@ ones:
 2. The configuration file: `--config`, else `ANTGUARD_CONFIG`, else
    `.antguard.yaml` in the current directory when it exists. A file named
    explicitly must exist. Files larger than 1 MiB are rejected.
-3. Conventional environment variables: `CI` (`true`/`1` enables CI mode)
+3. Conventional environment variables: `CI` (`true`, `1`, `yes`, `y` or `on` enables CI mode)
    and `NO_COLOR` (any non-empty value disables colors).
 4. `ANTGUARD_*` environment variables.
 5. Command-line flags that were given explicitly.
@@ -949,10 +950,24 @@ Packages from these URLs are then compared with advisories and with the
 
 See [ADR-0045](adr/0045-declared-public-mirrors.md).
 
-Keys that are not listed above are ignored for now, so a file can already
-hold settings for features that are still being built; check the spelling.
-Under `policy` they are an error (exit `3`, `POLICY_INVALID`). An invalid file or
-value exits with code `2` and reason `CONFIG_INVALID`.
+### Ignored settings
+
+A setting without effect causes a warning on stderr, also with `--quiet`. It
+never shows the value and does not change the exit code. The JSON output of
+`scan`, `explain`, `why` and `db status` lists the same in
+`config_warnings[]`, with a `code` and, where they apply, `file`, `name` and
+`suggestion`:
+
+| Code | Meaning |
+| --- | --- |
+| `unknown_key` | The file has a key that is not listed above. |
+| `dotted_key` | The file has a key such as `db.mode:` instead of `mode:` below `db:`. |
+| `unknown_variable` | An `ANTGUARD_*` variable does not exist. |
+| `file_only_key` | An `ANTGUARD_*` variable names a key that only the file can set. |
+| `unused_file` | The scanned directory has an `.antguard.yaml` that is not the file in use. It is not read. |
+
+An unknown key under `policy` is an error (exit `3`, `POLICY_INVALID`). See
+[ADR-0060](adr/0060-ignored-settings.md). An invalid file or value exits with code `2` and reason `CONFIG_INVALID`.
 
 ## Exit codes
 
@@ -1313,8 +1328,9 @@ A missing database fails everywhere: without data a scan would look clean.
 **Relaxing the limits.** `db.max_age` (or `ANTGUARD_DB_MAX_AGE`) replaces
 both built-in limits with one explicit value. Nothing else relaxes them.
 A relaxation is shown in the text report and recorded in the JSON report
-(`max_age_override`, `relaxed: true`), so it is never silent. A smaller
-value tightens the limits.
+(`max_age_override`, `relaxed: true`), so it is never silent. A value of 24
+hours or less relaxes nothing, and the report says only that the limit was
+set.
 
 ### Air-gapped mode
 

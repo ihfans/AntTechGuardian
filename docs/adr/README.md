@@ -61,6 +61,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0056](0056-checks-before-a-build.md) | Checks before a privileged build of a pull request | Accepted |
 | [0057](0057-upgrade-suggestions-per-file.md) | Upgrade suggestions per file, and whether the version exists | Accepted |
 | [0058](0058-registries-named-by-manifests.md) | Registries that a manifest names | Accepted |
+| [0060](0060-ignored-settings.md) | Settings that have no effect | Accepted |
 
 ## Adding an ADR
 

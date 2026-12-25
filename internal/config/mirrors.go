@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 )
 
@@ -29,11 +30,11 @@ func (m PublicMirrors) resolve(raw map[string]any) error {
 	var errs []error
 	for _, key := range slices.Sorted(maps.Keys(raw)) {
 		if key != KeyPublicMirrors && strings.Contains(strings.ToLower(key), "mirror") {
-			errs = append(errs, fmt.Errorf("unknown key %q (did you mean %s?)", key, KeyPublicMirrors))
+			errs = append(errs, i18n.NewError("cfg_did_you_mean", map[string]any{"Value": fmt.Sprintf("%q", key), "Suggestion": KeyPublicMirrors}))
 		}
 	}
 	if _, ok := raw[KeyPublicMirrors]; ok && len(m) == 0 {
-		errs = append(errs, errors.New(KeyPublicMirrors+" is empty; declare at least one mirror or remove it"))
+		errs = append(errs, i18n.NewError("cfg_mirrors_none", map[string]any{"Key": KeyPublicMirrors}))
 	}
 	_, err := m.ByEcosystem()
 	return errors.Join(append(errs, err)...)
@@ -48,15 +49,14 @@ func (m PublicMirrors) ByEcosystem() (lockintegrity.Mirrors, error) {
 		where := KeyPublicMirrors + "." + key
 		eco, ok := registryEcosystems[key]
 		if !ok {
-			errs = append(errs, fmt.Errorf("%s: unknown ecosystem %q (want %s)", KeyPublicMirrors, key,
-				strings.Join(slices.Sorted(maps.Keys(registryEcosystems)), ", ")))
+			errs = append(errs, i18n.NewError("cfg_unknown_ecosystem", map[string]any{"Key": KeyPublicMirrors, "Value": fmt.Sprintf("%q", key), "Want": strings.Join(slices.Sorted(maps.Keys(registryEcosystems)), ", ")}))
 			continue
 		}
 		switch n := len(m[key]); {
 		case n == 0:
-			errs = append(errs, fmt.Errorf("%s is empty; list at least one URL or remove it", where))
+			errs = append(errs, i18n.NewError("cfg_mirrors_empty", map[string]any{"Key": where}))
 		case n > maxRegistries:
-			errs = append(errs, fmt.Errorf("%s has %d entries, more than the limit of %d", where, n, maxRegistries))
+			errs = append(errs, i18n.NewError("cfg_too_many", map[string]any{"Key": where, "Count": n, "Max": maxRegistries}))
 			continue
 		}
 		for i, raw := range m[key] {
@@ -69,7 +69,7 @@ func (m PublicMirrors) ByEcosystem() (lockintegrity.Mirrors, error) {
 				continue
 			}
 			if j := slices.IndexFunc(out[eco], func(o registryurl.URL) bool { return u.Within(o) || o.Within(u) }); j >= 0 {
-				errs = append(errs, fmt.Errorf("%s[%d] overlaps with another entry; keep the one with the shorter path", where, i))
+				errs = append(errs, fmt.Errorf("%s[%d] %w", where, i, i18n.NewError("cfg_mirrors_overlap")))
 				continue
 			}
 			out[eco] = append(out[eco], u)

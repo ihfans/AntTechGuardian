@@ -137,6 +137,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
 	rep := newScanReport(target, res, &exit, a.cfg.Scope.AcknowledgeUnsupported, now)
+	rep.ConfigWarnings = a.configWarnings()
 	rep.addMatch(mo)
 	if rep.Mirrors, err = a.newMirrorReport(res, mo.sources); err != nil {
 		return err
@@ -235,6 +236,7 @@ func (a *app) scanTarget(ctx context.Context, cmdPath, target string, opts scann
 			"Path": quote(target), "Error": err.Error(),
 		})))
 	}
+	a.warnUnusedConfig(target)
 	a.logger.Info("scan finished", "files", len(res.Coverage.Files), "skipped", len(res.Skipped),
 		"packages", res.Graph.Len(), "duration", time.Since(start).Round(time.Millisecond))
 	return res, nil
@@ -320,6 +322,9 @@ type scanReport struct {
 	Exclusions []scanExclusion `json:"exclusions,omitempty"`
 	// Mirrors lists every public_mirrors entry; absent when there are none.
 	Mirrors []scanMirror `json:"public_mirrors,omitempty"`
+	// ConfigWarnings lists the settings that have no effect; absent when
+	// there are none.
+	ConfigWarnings []configWarning `json:"config_warnings,omitempty"`
 	// Database describes the vulnerability database the scan used.
 	Database scanDatabase `json:"database"`
 	// Packages is the inventory of the scan, sorted by Package URL.

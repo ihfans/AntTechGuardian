@@ -14,6 +14,7 @@ import (
 	"golang.org/x/mod/module"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 	"github.com/ihfans/AntTechGuardian/internal/pkgpattern"
 	"github.com/ihfans/AntTechGuardian/internal/version/golang"
 	"github.com/ihfans/AntTechGuardian/internal/version/pep440"
@@ -88,7 +89,7 @@ func parsePolicy(v any) Policy {
 	}
 	m, ok := v.(map[string]any)
 	if !ok {
-		p.Err = errors.New("policy must be a section with the keys fail_severity and exceptions")
+		p.Err = i18n.NewError("cfg_policy_section")
 		return p
 	}
 	errs := []error{checkKeys("policy", m, "fail_severity", "exceptions")}
@@ -96,7 +97,7 @@ func parsePolicy(v any) Policy {
 		s, _ := raw.(string)
 		level := domain.RiskUnknown
 		if err := level.UnmarshalText([]byte(strings.TrimSpace(s))); err != nil || level < domain.RiskLow {
-			errs = append(errs, fmt.Errorf("policy.fail_severity: %q is not one of critical, high, medium, low", fmt.Sprint(raw)))
+			errs = append(errs, fmt.Errorf("policy.fail_severity: %w", i18n.NewError("cfg_policy_severity", map[string]any{"Value": fmt.Sprintf("%q", fmt.Sprint(raw))})))
 		} else {
 			p.FailSeverity = level
 		}
@@ -105,9 +106,9 @@ func parsePolicy(v any) Policy {
 		list, ok := raw.([]any)
 		switch {
 		case !ok:
-			errs = append(errs, errors.New("policy.exceptions must be a list"))
+			errs = append(errs, i18n.NewError("cfg_type_list", map[string]any{"Key": "policy.exceptions"}))
 		case len(list) > maxExceptions:
-			errs = append(errs, fmt.Errorf("policy.exceptions has %d entries, more than the limit of %d", len(list), maxExceptions))
+			errs = append(errs, i18n.NewError("cfg_too_many", map[string]any{"Key": "policy.exceptions", "Count": len(list), "Max": maxExceptions}))
 		default:
 			type key struct{ rule, pkg string }
 			seen := map[key]int{}
@@ -120,7 +121,7 @@ func parsePolicy(v any) Policy {
 				}
 				k := key{x.Rule, x.Package}
 				if first, dup := seen[k]; dup {
-					errs = append(errs, fmt.Errorf("%s: %s already has an exception from %s in entry %d", where, x.Package, x.Rule, first))
+					errs = append(errs, fmt.Errorf("%s: %w", where, i18n.NewError("cfg_exception_duplicate", map[string]any{"Package": x.Package, "Rule": x.Rule, "Entry": first})))
 					continue
 				}
 				seen[k] = i
@@ -135,7 +136,7 @@ func parsePolicy(v any) Policy {
 func parseException(v any) (PolicyException, error) {
 	m, ok := v.(map[string]any)
 	if !ok {
-		return PolicyException{}, errors.New("must have the keys rule, package, reason and expires")
+		return PolicyException{}, i18n.NewError("cfg_exception_keys")
 	}
 	errs := []error{checkKeys("", m, "rule", "package", "reason", "expires")}
 	text := func(key string) string {
@@ -144,7 +145,7 @@ func parseException(v any) (PolicyException, error) {
 	}
 	x := PolicyException{Rule: text("rule"), Reason: text("reason")}
 	if !slices.Contains(ExceptionRules(), x.Rule) {
-		errs = append(errs, fmt.Errorf("rule %q does not accept exceptions (only %s do)", x.Rule, strings.Join(ExceptionRules(), ", ")))
+		errs = append(errs, i18n.NewError("cfg_exception_rule", map[string]any{"Rule": fmt.Sprintf("%q", x.Rule), "Rules": strings.Join(ExceptionRules(), ", ")}))
 	}
 	var err error
 	x.Package, err = exceptionPackage(text("package"))
@@ -168,20 +169,20 @@ func parseException(v any) (PolicyException, error) {
 // also accept the next, possibly malicious, release.
 func exceptionPackage(s string) (string, error) {
 	if s == "" {
-		return "", errors.New("is required (a Package URL such as pkg:pypi/requests@2.32.0)")
+		return "", i18n.NewError("cfg_purl_required")
 	}
 	p, err := domain.ParsePURL(s)
 	if err != nil {
-		return "", fmt.Errorf("%q is not a Package URL such as pkg:pypi/requests@2.32.0", s)
+		return "", i18n.NewError("cfg_purl_invalid", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
 	if _, known := domain.EcosystemForPURLType(p.Type); !known {
-		return "", fmt.Errorf("%q has an unknown Package URL type", s)
+		return "", i18n.NewError("cfg_purl_type", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
 	switch {
 	case p.Version == "" || strings.ContainsAny(p.Version, "*<>|, "):
-		return "", fmt.Errorf("%q must name one exact version", s)
+		return "", i18n.NewError("cfg_purl_version", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	case len(p.Qualifiers) > 0 || p.Subpath != "":
-		return "", fmt.Errorf("%q must not have qualifiers or a subpath", s)
+		return "", i18n.NewError("cfg_purl_qualifiers", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
 	return p.ToString(), nil
 }
@@ -201,9 +202,9 @@ func reportedPackage(rule, s string) (string, error) {
 		return modulePackage(s, p)
 	case pkgpattern.Supported(eco):
 	case rule == PolicyReleaseCooldown:
-		return "", fmt.Errorf("%q: the release cooldown only covers npm, pypi, cargo and golang packages", s)
+		return "", i18n.NewError("cfg_purl_cooldown", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	default:
-		return "", fmt.Errorf("%q: the dependency confusion rules only cover npm, pypi and cargo packages", s)
+		return "", i18n.NewError("cfg_purl_confusion", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
 	name := p.Name
 	if p.Namespace != "" {
@@ -214,16 +215,18 @@ func reportedPackage(rule, s string) (string, error) {
 	case err != nil:
 		return "", fmt.Errorf("%q: %w", s, err)
 	case strings.HasSuffix(pat.String(), "*"):
-		return "", fmt.Errorf("%q must name one package, not a scope or prefix", s)
+		return "", i18n.NewError("cfg_purl_one_package", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
+	form := "Semantic Versioning"
 	if eco == domain.EcosystemPyPI {
+		form = "PEP 440"
 		name = pkgpattern.Normalize(eco, name)
 		p.Version, err = pep440.Normalize(p.Version)
 	} else {
 		_, err = semver.Parse(p.Version)
 	}
 	if err != nil {
-		return "", fmt.Errorf("%q must name one exact version: %w", s, err)
+		return "", i18n.NewError("cfg_purl_version_form", map[string]any{"Value": fmt.Sprintf("%q", s), "Form": form})
 	}
 	// A scope can also be written with an encoded slash.
 	p.Namespace, p.Name = "", name
@@ -241,13 +244,13 @@ func modulePackage(s string, p packageurl.PackageURL) (string, error) {
 		path = p.Namespace + "/" + path
 	}
 	if err := module.CheckPath(path); err != nil {
-		return "", fmt.Errorf("%q must name one Go module: %w", s, err)
+		return "", i18n.NewError("cfg_purl_module", map[string]any{"Value": fmt.Sprintf("%q", s), "Error": err})
 	}
 	if v, err := golang.Canonical(p.Version); err != nil || v != p.Version {
-		return "", fmt.Errorf("%q must name one exact version as go.mod writes it, such as v1.2.3", s)
+		return "", i18n.NewError("cfg_purl_module_version", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
-	if err := module.Check(path, p.Version); err != nil {
-		return "", fmt.Errorf("%q: %w", s, err)
+	if err := module.Check(path, p.Version); err != nil { // path and version are valid on their own
+		return "", i18n.NewError("cfg_purl_module_major", map[string]any{"Value": fmt.Sprintf("%q", s)})
 	}
 	return p.ToString(), nil
 }
@@ -256,11 +259,11 @@ func modulePackage(s string, p packageurl.PackageURL) (string, error) {
 func checkReason(s string) error {
 	switch {
 	case s == "":
-		return errors.New("reason is required")
+		return fmt.Errorf("reason %w", i18n.NewError("cfg_required"))
 	case len(s) > maxReasonLen:
-		return fmt.Errorf("reason is longer than %d bytes", maxReasonLen)
+		return fmt.Errorf("reason %w", i18n.NewError("cfg_reason_long", map[string]any{"Max": maxReasonLen}))
 	case !printable(s):
-		return errors.New("reason contains control characters")
+		return fmt.Errorf("reason %w", i18n.NewError("cfg_control_characters"))
 	}
 	return nil
 }
@@ -273,7 +276,7 @@ func checkKeys(section string, m map[string]any, known ...string) error {
 			if section != "" {
 				name = section + "." + k
 			}
-			errs = append(errs, fmt.Errorf("unknown key %q (want %s)", name, strings.Join(known, ", ")))
+			errs = append(errs, i18n.NewError("cfg_unknown_key", map[string]any{"Value": fmt.Sprintf("%q", name), "Want": strings.Join(known, ", ")}))
 		}
 	}
 	return errors.Join(errs...)

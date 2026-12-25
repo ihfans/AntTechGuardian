@@ -10,9 +10,15 @@ English | [Bahasa Indonesia](configuration.id.md)
 
 Settings are read from a file named `.antguard.yaml`. Environment variables override the file, and flags override both.
 
-> **The file is looked up in the directory where you run `antguard`, not in the directory you scan.** `antguard scan ./shop` does not read `shop/.antguard.yaml`, and does not say so. Run `cd shop && antguard scan`, or name the file: `antguard scan ./shop --config shop/.antguard.yaml`.
+> **The file is looked up in the directory where you run `antguard`, not in the directory you scan.** `antguard scan ./shop` does not use `shop/.antguard.yaml`; a warning says so. A project should not decide by itself how it is scanned. If you trust the file, run `cd shop && antguard scan`, or name the file: `antguard scan ./shop --config shop/.antguard.yaml`.
 
-> **Check the spelling.** Most unknown keys are ignored without a message, for example `minimum_relase_age` or `scope.exlude`. Unknown keys in `policy` are an error. After a change, look in the report for its effect: it shows the cooldown, exclusions, acknowledgements, exceptions and mirrors in use.
+> **Watch for warnings.** An unknown key has no effect. `antguard` names it on standard error, with the key that you probably meant, and lists it in JSON reports under `config_warnings`:
+>
+> ```text
+> Warning: /home/you/shop/.antguard.yaml: unknown key scope.exlude is ignored; did you mean scope.exclude?
+> ```
+>
+> The exit code does not change. Only an unknown key in `policy` is an error.
 
 Lists such as `scope`, `policy` or `registries` can be set only in the file.
 
@@ -84,7 +90,7 @@ db:
   mode: online                    # or airgapped, which requires max_age
 ```
 
-A longer `max_age` means that you learn later about malicious packages. The report shows that the limit was changed. See [freshness](cli.md#freshness) and [air-gapped mode](cli.md#air-gapped-mode).
+A longer `max_age` means that you learn later about malicious packages. The report shows that the limit was relaxed. A `max_age` of 24 hours or less relaxes nothing. See [freshness](cli.md#freshness) and [air-gapped mode](cli.md#air-gapped-mode).
 
 ## Interface
 
@@ -99,13 +105,13 @@ These are usually set by flag or environment variable instead, for example `ANTG
 
 ## Environment variables
 
-Every key above that is not a list has a variable: `ANTGUARD_` and the key in capitals, with `_` for the dot, such as `ANTGUARD_DB_MAX_AGE` or `ANTGUARD_MINIMUM_RELEASE_AGE`. The exception is `policy.fail_severity`, which only the file can set. `ANTGUARD_CONFIG` names the configuration file. Switches accept `true`, `false`, `1` and `0`. A variable with an unknown name is ignored.
+Every key above that is not a list has a variable: `ANTGUARD_` and the key in capitals, with `_` for the dot, such as `ANTGUARD_DB_MAX_AGE` or `ANTGUARD_MINIMUM_RELEASE_AGE`. The exception is `policy.fail_severity`, which only the file can set. `ANTGUARD_CONFIG` names the configuration file. Switches accept `true`, `false`, `1` and `0`. A variable with an unknown name has no effect, and a warning names it.
 
 Variables that do not belong to `antguard` also have an effect:
 
 | Variable | Effect |
 | --- | --- |
-| `CI` | `true` or `1` turns on CI mode. Other values, such as `yes`, are ignored |
+| `CI` | `true`, `1`, `yes`, `y` or `on` turns on CI mode; `false` or `0` turns it off. Other values are ignored |
 | `NO_COLOR` | Any value turns colors off. So does `TERM=dumb` |
 | `LC_ALL`, `LC_MESSAGES`, `LANG` | Interface language when none is set |
 | `XDG_CACHE_HOME` (Linux) | Parent directory of the default database directory instead of `~/.cache` |

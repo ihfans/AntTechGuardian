@@ -11,12 +11,12 @@
 package pkgpattern
 
 import (
-	"errors"
 	"fmt"
 	"regexp"
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/i18n"
 )
 
 // maxLength bounds a pattern. The longest npm name has 214 characters.
@@ -71,36 +71,36 @@ func Parse(e domain.Ecosystem, raw string) (Pattern, error) {
 	case !Supported(e):
 		return Pattern{}, fmt.Errorf("ecosystem %q is not supported", e)
 	case raw == "":
-		return Pattern{}, errors.New("is empty")
+		return Pattern{}, i18n.NewError("pattern_empty")
 	case len(raw) > maxLength:
-		return Pattern{}, fmt.Errorf("is longer than %d characters", maxLength)
+		return Pattern{}, i18n.NewError("pattern_long", map[string]any{"Max": maxLength})
 	case strings.Trim(raw, "*") == "":
-		return Pattern{}, fmt.Errorf("%q matches every package", raw)
+		return Pattern{}, i18n.NewError("pattern_everything", map[string]any{"Value": fmt.Sprintf("%q", raw)})
 	}
 	stem, prefix := strings.CutSuffix(raw, "*")
 	if strings.ContainsAny(stem, "*?[]{}^$|\\") {
-		return Pattern{}, fmt.Errorf("%q: only one \"*\" at the end is supported", raw)
+		return Pattern{}, i18n.NewError("pattern_star", map[string]any{"Value": fmt.Sprintf("%q", raw)})
 	}
 	p := Pattern{ecosystem: e, prefix: prefix}
 	lower := strings.ToLower(stem)
 	if e == domain.EcosystemNPM && strings.HasPrefix(lower, "@") {
 		return parseScoped(p, raw, lower)
 	}
-	valid, hint := npmName, "an npm name such as acme-utils, or a scope such as @acme"
+	valid, invalid := npmName, "pattern_not_npm"
 	switch e {
 	case domain.EcosystemPyPI:
-		valid, hint = pypiName, "a Python project name such as acme-utils"
+		valid, invalid = pypiName, "pattern_not_pypi"
 	case domain.EcosystemCratesIO:
-		valid, hint = cargoName, "a crate name such as acme-utils"
+		valid, invalid = cargoName, "pattern_not_cargo"
 	}
 	name := lower
 	if prefix {
 		name = strings.TrimRight(lower, "-_.")
 		switch {
 		case name == lower && valid.MatchString(name):
-			return Pattern{}, fmt.Errorf("%q is too broad: end the prefix with a separator (%q) or list the names", raw, stem+"-*")
+			return Pattern{}, i18n.NewError("pattern_separator", map[string]any{"Value": fmt.Sprintf("%q", raw), "Example": fmt.Sprintf("%q", stem+"-*")})
 		case valid.MatchString(name) && len(name) < minStem:
-			return Pattern{}, fmt.Errorf("%q is too broad: the prefix needs at least %d characters before the separator", raw, minStem)
+			return Pattern{}, i18n.NewError("pattern_short", map[string]any{"Value": fmt.Sprintf("%q", raw), "Min": minStem})
 		}
 		// Separators a name of the ecosystem cannot have are an error too.
 		if e == domain.EcosystemCratesIO && strings.Contains(lower, ".") {
@@ -108,7 +108,7 @@ func Parse(e domain.Ecosystem, raw string) (Pattern, error) {
 		}
 	}
 	if !valid.MatchString(name) {
-		return Pattern{}, fmt.Errorf("%q is not %s", raw, hint)
+		return Pattern{}, i18n.NewError(invalid, map[string]any{"Value": fmt.Sprintf("%q", raw)})
 	}
 	p.text = Normalize(e, lower)
 	return p, nil
@@ -118,15 +118,15 @@ func parseScoped(p Pattern, raw, lower string) (Pattern, error) {
 	scope, name, slash := strings.Cut(lower, "/")
 	switch {
 	case !slash && p.prefix:
-		return Pattern{}, fmt.Errorf("%q is too broad: a scope belongs to one owner, so list each scope (for example @acme)", raw)
+		return Pattern{}, i18n.NewError("pattern_all_scopes", map[string]any{"Value": fmt.Sprintf("%q", raw)})
 	case !npmScope.MatchString(scope):
-		return Pattern{}, fmt.Errorf("%q does not start with a scope such as @acme", raw)
+		return Pattern{}, i18n.NewError("pattern_no_scope", map[string]any{"Value": fmt.Sprintf("%q", raw)})
 	case !slash:
 		p.text, p.prefix = scope+"/", true
 		return p, nil
 	case name == "" && p.prefix:
 	case !npmName.MatchString(name):
-		return Pattern{}, fmt.Errorf("%q is not a scope (@acme), a prefix in a scope (@acme/ui-*) or a scoped name (@acme/utils)", raw)
+		return Pattern{}, i18n.NewError("pattern_scoped", map[string]any{"Value": fmt.Sprintf("%q", raw)})
 	}
 	p.text = lower
 	return p, nil

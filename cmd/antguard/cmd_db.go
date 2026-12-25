@@ -440,7 +440,9 @@ type statusJSON struct {
 	Advisories    int64         `json:"advisories"`
 	SizeBytes     int64         `json:"size_bytes"`
 	Freshness     freshnessJSON `json:"freshness"`
-	Sources       []sourceJSON  `json:"sources"`
+	// ConfigWarnings are as in the scan report.
+	ConfigWarnings []configWarning `json:"config_warnings,omitempty"`
+	Sources        []sourceJSON    `json:"sources"`
 	// KEV describes the stored CISA KEV catalog; absent when none is
 	// stored.
 	KEV *kevStatusJSON `json:"kev,omitempty"`
@@ -513,12 +515,13 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 			MaxAgeOverride: a.cfg.DB.MaxAgeText,
 			Relaxed:        policy.Relaxed(),
 		},
-		Sources:      []sourceJSON{},
-		KEV:          kevInfo,
-		ReleaseIndex: releaseInfo,
-		DataLicenses: []licenseJSON{},
-		Exit:         exit.Summary(),
-		Attribution:  attribution.Meta(),
+		ConfigWarnings: a.configWarnings(),
+		Sources:        []sourceJSON{},
+		KEV:            kevInfo,
+		ReleaseIndex:   releaseInfo,
+		DataLicenses:   []licenseJSON{},
+		Exit:           exit.Summary(),
+		Attribution:    attribution.Meta(),
 	}
 	byName := map[string]storage.SourceFreshness{}
 	for _, f := range meta.Sources {

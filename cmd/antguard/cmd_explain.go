@@ -133,6 +133,8 @@ type explainReport struct {
 	Tool   scanTool     `json:"tool"`
 	Target string       `json:"target"`
 	Query  explainQuery `json:"query"`
+	// ConfigWarnings are as in the scan report.
+	ConfigWarnings []configWarning `json:"config_warnings,omitempty"`
 	// Status is the answer; see the explain* constants.
 	Status string `json:"status"`
 	// Advisories are the database records with the queried identifier.
@@ -536,6 +538,7 @@ func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q exp
 		return err
 	}
 	rep := newExplainReport(q, target, e, res, mo, &exit, now)
+	rep.ConfigWarnings = a.configWarnings()
 	if rep.Compromise, err = a.explainCompromise(ctx, target, res, st, e); err != nil {
 		return err
 	}
