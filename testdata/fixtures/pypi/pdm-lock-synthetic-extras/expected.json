@@ -50,7 +50,8 @@
   "coverage": {
     "status": "complete",
     "parsed": [
-      "pdm.lock"
+      "pdm.lock",
+      "pyproject.toml"
     ]
   },
   "tags": [

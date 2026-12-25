@@ -3,6 +3,10 @@
     {
       "path": "poetry.lock",
       "status": "scanned"
+    },
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
     }
   ],
   "packages": [

@@ -1,0 +1,6 @@
+# Only configures tools and declares no dependency.
+[tool.black]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F"]

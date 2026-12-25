@@ -190,7 +190,7 @@ func formatOf(e domain.Ecosystem, file string) format {
 			return formatPython
 		case "Pipfile.lock":
 			return formatPipfile
-		case "Pipfile":
+		case "Pipfile", "pyproject.toml":
 			return formatNone
 		}
 		return formatRequirements // any name, by "-r" and "-c"

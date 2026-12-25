@@ -560,13 +560,13 @@ func (rp *reqParser) build() (*domain.ParseResult, error) {
 		if version == "" {
 			continue
 		}
-		key, err := b.addFrom(e.req.Name, version, nil, domain.ScopeUnknown, domain.RelationshipUnknown, locs[0],
+		key, err := b.addFrom(e.req.Name, version, nil, e.req.Scope, domain.RelationshipUnknown, locs[0],
 			domain.Origin{Integrity: strings.Join(e.req.Hashes, " ")})
 		if err != nil {
 			return nil, err
 		}
 		for _, l := range locs[1:] {
-			if _, err := b.add(e.req.Name, version, nil, domain.ScopeUnknown, domain.RelationshipUnknown, l); err != nil {
+			if _, err := b.add(e.req.Name, version, nil, e.req.Scope, domain.RelationshipUnknown, l); err != nil {
 				return nil, err
 			}
 		}

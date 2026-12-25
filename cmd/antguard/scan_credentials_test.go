@@ -34,6 +34,11 @@ func TestScanHidesCredentials(t *testing.T) {
 		"bun":        {"bun.lock", `{"lockfileVersion":1,"workspaces":{"":{"name":"x","dependencies":{"a":"URL/a.tgz"}}},"packages":{"a":["a@URL/a.tgz",{}]}}`},
 		"pip":        {"requirements.txt", "--index-url URL/simple\n-e git+URL/x.git@main#egg=x\na @ URL/a.tar.gz\nb==URL ;;; bad\n"},
 		"pip error":  {"requirements.txt", "-r URL/x.txt\n"},
+		"pyproject": {"pyproject.toml", "[project]\ndependencies = [\"a @ URL/a.tar.gz\", \"b\", \"c\"]\n[tool.uv.sources]\nb = { git = \"URL/b.git\", rev = \"v1\" }\nc = { url = \"URL/c.whl\" }\n" +
+			"[tool.poetry.dependencies]\nd = { git = \"URL/d.git\" }\ne = { path = \"URL/e\" }\n[tool.pdm.dev-dependencies]\nx = [\"-e git+URL/f.git#egg=f\"]\n"},
+		"pyproject error":  {"pyproject.toml", "[project]\ndependencies = [\"a @ URL/a.tar.gz ; \"]\n"},
+		"poetry error":     {"pyproject.toml", "[tool.poetry.dependencies]\na = \"URL/a.tar.gz\"\n"},
+		"setuptools error": {"pyproject.toml", "[project]\ndynamic = [\"dependencies\"]\n[tool.setuptools.dynamic]\ndependencies = { file = \"URL/a.txt\" }\n"},
 		"uv": {"uv.lock", "version = 1\nrequires-python = \">=3.12\"\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = { git = \"URL/a.git?rev=x#" + commit + "\" }\n\n" +
 			"[[package]]\nname = \"b\"\nversion = \"1.0.0\"\nsource = { registry = \"URL\" }\n"},
 		"cargo":       {"Cargo.lock", "version = 4\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"registry+URL\"\n"},

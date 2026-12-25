@@ -1,7 +1,7 @@
 AntTechGuardian: Laporan Keamanan
 
 Target         : .
-File           : 1 ditemukan (1 di-scan, 0 tidak didukung, 0 gagal di-parse)
+File           : 2 ditemukan (2 di-scan, 0 tidak didukung, 0 gagal di-parse)
 Paket          : 4 (direct 4, transitive 0)
 Cakupan        : lengkap
 Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)

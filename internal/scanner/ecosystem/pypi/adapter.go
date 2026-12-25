@@ -53,7 +53,7 @@ func (Adapter) Ecosystem() domain.Ecosystem { return domain.EcosystemPyPI }
 // Handles implements [domain.EcosystemAdapter].
 func (Adapter) Handles(p string) bool {
 	switch base := path.Base(p); base {
-	case poetryLock, uvLock, pipfile, pipfileLock, pdmLock:
+	case poetryLock, uvLock, pipfile, pipfileLock, pdmLock, pyproject:
 		return true
 	default:
 		ok, err := path.Match(requirementsPattern, base)
@@ -77,6 +77,8 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 		return parsePipfile(ctx, fsys, p)
 	case pdmLock:
 		return parsePDM(ctx, fsys, p)
+	case pyproject:
+		return parsePyproject(ctx, fsys, p)
 	}
 	return parseRequirements(ctx, fsys, p)
 }

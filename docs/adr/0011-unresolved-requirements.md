@@ -53,6 +53,12 @@ VCS or URL source keep their locked version and carry a `vcs_url` or
 `download_url` Package URL qualifier, so they never merge with the registry
 release of the same name.
 
+A `pyproject.toml` without a lockfile is reported the same way. Dependencies
+it declares as `dynamic` and that only code or a build plugin knows are a
+gap: an empty list would look like a project without dependencies. Next to a
+requirements file they are taken to be listed there, which is a common setup
+but not verified.
+
 ## Consequences
 
 - Reports never claim a version the files do not state.

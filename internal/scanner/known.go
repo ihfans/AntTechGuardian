@@ -61,9 +61,7 @@ func glob(pattern string, eco domain.Ecosystem, label string) knownRule {
 // knownRules lists the manifests and lockfiles AntTechGuardian recognizes,
 // whether or not an adapter supports them yet. A file that matches a rule
 // but that no registered adapter handles is reported as unsupported, so it
-// is never skipped silently. The table is intentionally explicit; general
-// purpose configuration files that only sometimes declare dependencies
-// (for example pyproject.toml) are not listed.
+// is never skipped silently. The table is intentionally explicit.
 var knownRules = []knownRule{
 	// Go modules.
 	exact("go.mod", domain.EcosystemGo, "Go module manifest"),
@@ -86,6 +84,7 @@ var knownRules = []knownRule{
 	exact("Pipfile", domain.EcosystemPyPI, "Pipenv manifest"),
 	exact("Pipfile.lock", domain.EcosystemPyPI, "Pipenv lockfile"),
 	exact("pdm.lock", domain.EcosystemPyPI, "PDM lockfile"),
+	exact("pyproject.toml", domain.EcosystemPyPI, "Python project file"),
 
 	// Rust.
 	exact("Cargo.toml", domain.EcosystemCratesIO, "Cargo manifest"),

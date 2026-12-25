@@ -29,6 +29,7 @@ func TestClassify(t *testing.T) {
 		{"uv.lock", true, domain.EcosystemPyPI},
 		{"Pipfile.lock", true, domain.EcosystemPyPI},
 		{"pdm.lock", true, domain.EcosystemPyPI},
+		{"pyproject.toml", true, domain.EcosystemPyPI},
 		{"Cargo.toml", true, domain.EcosystemCratesIO},
 		{"Cargo.lock", true, domain.EcosystemCratesIO},
 		{"Gemfile.lock", true, domain.EcosystemRubyGems},

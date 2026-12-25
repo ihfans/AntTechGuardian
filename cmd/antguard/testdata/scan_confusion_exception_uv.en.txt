@@ -1,7 +1,7 @@
 AntTechGuardian: Security Report
 
 Target           : .
-Files            : 1 found (1 scanned, 0 unsupported, 0 failed to parse)
+Files            : 2 found (2 scanned, 0 unsupported, 0 failed to parse)
 Packages         : 4 (direct 4, transitive 0)
 Coverage         : complete
 Database         : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)

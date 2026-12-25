@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

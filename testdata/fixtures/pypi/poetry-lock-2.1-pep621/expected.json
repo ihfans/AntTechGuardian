@@ -25,7 +25,8 @@
   "coverage": {
     "status": "complete",
     "parsed": [
-      "poetry.lock"
+      "poetry.lock",
+      "pyproject.toml"
     ]
   },
   "tags": [

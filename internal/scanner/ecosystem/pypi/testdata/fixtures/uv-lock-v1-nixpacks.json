@@ -1,6 +1,10 @@
 {
   "coverage": [
     {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    },
+    {
       "path": "uv.lock",
       "status": "scanned"
     }

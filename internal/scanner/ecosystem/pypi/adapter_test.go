@@ -45,7 +45,7 @@ func TestHandles(t *testing.T) {
 	for p, want := range map[string]bool{
 		"requirements.txt": true, "a/requirements-dev.txt": true, "requirements_test.txt": true,
 		"poetry.lock": true, "x/uv.lock": true, "Pipfile": true, "Pipfile.lock": true, "pdm.lock": true,
-		"requirements.in": false, "dev-requirements.txt": false, "pyproject.toml": false,
+		"requirements.in": false, "dev-requirements.txt": false, "pyproject.toml": true,
 		"pipfile.lock": false, "requirements.txt.bak": false, "setup.py": false,
 	} {
 		if got := (Adapter{}).Handles(p); got != want {

@@ -40,6 +40,18 @@
 //     groups together with the pyproject.toml groups; direct dependencies
 //     come from the pyproject.toml ([project], [dependency-groups],
 //     [tool.pdm.dev-dependencies]).
+//   - pyproject.toml, only when no poetry.lock, uv.lock or pdm.lock covers
+//     it (next to it, or above it with an entry for its directory): the
+//     entries of [project], [dependency-groups], [tool.poetry],
+//     [tool.pdm.dev-dependencies] and [tool.uv] are reported like
+//     requirements. [tool.uv.sources] and Poetry tables tell which of them
+//     come from a repository, URL or path. An unpinned name that a
+//     requirements file or Pipenv file next to it lists is left to that
+//     file. A file that only configures tools declares nothing. Dynamic
+//     dependencies are read from the files named for setuptools; when only
+//     code or a plugin knows them, the file is a parse error.
+//     [build-system] requirements and the environments of other tools
+//     (Hatch, Pixi, Rye) are not reported.
 //
 // When a lockfile needs a pyproject.toml or Pipfile for its direct
 // dependencies and there is none, the relationship of every package is

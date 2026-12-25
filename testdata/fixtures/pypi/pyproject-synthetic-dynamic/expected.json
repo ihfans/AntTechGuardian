@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic pyproject.toml whose dependencies come from code that is never run: the scan is incomplete instead of reporting an empty list.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pyproject.toml"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [],
+    "failed": [
+      "pyproject.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "pyproject",
+    "manifest",
+    "fail-closed"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

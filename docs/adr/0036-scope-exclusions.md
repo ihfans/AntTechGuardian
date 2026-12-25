@@ -77,7 +77,7 @@ lockfile disappear from the report.
 ## Consequences
 
 - A project that consists only of excluded files, or whose other manifests
-  are not recognized (for example only a `pyproject.toml`), cannot pass with
+  are not recognized (for example only a `setup.py`), cannot pass with
   an exclusion.
 - A lockfile records the dependencies of all workspace members. Excluding the
   directory of a member does not remove them.

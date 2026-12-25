@@ -1,0 +1,12 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "parse_error",
+      "detail": "pyproject.toml: project.dependencies is dynamic: the list comes from code or a build plugin, which is never run; add a lockfile or a requirements file next to it"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

@@ -1,0 +1,8 @@
+# Dependencies are computed by code. The project name is fictitious.
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "antguard-fixture-app"
+dynamic = ["version", "dependencies"]

@@ -3,6 +3,10 @@
     {
       "path": "pdm.lock",
       "status": "scanned"
+    },
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
     }
   ],
   "packages": [

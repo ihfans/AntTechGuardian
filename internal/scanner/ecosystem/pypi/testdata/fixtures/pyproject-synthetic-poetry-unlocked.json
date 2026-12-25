@@ -1,0 +1,134 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-bare@1.2.0",
+      "name": "antguard-fixture-bare",
+      "version": "1.2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-multi@1.0",
+      "name": "antguard-fixture-multi",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-multi@2.0",
+      "name": "antguard-fixture-multi",
+      "version": "2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-optional@3.0",
+      "name": "antguard-fixture-optional",
+      "version": "3.0",
+      "scope": "optional",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-any",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-bare",
+      "specifier": "==1.2.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-bare@1.2.0"
+    },
+    {
+      "name": "antguard-fixture-caret",
+      "specifier": "^2.1",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-either",
+      "specifier": "^1.0 || ^2.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-git",
+      "kind": "vcs",
+      "source": "https://git.example.invalid/org/antguard-fixture-git.git@0123456",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-local",
+      "kind": "path",
+      "source": "../local",
+      "editable": true,
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-multi",
+      "specifier": "==1.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-multi@1.0"
+    },
+    {
+      "name": "antguard-fixture-multi",
+      "specifier": "==2.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-multi@2.0"
+    },
+    {
+      "name": "antguard-fixture-optional",
+      "specifier": "==3.0",
+      "extras": [
+        "cli"
+      ],
+      "kind": "registry",
+      "scope": "optional",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-optional@3.0"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "specifier": ">=4,<5",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    }
+  ]
+}

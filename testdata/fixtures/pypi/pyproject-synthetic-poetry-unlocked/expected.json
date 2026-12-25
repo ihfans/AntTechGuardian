@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Poetry pyproject.toml without poetry.lock: bare and == versions are exact, caret and alternative constraints stay unresolved as written.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-bare",
+      "version": "1.2.0",
+      "direct": true,
+      "source": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-optional",
+      "version": "3.0",
+      "direct": true,
+      "source": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-multi",
+      "version": "1.0",
+      "direct": true,
+      "source": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-multi",
+      "version": "2.0",
+      "direct": true,
+      "source": "pyproject.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pyproject.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "pyproject",
+    "poetry",
+    "manifest",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

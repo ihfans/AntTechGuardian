@@ -1,0 +1,31 @@
+# Synthetic project without a lockfile. Package names are fictitious.
+[build-system]
+requires = ["antguard-fixture-backend>=1"]
+build-backend = "antguard_fixture_backend"
+
+[project]
+name = "antguard-fixture-app"
+version = "1.0.0"
+dependencies = [
+    "Antguard_Fixture.Pinned==1.2",
+    "antguard-fixture-range[socks]>=1.0,<2; python_version >= '3.10'",
+    "antguard-fixture-any",
+    "antguard-fixture-url @ https://deploy:token@files.example.invalid/antguard_fixture_url-1.1.tar.gz",
+    "antguard-fixture-member",
+    "antguard-fixture-git==3.0",
+]
+
+[project.optional-dependencies]
+extra = ["antguard-fixture-extra==2.0.0"]
+all = ["antguard-fixture-app[extra]"]
+
+[dependency-groups]
+test = ["antguard-fixture-test==4.1", { include-group = "lint" }]
+lint = ["antguard-fixture-lint~=5.0"]
+
+[tool.uv]
+dev-dependencies = ["antguard-fixture-uv-dev>=1"]
+
+[tool.uv.sources]
+antguard-fixture-member = { workspace = true }
+antguard-fixture-git = { git = "https://deploy:token@git.example.invalid/org/antguard-fixture-git.git", tag = "v3" }
