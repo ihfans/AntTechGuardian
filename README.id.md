@@ -80,6 +80,7 @@ Dokumen teknis lainnya saat ini tersedia dalam bahasa Inggris:
 - [Threat model](docs/threat-model.md)
 - [Perilaku network](docs/network.md): binary saat ini tidak membuat koneksi network apa pun.
 - [Model risiko (draf)](docs/risk-model.md)
+- [Benchmark akurasi](docs/benchmarks/phase1.md) (dalam bahasa Inggris): apa yang ditemukan, terlewat, dan tidak diputuskan `antguard` pada korpus berlabel dan 25 repository publik.
 - [Architecture decision records](docs/adr/README.md)
 - [Kontribusi](CONTRIBUTING.md), [Kebijakan keamanan](SECURITY.md), [Tata kelola](GOVERNANCE.md)
 

@@ -238,6 +238,8 @@ class Benchmark:
                 info["seconds_" + name] = round(time.monotonic() - start, 1)
                 (self.out / f"{slug}.antguard-{name}.json").write_bytes(r.stdout)
                 info["exit_" + name] = r.returncode
+                if not r.stdout:
+                    sys.exit(f"{repo['name']}: antguard wrote no report: {r.stderr.decode(errors='replace').strip()}")
                 broken = [x["code"] for x in json.loads(r.stdout)["exit"]["reasons"]
                           if x["code"].startswith("DB_") or x["code"] in ("INTERNAL_ERROR", "INTERRUPTED")]
                 if broken:

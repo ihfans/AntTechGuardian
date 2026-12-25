@@ -77,6 +77,7 @@ make test lint      # tests (with -race) and golangci-lint
 - [Threat model](docs/threat-model.md)
 - [Network behaviour](docs/network.md): the current binary makes no network connections.
 - [Risk model (draft)](docs/risk-model.md)
+- [Accuracy benchmark](docs/benchmarks/phase1.md): what `antguard` finds, misses and leaves open on a labelled corpus and on 25 public repositories.
 - [Architecture decision records](docs/adr/README.md)
 - [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md), [Governance](GOVERNANCE.md)
 
