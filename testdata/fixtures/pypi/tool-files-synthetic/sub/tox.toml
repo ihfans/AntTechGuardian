@@ -1,0 +1,4 @@
+requires = ["antguard-fixture-plugin>=1"]
+
+[env_run_base]
+deps = ["antguard-fixture-toml==6.0", { replace = "if", condition = "factor.x", then = ["antguard-fixture-then==7.0"], extend = true }]

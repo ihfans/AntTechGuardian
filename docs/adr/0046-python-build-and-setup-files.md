@@ -72,4 +72,4 @@ metadata hook can add to them, so then the list counts as unknown.
 - The search of `setup.py` can be deceived by code that hides the names. It
   finds ordinary code, not an attack on the scanner.
 - `hatch.toml`, `pixi.toml`, `pixi.lock` and the lockfiles of Rye are not
-  recognised.
+  recognised. ADR-0052 adds them.

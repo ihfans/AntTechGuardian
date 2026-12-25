@@ -1,0 +1,108 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "requirements-dev.lock",
+      "status": "scanned"
+    },
+    {
+      "path": "requirements.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-helper@0.5",
+      "name": "antguard-fixture-helper",
+      "version": "0.5",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements-dev.lock:5",
+        "requirements.lock:11"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-tool@3.1",
+      "name": "antguard-fixture-tool",
+      "version": "3.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements-dev.lock:7"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-web@1.4",
+      "name": "antguard-fixture-web",
+      "version": "1.4",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements-dev.lock:8",
+        "requirements.lock:13"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/antguard-fixture-web@1.4",
+      "to": "pkg:pypi/antguard-fixture-helper@0.5"
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "path",
+      "source": "file:.",
+      "editable": true,
+      "location": "requirements-dev.lock:4"
+    },
+    {
+      "name": "antguard-fixture-helper",
+      "specifier": "==0.5",
+      "kind": "registry",
+      "location": "requirements-dev.lock:5",
+      "package": "pkg:pypi/antguard-fixture-helper@0.5"
+    },
+    {
+      "name": "antguard-fixture-tool",
+      "specifier": "==3.1",
+      "kind": "registry",
+      "location": "requirements-dev.lock:7",
+      "package": "pkg:pypi/antguard-fixture-tool@3.1"
+    },
+    {
+      "name": "antguard-fixture-web",
+      "specifier": "==1.4",
+      "kind": "registry",
+      "location": "requirements-dev.lock:8",
+      "package": "pkg:pypi/antguard-fixture-web@1.4"
+    },
+    {
+      "kind": "path",
+      "source": "file:.",
+      "editable": true,
+      "location": "requirements.lock:10"
+    },
+    {
+      "name": "antguard-fixture-helper",
+      "specifier": "==0.5",
+      "kind": "registry",
+      "location": "requirements.lock:11",
+      "package": "pkg:pypi/antguard-fixture-helper@0.5"
+    },
+    {
+      "name": "antguard-fixture-web",
+      "specifier": "==1.4",
+      "kind": "registry",
+      "location": "requirements.lock:13",
+      "package": "pkg:pypi/antguard-fixture-web@1.4"
+    }
+  ]
+}

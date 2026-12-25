@@ -173,6 +173,8 @@ type manifestParser struct {
 	// listed holds the names that other files next to this one resolve or
 	// report.
 	listed map[string]bool
+	// pixiLock is what the pixi.lock next to the file records.
+	pixiLock pixiRecord
 	// lock is what the lockfiles that cover the project record.
 	lock *lockRecord
 	// pythons holds the Python versions the project supports, nil when it
@@ -230,6 +232,7 @@ func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRes
 		return fail(err)
 	}
 	tool, _ := raw["tool"].(map[string]any)
+	m.pixiLock = readPixiRecord(fsys, sibling(p, pixiLock))
 	if err := m.toolEnvironments(tool); err != nil {
 		return fail(err)
 	}
@@ -239,7 +242,7 @@ func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRes
 	}
 	if strings.Contains(x.BuildSystem.Backend, "hatchling") {
 		// Only the table of the backend in use says what is installed.
-		if x.files, err = hatchRequirementsFiles(tool); err != nil {
+		if x.files, err = hatchRequirementsFiles(m.withHatchTOML(tool)); err != nil {
 			return fail(err)
 		}
 	} else if err := x.setuptoolsFiles(); err != nil {
@@ -515,7 +518,7 @@ func (m *manifestParser) locked(e *reqEntry) bool {
 		neverApplies(append(markerClauses(e.req.Marker), specClauses(e.python)...), m.pythons)
 }
 
-// siblings reads the names in the requirements files and Pipenv files next
+// siblings reads the names in the requirements, Pipenv and Pixi files next
 // to the pyproject.toml or in a "requirements" directory next to it, which
 // often are compiled from it, and reports whether there are such files. One
 // that cannot be parsed is reported by the scan on its own.
@@ -532,7 +535,7 @@ func (m *manifestParser) siblings() (bool, error) {
 			continue // installs nothing
 		}
 		res, err := (Adapter{}).Parse(m.ctx, m.fsys, p)
-		if errors.Is(err, domain.ErrNotDependencyFile) || err == nil && kind == maybeRequirements && len(res.Requirements) == 0 {
+		if errors.Is(err, domain.ErrNotDependencyFile) || err == nil && kind != isRequirements && kind != notRequirements && len(res.Requirements) == 0 {
 			continue // not a sign that it lists the dependencies
 		}
 		found = true
@@ -564,7 +567,7 @@ func (m *manifestParser) siblingFiles() ([]string, error) {
 		}
 		for _, d := range entries {
 			p := path.Join(dir, d.Name())
-			if !d.IsDir() && (requirementsKindOf(p) != notRequirements || d.Name() == pipfile || d.Name() == pipfileLock) {
+			if !d.IsDir() && (requirementsKindOf(p) != notRequirements || d.Name() == pipfile || d.Name() == pipfileLock || d.Name() == pixiLock) {
 				out = append(out, p)
 			}
 		}
@@ -638,6 +641,9 @@ func (m *manifestParser) scanned(p string) bool {
 	case maybeRequirements:
 		data, err := readFile(m.fsys, p)
 		return err == nil && looksLikeRequirements(data)
+	case anyText:
+		data, err := readText(m.fsys, p)
+		return err == nil && data != nil
 	}
 	return false
 }

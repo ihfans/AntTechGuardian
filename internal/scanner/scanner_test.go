@@ -425,3 +425,46 @@ func TestScanSharedNames(t *testing.T) {
 		t.Errorf("coverage without an adapter (-want +got):\n%s", diff)
 	}
 }
+
+// TestScanAnyText: a file whose name says nothing is only mentioned when its
+// content is that of a dependency file, or could not be read.
+func TestScanAnyText(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{
+		"a/notes.txt": "", "a/prod.txt": "", "a/broken.txt": "", "a/large.txt": strings.Repeat("x", 200),
+	}, temprepo.Options{})
+	adapter := &scannertest.Adapter{AdapterName: "py", HandlesFunc: func(p string) bool { return strings.HasSuffix(p, ".txt") },
+		ParseFunc: func(_ context.Context, _ fs.FS, p string) (*domain.ParseResult, error) {
+			switch p {
+			case "a/broken.txt":
+				return nil, errors.New("bad line")
+			case "a/prod.txt":
+				return &domain.ParseResult{Graph: domain.NewDependencyGraph()}, nil
+			}
+			return nil, fmt.Errorf("%s: %w", p, domain.ErrNotDependencyFile)
+		}}
+	opts := scanner.Options{Registry: registry(t, adapter), MaxFileSize: 100, Progress: new(scanner.Progress)}
+	res := scan(t, dir, opts)
+	want := map[string]domain.FileStatus{"a/broken.txt": domain.FileParseError, "a/prod.txt": domain.FileScanned}
+	if diff := cmp.Diff(want, statuses(res)); diff != "" {
+		t.Errorf("coverage (-want +got):\n%s", diff)
+	}
+	if len(res.Skipped) != 1 || res.Skipped[0].Path != "a/large.txt" || res.Skipped[0].Reason.Incomplete() {
+		t.Errorf("skipped = %+v, want a/large.txt", res.Skipped)
+	}
+	if done, total, _ := opts.Progress.Files(); done != 0 || total != 0 {
+		t.Errorf("progress %d of %d, want files with a telling name only", done, total)
+	}
+
+	// An exclusion says that it may have left something out.
+	opts.Progress = nil
+	opts.Exclusions = exclude("a/")
+	res = scan(t, dir, opts)
+	if x := res.Exclusions[0]; x.Status != scanner.ExclusionApplied || !x.Incomplete || len(x.Files) != 0 {
+		t.Errorf("excluded directory: %+v", x)
+	}
+	opts.Exclusions = exclude("a/prod.txt")
+	res = scan(t, dir, opts)
+	if x := res.Exclusions[0]; x.Status != scanner.ExclusionApplied || len(x.Files) != 1 {
+		t.Errorf("excluded file: %+v", x)
+	}
+}

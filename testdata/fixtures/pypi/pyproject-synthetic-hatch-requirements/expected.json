@@ -27,6 +27,8 @@
   "coverage": {
     "status": "complete",
     "parsed": [
+      "deps/base.txt",
+      "deps/extra.txt",
       "pyproject.toml"
     ]
   },

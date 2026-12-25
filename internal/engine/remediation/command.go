@@ -148,7 +148,7 @@ func managerOf(eco domain.Ecosystem, file string) Manager {
 		return "" // several tools write a pylock.toml
 	}
 	switch file {
-	case "pdm.lock", "pyproject.toml", "setup.cfg", "setup.py":
+	case "pdm.lock", "pyproject.toml", "setup.cfg", "setup.py", "hatch.toml", "pixi.toml", "pixi.lock", "uv.toml", "tox.ini", "tox.toml":
 		return ""
 	}
 	return Pip // requirements files can include files of any name

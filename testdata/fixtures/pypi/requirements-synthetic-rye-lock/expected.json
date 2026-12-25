@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic lockfiles in the format of Rye, next to the pyproject.toml they were made from.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pyproject.toml",
+    "requirements.lock",
+    "requirements-dev.lock",
+    "chart/requirements.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-helper",
+      "version": "0.5",
+      "direct": false,
+      "source": "requirements.lock"
+    },
+    {
+      "name": "antguard-fixture-web",
+      "version": "1.4",
+      "direct": true,
+      "source": "requirements.lock"
+    },
+    {
+      "name": "antguard-fixture-tool",
+      "version": "3.1",
+      "direct": true,
+      "source": "requirements-dev.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pyproject.toml",
+      "requirements-dev.lock",
+      "requirements.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "requirements",
+    "rye"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

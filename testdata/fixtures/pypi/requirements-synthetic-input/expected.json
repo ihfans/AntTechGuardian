@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic project whose only dependency file is a requirements.in that was never compiled.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "requirements.in"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-pinned",
+      "version": "1.0",
+      "direct": true,
+      "source": "requirements.in"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "requirements.in"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "requirements",
+    "pip-tools",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

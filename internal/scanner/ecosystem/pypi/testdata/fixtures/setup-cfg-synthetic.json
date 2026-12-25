@@ -1,6 +1,10 @@
 {
   "coverage": [
     {
+      "path": "docs/reqs.in",
+      "status": "scanned"
+    },
+    {
       "path": "setup.cfg",
       "status": "scanned"
     },
@@ -14,7 +18,7 @@
       "key": "pkg:pypi/antguard-fixture-docs@5.0",
       "name": "antguard-fixture-docs",
       "version": "5.0",
-      "scope": "optional",
+      "scope": "prod",
       "relationship": "direct",
       "depth": 1,
       "locations": [
@@ -61,7 +65,6 @@
       "name": "antguard-fixture-docs",
       "specifier": "==5.0",
       "kind": "registry",
-      "scope": "optional",
       "location": "docs/reqs.in:1",
       "package": "pkg:pypi/antguard-fixture-docs@5.0"
     },

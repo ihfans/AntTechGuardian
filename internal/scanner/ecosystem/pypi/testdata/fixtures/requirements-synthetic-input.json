@@ -1,0 +1,42 @@
+{
+  "coverage": [
+    {
+      "path": "requirements.in",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-pinned@1.0",
+      "name": "antguard-fixture-pinned",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements.in:2"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-pinned",
+      "specifier": "==1.0",
+      "kind": "registry",
+      "location": "requirements.in:2",
+      "package": "pkg:pypi/antguard-fixture-pinned@1.0"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": ">=2,<3",
+      "kind": "registry",
+      "location": "requirements.in:3"
+    },
+    {
+      "name": "antguard-fixture-bare",
+      "kind": "registry",
+      "location": "requirements.in:4"
+    }
+  ]
+}

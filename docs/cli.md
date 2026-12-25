@@ -341,7 +341,10 @@ See [ADR-0035](adr/0035-ci-hardening-rules.md) for the details and limits.
 - Bun: `bun.lock` (lockfileVersion 0 to 3, the text lockfile written by Bun 1.1.39 and later), reported as npm packages. The root, workspace members, `file:` and `link:` directories are first-party; their dependencies are direct, with the scope of the declaration. Dependencies are resolved like Bun does: a copy nested under the dependent's install path (or under a member's name) wins over the hoisted one. Aliases are reported under the real name; git, GitHub and tarball dependencies keep their resolution as version, are marked unresolved and keep their origin (commit or URL) and integrity; packages shipped inside another package are marked bundled. Trailing commas are accepted; comments, other lockfile versions, unknown fields, duplicate keys, unknown resolution kinds and production or dev dependencies that no entry describes make the file fail to parse. A `package.json` in a directory that a `bun.lock` higher up lists as a workspace or `file:` directory adds nothing. The binary `bun.lockb` is not read: it is reported as unsupported (exit code 3); run `bun install --save-text-lockfile` to write a `bun.lock`. See [ADR-0019](adr/0019-bun-lockfile.md).
 - Rust (crates.io): `Cargo.lock` (versions 1, 2, 3 and 4) and `Cargo.toml`. Local path crates (the root package, workspace members, path dependencies) are first-party; the crates they depend on are direct. The `Cargo.toml` next to the lockfile, the workspace members and their path dependencies give the scopes: `[dev-dependencies]` is dev, an optional dependency is optional, `[dependencies]` and `[build-dependencies]` are production, also per target. Dependencies with `workspace = true` are looked up in the workspace the crate belongs to, which may differ from the one of the lockfile; if its root cannot be read inside the scanned directory, they are listed as unresolved and the affected scopes count as production. Each package keeps its `source` and `checksum`; crates from git or another registry carry a `vcs_url` or `repository_url` qualifier. A `Cargo.toml` next to a `Cargo.lock` or inside a locked workspace adds nothing. Without a lockfile its dependencies are listed as unresolved; only an exact `=x.y.z` crates.io requirement counts as a package. Binaries built with `cargo-auditable` are not read yet.
 - PyPI: `requirements*.txt` and the other [names of requirements files](#pip-requirements-files) (pip), `poetry.lock`, `uv.lock` (schema version 1), `Pipfile.lock` (with `Pipfile`), `pdm.lock`, `pylock.toml` and `pylock.*.toml` (version 1.0), `pyproject.toml`, `setup.cfg` and `setup.py`. A `pyproject.toml` or `Pipfile` next to a lockfile provides the direct dependencies where the lockfile does not record them; without it they are reported as unknown, not guessed. A `Pipfile` next to a `Pipfile.lock` is read the same way: entries the lockfile does not record are still reported. A `pyproject.toml` is also read as a manifest: exact pins are packages, everything else is listed as unresolved. Left out are names that a `poetry.lock`, `uv.lock` or `pdm.lock` covering it records (next to it, or above it with an entry for its directory; a `pylock.toml` only next to it), dependencies that such a lockfile omits because no supported Python version needs them, and unpinned names that a requirements or Pipenv file next to it, or a requirements file in a `requirements` directory next to it, lists. A dependency missing from a stale lockfile is therefore still reported. It covers `[project]`, `[dependency-groups]`, `[tool.poetry]`, `[tool.pdm]` and `[tool.uv]`. Dependencies declared as `dynamic` are read from a lockfile resolved for the project or from the files named under `[tool.setuptools.dynamic]` or for the `hatch-requirements-txt` plugin. If only code knows them, the report lists `project.dependencies (dynamic)` as unresolved when another dependency file is next to it, and otherwise the file fails to parse (exit code `3`).
-  - `[build-system] requires` (production) and the environments of Hatch, Pixi and Rye are installed separately from the project, so they are reported even when a lockfile of the project records a package of the same name. Most projects have such a build requirement without a pin; it is listed as unresolved and does not change the exit code. An exact pin is a package that is matched like any other. Conda packages of Pixi are not PyPI packages: they are listed as one unresolved entry for each table, such as `tool.pixi.dependencies (conda): numpy, python`, and are not checked. `hatch.toml`, `pixi.toml`, `pixi.lock` and the lockfiles of Rye are not read.
+  - `[build-system] requires` (production) and the environments of Hatch, Pixi and Rye are installed separately from the project, so they are reported even when a lockfile of the project records a package of the same name. Most projects have such a build requirement without a pin; it is listed as unresolved and does not change the exit code. An exact pin is a package that is matched like any other. Conda packages of Pixi are not PyPI packages: they are listed as one unresolved entry for each table, such as `tool.pixi.dependencies (conda): numpy, python`, and are not checked. A `pixi.lock` (versions 4 to 7) next to the manifest replaces the entries that it has.
+  - `hatch.toml`, `pixi.toml` and `tox.toml` are read like the tables of these tools in `pyproject.toml`. `uv.toml` and `[tool.uv]` can add build dependencies with `extra-build-dependencies`.
+  - `tox.ini`, `[tox:tox]` in `setup.cfg` and `[tool.tox]`: `requires` and the `deps` of every environment are development dependencies. Conditions such as `py312:` are not evaluated and constraints are not applied. What cannot be read is listed as unresolved.
+  - `noxfile.py` is code and is never run. If its text installs packages, the report lists `session.install (set by code)` as unresolved. See [ADR-0052](adr/0052-more-python-dependency-files.md).
   - `setup.cfg` is read like a `pyproject.toml`: `install_requires`, `extras_require`, `setup_requires` and `tests_require`, with `file:` references.
   - `setup.py` is code and is never run. If its text sets dependencies, the report lists `install_requires (set by code)` as unresolved when another file next to it probably lists them, and otherwise the file fails to parse (exit code `3`). See [ADR-0046](adr/0046-python-build-and-setup-files.md).
 - Yarn: `yarn.lock` in the Yarn 1 format (`# yarn lockfile v1`) and the Yarn 2 and later format (`__metadata.version` 4 to 10, written by Yarn 2, 3 and 4), reported as npm packages. The lockfile does not record which dependencies the project declares, so the `package.json` next to it and those of the workspace members give the direct dependencies and their scope (dev, optional, peer). Workspaces (`workspace:` entries in Yarn 2; the directories matched by the `workspaces` field in Yarn 1) and `portal:`, `link:` and `file:` directories are first-party; their dependencies are direct. The `resolutions` field of the project and `catalog:` ranges from `.yarnrc.yml` are applied as Yarn applies them. Aliases are reported under the real name, also when Yarn 1 joins an alias and the package in one entry; an entry whose keys name different packages is reported for each of them. In the Yarn 2 format the version comes from the resolution, which is what Yarn installs. Patched packages are reported as the package they patch, and each package keeps its `integrity` or `checksum` and its `resolved` URL or resolution as recorded; a version that is not exact is kept and marked unresolved. Unknown lockfile versions and fields, duplicate keys, YAML anchors, aliases and tags, malformed lines and dependencies the lockfile does not describe make the file fail to parse. A `package.json` in a directory that a `yarn.lock` higher up lists as a workspace or local directory adds nothing. See [ADR-0018](adr/0018-yarn-lockfile.md).
@@ -373,16 +376,32 @@ well-known manifests are ignored.
 `requirements*.txt` is always read as a requirements file. Other common names
 belong to other texts too, so their content decides:
 
-- names with `requirement` in them and the extension `.txt`, such as
-  `dev_requirements.txt`, `test-requirements.txt` or `Requirements.txt`;
-- every `.txt` file below a directory named `requirements`, such as
-  `requirements/prod.txt` or `requirements/web/base.txt`.
+- names with `requirement` in them and the extension `.txt`, `.in` or `.lock`,
+  such as `dev_requirements.txt`, `requirements.in` or the
+  `requirements-dev.lock` of Rye;
+- every file with one of these extensions below a directory named
+  `requirements`, such as `requirements/prod.txt` or `requirements/web/base.in`.
 
 | Content | Result |
 | --- | --- |
 | Requirements | Read like a `requirements.txt`. |
 | Looks like requirements, but cannot be read | Parse error, exit code `3`. A single exact pin (`name==1.0`), an option of pip such as `-r` or `--hash`, or a repository is enough to look like it, and so is a file of which half of the lines could be requirements. |
 | Anything else, for example prose | Listed under `skipped` with reason `not_dependency_file`. The exit code does not change. |
+
+**Any other `.txt` or `.in` file**, such as `deps/prod.txt`, is read as well
+when its content leaves little doubt:
+
+- it has an exact pin, a `-r` or `-c` with a file name, an index option, a
+  repository or a hash, and at least half of the lines could be requirements;
+- or it has a range of versions (`name>=2`) and every line could be a
+  requirement;
+- or its name or directory has `deps`, `dependencies` or `reqs` in it, and
+  every line could be a requirement. Lists for other package managers, such as
+  `deps/apt.txt`, are left out.
+
+A file like that with a line that cannot be read is a parse error. All other
+texts are ignored and not listed. A list of names without versions in a file
+such as `install/names.txt` is therefore not found.
 
 If a text is taken for requirements, exclude it with
 [`scope.exclude`](#configuration).
@@ -395,11 +414,13 @@ If a text is taken for requirements, exclude it with
 - **Scope.** The name of a file does not set the scope: packages from
   `requirements/dev.txt` are reported as production, like those from
   `requirements-dev.txt`.
-- **Not read.** `.in` files of pip-tools, unless another file includes them,
-  and requirements files with other names or in other directories, such as
-  `deps/prod.txt`.
+- **Inputs of pip-tools and uv.** An entry of an `.in` file is left out when the
+  compiled file next to it has the package. What the compiled file lacks is
+  reported, and so is an exact pin when the other file was not compiled from
+  this input.
 
-See [ADR-0051](adr/0051-names-of-requirements-files.md).
+See [ADR-0051](adr/0051-names-of-requirements-files.md) and
+[ADR-0052](adr/0052-more-python-dependency-files.md).
 
 ### GitHub Actions
 

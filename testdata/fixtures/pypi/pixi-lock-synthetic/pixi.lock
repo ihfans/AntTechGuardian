@@ -1,0 +1,38 @@
+version: 6
+environments:
+  default:
+    channels:
+      - url: https://conda.anaconda.org/conda-forge/
+    indexes:
+      - https://pypi.org/simple
+    packages:
+      linux-64:
+        - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.12.4-h194c7f8_0_cpython.conda
+        - pypi: https://files.pythonhosted.org/packages/00/00/antguard_fixture_web-1.4-py3-none-any.whl
+packages:
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.12.4-h194c7f8_0_cpython.conda
+    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    license: Python-2.0
+  - pypi: https://files.pythonhosted.org/packages/00/00/antguard_fixture_web-1.4-py3-none-any.whl
+    name: antguard-fixture-web
+    version: '1.4'
+    sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    requires_dist:
+      - antguard-fixture-helper>=0.1
+      - antguard-fixture-git ; extra == 'x'
+    requires_python: '>=3.8'
+  - pypi: https://files.pythonhosted.org/packages/00/01/antguard_fixture_helper-2.10-py3-none-any.whl
+    name: antguard-fixture-helper
+    version: 2.10
+    sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  - pypi: git+https://git.example.invalid/antguard-fixture-git.git?rev=main#dddddddddddddddddddddddddddddddddddddddd
+    name: antguard-fixture-git
+    version: 0.1.0
+  - pypi: https://wheels.example.invalid/antguard_fixture_other-3.0-py3-none-any.whl
+    name: antguard-fixture-other
+    version: '3.0'
+    sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+  - pypi: ./
+    name: antguard-fixture-app
+    version: 0.1.0
+    editable: true

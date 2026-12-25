@@ -1,6 +1,14 @@
 {
   "coverage": [
     {
+      "path": "deps/base.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "deps/extra.txt",
+      "status": "scanned"
+    },
+    {
       "path": "pyproject.toml",
       "status": "scanned"
     }
@@ -21,7 +29,7 @@
       "key": "pkg:pypi/antguard-fixture-extra@3.0",
       "name": "antguard-fixture-extra",
       "version": "3.0",
-      "scope": "optional",
+      "scope": "prod",
       "relationship": "direct",
       "depth": 1,
       "locations": [
@@ -35,7 +43,6 @@
       "name": "antguard-fixture-base",
       "specifier": "==1.0",
       "kind": "registry",
-      "scope": "prod",
       "location": "deps/base.txt:1",
       "package": "pkg:pypi/antguard-fixture-base@1.0"
     },
@@ -43,14 +50,12 @@
       "name": "antguard-fixture-range",
       "specifier": ">=2",
       "kind": "registry",
-      "scope": "prod",
       "location": "deps/base.txt:2"
     },
     {
       "name": "antguard-fixture-extra",
       "specifier": "==3.0",
       "kind": "registry",
-      "scope": "optional",
       "location": "deps/extra.txt:1",
       "package": "pkg:pypi/antguard-fixture-extra@3.0"
     },

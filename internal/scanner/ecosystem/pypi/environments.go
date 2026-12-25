@@ -15,8 +15,8 @@ import (
 // The dependencies in this file are installed into environments of their
 // own: the one that builds the project, and those that Hatch, Pixi and Rye
 // make. Each is resolved on its own, also when the project itself needs the
-// same package, and no lockfile this package reads says how. They are
-// therefore reported whatever the lockfiles of the project record.
+// same package. They are therefore reported whatever the lockfiles of the
+// project record, except for what a pixi.lock has for the tables of Pixi.
 
 // separate records a dependency of such an environment.
 func (m *manifestParser) separate(e *reqEntry, scope domain.Scope) {
@@ -51,13 +51,45 @@ func (m *manifestParser) buildRequires(list []string) error {
 	return nil
 }
 
+// extraBuildRequires adds the "extra-build-dependencies" of uv: by package,
+// what is installed in addition to build it
+// (https://docs.astral.sh/uv/reference/settings/#extra-build-dependencies).
+func (m *manifestParser) extraBuildRequires(uv map[string]any, at string) error {
+	all, err := subTable(uv, at, "extra-build-dependencies")
+	if err != nil {
+		return err
+	}
+	at = join(at, "extra-build-dependencies")
+	for _, name := range sortedKeys(all) {
+		if err := m.list(all, at, name, domain.ScopeProd); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// join returns the dotted path of a table. The files that a tool has for
+// itself hold its tables without a prefix.
+func join(at, key string) string {
+	if at == "" {
+		return key
+	}
+	return at + "." + key
+}
+
 // toolEnvironments adds the dependencies in the tables of Hatch, Pixi and
 // Rye.
 func (m *manifestParser) toolEnvironments(tool map[string]any) error {
 	for _, e := range []struct {
 		name string
 		read func(map[string]any) error
-	}{{"hatch", m.hatch}, {"pixi", m.pixi}, {"rye", m.rye}} {
+	}{
+		{"hatch", func(t map[string]any) error { return m.hatch("tool.hatch", t) }},
+		{"pixi", func(t map[string]any) error { return m.pixi("tool.pixi", t) }},
+		{"rye", m.rye},
+		{"tox", m.toxTable},
+		{"uv", func(t map[string]any) error { return m.extraBuildRequires(t, "tool.uv") }},
+	} {
 		t, err := subTable(tool, "tool", e.name)
 		if err == nil {
 			err = e.read(t)
@@ -77,7 +109,7 @@ func subTable(t map[string]any, at, key string) (map[string]any, error) {
 	}
 	out, ok := v.(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("%s.%s is not a table", at, key)
+		return nil, fmt.Errorf("%s is not a table", join(at, key))
 	}
 	return out, nil
 }
@@ -91,7 +123,7 @@ func eachTable(t map[string]any, at, key string, f func(at string, t map[string]
 	}
 	for _, name := range sortedKeys(all) {
 		if sub, ok := all[name].(map[string]any); ok {
-			if err := f(at+"."+key+"."+name, sub); err != nil {
+			if err := f(join(at, key)+"."+name, sub); err != nil {
 				return err
 			}
 		}
@@ -100,7 +132,7 @@ func eachTable(t map[string]any, at, key string, f func(at string, t map[string]
 }
 
 // list adds the list of dependencies t[key]. Hatch also accepts tables with
-// a "value" in its overrides.
+// a "value" in its overrides, and uv tables with a "requirement".
 func (m *manifestParser) list(t map[string]any, at, key string, scope domain.Scope) error {
 	v, ok := t[key]
 	if !ok {
@@ -114,19 +146,21 @@ func (m *manifestParser) list(t map[string]any, at, key string, scope domain.Sco
 		}
 	}
 	if !ok {
-		return fmt.Errorf("%s.%s is not a list", at, key)
+		return fmt.Errorf("%s is not a list", join(at, key))
 	}
 	for _, item := range items {
 		if t, ok := item.(map[string]any); ok {
-			item = t["value"]
+			if item = t["value"]; item == nil {
+				item = t["requirement"]
+			}
 		}
 		s, ok := item.(string)
 		if !ok {
-			return fmt.Errorf("%s.%s has an entry of type %T", at, key, item)
+			return fmt.Errorf("%s has an entry of type %T", join(at, key), item)
 		}
 		e, err := templateEntry(s)
 		if err != nil {
-			return fmt.Errorf("%s.%s: %w", at, key, err)
+			return fmt.Errorf("%s: %w", join(at, key), err)
 		}
 		m.separate(e, scope)
 	}
@@ -156,7 +190,7 @@ func templateEntry(s string) (*reqEntry, error) {
 	}
 	// What the text means is open, so it is kept as it is, without
 	// credentials.
-	s = strings.ReplaceAll(registryurl.RedactText(strings.TrimSpace(s)), "://...@", "://")
+	s = hideCredentials(s)
 	i := 0
 	for i < len(s) && isNameByte(s[i]) {
 		i++
@@ -169,19 +203,23 @@ func templateEntry(s string) (*reqEntry, error) {
 	}}, nil
 }
 
+// hideCredentials removes credentials from a text that is not only a URL.
+func hideCredentials(s string) string {
+	return strings.ReplaceAll(registryurl.RedactText(strings.TrimSpace(s)), "://...@", "://")
+}
+
 // hatchLists are the options of a Hatch environment with dependencies.
 var hatchLists = []string{"dependencies", "extra-dependencies"}
 
 // hatch adds the dependencies of [tool.hatch]: of its environments with
 // their overrides, of its plugins, and of its build targets and hooks. The
 // features and dependency groups an environment names are read as such.
-func (m *manifestParser) hatch(t map[string]any) error {
-	const at = "tool.hatch"
+func (m *manifestParser) hatch(at string, t map[string]any) error {
 	env, err := subTable(t, at, "env")
 	if err != nil {
 		return err
 	}
-	if err := m.list(env, at+".env", "requires", domain.ScopeDev); err != nil {
+	if err := m.list(env, join(at, "env"), "requires", domain.ScopeDev); err != nil {
 		return err
 	}
 	if err := m.hatchSources(t, at); err != nil {
@@ -202,10 +240,10 @@ func (m *manifestParser) hatch(t map[string]any) error {
 			return m.list(t, at, "dependencies", domain.ScopeProd)
 		})
 	}
-	if err := target(at+".build", build); err != nil {
+	if err := target(join(at, "build"), build); err != nil {
 		return err
 	}
-	return eachTable(build, at+".build", "targets", target)
+	return eachTable(build, join(at, "build"), "targets", target)
 }
 
 func (m *manifestParser) hatchEnv(at string, t map[string]any) error {
@@ -322,8 +360,7 @@ var condaTables = []string{"dependencies", "host-dependencies", "build-dependenc
 // pixi adds the dependencies of [tool.pixi]: of the default feature, of the
 // other features and of the environments, which can declare their own. What a
 // feature is for is not known, so its scope is unknown.
-func (m *manifestParser) pixi(t map[string]any) error {
-	const at = "tool.pixi"
+func (m *manifestParser) pixi(at string, t map[string]any) error {
 	if err := m.pixiFeature(at, t, domain.ScopeProd); err != nil {
 		return err
 	}
@@ -338,16 +375,16 @@ func (m *manifestParser) pixi(t map[string]any) error {
 	if err != nil {
 		return err
 	}
-	if err := feature(at+".package", pkg); err != nil {
+	if err := feature(join(at, "package"), pkg); err != nil {
 		return err
 	}
-	build, err := subTable(pkg, at+".package", "build")
+	build, err := subTable(pkg, join(at, "package"), "build")
 	if err != nil {
 		return err
 	}
 	if backend, _ := build["backend"].(map[string]any); backend != nil {
 		if name, _ := backend["name"].(string); name != "" {
-			m.conda(at+".package.build.backend", []string{name})
+			m.conda(join(at, "package.build.backend"), []string{name})
 		}
 	}
 	return nil
@@ -361,7 +398,9 @@ func (m *manifestParser) pixiFeature(at string, t map[string]any, scope domain.S
 		if err != nil {
 			return err
 		}
-		m.conda(at+"."+key, sortedKeys(packages))
+		if names := sortedKeys(packages); !m.pixiLock.hasConda(names) {
+			m.conda(join(at, key), names)
+		}
 	}
 	packages, err := subTable(t, at, "pypi-dependencies")
 	if err != nil {
@@ -369,7 +408,10 @@ func (m *manifestParser) pixiFeature(at string, t map[string]any, scope domain.S
 	}
 	for _, name := range sortedKeys(packages) {
 		if !validName(name) {
-			return fmt.Errorf("%s.pypi-dependencies: invalid name %q", at, name)
+			return fmt.Errorf("%s: invalid name %q", join(at, "pypi-dependencies"), name)
+		}
+		if m.pixiLock.pypi[normalizeName(name)] {
+			continue // the lockfile says more about it
 		}
 		v := packages[name]
 		if s, ok := v.(string); ok {
@@ -377,12 +419,12 @@ func (m *manifestParser) pixiFeature(at string, t map[string]any, scope domain.S
 		}
 		t, ok := v.(map[string]any)
 		if !ok {
-			return fmt.Errorf("%s.pypi-dependencies: %s has a value of type %T", at, name, v)
+			return fmt.Errorf("%s: %s has a value of type %T", join(at, "pypi-dependencies"), name, v)
 		}
 		spec, _ := t["version"].(string)
 		e, err := poetryEntry(name, spec)
 		if err != nil {
-			return fmt.Errorf("%s.pypi-dependencies: %w", at, err)
+			return fmt.Errorf("%s: %w", join(at, "pypi-dependencies"), err)
 		}
 		e.req.Marker, _ = t["env-markers"].(string)
 		extras, _ := t["extras"].([]any)
@@ -410,16 +452,39 @@ func (m *manifestParser) conda(at string, names []string) {
 	if len(names) == 0 {
 		return
 	}
+	m.separate(&reqEntry{req: domain.Requirement{
+		Kind: domain.RequirementPath, Source: condaSource(at, names),
+	}}, domain.ScopeUnknown)
+}
+
+func condaSource(at string, names []string) string {
 	more := ""
 	if n := len(names) - maxCondaNames; n > 0 {
 		names, more = names[:maxCondaNames], fmt.Sprintf(" and %d more", n)
 	}
-	m.separate(&reqEntry{req: domain.Requirement{
-		Kind: domain.RequirementPath, Source: at + " (conda): " + strings.Join(names, ", ") + more,
-	}}, domain.ScopeUnknown)
+	return at + " (conda): " + strings.Join(names, ", ") + more
 }
 
-// rye adds the development dependencies of Rye.
+// ryeDevLock is the lockfile of Rye with the development dependencies, in
+// the format of pip.
+const ryeDevLock = "requirements-dev.lock"
+
+// rye adds the development dependencies of Rye, except for those without a
+// version that its lockfile has.
 func (m *manifestParser) rye(t map[string]any) error {
-	return m.list(t, "tool.rye", "dev-dependencies", domain.ScopeDev)
+	n := len(m.entries)
+	if err := m.list(t, "tool.rye", "dev-dependencies", domain.ScopeDev); err != nil {
+		return err
+	}
+	if len(m.entries) == n || !exists(m.fsys, sibling(m.path, ryeDevLock)) {
+		return nil
+	}
+	kept := m.entries[:n]
+	for _, e := range m.entries[n:] {
+		if e.version != "" || e.req.Kind != domain.RequirementRegistry || !m.listed[normalizeName(e.req.Name)] {
+			kept = append(kept, e)
+		}
+	}
+	m.entries = kept
+	return nil
 }

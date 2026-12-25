@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic configuration files of Hatch, uv, tox and Nox with dependencies of their environments.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "hatch.toml",
+    "uv.toml",
+    "tox.ini",
+    "ci/tests.pip",
+    "sub/tox.toml",
+    "noxfile.py"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-hatch",
+      "version": "1.0",
+      "direct": true,
+      "source": "hatch.toml"
+    },
+    {
+      "name": "antguard-fixture-build",
+      "version": "2.0",
+      "direct": true,
+      "source": "uv.toml"
+    },
+    {
+      "name": "antguard-fixture-plugin",
+      "version": "0.9",
+      "direct": true,
+      "source": "tox.ini"
+    },
+    {
+      "name": "antguard-fixture-shared",
+      "version": "3.0",
+      "direct": true,
+      "source": "tox.ini"
+    },
+    {
+      "name": "antguard-fixture-factor",
+      "version": "4.0",
+      "direct": true,
+      "source": "tox.ini"
+    },
+    {
+      "name": "antguard-fixture-included",
+      "version": "5.0",
+      "direct": true,
+      "source": "ci/tests.pip"
+    },
+    {
+      "name": "antguard-fixture-toml",
+      "version": "6.0",
+      "direct": true,
+      "source": "sub/tox.toml"
+    },
+    {
+      "name": "antguard-fixture-then",
+      "version": "7.0",
+      "direct": true,
+      "source": "sub/tox.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "hatch.toml",
+      "noxfile.py",
+      "sub/tox.toml",
+      "tox.ini",
+      "uv.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "hatch",
+    "uv",
+    "tox",
+    "nox",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic requirements files whose names and directories say little, among ordinary texts that must not be mentioned.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "deps/prod.txt",
+    "deps/lint.txt",
+    "install/pinned.txt",
+    "deps/apt.txt",
+    "docs/intro.txt",
+    "words.txt",
+    "public/robots.txt",
+    "runtime.txt",
+    "config.in"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-prod",
+      "version": "1.0",
+      "direct": true,
+      "source": "deps/prod.txt"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "deps/lint.txt",
+      "deps/prod.txt",
+      "install/pinned.txt"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "requirements",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

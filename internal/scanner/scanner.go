@@ -315,7 +315,13 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 	// full path so that the coverage order is simple to rely on.
 	slices.SortFunc(cands, func(a, b candidate) int { return strings.Compare(a.path, b.path) })
 
-	opts.Progress.found(len(cands))
+	named := 0
+	for i := range cands {
+		if !cands[i].format.AnyText {
+			named++
+		}
+	}
+	opts.Progress.found(named)
 	fsys := &safeFS{root: root, maxSize: opts.MaxFileSize}
 	files := make([]domain.FileCoverage, len(cands))
 	parsed := make([]*domain.ParseResult, len(cands))
@@ -338,7 +344,9 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 				if ack, ok := opts.Acknowledgements[files[i].Path]; ok && files[i].Status == domain.FileUnsupported {
 					files[i].Acknowledgement = &ack
 				}
-				opts.Progress.done.Add(1)
+				if !cands[i].format.AnyText {
+					opts.Progress.done.Add(1)
+				}
 			}
 		})
 	}
@@ -365,7 +373,11 @@ feed:
 		paths[i] = cands[i].path
 	}
 	files = slices.DeleteFunc(files, func(f domain.FileCoverage) bool {
-		if f.Status != notDependencyFile {
+		switch f.Status {
+		case ordinaryText:
+			return true
+		case notDependencyFile:
+		default:
 			return false
 		}
 		skipped = append(skipped, Skipped{Path: f.Path, Reason: SkipNotDependencyFile, Detail: f.Detail})
@@ -388,6 +400,10 @@ feed:
 // notDependencyFile is the status of a candidate that is left out of the
 // coverage. It never leaves this package.
 const notDependencyFile domain.FileStatus = "not_dependency_file"
+
+// ordinaryText is like notDependencyFile, for a file that nothing but its
+// content could have made a dependency file. It is not mentioned at all.
+const ordinaryText domain.FileStatus = "ordinary_text"
 
 // process parses one candidate and returns its coverage record and, on
 // success, its parse result.
@@ -412,12 +428,20 @@ func process(ctx context.Context, fsys fs.FS, c candidate, opts Options) (domain
 		fc.Detail = sanitize(c.matchErr.Error())
 		return fc, nil
 	}
+	if c.size > opts.MaxFileSize && c.format.AnyText {
+		fc.Status = notDependencyFile
+		fc.Detail = fmt.Sprintf("the content was not looked at: %d bytes are too many for a %s", c.size, c.format.Label)
+		return fc, nil
+	}
 	if c.size > opts.MaxFileSize {
 		fc.Detail = fmt.Sprintf("file is %d bytes, larger than the limit of %d bytes", c.size, opts.MaxFileSize)
 		return fc, nil
 	}
 	res, err := parse(ctx, fsys, c, opts.ParseTimeout)
 	switch {
+	case c.format.AnyText && errors.Is(err, domain.ErrNotDependencyFile):
+		fc.Status = ordinaryText
+		return fc, nil
 	case c.format.Uncertain && errors.Is(err, domain.ErrNotDependencyFile):
 		fc.Status = notDependencyFile
 		fc.Detail = "the content is not that of a " + c.format.Label
@@ -588,7 +612,7 @@ func walk(ctx context.Context, root *os.Root, adapters []domain.EcosystemAdapter
 			c := candidate{path: p, symlink: true}
 			c.adapter, _ = matchAdapter(adapters, p)
 			c.format, c.known = Classify(p)
-			if c.adapter != nil || c.known && !c.format.Uncertain {
+			if c.adapter != nil && !c.format.AnyText || c.known && !c.format.Uncertain {
 				cands = append(cands, c)
 			}
 			return nil

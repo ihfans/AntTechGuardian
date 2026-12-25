@@ -26,6 +26,16 @@
 //     requirements (see looksLikeRequirements); other texts are
 //     [domain.ErrNotDependencyFile]. Files named after constraints are read
 //     as constraints and report nothing by themselves.
+//   - The same names with the extension .in, the inputs of pip-compile and
+//     uv, and .lock, which Rye uses. What a compiled file next to an input
+//     accounts for is left to that file (see reqParser.leaveCompiled).
+//   - Any other .txt or .in file whose content leaves little doubt, see
+//     looksLikeAnyRequirements.
+//   - pixi.lock (versions 4 to 7): the packages of PyPI, and one entry
+//     without a name for those of conda.
+//   - hatch.toml, pixi.toml, uv.toml, tox.toml and tox.ini: what these tools
+//     install into environments of their own, like their tables in
+//     pyproject.toml. noxfile.py is searched as text and never run.
 //   - poetry.lock (lock-version 1.x and 2.x). Scope comes from "groups"
 //     (2.1) or "category" (older); "optional = true" packages of the main
 //     group are optional. Direct dependencies come from the pyproject.toml

@@ -6,7 +6,7 @@
   "inputs": [
     "setup.py",
     "pyproject.toml",
-    "deps.in"
+    "deps.list"
   ],
   "exit_code": 3,
   "exit_reasons": [

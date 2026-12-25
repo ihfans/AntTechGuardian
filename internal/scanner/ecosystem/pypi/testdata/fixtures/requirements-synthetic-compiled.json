@@ -1,0 +1,93 @@
+{
+  "coverage": [
+    {
+      "path": "requirements/base.in",
+      "status": "scanned"
+    },
+    {
+      "path": "requirements/dev.in",
+      "status": "scanned"
+    },
+    {
+      "path": "requirements/dev.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "requirements/new.in",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-helper@0.5",
+      "name": "antguard-fixture-helper",
+      "version": "0.5",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "requirements/dev.txt:7"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-tool@3.1",
+      "name": "antguard-fixture-tool",
+      "version": "3.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements/dev.txt:9"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-web@1.4",
+      "name": "antguard-fixture-web",
+      "version": "1.4",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements/dev.txt:11"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/antguard-fixture-web@1.4",
+      "to": "pkg:pypi/antguard-fixture-helper@0.5"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "antguard-fixture-helper",
+      "specifier": "==0.5",
+      "kind": "registry",
+      "location": "requirements/dev.txt:7",
+      "package": "pkg:pypi/antguard-fixture-helper@0.5"
+    },
+    {
+      "name": "antguard-fixture-tool",
+      "specifier": "==3.1",
+      "kind": "registry",
+      "location": "requirements/dev.txt:9",
+      "package": "pkg:pypi/antguard-fixture-tool@3.1"
+    },
+    {
+      "name": "antguard-fixture-web",
+      "specifier": "==1.4",
+      "extras": [
+        "extra"
+      ],
+      "kind": "registry",
+      "location": "requirements/dev.txt:11",
+      "package": "pkg:pypi/antguard-fixture-web@1.4"
+    },
+    {
+      "name": "antguard-fixture-new",
+      "specifier": ">=5",
+      "kind": "registry",
+      "location": "requirements/new.in:2"
+    }
+  ]
+}

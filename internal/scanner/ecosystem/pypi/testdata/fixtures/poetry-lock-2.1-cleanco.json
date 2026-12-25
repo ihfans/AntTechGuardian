@@ -310,6 +310,12 @@
       "kind": "registry",
       "scope": "prod",
       "location": "pyproject.toml"
+    },
+    {
+      "name": "pytest",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
     }
   ]
 }

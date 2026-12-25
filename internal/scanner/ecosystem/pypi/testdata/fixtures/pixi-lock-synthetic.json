@@ -1,0 +1,80 @@
+{
+  "coverage": [
+    {
+      "path": "pixi.lock",
+      "status": "scanned"
+    },
+    {
+      "path": "pixi.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-git@0.1.0?vcs_url=git%2Bhttps:%2F%2Fgit.example.invalid%2Fantguard-fixture-git.git%23dddddddddddddddddddddddddddddddddddddddd",
+      "name": "antguard-fixture-git",
+      "version": "0.1.0",
+      "depth": 0,
+      "locations": [
+        "pixi.lock:28"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-helper@2.10",
+      "name": "antguard-fixture-helper",
+      "version": "2.10",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "pixi.lock:24"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-other@3.0?repository_url=https:%2F%2Fwheels.example.invalid",
+      "name": "antguard-fixture-other",
+      "version": "3.0",
+      "depth": 0,
+      "locations": [
+        "pixi.lock:31"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-web@1.4",
+      "name": "antguard-fixture-web",
+      "version": "1.4",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pixi.lock:16"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/antguard-fixture-web@1.4",
+      "to": "pkg:pypi/antguard-fixture-helper@2.10"
+    }
+  ],
+  "requirements": [
+    {
+      "kind": "path",
+      "source": "packages (conda): python",
+      "location": "pixi.lock"
+    },
+    {
+      "name": "antguard-fixture-app",
+      "kind": "path",
+      "source": "./",
+      "editable": true,
+      "location": "pixi.lock:35"
+    },
+    {
+      "name": "antguard-fixture-late",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pixi.toml"
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "coverage": [
+    {
+      "path": "hatch.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "noxfile.py",
+      "status": "scanned"
+    },
+    {
+      "path": "sub/tox.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "tox.ini",
+      "status": "scanned"
+    },
+    {
+      "path": "uv.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-build@2.0",
+      "name": "antguard-fixture-build",
+      "version": "2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.toml"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-factor@4.0",
+      "name": "antguard-fixture-factor",
+      "version": "4.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "tox.ini:13"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-hatch@1.0",
+      "name": "antguard-fixture-hatch",
+      "version": "1.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "hatch.toml"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-included@5.0",
+      "name": "antguard-fixture-included",
+      "version": "5.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "ci/tests.pip:1"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-plugin@0.9",
+      "name": "antguard-fixture-plugin",
+      "version": "0.9",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "tox.ini:4"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-shared@3.0",
+      "name": "antguard-fixture-shared",
+      "version": "3.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "tox.ini:8"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-then@7.0",
+      "name": "antguard-fixture-then",
+      "version": "7.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "sub/tox.toml"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-toml@6.0",
+      "name": "antguard-fixture-toml",
+      "version": "6.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "sub/tox.toml"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-included",
+      "specifier": "==5.0",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "ci/tests.pip:1",
+      "package": "pkg:pypi/antguard-fixture-included@5.0"
+    },
+    {
+      "name": "antguard-fixture-hatch",
+      "specifier": "==1.0",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "hatch.toml",
+      "package": "pkg:pypi/antguard-fixture-hatch@1.0"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": ">=2",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "hatch.toml"
+    },
+    {
+      "kind": "path",
+      "source": "session.install (set by code)",
+      "scope": "dev",
+      "location": "noxfile.py:9"
+    },
+    {
+      "name": "antguard-fixture-plugin",
+      "specifier": ">=1",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "sub/tox.toml"
+    },
+    {
+      "name": "antguard-fixture-then",
+      "specifier": "==7.0",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "sub/tox.toml",
+      "package": "pkg:pypi/antguard-fixture-then@7.0"
+    },
+    {
+      "name": "antguard-fixture-toml",
+      "specifier": "==6.0",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "sub/tox.toml",
+      "package": "pkg:pypi/antguard-fixture-toml@6.0"
+    },
+    {
+      "name": "antguard-fixture-plugin",
+      "specifier": "==0.9",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "tox.ini:4",
+      "package": "pkg:pypi/antguard-fixture-plugin@0.9"
+    },
+    {
+      "name": "antguard-fixture-shared",
+      "specifier": "==3.0",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "tox.ini:8",
+      "package": "pkg:pypi/antguard-fixture-shared@3.0"
+    },
+    {
+      "name": "antguard-fixture-factor",
+      "specifier": "==4.0",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "tox.ini:13",
+      "package": "pkg:pypi/antguard-fixture-factor@4.0"
+    },
+    {
+      "name": "antguard-fixture-open",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "tox.ini:16"
+    },
+    {
+      "name": "antguard-fixture-build",
+      "specifier": "==2.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "uv.toml",
+      "package": "pkg:pypi/antguard-fixture-build@2.0"
+    },
+    {
+      "name": "antguard-fixture-runtime",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "uv.toml"
+    }
+  ]
+}

@@ -65,7 +65,8 @@ func TestPyprojectSiblings(t *testing.T) {
 		"Pipfile.lock":        {map[string]string{"Pipfile.lock": `{"_meta":{"pipfile-spec":6},"default":{"a":{"version":"==1.1"}}}`}, "b c="},
 		"other directory":     {map[string]string{"docs/requirements.txt": "a==1.5\n"}, "a b c="},
 		"lock below":          {map[string]string{"sub/uv.lock": lockOf("a", "b", "c")}, "a b c="},
-		"unrelated file":      {map[string]string{"requirements.in": "a==1.5\n"}, "a b c="},
+		"input file":          {map[string]string{"requirements.in": "a\n"}, "b c="},
+		"unrelated file":      {map[string]string{"requirements.yml": "a==1.5\n"}, "a b c="},
 		"setup.py is not run": {map[string]string{"setup.py": "raise SystemExit(1)\n"}, "a b c="},
 	}
 	for name, tt := range tests {
@@ -180,18 +181,18 @@ func TestPyprojectDynamic(t *testing.T) {
 		"pdm extras":     {extras, map[string]string{"pdm.lock": "[metadata]\ngroups = [\"default\"]\n\n" + lockOf("a")}, extrasGap},
 		"poetry no list": {head + "[tool.poetry]\nname = \"app\"\n", nil, gap},
 		"poetry unused":  {"[build-system]\nbuild-backend = \"hatchling.build\"\n" + head + "[tool.poetry.dependencies]\na = \"^1\"\n", nil, "a " + gap},
-		"file and lock":  {setuptools(`"base.in"`), map[string]string{"base.in": "a==1\nb\n", "uv.lock": lockOf("a")}, "b"},
-		"gone, own list": {setuptools(`"base.in"`), map[string]string{"requirements.txt": "a==1\n"}, gap},
+		"file and lock":  {setuptools(`"base.list"`), map[string]string{"base.list": "a==1\nb\n", "uv.lock": lockOf("a")}, "b"},
+		"gone, own list": {setuptools(`"base.list"`), map[string]string{"requirements.txt": "a==1\n"}, gap},
 		"poetry":         {head + "[tool.poetry.dependencies]\na = \"^1\"\n", nil, "a"},
-		"file":           {setuptools(`"reqs/base.in"`), map[string]string{"reqs/base.in": "a==1\n-r more.in\n", "reqs/more.in": "b\n"}, "a= b"},
-		"files":          {setuptools(`["base.txt", "requirements.txt"]`), map[string]string{"base.txt": "a==1\n", "requirements.txt": "b\n"}, "a="},
-		"missing file":   {setuptools(`"base.txt"`), nil, "error: base.txt"},
+		"file":           {setuptools(`"reqs/base.list"`), map[string]string{"reqs/base.list": "a==1\n-r more.list\n", "reqs/more.list": "b\n"}, "a= b"},
+		"files":          {setuptools(`["base.list", "requirements.txt"]`), map[string]string{"base.list": "a==1\n", "requirements.txt": "b\n"}, "a="},
+		"missing file":   {setuptools(`"base.list"`), nil, "error: base.list"},
 		"missing own":    {setuptools(`"requirements.txt"`), nil, "error: requirements.txt"},
-		"outside":        {setuptools(`"../base.txt"`), nil, "error: leaves the scan root"},
+		"outside":        {setuptools(`"../base.list"`), nil, "error: leaves the scan root"},
 		"bad type":       {setuptools("1"), nil, "error: file has type"},
 		"version only":   {strings.Replace(head, "dependencies", "version", 1), nil, ""},
 		"extras":         {strings.Replace(head, "dependencies", "optional-dependencies", 1), nil, "error: project.optional-dependencies is dynamic"},
-		"extras by file": {strings.Replace(head, "dependencies", "optional-dependencies", 1) + "[tool.setuptools.dynamic.optional-dependencies]\nx = { file = [\"x.txt\"] }\n", map[string]string{"x.txt": "a==1\n"}, "a="},
+		"extras by file": {strings.Replace(head, "dependencies", "optional-dependencies", 1) + "[tool.setuptools.dynamic.optional-dependencies]\nx = { file = [\"x.list\"] }\n", map[string]string{"x.list": "a==1\n"}, "a="},
 	} {
 		t.Run(name, func(t *testing.T) {
 			files := map[string]string{"pyproject.toml": tt.project}

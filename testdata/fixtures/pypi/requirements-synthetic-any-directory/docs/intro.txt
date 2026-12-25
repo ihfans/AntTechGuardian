@@ -1,0 +1,5 @@
+Introduction
+============
+
+Version 2 needs python >= 3.10.
+Install it with pip install app==2.0 and start it.

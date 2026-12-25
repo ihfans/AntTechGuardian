@@ -1,0 +1,6 @@
+dependencies:
+- name: redis
+  repository: https://charts.example.invalid
+  version: 1.0.0
+digest: sha256:00
+generated: 2020-01-01T00:00:00Z

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic inputs of pip-compile next to their compiled files: only what the compiled files lack is reported for an input.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "requirements/base.in",
+    "requirements/dev.in",
+    "requirements/dev.txt",
+    "requirements/new.in"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-helper",
+      "version": "0.5",
+      "direct": false,
+      "source": "requirements/dev.txt"
+    },
+    {
+      "name": "antguard-fixture-tool",
+      "version": "3.1",
+      "direct": true,
+      "source": "requirements/dev.txt"
+    },
+    {
+      "name": "antguard-fixture-web",
+      "version": "1.4",
+      "direct": true,
+      "source": "requirements/dev.txt"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "requirements/base.in",
+      "requirements/dev.in",
+      "requirements/dev.txt",
+      "requirements/new.in"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "requirements",
+    "pip-tools",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

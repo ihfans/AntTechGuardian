@@ -369,7 +369,10 @@
   "coverage": {
     "status": "complete",
     "parsed": [
-      "requirements-dev.txt"
+      "docs.txt",
+      "requirements-dev.txt",
+      "tests.txt",
+      "typing.txt"
     ]
   },
   "tags": [

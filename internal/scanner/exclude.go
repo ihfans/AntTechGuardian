@@ -71,6 +71,9 @@ type ExclusionOutcome struct {
 	// Incomplete is true when Files may lack some, because a part of the
 	// directory could not be listed or a walk limit was hit.
 	Incomplete bool
+	// texts is set when files were left out that only their content could
+	// have made dependency files. They are not listed in Files.
+	texts bool
 	// UsedBy are scanned files whose parser asked for an excluded path, so
 	// their result can be less precise.
 	UsedBy []string
@@ -161,6 +164,10 @@ func (e *ExclusionOutcome) add(adapters []domain.EcosystemAdapter, p string) {
 	if adapter == nil && (!known || format.Uncertain) {
 		return
 	}
+	if format.AnyText && e.Dir {
+		e.texts = true
+		return
+	}
 	eco := format.Ecosystem
 	if adapter != nil {
 		eco = adapter.Ecosystem()
@@ -221,6 +228,10 @@ func (x *exclusions) finish(paths []string, uses [][]int) []ExclusionOutcome {
 			e.Files = []ExcludedFile{{Path: e.Path}}
 		}
 		slices.SortFunc(e.Files, func(a, b ExcludedFile) int { return strings.Compare(a.Path, b.Path) })
+		if e.texts && len(e.Files) == 0 {
+			// Nobody looked at them, so there may be some.
+			e.Incomplete = true
+		}
 		if e.Status == ExclusionNoEffect && (len(e.Files) > 0 || e.Incomplete || len(e.UsedBy) > 0) {
 			e.Status = ExclusionApplied
 		}

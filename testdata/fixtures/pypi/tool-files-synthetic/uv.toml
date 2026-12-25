@@ -1,0 +1,2 @@
+[extra-build-dependencies]
+antguard-fixture-sdist = ["antguard-fixture-build==2.0", { requirement = "antguard-fixture-runtime", match-runtime = true }]

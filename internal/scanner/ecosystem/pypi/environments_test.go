@@ -98,21 +98,21 @@ func TestHatchRequirementsFiles(t *testing.T) {
 	const head = "[build-system]\nrequires = []\nbuild-backend = \"hatchling.build\"\n[project]\nname = \"app\"\ndynamic = [\"dependencies\"]\n"
 	const hook = head + "[tool.hatch.metadata.hooks.requirements_txt]\n"
 	checkManifests(t, pyproject, map[string]manifestCase{
-		"files":            {one(pyproject, hook+"files = [\"base.in\"]\n", "base.in", "a==1\nb\n"), "a= b"},
-		"filename":         {one(pyproject, hook+"filename = \"base.in\"\n", "base.in", "a==1\n"), "a="},
+		"files":            {one(pyproject, hook+"files = [\"base.list\"]\n", "base.list", "a==1\nb\n"), "a= b"},
+		"filename":         {one(pyproject, hook+"filename = \"base.list\"\n", "base.list", "a==1\n"), "a="},
 		"default":          {one(pyproject, hook, "requirements.txt", "a==1\n"), ""}, // reported by that file
 		"default missing":  {one(pyproject, hook), "error: requirements.txt"},
-		"missing":          {one(pyproject, hook+"files = [\"base.in\"]\n"), "error: base.in"},
-		"missing, own":     {one(pyproject, hook+"files = [\"base.in\"]\n", "requirements.txt", "a\n"), gap},
-		"outside":          {one(pyproject, hook+"files = [\"../base.in\"]\n"), "error: leaves the scan root"},
+		"missing":          {one(pyproject, hook+"files = [\"base.list\"]\n"), "error: base.list"},
+		"missing, own":     {one(pyproject, hook+"files = [\"base.list\"]\n", "requirements.txt", "a\n"), gap},
+		"outside":          {one(pyproject, hook+"files = [\"../base.list\"]\n"), "error: leaves the scan root"},
 		"wrong type":       {one(pyproject, hook+"files = [1]\n"), "error: requirements_txt.files has an entry"},
 		"wrong filename":   {one(pyproject, hook+"filename = 1\n"), "error: filename is not a text"},
 		"custom hook":      {one(pyproject, head+"[tool.hatch.metadata.hooks.custom]\n"), "error: project.dependencies is dynamic"},
-		"custom as well":   {one(pyproject, head+"[tool.hatch.metadata.hooks.custom]\n[tool.hatch.metadata.hooks.requirements_txt]\nfiles = [\"base.in\"]\n", "base.in", "a==1\n"), "error: project.dependencies is dynamic"},
-		"other backend":    {one(pyproject, strings.Replace(hook, "hatchling.build", "setuptools.build_meta", 1)+"files = [\"base.in\"]\n", "base.in", "a==1\n"), "error: project.dependencies is dynamic"},
-		"setuptools table": {one(pyproject, head+"[tool.setuptools.dynamic]\ndependencies = { file = \"base.in\" }\n", "base.in", "a==1\n"), "error: project.dependencies is dynamic"},
-		"extras": {one(pyproject, strings.ReplaceAll(hook, "\"dependencies\"", "\"optional-dependencies\"")+"[tool.hatch.metadata.hooks.requirements_txt.optional-dependencies]\nx = [\"x.in\"]\n",
-			"x.in", "a==1\n"), "a="},
+		"custom as well":   {one(pyproject, head+"[tool.hatch.metadata.hooks.custom]\n[tool.hatch.metadata.hooks.requirements_txt]\nfiles = [\"base.list\"]\n", "base.list", "a==1\n"), "error: project.dependencies is dynamic"},
+		"other backend":    {one(pyproject, strings.Replace(hook, "hatchling.build", "setuptools.build_meta", 1)+"files = [\"base.list\"]\n", "base.list", "a==1\n"), "error: project.dependencies is dynamic"},
+		"setuptools table": {one(pyproject, head+"[tool.setuptools.dynamic]\ndependencies = { file = \"base.list\" }\n", "base.list", "a==1\n"), "error: project.dependencies is dynamic"},
+		"extras": {one(pyproject, strings.ReplaceAll(hook, "\"dependencies\"", "\"optional-dependencies\"")+"[tool.hatch.metadata.hooks.requirements_txt.optional-dependencies]\nx = [\"x.list\"]\n",
+			"x.list", "a==1\n"), "a="},
 	})
 }
 

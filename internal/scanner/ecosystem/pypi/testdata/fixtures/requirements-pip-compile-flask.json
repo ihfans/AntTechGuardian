@@ -1,7 +1,19 @@
 {
   "coverage": [
     {
+      "path": "docs.txt",
+      "status": "scanned"
+    },
+    {
       "path": "requirements-dev.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "tests.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "typing.txt",
       "status": "scanned"
     }
   ],

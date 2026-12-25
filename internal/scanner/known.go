@@ -23,6 +23,11 @@ type Format struct {
 	// file is not reported, and the adapter may answer with
 	// [domain.ErrNotDependencyFile].
 	Uncertain bool
+	// AnyText is set, together with Uncertain, when the name says nothing
+	// at all, such as "*.txt". Such a file is only mentioned when an adapter
+	// finds that it is a dependency file: it is not listed as skipped, and
+	// one that is not looked at (a symbolic link) is not a gap.
+	AnyText bool
 }
 
 // knownRule matches a file by its base name, or by its full path when dir
@@ -60,6 +65,14 @@ var notContainerfile = []string{
 
 var maybeRequirements = Format{Ecosystem: domain.EcosystemPyPI, Label: "pip requirements file", Uncertain: true}
 
+// anyText is the format of files that can be requirements files whatever
+// they are called: pip takes any name.
+var anyText = Format{Ecosystem: domain.EcosystemPyPI, Label: "pip requirements file", Uncertain: true, AnyText: true}
+
+// neverRequirements lists frequent names of other texts. It only saves the
+// work of reading them.
+var neverRequirements = []string{"cmakelists.txt", "license.txt", "robots.txt", "manifest.in", "makefile.in", ".h.in", ".cmake.in", ".pc.in"}
+
 func exact(base string, eco domain.Ecosystem, label string) knownRule {
 	return knownRule{base: base, format: Format{Ecosystem: eco, Label: label}}
 }
@@ -92,6 +105,12 @@ var knownRules = []knownRule{
 	// Requirements files with other names. Any text can be called that way.
 	{base: "*requirement*.txt", glob: true, fold: true, format: maybeRequirements},
 	{base: "*.txt", glob: true, fold: true, under: "requirements", format: maybeRequirements},
+	{base: "*requirement*.in", glob: true, fold: true, format: maybeRequirements},
+	{base: "*.in", glob: true, fold: true, under: "requirements", format: maybeRequirements},
+	// Rye and others write lockfiles in the format of pip. Helm 2 has a
+	// requirements.lock as well.
+	{base: "*requirement*.lock", glob: true, fold: true, format: maybeRequirements},
+	{base: "*.lock", glob: true, fold: true, under: "requirements", except: otherLocks, format: maybeRequirements},
 	exact("poetry.lock", domain.EcosystemPyPI, "Poetry lockfile"),
 	exact("uv.lock", domain.EcosystemPyPI, "uv lockfile"),
 	exact("Pipfile", domain.EcosystemPyPI, "Pipenv manifest"),
@@ -102,6 +121,13 @@ var knownRules = []knownRule{
 	glob("pylock.*.toml", domain.EcosystemPyPI, "Python lockfile"),
 	exact("setup.py", domain.EcosystemPyPI, "setuptools build script"),
 	exact("setup.cfg", domain.EcosystemPyPI, "setuptools configuration"),
+	exact("hatch.toml", domain.EcosystemPyPI, "Hatch configuration"),
+	exact("pixi.toml", domain.EcosystemPyPI, "Pixi manifest"),
+	exact("pixi.lock", domain.EcosystemPyPI, "Pixi lockfile"),
+	exact("uv.toml", domain.EcosystemPyPI, "uv configuration"),
+	exact("tox.ini", domain.EcosystemPyPI, "tox configuration"),
+	exact("tox.toml", domain.EcosystemPyPI, "tox configuration"),
+	exact("noxfile.py", domain.EcosystemPyPI, "Nox configuration"),
 
 	// Rust.
 	exact("Cargo.toml", domain.EcosystemCratesIO, "Cargo manifest"),
@@ -170,6 +196,16 @@ var knownRules = []knownRule{
 	exact("Podfile.lock", "", "CocoaPods lockfile"),
 	exact("mix.lock", "", "Mix lockfile"),
 	exact("conan.lock", "", "Conan lockfile"),
+
+	// Any other text can be a requirements file. These come last.
+	{base: "*.txt", glob: true, fold: true, except: neverRequirements, format: anyText},
+	{base: "*.in", glob: true, fold: true, except: neverRequirements, format: anyText},
+}
+
+// otherLocks are the names of lockfiles that are never requirements files.
+var otherLocks = []string{
+	"poetry.lock", "uv.lock", "pdm.lock", "pixi.lock", "pipfile.lock", "cargo.lock", "yarn.lock", "bun.lock",
+	"gemfile.lock", "composer.lock", "podfile.lock", "mix.lock", "conan.lock", "pubspec.lock",
 }
 
 // Classify reports whether path, a slash-separated path relative to the

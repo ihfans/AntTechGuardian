@@ -36,6 +36,13 @@ const (
 	pylock      = "pylock.toml"
 	setupPy     = "setup.py"
 	setupCfg    = "setup.cfg"
+	hatchTOML   = "hatch.toml"
+	pixiTOML    = "pixi.toml"
+	pixiLock    = "pixi.lock"
+	uvTOML      = "uv.toml"
+	toxINI      = "tox.ini"
+	toxTOML     = "tox.toml"
+	noxfile     = "noxfile.py"
 )
 
 // Adapter parses the manifests and lockfiles of the Python ecosystem. The
@@ -82,6 +89,14 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 		return parsePDM(ctx, fsys, p)
 	case pyproject:
 		return parsePyproject(ctx, fsys, p)
+	case pixiLock:
+		return parsePixiLock(ctx, fsys, p)
+	case hatchTOML, pixiTOML, uvTOML, toxTOML:
+		return parseToolFile(ctx, fsys, p)
+	case toxINI:
+		return parseToxINI(ctx, fsys, p)
+	case noxfile:
+		return parseNoxfile(ctx, fsys, p)
 	}
 	return parseRequirements(ctx, fsys, p)
 }

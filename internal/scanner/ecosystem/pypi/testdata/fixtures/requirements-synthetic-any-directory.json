@@ -1,0 +1,50 @@
+{
+  "coverage": [
+    {
+      "path": "deps/lint.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "deps/prod.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "install/pinned.txt",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-prod@1.0",
+      "name": "antguard-fixture-prod",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "deps/prod.txt:1"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-lint",
+      "kind": "registry",
+      "location": "deps/lint.txt:1"
+    },
+    {
+      "name": "antguard-fixture-prod",
+      "specifier": "==1.0",
+      "kind": "registry",
+      "location": "deps/prod.txt:1",
+      "package": "pkg:pypi/antguard-fixture-prod@1.0"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": ">=2,<3",
+      "kind": "registry",
+      "location": "install/pinned.txt:1"
+    }
+  ]
+}

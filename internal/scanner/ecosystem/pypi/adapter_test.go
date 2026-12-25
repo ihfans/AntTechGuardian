@@ -49,9 +49,9 @@ func TestHandles(t *testing.T) {
 	for p, want := range map[string]bool{
 		"requirements.txt": true, "a/requirements-dev.txt": true, "requirements_test.txt": true,
 		"poetry.lock": true, "x/uv.lock": true, "Pipfile": true, "Pipfile.lock": true, "pdm.lock": true,
-		"requirements.in": false, "dev-requirements.txt": true, "requirements/prod.txt": true, "prod.txt": false, "constraints.txt": false, "pyproject.toml": true,
+		"requirements.in": true, "dev-requirements.txt": true, "requirements/prod.txt": true, "prod.txt": true, "constraints.txt": true, "deps/prod.in": true, "CMakeLists.txt": false, "MANIFEST.in": false, "prod.lock": false, "tox.ini": true, "noxfile.py": true, "pixi.lock": true, "a/hatch.toml": true, "pixi.toml": true, "uv.toml": true, "tox.toml": true, "requirements.lock": true, "requirements/yarn.lock": false, "pyproject.toml": true,
 		"pipfile.lock": false, "requirements.txt.bak": false, "setup.py": true, "a/setup.cfg": true,
-		"pylock.toml": true, "a/pylock.dev.toml": true, "Pylock.toml": false, "pylock.txt": false,
+		"pylock.toml": true, "a/pylock.dev.toml": true, "Pylock.toml": false, "pylock.txt": true,
 	} {
 		if got := (Adapter{}).Handles(p); got != want {
 			t.Errorf("Handles(%q) = %v, want %v", p, got, want)

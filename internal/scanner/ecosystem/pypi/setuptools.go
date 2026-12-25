@@ -155,6 +155,16 @@ func parseSetupCfg(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResu
 			}
 		}
 	}
+	sections, err := readINI(data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", p, err)
+	}
+	// tox reads its settings from this file only with this section.
+	if core, ok := sections["tox:tox"]; ok {
+		if err := m.toxINI(sections, core); err != nil {
+			return nil, fmt.Errorf("%s: %w", p, err)
+		}
+	}
 	return m.build()
 }
 

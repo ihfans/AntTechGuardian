@@ -1,0 +1,7 @@
+[project]
+name = "antguard-fixture-app"
+version = "0.1.0"
+dependencies = ["antguard-fixture-web>=1"]
+
+[tool.rye]
+dev-dependencies = ["antguard-fixture-tool>=3"]

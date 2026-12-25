@@ -1,0 +1,4 @@
+# Direct dependencies. Package names are fictitious.
+antguard-fixture-pinned==1.0
+antguard-fixture-range>=2,<3
+antguard-fixture-bare

@@ -74,7 +74,10 @@ var (
 // (https://pip.pypa.io/en/stable/reference/requirements-file-format/).
 func parseRequirements(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
 	kind := requirementsKindOf(p)
-	if kind == maybeRequirements || kind == maybeConstraints {
+	switch kind {
+	case notRequirements:
+		return nil, fmt.Errorf("%s: %w", p, domain.ErrNotDependencyFile)
+	case maybeRequirements, maybeConstraints:
 		data, err := readFile(fsys, p)
 		if err != nil {
 			return nil, err
@@ -82,9 +85,21 @@ func parseRequirements(ctx context.Context, fsys fs.FS, p string) (*domain.Parse
 		if !looksLikeRequirements(data) {
 			return nil, fmt.Errorf("%s: %w", p, domain.ErrNotDependencyFile)
 		}
+	case anyText:
+		data, err := readText(fsys, p)
+		if err != nil {
+			return nil, err
+		}
+		if data == nil {
+			return nil, fmt.Errorf("%s: %w", p, domain.ErrNotDependencyFile)
+		}
 	}
 	rp := &reqParser{ctx: ctx, fsys: fsys, visited: map[string]bool{}}
-	if err := rp.file(p, kind == maybeConstraints, 0); err != nil {
+	err := rp.file(p, kind == maybeConstraints, 0)
+	if isInput(p) && kind != maybeConstraints {
+		err = rp.leaveCompiled(p, err)
+	}
+	if err != nil {
 		return nil, err
 	}
 	return rp.build()
@@ -615,7 +630,13 @@ func (rp *reqParser) build() (*domain.ParseResult, error) {
 				direct = true
 				continue
 			}
-			for _, parent := range byName[normalizeName(viaName(v))] {
+			parents := byName[normalizeName(viaName(v))]
+			if len(parents) == 0 && path.Ext(e.req.Location.Path) == ".lock" {
+				// Rye names the project, which the file has as "-e file:.".
+				direct = true
+				continue
+			}
+			for _, parent := range parents {
 				if err := b.edge(parent, keys[i], domain.ScopeUnknown); err != nil {
 					return nil, err
 				}

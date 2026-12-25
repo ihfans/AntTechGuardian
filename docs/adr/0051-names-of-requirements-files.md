@@ -68,7 +68,7 @@ a `requirements` directory next to the manifest. Such a file counts only when
 it lists at least one requirement or is broken; prose, an empty file and
 constraints do not count.
 
-**Inputs of pip-tools.** `.in` files are not read. Next to a compiled `.txt`
+**Inputs of pip-tools** (changed by ADR-0052)**.** `.in` files are not read. Next to a compiled `.txt`
 they would only add unresolved entries for packages whose version is known.
 
 ## Consequences
@@ -86,7 +86,8 @@ they would only add unresolved entries for packages whose version is known.
   requirement, looks like a broken requirements file and is a gap. The project
   can exclude the path.
 - A project with only `.in` files, or with requirements files in directories
-  of other names, still looks as if it had no dependencies.
+  of other names, still looks as if it had no dependencies. ADR-0052 changes
+  this.
 
 ## Alternatives considered
 

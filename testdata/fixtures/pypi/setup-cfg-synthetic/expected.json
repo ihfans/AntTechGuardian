@@ -39,6 +39,7 @@
   "coverage": {
     "status": "complete",
     "parsed": [
+      "docs/reqs.in",
       "setup.cfg",
       "setup.py"
     ]

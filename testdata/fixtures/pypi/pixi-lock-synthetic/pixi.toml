@@ -1,0 +1,11 @@
+[workspace]
+name = "antguard-fixture-app"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.12.*"
+
+[pypi-dependencies]
+antguard-fixture-web = ">=1"
+antguard-fixture-late = "*"
