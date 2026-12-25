@@ -1,0 +1,148 @@
+{
+ "repositories": [
+  {
+   "name": "homebridge/homebridge",
+   "commit": "ae06de07b6914c2153cd4eb47f88b54c77b0f029",
+   "ref": "commit of 2025-06-07",
+   "covers": "npm, 25599 stars, before July 2025"
+  },
+  {
+   "name": "OpenGeoscience/geojs",
+   "commit": "5d79d1e5ce5ddb7547438dc5c9c8aa27ccfe2e74",
+   "ref": "default branch",
+   "covers": "npm, 473 stars, current"
+  },
+  {
+   "name": "mengxi-ream/read-frog",
+   "commit": "2dd49cecac332fb8170fd8df1b5a13c87854b62f",
+   "ref": "default branch",
+   "covers": "pnpm, 10830 stars, current"
+  },
+  {
+   "name": "Chilfish/Weibo-archiver",
+   "commit": "65c3925b344884cec51cf3871f1a7c8bd58f10c7",
+   "ref": "commit of 2025-06-28",
+   "covers": "pnpm, 491 stars, before July 2025"
+  },
+  {
+   "name": "jamiebuilds/unstated",
+   "commit": "0c8b3102d2ed404672a641d768f888804a2e7d2e",
+   "ref": "commit of 2019-05-06",
+   "covers": "Yarn, 7705 stars, before July 2025"
+  },
+  {
+   "name": "akinncar/react-native-mask-text",
+   "commit": "85bb07b18b25bf2b250b2b6e7edac4f5491d5a38",
+   "ref": "default branch",
+   "covers": "Yarn, 461 stars, current"
+  },
+  {
+   "name": "firecrawl/open-lovable",
+   "commit": "806b8072f28afea11fa2b028cac1449eff74c511",
+   "ref": "default branch",
+   "covers": "Bun, 29121 stars, current"
+  },
+  {
+   "name": "kovrichard/catalyst",
+   "commit": "54bae54d3320d88232303063d5046fd4d1f42dfe",
+   "ref": "commit of 2025-06-08",
+   "covers": "Bun, 469 stars, before July 2025"
+  },
+  {
+   "name": "assafelovic/gpt-researcher",
+   "commit": "c368d61307e15541fd388451684b90bed4aed42d",
+   "ref": "commit of 2025-06-26",
+   "covers": "pip, 31427 stars, before July 2025"
+  },
+  {
+   "name": "violit-dev/violit",
+   "commit": "8fae080f49f374b062172ed6ac71042539ad1f7a",
+   "ref": "default branch",
+   "covers": "pip, 477 stars, current"
+  },
+  {
+   "name": "mem0ai/mem0",
+   "commit": "01e71093f862b7a76d83384433f7be3a955da06e",
+   "ref": "default branch",
+   "covers": "Poetry, 71227 stars, current"
+  },
+  {
+   "name": "owasp-dep-scan/blint",
+   "commit": "a2ca09e6f1355e3e31147fbd40027edbf130bc40",
+   "ref": "commit of 2025-06-14",
+   "covers": "Poetry, 479 stars, before July 2025"
+  },
+  {
+   "name": "pallets/click",
+   "commit": "5c1239b0116b66492cdd0848144ab3c78a04495a",
+   "ref": "commit of 2025-06-30",
+   "covers": "uv, 17904 stars, before July 2025"
+  },
+  {
+   "name": "dnknth/ldap-ui",
+   "commit": "0cde6c8ca1ade66afda2aada495990fc1824b2d6",
+   "ref": "default branch",
+   "covers": "uv, 491 stars, current"
+  },
+  {
+   "name": "Second-Hand-Friends/kleinanzeigen-bot",
+   "commit": "2c83f491fd01b541daf6a23d0efe01bc97c0f39b",
+   "ref": "default branch",
+   "covers": "PDM, 477 stars, current"
+  },
+  {
+   "name": "stevedsun/notion-graph-view",
+   "commit": "be5eb9b2a100a36fed6c1887eec720833d7257dc",
+   "ref": "commit of 2024-09-27",
+   "covers": "PDM, 489 stars, before July 2025"
+  },
+  {
+   "name": "rsms/inter",
+   "commit": "353b61b9f4430d5f420d56605a6e7993e0941470",
+   "ref": "commit of 2024-11-19",
+   "covers": "Pipenv, 20251 stars, before July 2025"
+  },
+  {
+   "name": "wxy2077/fastapi-mysql-generator",
+   "commit": "89925ab2f980043be08d8de4cdf3c7b6b1bf9789",
+   "ref": "default branch",
+   "covers": "Pipenv, 496 stars, current"
+  },
+  {
+   "name": "imgproxy/imgproxy",
+   "commit": "86cd06341405d7d0b36ecdd4c79797ed0a396465",
+   "ref": "default branch",
+   "covers": "Go, 11278 stars, current"
+  },
+  {
+   "name": "Kava-Labs/kava",
+   "commit": "917cc322eae208c29faeaac83d524a5b07b39d78",
+   "ref": "commit of 2025-06-10",
+   "covers": "Go, 463 stars, before July 2025"
+  },
+  {
+   "name": "lancedb/lancedb",
+   "commit": "1dadb2aefa8c7e20098f8bdd4fad45383a8ebab7",
+   "ref": "commit of 2025-06-30",
+   "covers": "Cargo, 12179 stars, before July 2025"
+  },
+  {
+   "name": "nginx/nginx-acme",
+   "commit": "b203f8e4b693c1c880457487adf669d666b3ef30",
+   "ref": "default branch",
+   "covers": "Cargo, 463 stars, current"
+  },
+  {
+   "name": "Agents365-ai/drawio-skill",
+   "commit": "a0f91f2bf809014d8fa6981454a268f857fdaf3c",
+   "ref": "default branch",
+   "covers": "GitHub Actions, 11554 stars, current"
+  },
+  {
+   "name": "egor-tensin/setup-wireguard",
+   "commit": "3c76633378032377324ed3e9e84873fe40267a25",
+   "ref": "commit of 2023-01-07",
+   "covers": "GitHub Actions, 74 stars, before July 2025"
+  }
+ ]
+}

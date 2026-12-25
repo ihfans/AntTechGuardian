@@ -9,6 +9,12 @@ and docs/benchmarks/phase1.json. The method and the analysis are described
 in docs/benchmarks/phase1.md. DIR must be outside of the repository; it gets
 the clones, the advisory data and the raw reports (about 6 GB).
 
+--set fresh measures the repositories of fresh/repos.json instead, which were
+never used to fix antguard (docs/benchmarks/fresh-repositories.md). Use another
+DIR for it. To measure both sets with the same advisories, copy osv.sqlite,
+ghsa.sqlite, data.json and exports/ from one DIR to the other and leave out the
+step data.
+
 Nothing of the cloned repositories is executed, built or installed. Network
 access: github.com (clones, the osv-scanner release), storage.googleapis.com
 (advisories), www.cisa.gov (KEV) and codeload.github.com (GitHub advisories)
@@ -21,6 +27,7 @@ verdicts.json. Only the Python standard library is used.
 import argparse
 import base64
 import collections
+import concurrent.futures
 import datetime
 import hashlib
 import json
@@ -40,8 +47,8 @@ import zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-DOC = ROOT / "docs/benchmarks/phase1.md"
-DATA = ROOT / "docs/benchmarks/phase1.json"
+# The directory of the inputs, and the published page without its extension.
+SETS = {"phase1": (HERE, ROOT / "docs/benchmarks/phase1"), "fresh": (HERE / "fresh", ROOT / "docs/benchmarks/fresh-repositories")}
 BEGIN, END = "<!-- generated: begin -->", "<!-- generated: end -->"
 ECOSYSTEMS = ["Go", "npm", "PyPI", "crates.io", "GitHub Actions"]
 COMPARED = ["Go", "npm", "PyPI", "crates.io"]  # what osv-scanner and api.osv.dev can judge
@@ -104,8 +111,11 @@ class Benchmark:
         if self.work == ROOT or ROOT in self.work.parents:
             sys.exit("--workdir must be outside of the repository")
         self.work.mkdir(parents=True, exist_ok=True)
-        self.config = load(HERE / "repos.json")
-        self.repos = self.config["repositories"]
+        self.inputs, page = SETS[args.set]
+        self.doc, self.published = page.with_suffix(".md"), page.with_suffix(".json")
+        self.config = load(HERE / "repos.json")  # the version of osv-scanner is the same for every set
+        self.repos = load(self.inputs / "repos.json")["repositories"]
+        self.steps = [s for s in STEPS if s != "corpus" or args.set == "phase1"]
         exe = ".exe" if os.name == "nt" else ""
         self.antguard = pathlib.Path(args.antguard).resolve() if args.antguard else self.work / ("antguard" + exe)
         self.reference = self.work / ("osv-scanner" + exe)
@@ -153,6 +163,7 @@ class Benchmark:
             self.run("go", "build", "-trimpath", "-o", self.antguard, "./cmd/antguard", env=self.go_env, cwd=ROOT)
         system = {"darwin": "darwin", "linux": "linux", "win32": "windows"}[sys.platform]
         arch = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "amd64", "amd64": "amd64"}[platform.machine().lower()]
+        save(self.work / "tools.json", self.version())
         spec = self.config["osv_scanner"]
         name = f"osv-scanner_{system}_{arch}" + (".exe" if system == "windows" else "")
         if not self.reference.exists():
@@ -164,6 +175,11 @@ class Benchmark:
             self.reference.unlink()
             sys.exit(f"{name}: the checksum differs from repos.json")
         self.reference.chmod(0o755)
+
+    def version(self):
+        dirty = self.run("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no", "--", "cmd", "internal",
+                         "locales", "go.mod", "go.sum", "testdata").stdout.strip()
+        return {"commit": self.run("git", "-C", ROOT, "rev-parse", "HEAD").stdout.decode().strip(), "dirty": bool(dirty)}
 
     def exports(self):
         state = {}
@@ -210,27 +226,47 @@ class Benchmark:
             "kev_catalog": status["kev"]["catalog"]["version"], "kev_entries": status["kev"]["catalog"]["entries"]})
 
     def clone(self):
-        for repo in self.repos:
+        """Fetch every repository at its commit. One that cannot be fetched is recorded, never replaced."""
+        def one(repo):
             path = self.work / "repos" / self.slug(repo)
             git = ["git", "-c", "core.hooksPath=" + os.devnull, "-C", path]
             if not path.exists():
                 log("clone", repo["name"])
-                path.mkdir(parents=True)
-                self.run(*git, "init", "-q")
-                self.run(*git, "fetch", "-q", "--depth", "1", "https://github.com/" + repo["name"], repo["commit"])
-                self.run(*git, "checkout", "-q", "--detach", "FETCH_HEAD")
+                part = path.with_name(path.name + ".part")
+                shutil.rmtree(part, ignore_errors=True)
+                part.mkdir(parents=True)
+                there = [*git[:-1], part]
+                for cmd in (["init", "-q"],
+                            ["fetch", "-q", "--depth", "1", "https://github.com/" + repo["name"], repo["commit"]],
+                            ["checkout", "-q", "--detach", "FETCH_HEAD"]):
+                    r = subprocess.run([str(c) for c in there + cmd], env=self.env, stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.PIPE)
+                    if r.returncode:
+                        log("not cloned", repo["name"])
+                        return f"git {cmd[0]}: " + r.stderr.decode(errors="replace").strip()[-500:]
+                part.rename(path)
             head = self.run(*git, "rev-parse", "HEAD").stdout.decode().strip()
             if head != repo["commit"]:
                 sys.exit(f"{path} is at {head}, not at the commit of repos.json; remove it")
+            return None
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            failed = {repo["name"]: why for repo, why in zip(self.repos, pool.map(one, self.repos)) if why}
+        save(self.work / "clone.json", failed)
+
+    def cloned(self):
+        """The repositories to measure: those of the list that could be fetched."""
+        path = self.work / "clone.json"
+        self.not_cloned = load(path) if path.exists() else {}
+        return [r for r in self.repos if r["name"] not in self.not_cloned]
 
     def scan(self):
         (self.out).mkdir(exist_ok=True)
         empty = self.work / "empty.toml"  # no ignore list of a repository is applied
         empty.write_text("")
-        runs = {}
-        for repo in self.repos:
+
+        def one(repo):
             slug, path = self.slug(repo), self.work / "repos" / self.slug(repo)
-            runs[repo["name"]] = info = {}
+            info = {}
             log("scan", repo["name"])
             for name, db in self.db.items():
                 start = time.monotonic()
@@ -251,12 +287,17 @@ class Benchmark:
             info["seconds_reference"], info["exit_reference"] = round(time.monotonic() - start, 1), r.returncode
             (self.out / f"{slug}.reference.json").write_bytes(r.stdout or b"{}")
             (self.out / f"{slug}.reference.log").write_bytes(r.stderr)
+            return info
+        # Two at a time: one scan already uses several cores.
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            repos = self.cloned()
+            runs = dict(zip([r["name"] for r in repos], pool.map(one, repos)))
         save(self.work / "runs.json", runs)
 
     def api(self):
         """Ask api.osv.dev, a third implementation, about every package version."""
         wanted = set()
-        for repo in self.repos:
+        for repo in self.cloned():
             ours, theirs = self.reports(repo)
             for key in [*ours["packages"], *theirs["packages"], *self.pins(repo)]:
                 if key[1] in COMPARED and EXACT.match(key[3]):
@@ -363,7 +404,7 @@ class Benchmark:
         self.wanted_ids = {i for ids in answers.values() for i in ids}
         log("read the records of the snapshot")
         aliases, withdrawn = self.records()
-        rules = load(HERE / "verdicts.json")
+        rules = load(self.inputs / "verdicts.json")
         used = set()
 
         def judge(kind, entry):
@@ -374,7 +415,7 @@ class Benchmark:
             return "unclassified", "unclassified"
 
         units, files, versions, summary, actions, images, silent = [], [], [], [], [], [], []
-        for repo in self.repos:
+        for repo in self.cloned():
             ours, theirs = self.reports(repo)
             rep = ours["report"]
             unread = {f["path"] for f in rep["coverage"]["files"] if f["status"] != "scanned"}
@@ -450,6 +491,7 @@ class Benchmark:
                 "repo": repo["name"], "exit": rep["exit"]["code"], "exit_ghsa": ghsa["exit"]["code"],
                 "ghsa_added": len(ids[1] - ids[0]), "ghsa_removed": len(ids[0] - ids[1]),
                 "reasons": dict(collections.Counter(r["code"] for r in rep["exit"]["reasons"])),
+                "incomplete": sorted({r["code"] for r in rep["exit"]["reasons"] if r["exit_code"] == 3}),
                 "exit_without_undetermined": max([r["exit_code"] for r in rep["exit"]["reasons"]
                                                   if r["code"] != "MATCH_INCOMPLETE"], default=0),
                 "summary": rep["summary"],
@@ -616,14 +658,17 @@ class Benchmark:
     # Report --------------------------------------------------------------
 
     def render(self):
-        cmp, corpus, data = (load(self.work / f) for f in ("compare.json", "corpus.json", "data.json"))
-        rules, checks = load(HERE / "verdicts.json"), load(HERE / "sample.json")
-        earlier = load(HERE / "earlier-runs.json")
+        def optional(path):
+            return load(path) if path.exists() else None
+
+        cmp, data = load(self.work / "compare.json"), load(self.work / "data.json")
+        corpus = load(self.work / "corpus.json") if "corpus" in self.steps else None
+        rules, checks = load(self.inputs / "verdicts.json"), optional(self.inputs / "sample.json")
+        earlier = optional(self.inputs / "earlier-runs.json") or []
         api_time = load(self.work / "api.json")["asked_at"]
         units, summary = cmp["units"], cmp["summary"]
-        commit = self.run("git", "-C", ROOT, "rev-parse", "HEAD").stdout.decode().strip()
-        dirty = self.run("git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no", "--", "cmd", "internal",
-                         "locales", "go.mod", "go.sum", "testdata").stdout.strip()
+        version = optional(self.work / "tools.json") or self.version()  # what was measured, not what is checked out
+        commit, dirty = version["commit"], version["dirty"]
         out = []
 
         def table(head, rows):
@@ -652,27 +697,31 @@ class Benchmark:
                 "**These exports changed during the download, so the tools may have used different data: "
                 + ", ".join(data["changed_exports"]) + ".**", ""]
 
-        out += ["### Regression corpus", "",
-                f"{corpus['cases']} cases, {corpus['records']} advisory records. One unit is a package version and a "
-                f"vulnerability. The known differences are counted like all others. {corpus['unexplained']} differences "
-                "are not explained in the corpus.", ""]
-        fields = ["true_positive", "false_positive", "false_negative", "true_negative", "undecided"]
-        rows = [[k, v["cases"], *(v["vulnerabilities"][f] for f in fields), v["not_checked"], v["wrong_exit"]]
-                for k, v in sorted(corpus["ecosystems"].items())]
-        table(["Vulnerabilities", "Cases", "True positive", "False positive", "False negative", "True negative",
-               "Undecided", "Not checked", "Wrong exit"], rows + [total(rows)])
-        rows = [[k, *(v[f] for f in fields[:4])] for k, v in sorted(corpus["rules"].items())]
-        table(["Rule", "True positive", "False positive", "False negative", "True negative"], rows + [total(rows)])
-        out += ["All differences from the labels:", ""]
-        grouped = collections.Counter((d["case"], d["kind"], d.get("reason", "**not explained**")) for d in corpus["differences"])
-        if grouped:
-            table(["Case", "Difference", "Count", "Reason"], [[f"`{c}`", k, n, r] for (c, k, r), n in sorted(grouped.items())])
-        else:
-            out += ["None.", ""]
+        if corpus:
+            out += ["### Regression corpus", "",
+                    f"{corpus['cases']} cases, {corpus['records']} advisory records. One unit is a package version and a "
+                    f"vulnerability. The known differences are counted like all others. {corpus['unexplained']} differences "
+                    "are not explained in the corpus.", ""]
+            fields = ["true_positive", "false_positive", "false_negative", "true_negative", "undecided"]
+            rows = [[k, v["cases"], *(v["vulnerabilities"][f] for f in fields), v["not_checked"], v["wrong_exit"]]
+                    for k, v in sorted(corpus["ecosystems"].items())]
+            table(["Vulnerabilities", "Cases", "True positive", "False positive", "False negative", "True negative",
+                   "Undecided", "Not checked", "Wrong exit"], rows + [total(rows)])
+            rows = [[k, *(v[f] for f in fields[:4])] for k, v in sorted(corpus["rules"].items())]
+            table(["Rule", "True positive", "False positive", "False negative", "True negative"], rows + [total(rows)])
+            out += ["All differences from the labels:", ""]
+            grouped = collections.Counter((d["case"], d["kind"], d.get("reason", "**not explained**")) for d in corpus["differences"])
+            if grouped:
+                table(["Case", "Difference", "Count", "Reason"], [[f"`{c}`", k, n, r] for (c, k, r), n in sorted(grouped.items())])
+            else:
+                out += ["None.", ""]
 
         out += ["### Public repositories: result of the scan", "",
                 "Exit code 3 means that the scan did not deliver a complete answer, also when it lists findings. "
                 "The last column is the exit code if undecided advisories were left out.", ""]
+        self.cloned()
+        for name, why in self.not_cloned.items():
+            out += [f"**Not measured:** {name} could not be fetched (`{why.splitlines()[-1]}`).", ""]
         pins = {r["name"]: r for r in self.repos}
         rows = []
         for s in summary:
@@ -695,17 +744,37 @@ class Benchmark:
                 f"- Advisories decided by their ranges of releases, with a git range that was not evaluated: "
                 f"{sum(s['summary'].get('git_ranges_set_aside', 0) for s in summary)}, in "
                 f"{sum(s['summary'].get('git_ranges_set_aside', 0) > 0 for s in summary)} repositories.", ""]
-        runs = [r["repositories"] for r in earlier] + [
-            {s["repo"]: {"exit": s["exit"], "undetermined": s["summary"]["undetermined"],
-                         "vulnerabilities": s["summary"]["vulnerabilities"] or 0} for s in summary}]
-        out += ["The same repositories in every run, the oldest first and this one last ("
-                + ", ".join(f"`{c[:12]}`" for c in [*(r["antguard_commit"] for r in earlier), commit]) + "):", ""]
-        table(["Repository", "Exit", "Undecided", "Vulnerabilities"],
-              [[s["repo"], *(", ".join(str(r[s["repo"]][f]) if s["repo"] in r else "-" for r in runs)
-                             for f in ("exit", "undetermined", "vulnerabilities"))] for s in summary])
-        gaps = collections.Counter((g["status"], re.sub(r"^.*?: (?=no adapter)|^\S+: ", "", g.get("detail", "")) if
-                                    g["status"] == "parse_error" else g.get("detail", "").split(":")[0])
-                                   for s in summary for g in s["gaps"])
+        if earlier:
+            runs = [r["repositories"] for r in earlier] + [
+                {s["repo"]: {"exit": s["exit"], "undetermined": s["summary"]["undetermined"],
+                             "vulnerabilities": s["summary"]["vulnerabilities"] or 0} for s in summary}]
+            out += ["The same repositories in every run, the oldest first and this one last ("
+                    + ", ".join(f"`{c[:12]}`" for c in [*(r["antguard_commit"] for r in earlier), commit]) + "):", ""]
+            table(["Repository", "Exit", "Undecided", "Vulnerabilities"],
+                  [[s["repo"], *(", ".join(str(r[s["repo"]][f]) if s["repo"] in r else "-" for r in runs)
+                                 for f in ("exit", "undetermined", "vulnerabilities"))] for s in summary])
+
+        def gap(g):
+            detail = g.get("detail", "")
+            return g["status"], (re.sub(r"^.*?: (?=no adapter)|^\S+: ", "", detail) if g["status"] == "parse_error"
+                                 else detail.split(":")[0]).replace("\n", " ")
+
+        # Which causes keep a scan from being complete, and which do it alone.
+        causes_of = {}
+        for s in summary:
+            if s["exit"] == 3:
+                kinds = {f"{k.replace('_', ' ')}: {d}" if k == "unsupported" else k.replace("_", " ")
+                         for k, d in map(gap, s["gaps"])}
+                causes_of[s["repo"]] = kinds | {f"`{c}`" for c in s["incomplete"]
+                                                if c not in ("COVERAGE_UNSUPPORTED", "PARSE_ERROR")}
+        if causes_of:
+            out += ["Why scans end with exit code 3. A repository can have several causes; the last column counts those where "
+                    "the scan would be complete without this one:", ""]
+            count = collections.Counter(c for x in causes_of.values() for c in x)
+            table(["Cause", "Repositories", "Only cause"],
+                  [[c.replace("|", "\\|"), n, sum(x == {c} for x in causes_of.values())]
+                   for c, n in sorted(count.items(), key=lambda x: (-x[1], x[0]))])
+        gaps = collections.Counter(gap(g) for s in summary for g in s["gaps"])
         table(["Coverage gap", "Detail", "Files"], [[k, d.replace("|", "\\|"), n] for (k, d), n in gaps.most_common()])
         checked = collections.Counter()
         for s in summary:
@@ -757,7 +826,7 @@ class Benchmark:
                                  ", ".join(f"{n} ({c})" for n, c in repos.most_common()), r["reason"]])
             unknown = sum(u["class"] == "unclassified" for u in entries)
             if unknown:
-                rows.append(["**unclassified**", "**not examined yet**", unknown, "", "See docs/benchmarks/phase1.json."])
+                rows.append(["**unclassified**", "**not examined yet**", unknown, "", f"See docs/benchmarks/{self.published.name}."])
             table(["Cause", "Class", "Units", "Repositories", "Explanation"], rows)
 
         causes("vulnerabilities", units)
@@ -810,19 +879,20 @@ class Benchmark:
                 f"second implementation {sum(len(r['affected_expected']) for r in cmp['actions'])}.",
                 f"- Image lines with a variable, left out of the text search: {sum(r['with_variable'] for r in cmp['images'])}.", ""]
 
-        out += ["### Sample of agreed findings checked by hand", "",
-                f"{checks['size']} drawn from {checks['population']} on {checks['drawn']} with seed {checks['seed']}. "
-                + ", ".join(f"{n} {k}" for k, n in collections.Counter(c["result"] for c in checks["checks"]).most_common())
-                + ".", ""]
-        reported = {(u["name"], u["version"], i) for u in units if u["antguard"] == "affected" for i in u["ids"]}
-        table(["Package", "Vulnerability", "Result", "Evidence", "Still reported"],
-              [[f"{c['name']} {c['version']}", c["id"], c["result"], c["evidence"],
-                "yes" if (c["name"], c["version"], c["id"]) in reported else "**no**"] for c in checks["checks"]])
+        if checks:
+            out += ["### Sample of agreed findings checked by hand", "",
+                    f"{checks['size']} drawn from {checks['population']} on {checks['drawn']} with seed {checks['seed']}. "
+                    + ", ".join(f"{n} {k}" for k, n in collections.Counter(c["result"] for c in checks["checks"]).most_common())
+                    + ".", ""]
+            reported = {(u["name"], u["version"], i) for u in units if u["antguard"] == "affected" for i in u["ids"]}
+            table(["Package", "Vulnerability", "Result", "Evidence", "Still reported"],
+                  [[f"{c['name']} {c['version']}", c["id"], c["result"], c["evidence"],
+                    "yes" if (c["name"], c["version"], c["id"]) in reported else "**no**"] for c in checks["checks"]])
 
         text = "\n".join(out).rstrip() + "\n"
-        doc = DOC.read_text(encoding="utf-8")
+        doc = self.doc.read_text(encoding="utf-8")
         head, rest = doc.split(BEGIN, 1)
-        DOC.write_text(head + BEGIN + "\n\n" + text + "\n" + END + rest.split(END, 1)[1], encoding="utf-8")
+        self.doc.write_text(head + BEGIN + "\n\n" + text + "\n" + END + rest.split(END, 1)[1], encoding="utf-8")
 
         def line(u):
             return f"{u['repo']}: {u['name']} {u['version']} {' '.join(u['ids'])} [{', '.join(u['paths'])}]"
@@ -830,9 +900,9 @@ class Benchmark:
         for u in units:
             if u["class"] != "agreed":
                 grouped[u["verdict"]].append(line(u))
-        save(DATA, {
+        save(self.published, {
             "generated_by": "scripts/benchmark/benchmark.py", "antguard_commit": commit, "data": data, "api_asked_at": api_time,
-            "corpus": {k: v for k, v in corpus.items() if k != "differences"},
+            **({"corpus": {k: v for k, v in corpus.items() if k != "differences"}} if corpus else {}),
             "vulnerability_differences": grouped,
             "contradicting_records": sorted({f"{u['name']} {u['version']} {' '.join(u['ids'])}: not in "
                                              + " ".join(u["records_against"]) for u in contradicted}),
@@ -842,22 +912,23 @@ class Benchmark:
             "coverage_gaps": {s["repo"]: s["gaps"] for s in summary if s["gaps"]},
             "files_not_mentioned": [f"{s['repo']}: {s['path']}" for s in cmp["silent"]],
             "scans": {s["repo"]: {k: s[k] for k in ("exit", "reasons", "summary")} for s in summary},
-            "earlier_runs": earlier})
+            **({"earlier_runs": earlier} if earlier else {})})
         if any(u["class"] == "unclassified" for u in [*units, *cmp["versions"]]) or cmp["stale_verdicts"]:
-            log("differences changed: review scripts/benchmark/verdicts.json and the analysis in", DOC.name)
+            log("differences changed: review", self.inputs / "verdicts.json", "and the analysis in", self.doc.name)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--workdir", required=True)
+    p.add_argument("--set", choices=SETS, default="phase1", help="the repositories to measure")
     p.add_argument("--antguard", help="use this binary instead of building one")
-    p.add_argument("--steps", default=",".join(STEPS), help="comma separated: " + ", ".join(STEPS))
+    p.add_argument("--steps", help="comma separated: " + ", ".join(STEPS))
     args = p.parse_args()
-    steps = args.steps.split(",")
-    if set(steps) - set(STEPS):
-        p.error("unknown step")
     b = Benchmark(args)
-    for step in STEPS:
+    steps = args.steps.split(",") if args.steps else b.steps
+    if set(steps) - set(b.steps):
+        p.error("unknown step, or a step that this set does not have")
+    for step in b.steps:
         if step in steps:
             log("step", step)
             getattr(b, step)()

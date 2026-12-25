@@ -1,0 +1,462 @@
+{
+ "seed": "20261226",
+ "cutoff": "2025-07-01T00:00:00Z",
+ "excluded_names": 15461,
+ "places": [
+  {
+   "kind": "npm",
+   "file": "package-lock.json",
+   "band": "large",
+   "state": "before 2025-07-01",
+   "searched": 2000,
+   "stars_searched": [
+    7034,
+    518240
+   ],
+   "skipped": [
+    "firecrawl/open-lovable: no commit before the date",
+    "freestylefly/awesome-gpt-image-2: no commit before the date"
+   ],
+   "place_in_order": 6,
+   "name": "homebridge/homebridge",
+   "commit": "ae06de07b6914c2153cd4eb47f88b54c77b0f029",
+   "stars": 25599,
+   "size_kb": 7125,
+   "committed": "2025-06-07T08:29:05Z"
+  },
+  {
+   "kind": "npm",
+   "file": "package-lock.json",
+   "band": "small",
+   "state": "newest",
+   "searched": 2000,
+   "stars_searched": [
+    437,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 4,
+   "name": "OpenGeoscience/geojs",
+   "commit": "5d79d1e5ce5ddb7547438dc5c9c8aa27ccfe2e74",
+   "stars": 473,
+   "size_kb": 130237
+  },
+  {
+   "kind": "pnpm",
+   "file": "pnpm-lock.yaml",
+   "band": "large",
+   "state": "newest",
+   "searched": 2000,
+   "stars_searched": [
+    7034,
+    518240
+   ],
+   "skipped": [],
+   "place_in_order": 1,
+   "name": "mengxi-ream/read-frog",
+   "commit": "2dd49cecac332fb8170fd8df1b5a13c87854b62f",
+   "stars": 10830,
+   "size_kb": 120939
+  },
+  {
+   "kind": "pnpm",
+   "file": "pnpm-lock.yaml",
+   "band": "small",
+   "state": "before 2025-07-01",
+   "searched": 2000,
+   "stars_searched": [
+    437,
+    500
+   ],
+   "skipped": [
+    "made-in-common/vite-node: file missing at the old state"
+   ],
+   "place_in_order": 29,
+   "name": "Chilfish/Weibo-archiver",
+   "commit": "65c3925b344884cec51cf3871f1a7c8bd58f10c7",
+   "stars": 491,
+   "size_kb": 14564,
+   "committed": "2025-06-28T16:37:12Z"
+  },
+  {
+   "kind": "Yarn",
+   "file": "yarn.lock",
+   "band": "large",
+   "state": "before 2025-07-01",
+   "searched": 2000,
+   "stars_searched": [
+    7034,
+    518240
+   ],
+   "skipped": [],
+   "place_in_order": 9,
+   "name": "jamiebuilds/unstated",
+   "commit": "0c8b3102d2ed404672a641d768f888804a2e7d2e",
+   "stars": 7705,
+   "size_kb": 448,
+   "committed": "2019-05-06T17:15:51Z"
+  },
+  {
+   "kind": "Yarn",
+   "file": "yarn.lock",
+   "band": "small",
+   "state": "newest",
+   "searched": 2000,
+   "stars_searched": [
+    437,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 13,
+   "name": "akinncar/react-native-mask-text",
+   "commit": "85bb07b18b25bf2b250b2b6e7edac4f5491d5a38",
+   "stars": 461,
+   "size_kb": 346
+  },
+  {
+   "kind": "Bun",
+   "file": "bun.lock",
+   "band": "large",
+   "state": "newest",
+   "searched": 2000,
+   "stars_searched": [
+    7034,
+    518240
+   ],
+   "skipped": [],
+   "place_in_order": 3,
+   "name": "firecrawl/open-lovable",
+   "commit": "806b8072f28afea11fa2b028cac1449eff74c511",
+   "stars": 29121,
+   "size_kb": 718
+  },
+  {
+   "kind": "Bun",
+   "file": "bun.lock",
+   "band": "small",
+   "state": "before 2025-07-01",
+   "searched": 2000,
+   "stars_searched": [
+    437,
+    500
+   ],
+   "skipped": [
+    "molefrog/spoiled: file missing at the old state",
+    "gustavo-fior/craft: no commit before the date",
+    "saasyland/saasyland.com: file missing at the old state",
+    "raysonmeng/agent-bridge: no commit before the date",
+    "Cookee24/PairTranslate: no commit before the date",
+    "alibey-10/formcn: no commit before the date"
+   ],
+   "place_in_order": 213,
+   "name": "kovrichard/catalyst",
+   "commit": "54bae54d3320d88232303063d5046fd4d1f42dfe",
+   "stars": 469,
+   "size_kb": 5522,
+   "committed": "2025-06-08T21:10:17Z"
+  },
+  {
+   "kind": "pip",
+   "file": "requirements.txt",
+   "band": "large",
+   "state": "before 2025-07-01",
+   "searched": 1000,
+   "stars_searched": [
+    10439,
+    507567
+   ],
+   "skipped": [],
+   "place_in_order": 3,
+   "name": "assafelovic/gpt-researcher",
+   "commit": "c368d61307e15541fd388451684b90bed4aed42d",
+   "stars": 31427,
+   "size_kb": 60387,
+   "committed": "2025-06-26T06:32:21Z"
+  },
+  {
+   "kind": "pip",
+   "file": "requirements.txt",
+   "band": "small",
+   "state": "newest",
+   "searched": 1000,
+   "stars_searched": [
+    476,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 6,
+   "name": "violit-dev/violit",
+   "commit": "8fae080f49f374b062172ed6ac71042539ad1f7a",
+   "stars": 477,
+   "size_kb": 16905
+  },
+  {
+   "kind": "Poetry",
+   "file": "poetry.lock",
+   "band": "large",
+   "state": "newest",
+   "searched": 1000,
+   "stars_searched": [
+    10439,
+    507567
+   ],
+   "skipped": [],
+   "place_in_order": 8,
+   "name": "mem0ai/mem0",
+   "commit": "01e71093f862b7a76d83384433f7be3a955da06e",
+   "stars": 71227,
+   "size_kb": 70602
+  },
+  {
+   "kind": "Poetry",
+   "file": "poetry.lock",
+   "band": "small",
+   "state": "before 2025-07-01",
+   "searched": 1000,
+   "stars_searched": [
+    476,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 37,
+   "name": "owasp-dep-scan/blint",
+   "commit": "a2ca09e6f1355e3e31147fbd40027edbf130bc40",
+   "stars": 479,
+   "size_kb": 68336,
+   "committed": "2025-06-14T18:37:58Z"
+  },
+  {
+   "kind": "uv",
+   "file": "uv.lock",
+   "band": "large",
+   "state": "before 2025-07-01",
+   "searched": 1000,
+   "stars_searched": [
+    10439,
+    507567
+   ],
+   "skipped": [
+    "MemPalace/mempalace: no commit before the date",
+    "StarTrail-org/PixelRAG: no commit before the date",
+    "(name left out, it contains a term that this repository does not publish): no commit before the date"
+   ],
+   "place_in_order": 16,
+   "name": "pallets/click",
+   "commit": "5c1239b0116b66492cdd0848144ab3c78a04495a",
+   "stars": 17904,
+   "size_kb": 5762,
+   "committed": "2025-06-30T03:10:35Z"
+  },
+  {
+   "kind": "uv",
+   "file": "uv.lock",
+   "band": "small",
+   "state": "newest",
+   "searched": 1000,
+   "stars_searched": [
+    476,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 5,
+   "name": "dnknth/ldap-ui",
+   "commit": "0cde6c8ca1ade66afda2aada495990fc1824b2d6",
+   "stars": 491,
+   "size_kb": 1678
+  },
+  {
+   "kind": "PDM",
+   "file": "pdm.lock",
+   "band": "large",
+   "state": "newest",
+   "searched": 1000,
+   "stars_searched": [
+    10439,
+    507567
+   ],
+   "skipped": []
+  },
+  {
+   "kind": "PDM",
+   "file": "pdm.lock",
+   "band": "small",
+   "state": "newest",
+   "searched": 1000,
+   "stars_searched": [
+    476,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 255,
+   "name": "Second-Hand-Friends/kleinanzeigen-bot",
+   "commit": "2c83f491fd01b541daf6a23d0efe01bc97c0f39b",
+   "stars": 477,
+   "size_kb": 5593,
+   "instead_of": "large"
+  },
+  {
+   "kind": "PDM",
+   "file": "pdm.lock",
+   "band": "small",
+   "state": "before 2025-07-01",
+   "searched": 1000,
+   "stars_searched": [
+    476,
+    500
+   ],
+   "skipped": [
+    "Second-Hand-Friends/kleinanzeigen-bot: already in the list"
+   ],
+   "place_in_order": 703,
+   "name": "stevedsun/notion-graph-view",
+   "commit": "be5eb9b2a100a36fed6c1887eec720833d7257dc",
+   "stars": 489,
+   "size_kb": 428,
+   "committed": "2024-09-27T04:57:25Z"
+  },
+  {
+   "kind": "Pipenv",
+   "file": "Pipfile.lock",
+   "band": "large",
+   "state": "before 2025-07-01",
+   "searched": 1000,
+   "stars_searched": [
+    10439,
+    507567
+   ],
+   "skipped": [
+    "Guovin/iptv-api: above 1 GB",
+    "faif/python-patterns: file missing at the old state",
+    "pypa/pipenv: name mentioned in the notes or a fixture path"
+   ],
+   "place_in_order": 463,
+   "name": "rsms/inter",
+   "commit": "353b61b9f4430d5f420d56605a6e7993e0941470",
+   "stars": 20251,
+   "size_kb": 560904,
+   "committed": "2024-11-19T03:16:10Z"
+  },
+  {
+   "kind": "Pipenv",
+   "file": "Pipfile.lock",
+   "band": "small",
+   "state": "newest",
+   "searched": 1000,
+   "stars_searched": [
+    476,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 81,
+   "name": "wxy2077/fastapi-mysql-generator",
+   "commit": "89925ab2f980043be08d8de4cdf3c7b6b1bf9789",
+   "stars": 496,
+   "size_kb": 819
+  },
+  {
+   "kind": "Go",
+   "file": "go.mod",
+   "band": "large",
+   "state": "newest",
+   "searched": 946,
+   "stars_searched": [
+    5002,
+    203160
+   ],
+   "skipped": [],
+   "place_in_order": 1,
+   "name": "imgproxy/imgproxy",
+   "commit": "86cd06341405d7d0b36ecdd4c79797ed0a396465",
+   "stars": 11278,
+   "size_kb": 44067
+  },
+  {
+   "kind": "Go",
+   "file": "go.mod",
+   "band": "small",
+   "state": "before 2025-07-01",
+   "searched": 1000,
+   "stars_searched": [
+    412,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 2,
+   "name": "Kava-Labs/kava",
+   "commit": "917cc322eae208c29faeaac83d524a5b07b39d78",
+   "stars": 463,
+   "size_kb": 114793,
+   "committed": "2025-06-10T15:29:16Z"
+  },
+  {
+   "kind": "Cargo",
+   "file": "Cargo.lock",
+   "band": "large",
+   "state": "before 2025-07-01",
+   "searched": 615,
+   "stars_searched": [
+    5010,
+    238304
+   ],
+   "skipped": [],
+   "place_in_order": 1,
+   "name": "lancedb/lancedb",
+   "commit": "1dadb2aefa8c7e20098f8bdd4fad45383a8ebab7",
+   "stars": 12179,
+   "size_kb": 91343,
+   "committed": "2025-06-30T18:10:53Z"
+  },
+  {
+   "kind": "Cargo",
+   "file": "Cargo.lock",
+   "band": "small",
+   "state": "newest",
+   "searched": 1000,
+   "stars_searched": [
+    387,
+    500
+   ],
+   "skipped": [],
+   "place_in_order": 1,
+   "name": "nginx/nginx-acme",
+   "commit": "b203f8e4b693c1c880457487adf669d666b3ef30",
+   "stars": 463,
+   "size_kb": 385
+  },
+  {
+   "kind": "GitHub Actions",
+   "file": ".github/workflows",
+   "band": "large",
+   "state": "newest",
+   "searched": 24,
+   "stars_searched": [
+    5130,
+    73081
+   ],
+   "skipped": [],
+   "place_in_order": 1,
+   "name": "Agents365-ai/drawio-skill",
+   "commit": "a0f91f2bf809014d8fa6981454a268f857fdaf3c",
+   "stars": 11554,
+   "size_kb": 7915
+  },
+  {
+   "kind": "GitHub Actions",
+   "file": ".github/workflows",
+   "band": "small",
+   "state": "before 2025-07-01",
+   "searched": 1000,
+   "stars_searched": [
+    63,
+    499
+   ],
+   "skipped": [],
+   "place_in_order": 1,
+   "name": "egor-tensin/setup-wireguard",
+   "commit": "3c76633378032377324ed3e9e84873fe40267a25",
+   "stars": 74,
+   "size_kb": 30,
+   "committed": "2023-01-07T19:44:36Z"
+  }
+ ]
+}
