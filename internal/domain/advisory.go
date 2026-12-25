@@ -69,6 +69,11 @@ type Affected struct {
 	Ranges []Range
 	// Versions enumerates affected versions explicitly.
 	Versions []string
+	// LastKnownAffected is the upper bound that the GitHub Advisory Database
+	// publishes next to the ranges, as published, for example "< 3.0.0"
+	// (database_specific.last_known_affected_version_range). It is not part
+	// of the ranges; most entries repeat there what the ranges say.
+	LastKnownAffected string
 }
 
 // RangeType is the OSV range type that defines how versions are compared.

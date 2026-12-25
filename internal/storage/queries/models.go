@@ -43,12 +43,13 @@ type AdvisoryReference struct {
 }
 
 type Affected struct {
-	AdvisoryID string
-	Ord        int64
-	Ecosystem  string
-	Name       string
-	Purl       string
-	NameKey    string
+	AdvisoryID        string
+	Ord               int64
+	Ecosystem         string
+	Name              string
+	Purl              string
+	NameKey           string
+	LastKnownAffected string
 }
 
 type AffectedRange struct {

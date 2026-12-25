@@ -190,6 +190,7 @@ func (tx *Tx) putAffected(ctx context.Context, id string, ord int64, af *domain.
 	if err := tx.q.InsertAffected(ctx, queries.InsertAffectedParams{
 		AdvisoryID: id, Ord: ord, Ecosystem: string(af.Ecosystem), Name: af.Name,
 		NameKey: domain.PackageNameKey(af.Ecosystem, af.Name), Purl: af.PURL,
+		LastKnownAffected: af.LastKnownAffected,
 	}); err != nil {
 		return err
 	}
@@ -559,7 +560,7 @@ func loadAffected(ctx context.Context, q *queries.Queries, id string, a *domain.
 		if af.Ord != int64(i) {
 			return corruptf("advisory %s: affected entries are not contiguous", id)
 		}
-		a.Affected[i] = domain.Affected{Ecosystem: domain.Ecosystem(af.Ecosystem), Name: af.Name, PURL: af.Purl}
+		a.Affected[i] = domain.Affected{Ecosystem: domain.Ecosystem(af.Ecosystem), Name: af.Name, PURL: af.Purl, LastKnownAffected: af.LastKnownAffected}
 	}
 	at := func(ord int64) (*domain.Affected, error) {
 		if ord < 0 || ord >= int64(len(a.Affected)) {

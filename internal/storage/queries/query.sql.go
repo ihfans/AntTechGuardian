@@ -163,16 +163,18 @@ func (q *Queries) InsertAdvisory(ctx context.Context, arg InsertAdvisoryParams) 
 }
 
 const insertAffected = `-- name: InsertAffected :exec
-INSERT INTO affected (advisory_id, ord, ecosystem, name, name_key, purl) VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO affected (advisory_id, ord, ecosystem, name, name_key, purl, last_known_affected)
+VALUES (?, ?, ?, ?, ?, ?, ?)
 `
 
 type InsertAffectedParams struct {
-	AdvisoryID string
-	Ord        int64
-	Ecosystem  string
-	Name       string
-	NameKey    string
-	Purl       string
+	AdvisoryID        string
+	Ord               int64
+	Ecosystem         string
+	Name              string
+	NameKey           string
+	Purl              string
+	LastKnownAffected string
 }
 
 func (q *Queries) InsertAffected(ctx context.Context, arg InsertAffectedParams) error {
@@ -183,6 +185,7 @@ func (q *Queries) InsertAffected(ctx context.Context, arg InsertAffectedParams) 
 		arg.Name,
 		arg.NameKey,
 		arg.Purl,
+		arg.LastKnownAffected,
 	)
 	return err
 }
@@ -420,14 +423,15 @@ func (q *Queries) ListAdvisoryIDsByPackage(ctx context.Context, arg ListAdvisory
 }
 
 const listAffected = `-- name: ListAffected :many
-SELECT ord, ecosystem, name, purl FROM affected WHERE advisory_id = ? ORDER BY ord
+SELECT ord, ecosystem, name, purl, last_known_affected FROM affected WHERE advisory_id = ? ORDER BY ord
 `
 
 type ListAffectedRow struct {
-	Ord       int64
-	Ecosystem string
-	Name      string
-	Purl      string
+	Ord               int64
+	Ecosystem         string
+	Name              string
+	Purl              string
+	LastKnownAffected string
 }
 
 func (q *Queries) ListAffected(ctx context.Context, advisoryID string) ([]ListAffectedRow, error) {
@@ -444,6 +448,7 @@ func (q *Queries) ListAffected(ctx context.Context, advisoryID string) ([]ListAf
 			&i.Ecosystem,
 			&i.Name,
 			&i.Purl,
+			&i.LastKnownAffected,
 		); err != nil {
 			return nil, err
 		}

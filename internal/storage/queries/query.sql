@@ -17,7 +17,8 @@ INSERT INTO advisory_cwes (advisory_id, ord, cwe) VALUES (?, ?, ?);
 INSERT INTO advisory_references (advisory_id, ord, type, url) VALUES (?, ?, ?, ?);
 
 -- name: InsertAffected :exec
-INSERT INTO affected (advisory_id, ord, ecosystem, name, name_key, purl) VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO affected (advisory_id, ord, ecosystem, name, name_key, purl, last_known_affected)
+VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- name: InsertAffectedVersion :exec
 INSERT INTO affected_versions (advisory_id, affected_ord, ord, version) VALUES (?, ?, ?, ?);
@@ -80,7 +81,7 @@ SELECT cwe FROM advisory_cwes WHERE advisory_id = ? ORDER BY ord;
 SELECT type, url FROM advisory_references WHERE advisory_id = ? ORDER BY ord;
 
 -- name: ListAffected :many
-SELECT ord, ecosystem, name, purl FROM affected WHERE advisory_id = ? ORDER BY ord;
+SELECT ord, ecosystem, name, purl, last_known_affected FROM affected WHERE advisory_id = ? ORDER BY ord;
 
 -- name: ListAffectedVersions :many
 SELECT affected_ord, version FROM affected_versions

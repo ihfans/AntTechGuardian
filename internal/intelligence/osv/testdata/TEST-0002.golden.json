@@ -29,7 +29,8 @@
             ]
           }
         ],
-        "Versions": null
+        "Versions": null,
+        "LastKnownAffected": ""
       }
     ],
     "Severity": null,

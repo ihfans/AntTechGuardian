@@ -47,7 +47,8 @@
         "Versions": [
           "1.0.0",
           "1.2.2"
-        ]
+        ],
+        "LastKnownAffected": ""
       },
       {
         "Ecosystem": "PyPI",
@@ -73,7 +74,8 @@
             ]
           }
         ],
-        "Versions": null
+        "Versions": null,
+        "LastKnownAffected": ""
       }
     ],
     "Severity": [

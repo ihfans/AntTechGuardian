@@ -57,7 +57,8 @@ type affected struct {
 		Repo   string  `json:"repo"`
 		Events []event `json:"events"`
 	} `json:"ranges"`
-	Versions []string `json:"versions"`
+	Versions         []string        `json:"versions"`
+	DatabaseSpecific json.RawMessage `json:"database_specific"`
 }
 
 type event struct {
@@ -225,6 +226,11 @@ func Normalize(data []byte, prov Provenance) (*Normalized, error) {
 			}
 			d.Ranges = append(d.Ranges, dr)
 		}
+		var err error
+		if d.LastKnownAffected, err = lastKnownAffected(af.DatabaseSpecific); err != nil {
+			// Without it the range stays open, so more versions match.
+			note(field+".database_specific."+lastKnownField, "%v", err)
+		}
 		if err := d.Validate(); err != nil {
 			return nil, fmt.Errorf("%s: %s: %w", id, field, err)
 		}
@@ -242,6 +248,31 @@ func Normalize(data []byte, prov Provenance) (*Normalized, error) {
 	}
 	out.Advisory = a
 	return out, nil
+}
+
+// lastKnownField is where the GitHub Advisory Database publishes the affected
+// versions that it knows of, next to the ranges of an affected entry.
+const lastKnownField = "last_known_affected_version_range"
+
+// lastKnownAffected extracts [lastKnownField] from the database_specific
+// object of an affected entry, or "" when there is none.
+func lastKnownAffected(raw json.RawMessage) (string, error) {
+	if !bytes.Contains(raw, []byte(lastKnownField)) {
+		return "", nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return "", errors.New("database_specific is not an object")
+	}
+	v, ok := m[lastKnownField]
+	if !ok {
+		return "", nil
+	}
+	s, ok := v.(string)
+	if !ok {
+		return "", errors.New("not a string")
+	}
+	return s, nil
 }
 
 // cwes extracts weakness identifiers from database_specific.cwe_ids, where

@@ -136,6 +136,43 @@ func TestUpdate(t *testing.T) {
 // TestFailedUpdateKeepsDatabase checks that network failures, archive
 // errors and cancellation leave the previous database byte for byte
 // unchanged and remove the temporary copy.
+// TestUpdateUnchangedExportFillsNewColumns: an export that did not change is
+// not read again, so the migration has to fill what older versions did not
+// store.
+func TestUpdateUnchangedExportFillsNewColumns(t *testing.T) {
+	ctx := t.Context()
+	b := osvtest.NewBucket(t, map[string][]byte{"Go": osvtest.Zip(t, osvtest.Entry{Name: "TEST-0001.json", Data: []byte(
+		`{"id":"TEST-0001","modified":"2026-01-01T00:00:00Z","affected":[{"package":{"ecosystem":"Go","name":"example.invalid/mod"},` +
+			`"ranges":[{"type":"SEMVER","events":[{"introduced":"0"}]}],` +
+			`"database_specific":{"last_known_affected_version_range":"< 1.2.0"}}]}`)})})
+	path := filepath.Join(t.TempDir(), storage.FileName)
+	if _, err := update(t, ctx, path, b.URL, "Go"); err != nil {
+		t.Fatal(err)
+	}
+	st, err := storage.Open(ctx, path, storage.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = st.MigrateDownTo(ctx, 202612250100)
+	st.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := storage.Open(ctx, path, storage.Options{ReadOnly: true}); !errors.Is(err, storage.ErrSchemaVersion) {
+		t.Fatalf("a scan opens the old database: %v", err)
+	}
+	rep, err := update(t, ctx, path, b.URL, "Go")
+	if err != nil || !rep.Archives[0].NotModified {
+		t.Fatalf("report %+v, %v; want an unchanged export", rep, err)
+	}
+	inspect(t, path, func(st *storage.Store) {
+		advs, err := st.AdvisoriesByPackage(ctx, "Go", "example.invalid/mod")
+		if err != nil || len(advs) != 1 || advs[0].Affected[0].LastKnownAffected != "< 1.2.0" {
+			t.Errorf("%+v, %v", advs, err)
+		}
+	})
+}
+
 func TestFailedUpdateKeepsDatabase(t *testing.T) {
 	b := osvtest.NewBucket(t, archives(t))
 	dir := t.TempDir()
