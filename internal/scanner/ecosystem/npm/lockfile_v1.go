@@ -6,7 +6,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"maps"
+	"path"
 	"slices"
 	"strings"
 
@@ -30,6 +32,7 @@ type node struct {
 	local bool   // a "file:" directory: first-party code
 	key   string // graph key of a third-party package
 	pkg   *domain.Package
+	alias []domain.Alias
 }
 
 func (n *node) path() string {
@@ -49,13 +52,14 @@ type v1 struct {
 	count int
 }
 
-func parseV1(ctx context.Context, file string, r *reader, manifest *manifest) (*domain.DependencyGraph, error) {
+func parseV1(ctx context.Context, fsys fs.FS, file string, r *reader, manifest *manifest) (*domain.DependencyGraph, error) {
 	s := &v1{ctx: ctx, file: file, g: domain.NewDependencyGraph()}
 	top, err := s.readDeps(r, nil, 1)
 	if err != nil {
 		return nil, err
 	}
 	s.top = top
+	s.checkAliases(manifest, ReadReplacements(fsys, path.Dir(file)))
 	for _, n := range s.all {
 		if err := s.addNode(n); err != nil {
 			return nil, err
@@ -155,12 +159,67 @@ func (s *v1) addNode(n *node) error {
 			pkg.Resolved = n.version
 		}
 	}
+	withAliases(pkg, n.alias)
 	key, err := s.g.AddPackage(pkg)
 	if err != nil {
 		return fmt.Errorf("%s: %w", n.path(), err)
 	}
 	n.key, n.pkg = key, pkg
 	return nil
+}
+
+// checkAliases is like the method of [v2] for a lockfile version 1.
+func (s *v1) checkAliases(m *manifest, rules *Replacements) {
+	checks := map[*node]*AliasCheck{}
+	check := func(n *node) *AliasCheck {
+		c := checks[n]
+		if c == nil {
+			real := n.name
+			if r, _, ok, err := parseAlias(n.version); ok && err == nil {
+				real = r
+			} else if rest, ok := strings.CutPrefix(n.version, "file:"); ok && !tarballPath(rest) {
+				return nil
+			}
+			c = &AliasCheck{Name: n.name, Real: real, Location: domain.Location{Path: s.file, Line: n.line}, Bundled: n.bundled}
+			if c.Name != c.Real && rules.Backing(c.Name, nil, c.Real) == BackingConfirmed {
+				c.Project(BackingConfirmed, domain.Location{})
+			}
+			checks[n] = c
+		}
+		return c
+	}
+	if m != nil {
+		at := path.Join(path.Dir(s.file), manifestName)
+		for _, d := range m.declarations() {
+			if n := s.top[d.name]; n != nil {
+				if c := check(n); c != nil {
+					c.Project(rules.Backing(d.name, []string{d.spec}, c.Real), domain.Location{Path: at, Line: d.line})
+				}
+			}
+		}
+	}
+	for _, n := range s.all {
+		check(n)
+		for name, spec := range n.requires {
+			dep := s.resolve(n, name)
+			if dep == nil {
+				continue
+			}
+			c := check(dep)
+			switch {
+			case c == nil || c.Name == c.Real:
+			case check(n) == nil:
+				c.Project(BackingUnknown, domain.Location{}) // a local directory; its manifest is not read
+			default:
+				c.Package(SpecBacking(name, spec, c.Real), domain.Location{Path: s.file, Line: n.line})
+			}
+		}
+	}
+	for n, c := range checks {
+		if a, ok := c.Result(true, rules != nil); ok {
+			n.alias = []domain.Alias{a}
+		}
+	}
 }
 
 // resolve finds the node that satisfies a dependency on name from n: its

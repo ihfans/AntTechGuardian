@@ -101,15 +101,15 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	g, err := parseLockfile(ctx, p, data)
+	g, err := parseLockfile(ctx, fsys, p, data)
 	if err != nil {
 		return nil, err
 	}
-	return &domain.ParseResult{Graph: g}, nil
+	return &domain.ParseResult{Graph: g, Registries: npm.ConfigRegistries(fsys, path.Dir(p))}, nil
 }
 
 // parseLockfile parses the bun.lock at file.
-func parseLockfile(ctx context.Context, file string, data []byte) (*domain.DependencyGraph, error) {
+func parseLockfile(ctx context.Context, fsys fs.FS, file string, data []byte) (*domain.DependencyGraph, error) {
 	root, err := decodeJSONC(data)
 	if err != nil {
 		return nil, err
@@ -118,7 +118,7 @@ func parseLockfile(ctx context.Context, file string, data []byte) (*domain.Depen
 	if err != nil {
 		return nil, err
 	}
-	b := &builder{file: file, doc: doc, g: domain.NewDependencyGraph()}
+	b := &builder{file: file, fsys: fsys, doc: doc, g: domain.NewDependencyGraph()}
 	if err := b.build(ctx); err != nil {
 		return nil, err
 	}

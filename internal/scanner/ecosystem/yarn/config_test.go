@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package yarn
+
+import (
+	"slices"
+	"strconv"
+	"testing"
+	"testing/fstest"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
+)
+
+func rcRegistries(content string) (out []string) {
+	fsys := fstest.MapFS{"web/" + rcName: &fstest.MapFile{Data: []byte(content)}}
+	for _, r := range configRegistries(fsys, "web") {
+		out = append(out, strconv.Itoa(r.Location.Line)+" "+r.URL)
+	}
+	return out
+}
+
+func TestConfigRegistries(t *testing.T) {
+	if got := configRegistries(fstest.MapFS{}, "."); got != nil {
+		t.Errorf("no file: %+v", got)
+	}
+	for name, tt := range map[string]struct {
+		content string
+		want    []string
+	}{
+		"empty":             {"", nil},
+		"default and scope": {"npmRegistryServer: \"https://a.example.invalid\"\r\nnpmScopes:\r\n  acme:\r\n    npmRegistryServer: https://b.example.invalid\r\n    npmAuthToken: hunter2\r\n", []string{"1 https://a.example.invalid", "4 https://b.example.invalid"}},
+		"other settings":    {"npmAuthToken: hunter2\nnpmRegistries:\n  //a.example.invalid:\n    npmAuthToken: hunter2\nnpmPublishRegistry: https://p.example.invalid\n", nil},
+		"environment":       {"npmRegistryServer: ${REGISTRY}\n", []string{"1 ${REGISTRY}"}},
+		"invalid":           {"npmAuthToken: *hunter2\n", []string{"0 "}},
+		"unexpected shape":  {"npmRegistryServer: [hunter2]\n", []string{"0 "}},
+	} {
+		if got := rcRegistries(tt.content); !slices.Equal(got, tt.want) {
+			t.Errorf("%s: got %q, want %q", name, got, tt.want)
+		}
+	}
+}
+
+func FuzzConfigRegistries(f *testing.F) {
+	for _, s := range []string{
+		"npmRegistryServer: https://a.example.invalid\nnpmScopes:\n  a:\n    npmRegistryServer: b\n", "npmScopes: [a]", "a: &x\n  <<: *x\nnpmScopes: *x", "- a", "npmRegistryServer:",
+	} {
+		f.Add([]byte(s))
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		for _, r := range configRegistries(fstest.MapFS{rcName: &fstest.MapFile{Data: data}}, ".") {
+			if r.Kind != domain.RegistryConfig || r.Location.Path != rcName || (r.URL == "") != (r.Location.Line == 0) {
+				t.Fatalf("reference %+v", r)
+			}
+		}
+	})
+}

@@ -611,7 +611,7 @@ func TestParseHonoursContext(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b2 := &builder{file: lockfileName, doc: doc, g: domain.NewDependencyGraph()}
+	b2 := &builder{file: lockfileName, fsys: files(), doc: doc, g: domain.NewDependencyGraph()}
 	if err := b2.build(ctx); !errors.Is(err, context.Canceled) {
 		t.Errorf("build error = %v", err)
 	}

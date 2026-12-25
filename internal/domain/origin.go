@@ -45,6 +45,34 @@ type Origin struct {
 	// "uses: owner/repo@<sha> # v4.1.1"). It is a claim of whoever wrote
 	// the file: nothing verified that the commit is that version.
 	VersionComment string
+	// Aliases lists the names of other packages under which the file
+	// installs this one, if no manifest confirms that the project wants it.
+	Aliases []Alias
+}
+
+// Alias is a name under which a lockfile installs a package that has another
+// name, or a declared alias that it does not follow.
+type Alias struct {
+	// Name is the name the package is installed under.
+	Name string
+	// Location is where the lockfile says so.
+	Location Location
+	// Refuted is set when a declaration asks for another package. Otherwise
+	// nothing outside of the lockfile says whether the alias is wanted.
+	Refuted bool
+	// Declared is that declaration; zero unless Refuted is set.
+	Declared Location
+}
+
+func compareLocations(a, b Location) int {
+	return cmp.Or(strings.Compare(a.Path, b.Path), cmp.Compare(a.Line, b.Line))
+}
+
+// CompareAliases orders aliases by name and location. It returns 0 only for
+// equal ones.
+func CompareAliases(a, b Alias) int {
+	return cmp.Or(strings.Compare(a.Name, b.Name), compareLocations(a.Location, b.Location),
+		compareLocations(a.Declared, b.Declared), compareBool(a.Refuted, b.Refuted))
 }
 
 // Artifact is one file of a release.
@@ -74,6 +102,7 @@ func CompareOrigins(a, b Origin) int {
 		slices.CompareFunc(a.Artifacts, b.Artifacts, func(x, y Artifact) int {
 			return cmp.Or(strings.Compare(x.URL, y.URL), strings.Compare(x.File, y.File), strings.Compare(x.Integrity, y.Integrity))
 		}),
+		slices.CompareFunc(a.Aliases, b.Aliases, CompareAliases),
 	)
 }
 
@@ -114,6 +143,11 @@ const (
 	// RegistryTrustedHost: a "host" or "host:port" that is contacted
 	// without verifying its TLS certificate.
 	RegistryTrustedHost RegistryKind = "trusted_host"
+	// RegistryConfig: a registry named by a configuration file of a package
+	// manager (.npmrc, .yarnrc.yml). It is only reported, and never used to
+	// decide where a package comes from. The URL is empty when the file could
+	// not be read.
+	RegistryConfig RegistryKind = "package_manager_config"
 )
 
 // RegistryRef is a registry that a file declares for all of its packages,

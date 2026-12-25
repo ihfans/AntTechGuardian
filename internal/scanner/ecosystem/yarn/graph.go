@@ -43,6 +43,7 @@ type builder struct {
 	// catalogs holds the dependency catalogs of the project's
 	// .yarnrc.yml, read when a "catalog:" range is first seen.
 	catalogs map[string]map[string]string
+	aliases  map[*entry][]domain.Alias
 }
 
 // manifestFile is a parsed package.json and its path.
@@ -67,6 +68,7 @@ func (b *builder) build(ctx context.Context) error {
 		return err
 	}
 	b.splitEntries()
+	b.checkAliases()
 	for i, e := range b.lf.entries {
 		if i%checkEvery == 0 {
 			if err := ctx.Err(); err != nil {
@@ -186,6 +188,7 @@ func (b *builder) addNode(e *entry) error {
 		Resolved:    e.resolved,
 		Integrity:   e.integrity,
 		Conditional: e.conditional,
+		Aliases:     b.aliases[e],
 	}}
 	// A version that is not exact (a git or tarball dependency whose
 	// manifest has no proper version) is kept as recorded, never guessed.

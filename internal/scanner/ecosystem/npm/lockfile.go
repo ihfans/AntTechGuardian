@@ -3,6 +3,7 @@
 package npm
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -60,12 +61,12 @@ func parseLockfile(ctx context.Context, fsys fs.FS, p string, data []byte) (*dom
 		if err != nil {
 			return nil, err
 		}
-		return parseV1(ctx, p, deps, manifest)
+		return parseV1(ctx, fsys, p, deps, manifest)
 	case version == 2 || version == 3:
 		if packages == nil {
 			return nil, fmt.Errorf("lockfile version %d has no \"packages\" object", version)
 		}
-		return parseV2(ctx, p, packages)
+		return parseV2(ctx, fsys, p, packages)
 	default:
 		return nil, fmt.Errorf("lockfileVersion %d is not supported (supported: 1, 2, 3)", version)
 	}
@@ -146,9 +147,10 @@ type v2 struct {
 	// firstParty holds the scope of every first-party location: the root
 	// ("") and every link target.
 	firstParty map[string]domain.Scope
+	aliases    map[string][]domain.Alias // by location
 }
 
-func parseV2(ctx context.Context, file string, r *reader) (*domain.DependencyGraph, error) {
+func parseV2(ctx context.Context, fsys fs.FS, file string, r *reader) (*domain.DependencyGraph, error) {
 	s := &v2{
 		file:       file,
 		entries:    make(map[string]*entry),
@@ -181,6 +183,7 @@ func parseV2(ctx context.Context, file string, r *reader) (*domain.DependencyGra
 		return nil, errors.New(`"packages" has no entry for the project root ("")`)
 	}
 	locs := slices.Sorted(maps.Keys(s.entries))
+	s.checkAliases(fsys, locs)
 	for _, loc := range locs {
 		if err := s.addLocation(loc); err != nil {
 			return nil, err
@@ -261,12 +264,109 @@ func (s *v2) addLocation(loc string) error {
 	}
 	pkg.Resolved, pkg.Integrity, pkg.Bundled = e.Resolved, e.Integrity, e.InBundle
 	pkg.Unresolved = !exactVersion(e.Version)
+	withAliases(pkg, s.aliases[loc])
 	key, err := s.g.AddPackage(pkg)
 	if err != nil {
 		return fmt.Errorf("location %q: %w", loc, err)
 	}
 	s.pkgs[loc], s.keys[loc] = pkg, key
 	return nil
+}
+
+// withAliases records the aliases to report with the only origin of pkg.
+func withAliases(pkg *domain.Package, aliases []domain.Alias) {
+	if len(aliases) > 0 {
+		pkg.Origins = []domain.Origin{{
+			Location: pkg.Locations[0], Resolved: pkg.Resolved, Integrity: pkg.Integrity, Bundled: pkg.Bundled, Aliases: aliases,
+		}}
+	}
+}
+
+// checkAliases compares the names under which packages are installed with the
+// package.json files of the project, and otherwise with what the lockfile
+// records of the packages that depend on them.
+func (s *v2) checkAliases(fsys fs.FS, locs []string) {
+	dir := path.Dir(s.file)
+	rules := ReadReplacements(fsys, dir)
+	checks := map[string]*AliasCheck{}
+	check := func(loc string) *AliasCheck {
+		c := checks[loc]
+		if c == nil {
+			e := s.entries[loc]
+			name, isPkg, err := packageName(loc)
+			if err != nil || !isPkg || e.Link {
+				return nil
+			}
+			c = &AliasCheck{Name: name, Real: cmp.Or(e.Name, name), Location: domain.Location{Path: s.file, Line: e.line}, Bundled: e.InBundle}
+			if c.Name != c.Real && rules.Backing(c.Name, nil, c.Real) == BackingConfirmed {
+				c.Project(BackingConfirmed, domain.Location{})
+			}
+			checks[loc] = c
+		}
+		return c
+	}
+	projects := []string{""}
+	aliased := false
+	for _, loc := range locs {
+		e := s.entries[loc]
+		if e.Link {
+			if t, err := linkTarget(loc, e.Resolved); err == nil {
+				projects = append(projects, t)
+			}
+		} else if c := check(loc); c != nil && c.Name != c.Real {
+			aliased = true
+		}
+	}
+	slices.Sort(projects)
+	for _, p := range slices.Compact(projects) {
+		m := ReadManifest(fsys, path.Join(dir, p))
+		if m == nil {
+			// The declarations are not known, only their copies.
+			if e := s.entries[p]; e != nil {
+				for _, d := range declarations(e.Dependencies, e.OptionalDependencies, e.PeerDependencies, e.DevDependencies, true) {
+					if loc, ok := s.resolve(p, d.name); ok {
+						if c := check(loc); c != nil {
+							c.Project(BackingUnknown, domain.Location{})
+						}
+					}
+				}
+			}
+			continue
+		}
+		at := path.Join(dir, p, manifestName)
+		for _, d := range m.Declarations() {
+			loc, ok := s.resolve(p, d.Name)
+			if !ok {
+				continue
+			}
+			if c := check(loc); c != nil {
+				c.Project(rules.Backing(d.Name, []string{d.Spec}, c.Real), domain.Location{Path: at, Line: d.Line})
+			}
+		}
+	}
+	if aliased {
+		for _, loc := range locs {
+			e := s.entries[loc]
+			if _, isPkg, err := packageName(loc); err != nil || !isPkg || e.Link {
+				continue
+			}
+			for _, d := range declarations(e.Dependencies, e.OptionalDependencies, e.PeerDependencies, nil, false) {
+				to, ok := s.resolve(loc, d.name)
+				if !ok {
+					continue
+				}
+				if c := check(to); c != nil && c.Name != c.Real {
+					c.Package(SpecBacking(d.name, d.spec, c.Real), domain.Location{Path: s.file, Line: e.line})
+				}
+			}
+		}
+	}
+	s.aliases = map[string][]domain.Alias{}
+	for loc, c := range checks {
+		if a, ok := c.Result(true, rules != nil); ok {
+			s.aliases[loc] = []domain.Alias{a}
+		}
+	}
 }
 
 // linkTarget returns the location a link entry points at.

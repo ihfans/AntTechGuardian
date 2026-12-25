@@ -136,7 +136,11 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	return &domain.ParseResult{Graph: g}, nil
+	registries := npm.ConfigRegistries
+	if isBerry(data) {
+		registries = configRegistries
+	}
+	return &domain.ParseResult{Graph: g, Registries: registries(fsys, path.Dir(p))}, nil
 }
 
 // parseLockfile parses a yarn.lock into a dependency graph, reading the

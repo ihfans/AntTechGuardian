@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"path"
 	"slices"
@@ -103,7 +104,7 @@ type document struct {
 }
 
 // parseLockfile parses a pnpm-lock.yaml into a dependency graph.
-func parseLockfile(ctx context.Context, file string, data []byte) (*domain.DependencyGraph, error) {
+func parseLockfile(ctx context.Context, fsys fs.FS, file string, data []byte) (*domain.DependencyGraph, error) {
 	docs, err := loadDocuments(data)
 	if err != nil {
 		return nil, err
@@ -117,7 +118,7 @@ func parseLockfile(ctx context.Context, file string, data []byte) (*domain.Depen
 		if err != nil {
 			return nil, err
 		}
-		b := &builder{file: file, doc: d, g: g}
+		b := &builder{file: file, fsys: fsys, doc: d, g: g}
 		if err := b.build(ctx); err != nil {
 			return nil, err
 		}

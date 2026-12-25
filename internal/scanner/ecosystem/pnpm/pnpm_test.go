@@ -715,7 +715,7 @@ func TestParseHonoursContext(t *testing.T) {
 	for i := range 3 * checkEvery {
 		fmt.Fprintf(&b, "  p%d@1.0.0: {}\n", i)
 	}
-	_, err = parseLockfile(ctx, lockfileName, []byte(b.String()))
+	_, err = parseLockfile(ctx, files(), lockfileName, []byte(b.String()))
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)
 	}

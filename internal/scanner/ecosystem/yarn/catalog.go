@@ -60,7 +60,8 @@ func readCatalogs(fsys fs.FS, p string) (map[string]map[string]string, error) {
 	}
 	root, err := loadDocument(data)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", p, err)
+		// The error can quote the file, which can hold credentials.
+		return nil, fmt.Errorf("%s is not valid YAML, or uses anchors, aliases, tags or duplicate keys", p)
 	}
 	out := map[string]map[string]string{}
 	read := func(name string, n *yaml.Node, what string) error {

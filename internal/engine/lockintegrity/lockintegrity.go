@@ -68,6 +68,11 @@ const (
 	issueNoHash        = "hash_missing"
 	issueBadHash       = "hash_not_usable"
 	issueOtherPackage  = "different_package"
+	// IssueAlias: a package is installed under a name for which a
+	// declaration asks for another package.
+	IssueAlias = "undeclared_alias"
+	// IssueUnhashedFile: one finding for a file without most of its hashes.
+	IssueUnhashedFile = "file_without_hashes"
 )
 
 // Checks a [Gap] can name.
@@ -96,6 +101,9 @@ const (
 	GapLocal = "local_file"
 	// GapURLShape: the registry uses URLs that do not name the package.
 	GapURLShape = "url_shape_unknown"
+	// GapAlias: the package is installed under another name, and only the
+	// lockfile says so. Published packages declare such aliases too.
+	GapAlias = "alias_not_confirmed"
 	// GapEnvironment: the registry URL depends on an environment variable.
 	GapEnvironment = "environment_variable"
 	// GapFormat: the file is not a lockfile these checks support.
@@ -211,7 +219,7 @@ func formatOf(e domain.Ecosystem, file string) format {
 
 // Check applies every rule. now is recorded as the evaluation time.
 func Check(in Input, now time.Time) (*Result, error) {
-	c := &checker{in: in, now: now.UTC(), findings: map[string]*domain.Finding{}, gaps: map[Gap]int{}, hashMode: map[string]bool{}}
+	c := &checker{in: in, now: now.UTC(), findings: map[string]*domain.Finding{}, gaps: map[Gap]int{}, hashMode: map[string]bool{}, hashes: map[string]*fileHashes{}}
 	for i := range in.Packages {
 		for _, o := range in.Packages[i].Origins {
 			if o.Integrity != "" {
@@ -231,6 +239,7 @@ func Check(in Input, now time.Time) (*Result, error) {
 	for _, r := range in.Registries {
 		c.declared(r)
 	}
+	c.reportHashes()
 	return c.result()
 }
 
@@ -242,7 +251,31 @@ type checker struct {
 	// hashMode holds the files with at least one hash: pip then wants one
 	// for every requirement.
 	hashMode map[string]bool
+	hashes   map[string]*fileHashes // by file
 	records  int
+}
+
+// fileHashes says how the entries of one file for which the format records a
+// hash fare.
+type fileHashes struct {
+	eco     domain.Ecosystem
+	present int
+	missing []missingHash
+}
+
+// missingHash is an entry without a usable hash.
+type missingHash struct {
+	subject subject
+	facts   map[string]string
+}
+
+func (c *checker) fileHashes(s subject) *fileHashes {
+	h := c.hashes[s.loc.Path]
+	if h == nil {
+		h = &fileHashes{eco: s.eco}
+		c.hashes[s.loc.Path] = h
+	}
+	return h
 }
 
 // subject is what a record is about.
@@ -259,6 +292,23 @@ func (c *checker) allowed(e domain.Ecosystem) (list []registryurl.URL, configure
 		return l, true
 	}
 	return defaultRegistries[e], false
+}
+
+// permits reports whether u lies below a configured registry.
+func (c *checker) permits(e domain.Ecosystem, u registryurl.URL) bool {
+	bases, _ := c.allowed(e)
+	return within(currentAddress(e, u), bases)
+}
+
+// currentAddress returns u with the present host of PyPI in place of its
+// former one, pypi.python.org. That host belongs to PyPI and redirects every
+// path to pypi.org. It refuses requests without encryption, so there is
+// nothing to be equal to for those.
+func currentAddress(e domain.Ecosystem, u registryurl.URL) registryurl.URL {
+	if e == domain.EcosystemPyPI && u.Host == "pypi.python.org" && u.Port == "" && u.Scheme == "https" {
+		u.Host = "pypi.org"
+	}
+	return u
 }
 
 func within(u registryurl.URL, bases []registryurl.URL) bool {
@@ -291,6 +341,31 @@ func (c *checker) origin(p *domain.Package, o *domain.Origin) {
 	}
 	c.records++
 	c.npm(s, o, f)
+	c.aliases(s, o)
+}
+
+// aliases reports a package that is installed under the name of another one
+// although a declaration asks for that one.
+func (c *checker) aliases(s subject, o *domain.Origin) {
+	open := false
+	for _, a := range o.Aliases {
+		if !a.Refuted {
+			open = true
+			continue
+		}
+		declared := a.Declared.Path
+		if a.Declared.Line > 0 {
+			declared += ":" + strconv.Itoa(a.Declared.Line)
+		}
+		at := s
+		at.loc = a.Location
+		c.add(at, RuleIdentity, domain.RiskCritical, "alias "+a.Name, map[string]string{
+			"issue": IssueAlias, "installed_as": a.Name, "declared_in": declared,
+		})
+	}
+	if open {
+		c.gap(o.Location.Path, CheckIdentity, GapAlias)
+	}
 }
 
 // npm checks a record of an npm, Yarn, pnpm or Bun lockfile.
@@ -326,7 +401,9 @@ func (c *checker) npm(s subject, o *domain.Origin, f format) {
 	}
 	bases, _ := c.allowed(s.eco)
 	switch {
-	case usable || src.kind == sourceGit && f != formatBerry:
+	case usable:
+		c.fileHashes(s).present++
+	case src.kind == sourceGit && f != formatBerry:
 		// A commit identifies the content of a checkout; formats other
 		// than Yarn 2 record no hash for it, or only since recently.
 	case src.kind == sourceLocal:
@@ -410,7 +487,7 @@ func (c *checker) insecure(s subject, u registryurl.URL, issue string) {
 // scheme.
 func (c *checker) url(s subject, u registryurl.URL) {
 	bases, _ := c.allowed(s.eco)
-	if !within(u, bases) {
+	if !c.permits(s.eco, u) {
 		c.notAllowed(s, RuleHost, u)
 		return
 	}
@@ -456,7 +533,7 @@ func (c *checker) notAllowed(s subject, rule string, u registryurl.URL) {
 	if u.Userinfo {
 		facts["userinfo"] = "true"
 	}
-	if rule == RuleHost && configured && within(u, defaultRegistries[s.eco]) {
+	if rule == RuleHost && configured && within(currentAddress(s.eco, u), defaultRegistries[s.eco]) {
 		rule = RuleRegistry // the public registry, but the project uses another
 	}
 	level := domain.RiskHigh
@@ -506,7 +583,7 @@ func (c *checker) registry(s subject, raw string) (u registryurl.URL, reported b
 	if insecureScheme(u.Scheme) {
 		c.insecure(s, u, issueInsecure)
 	}
-	if bases, _ := c.allowed(s.eco); !within(u, bases) {
+	if !c.permits(s.eco, u) {
 		c.notAllowed(s, RuleRegistry, u)
 		return u, true
 	}
@@ -520,6 +597,8 @@ func (c *checker) cargo(s subject, o *domain.Origin) {
 			c.registry(s, raw)
 			if o.Integrity == "" {
 				c.hash(s, false, nil)
+			} else {
+				c.fileHashes(s).present++
 			}
 			return
 		}
@@ -576,6 +655,8 @@ func (c *checker) python(s subject, o *domain.Origin, f format) {
 	case f == formatPython:
 		if len(o.Artifacts) == 0 || missing > 0 {
 			c.hash(s, weak, map[string]string{"files": strconv.Itoa(len(o.Artifacts)), "files_without_hash": strconv.Itoa(missing)})
+		} else {
+			c.fileHashes(s).present++
 		}
 	case f == formatRequirements && !c.hashMode[file]:
 		// Hashes are optional in a requirements file.
@@ -583,6 +664,8 @@ func (c *checker) python(s subject, o *domain.Origin, f format) {
 	default:
 		if !slices.ContainsFunc(strings.Fields(o.Integrity), usablePythonHash) {
 			c.hash(s, o.Integrity != "", nil)
+		} else {
+			c.fileHashes(s).present++
 		}
 	}
 }
@@ -595,7 +678,57 @@ func (c *checker) hash(s subject, present bool, facts map[string]string) {
 	if present {
 		facts["issue"] = issueBadHash
 	}
-	c.add(s, RuleHash, domain.RiskMedium, "", facts)
+	h := c.fileHashes(s)
+	h.missing = append(h.missing, missingHash{s, facts})
+}
+
+// maxExamples bounds the entries that the finding about a whole file names.
+const maxExamples = 5
+
+// reportHashes adds the findings about hashes. One entry without a hash in a
+// file that has them otherwise is what an attack looks like, so it is a
+// finding of its own. A file in which most entries have none was written that
+// way, and is one finding.
+func (c *checker) reportHashes() {
+	for file, h := range c.hashes {
+		packages := map[string]bool{}
+		for _, m := range h.missing {
+			packages[m.subject.pkg.Key()] = true
+		}
+		if len(packages) < 2 || len(h.missing) <= h.present {
+			for _, m := range h.missing {
+				c.add(m.subject, RuleHash, domain.RiskMedium, "", m.facts)
+			}
+			continue
+		}
+		unusable := 0
+		for _, m := range h.missing {
+			if m.facts["issue"] == issueBadHash {
+				unusable++
+			}
+		}
+		s := subject{eco: h.eco, loc: domain.Location{Path: file}}
+		c.add(s, RuleHash, domain.RiskMedium, "file", map[string]string{
+			"issue": IssueUnhashedFile, "packages": strconv.Itoa(len(packages)), "entries": strconv.Itoa(len(h.missing)),
+			"entries_examined": strconv.Itoa(len(h.missing) + h.present), "entries_hash_not_usable": strconv.Itoa(unusable),
+		})
+		slices.SortStableFunc(h.missing, func(a, b missingHash) int {
+			return cmp.Or(cmp.Compare(a.subject.loc.Line, b.subject.loc.Line), strings.Compare(a.subject.pkg.Key(), b.subject.pkg.Key()))
+		})
+		named := map[string]bool{}
+		for _, m := range h.missing {
+			key := m.subject.pkg.Key()
+			if named[key] {
+				continue
+			}
+			if named[key] = true; len(named) > maxExamples {
+				break
+			}
+			s.loc.Line = m.subject.loc.Line
+			m.facts["package"] = m.subject.pkg.Name + " " + m.subject.pkg.Version
+			c.add(s, RuleHash, domain.RiskMedium, "file", m.facts)
+		}
+	}
 }
 
 // requirement checks a declared dependency that resolves to no package,
@@ -624,6 +757,10 @@ func (c *checker) requirement(r *domain.Requirement) {
 
 // declared checks a registry a file declares for all of its packages.
 func (c *checker) declared(r domain.RegistryRef) {
+	if r.Kind == domain.RegistryConfig {
+		c.configured(r)
+		return
+	}
 	if r.Covers != "" || formatOf(r.Ecosystem, r.Location.Path) == formatNone {
 		return
 	}
@@ -644,6 +781,39 @@ func (c *checker) declared(r domain.RegistryRef) {
 	}
 	c.add(s, RuleInsecure, domain.RiskHigh, u.HostPort()+" "+issueNoTLSCheck,
 		map[string]string{"issue": issueNoTLSCheck, "source": u.HostPort(), "host": u.HostPort()})
+}
+
+// configured checks a registry that a configuration file of a package manager
+// names. Such a file often holds credentials and some registries have a token
+// in the path, so only the scheme and the host are shown.
+func (c *checker) configured(r domain.RegistryRef) {
+	s := subject{eco: r.Ecosystem, loc: r.Location}
+	switch {
+	case r.URL == "":
+		c.gap(r.Location.Path, CheckHost, GapUnreadable)
+		return
+	case strings.Contains(r.URL, "$"):
+		c.gap(r.Location.Path, CheckHost, GapEnvironment)
+		return
+	}
+	u, err := registryurl.Parse(r.URL)
+	if at := strings.IndexByte(u.Path, '@'); err == nil && at > 0 && u.Path[at-1] != '/' {
+		// The "host" can be a password that has a "/".
+		err = &registryurl.Error{Issue: registryurl.IssueAmbiguous}
+	}
+	if err != nil {
+		const hidden = "..."
+		c.add(s, RuleRegistry, domain.RiskHigh, hidden, map[string]string{"issue": issueOf(err), "source": hidden})
+		return
+	}
+	permitted := c.permits(s.eco, u)
+	u.Path = ""
+	if insecureScheme(u.Scheme) {
+		c.insecure(s, u, issueInsecure)
+	}
+	if !permitted {
+		c.notAllowed(s, RuleRegistry, u)
+	}
 }
 
 // add records a finding. what identifies the reported source, so that a

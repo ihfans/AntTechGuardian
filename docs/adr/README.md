@@ -56,6 +56,8 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0050](0050-schemas-for-every-report.md) | Schemas for the output of the other commands | Accepted |
 | [0051](0051-names-of-requirements-files.md) | Names of pip requirements files | Accepted |
 | [0052](0052-more-python-dependency-files.md) | Requirements files of any name, inputs, and tool files of Python | Accepted |
+| [0053](0053-packages-under-another-name.md) | Packages installed under another name | Accepted |
+| [0054](0054-package-manager-registries-and-missing-hashes.md) | Registries of package manager settings, and files without hashes | Accepted |
 
 ## Adding an ADR
 

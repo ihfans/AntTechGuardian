@@ -5,6 +5,7 @@ package bun
 import (
 	"context"
 	"fmt"
+	"io/fs"
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
@@ -24,6 +25,7 @@ func (t target) firstParty() bool { return t.member != nil || t.e.kind.firstPart
 // builder turns a parsed lockfile into graph nodes, edges and roots.
 type builder struct {
 	file string
+	fsys fs.FS
 	doc  *document
 	g    *domain.DependencyGraph
 
@@ -37,6 +39,7 @@ type builder struct {
 	// as roots.
 	firstParty map[*entry]domain.Scope
 	queue      []*entry
+	aliases    map[*entry][]domain.Alias
 }
 
 // edge is a dependency between two entries.
@@ -54,6 +57,7 @@ func (b *builder) build(ctx context.Context) error {
 	if err := b.index(); err != nil {
 		return err
 	}
+	b.checkAliases()
 	for i, e := range b.doc.entries {
 		if i%checkEvery == 0 {
 			if err := ctx.Err(); err != nil {
@@ -142,6 +146,7 @@ func (b *builder) addPackage(e *entry) error {
 		VCS:       e.kind == resGit || e.kind == resGitHub,
 		Integrity: pkg.Integrity,
 		Bundled:   pkg.Bundled,
+		Aliases:   b.aliases[e],
 	}}
 	b.pkgs[e] = pkg
 	return nil
@@ -227,15 +232,7 @@ func (b *builder) markFirstParty(t target, scope domain.Scope) {
 // directories as the direct dependencies of the project.
 func (b *builder) addRoots() error {
 	for _, w := range b.doc.workspaces {
-		var from []string
-		if w.path != "" {
-			from = []string{w.name}
-			if t, ok := b.nodes[w.name]; ok && t.member != w {
-				// A root dependency took the member's name: Bun keeps the
-				// member's dependencies under "./name".
-				from = []string{".", w.name}
-			}
-		}
+		from := b.installPath(w)
 		owner := fmt.Sprintf("workspace %q", w.path)
 		if err := b.addRootDeps(from, &w.info, domain.ScopeProd, owner); err != nil {
 			return err
@@ -249,6 +246,20 @@ func (b *builder) addRoots() error {
 		}
 	}
 	return nil
+}
+
+// installPath returns the path from which the dependencies of a workspace are
+// found.
+func (b *builder) installPath(w *workspace) []string {
+	if w.path == "" {
+		return nil
+	}
+	if t, ok := b.nodes[w.name]; ok && t.member != w {
+		// A root dependency took the member's name: Bun keeps the member's
+		// dependencies under "./name".
+		return []string{".", w.name}
+	}
+	return []string{w.name}
 }
 
 func (b *builder) addRootDeps(from []string, in *info, base domain.Scope, owner string) error {

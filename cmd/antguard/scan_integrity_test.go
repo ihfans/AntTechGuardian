@@ -219,7 +219,8 @@ func TestScanNpmrcDoesNotWidenTrust(t *testing.T) {
 	files["package-lock.json"] = strings.ReplaceAll(files["package-lock.json"], "registry.npmjs.org", "npm.example.invalid")
 	files[".npmrc"] = "registry=https://npm.example.invalid/\n//npm.example.invalid/:_authToken=hunter2\n"
 	r := scanIn(t, temprepo.New(t, files, temprepo.Options{}), "scan", "--db-path", db, "--output", "json")
-	if got := integritySummary(decodeScan(t, r)); r.code != 1 || !slices.Equal(got, []string{"001 high semver"}) {
+	want := []string{"001 high semver", "005 medium https://npm.example.invalid"}
+	if got := integritySummary(decodeScan(t, r)); r.code != 1 || !slices.Equal(got, want) {
 		t.Errorf("exit %d, %v", r.code, got)
 	}
 	if strings.Contains(r.stdout+r.stderr, "hunter2") {

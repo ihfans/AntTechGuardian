@@ -214,7 +214,7 @@ func TestScanExcludeReferences(t *testing.T) {
 					`"packages/b":{"version":"1.0.0","dependencies":{"ms":"2.1.3"}},"node_modules/b":{"resolved":"packages/b","link":true},` +
 					`"node_modules/ms":{"version":"2.1.3","resolved":"https://registry.npmjs.org/ms/-/ms-2.1.3.tgz","integrity":"` + testIntegrity + `"}}}`,
 			},
-			exclude: "packages/b/", packages: []string{"ms 2.1.3"},
+			exclude: "packages/b/", usedBy: []string{"package-lock.json"}, packages: []string{"ms 2.1.3"},
 		},
 		"pnpm workspace member": {
 			files: map[string]string{
@@ -223,7 +223,7 @@ func TestScanExcludeReferences(t *testing.T) {
 				"pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters:\n  .: {}\n  packages/b:\n    dependencies:\n      ms:\n        specifier: 2.1.3\n        version: 2.1.3\n" +
 					"packages:\n  ms@2.1.3:\n    resolution: {integrity: " + testIntegrity + "}\nsnapshots:\n  ms@2.1.3: {}\n",
 			},
-			exclude: "packages/b/", packages: []string{"ms 2.1.3"},
+			exclude: "packages/b/", usedBy: []string{"pnpm-lock.yaml"}, packages: []string{"ms 2.1.3"},
 		},
 		"pnpm lockfile": {
 			files: map[string]string{

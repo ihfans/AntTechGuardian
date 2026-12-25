@@ -42,6 +42,12 @@
 // marked unresolved, because the installed versions are not known.
 // Nothing is resolved and no registry is contacted.
 //
+// # Configuration
+//
+// The registries that an .npmrc next to a lockfile names are returned, for
+// this adapter and those of the other package managers that read the file, so
+// that they can be reported (see [ConfigRegistries]). Nothing else in it is.
+//
 // The adapter never executes anything and rejects malformed input,
 // including duplicate JSON keys, instead of guessing.
 package npm
@@ -95,10 +101,14 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	var g *domain.DependencyGraph
+	var (
+		g          *domain.DependencyGraph
+		registries []domain.RegistryRef
+	)
 	switch path.Base(p) {
 	case lockfileName, shrinkwrapName:
 		g, err = parseLockfile(ctx, fsys, p, data)
+		registries = ConfigRegistries(fsys, path.Dir(p))
 	case manifestName:
 		g, err = parseManifestFile(ctx, fsys, p, data)
 	default:
@@ -107,7 +117,7 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	return &domain.ParseResult{Graph: g}, nil
+	return &domain.ParseResult{Graph: g, Registries: registries}, nil
 }
 
 // checkEvery is how many entries are processed between context checks.

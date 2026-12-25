@@ -55,7 +55,10 @@ const (
 	// the integrity of a package, and why that is reported. Facts:
 	// "issue" (stable reason identifier) and, as far as they apply,
 	// "source" (credentials, query and fragment removed), "host",
-	// "expected", "integrity", "commit", "allowed".
+	// "expected", "integrity", "commit", "allowed", "installed_as" and
+	// "declared_in" (a package under the name of another one), "package".
+	// The first item about a file without hashes has the counts "packages",
+	// "entries", "entries_examined" and "entries_hash_not_usable".
 	EvidenceLockfileSource EvidenceKind = "lockfile_source"
 	// EvidenceWorkflow: a setting of a CI workflow and why it is reported.
 	// Facts: "issue" and "certainty" (stable identifiers) and, as far as

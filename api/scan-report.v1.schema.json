@@ -1870,8 +1870,12 @@
               "reason": {
                 "type": "string",
                 "examples": [
-                  "not_recorded"
-                ]
+                  "not_recorded",
+                  "alias_not_confirmed",
+                  "source_unreadable",
+                  "environment_variable"
+                ],
+                "description": "alias_not_confirmed: only the lockfile says that a package is installed under another name. source_unreadable: a configuration file of a package manager could not be read. More reasons can be added."
               },
               "packages": {
                 "type": "integer",

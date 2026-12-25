@@ -6,6 +6,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"io/fs"
 	"maps"
 	"slices"
 	"strings"
@@ -19,6 +20,7 @@ import (
 // graph at the end, once the scopes are known.
 type builder struct {
 	file string
+	fsys fs.FS
 	doc  *document
 	g    *domain.DependencyGraph
 
@@ -33,6 +35,7 @@ type builder struct {
 	// roots.
 	firstParty map[string]domain.Scope
 	queue      []string
+	aliases    map[*meta][]domain.Alias
 }
 
 // edge is a dependency between two dependency paths.
@@ -50,6 +53,7 @@ func (b *builder) build(ctx context.Context) error {
 	b.paths = slices.SortedFunc(maps.Keys(b.doc.nodes), func(a, c string) int {
 		return cmp.Or(cmp.Compare(b.doc.nodes[a].meta.line, b.doc.nodes[c].meta.line), strings.Compare(a, c))
 	})
+	b.checkAliases()
 	for i, p := range b.paths {
 		if i%checkEvery == 0 {
 			if err := ctx.Err(); err != nil {
@@ -129,6 +133,7 @@ func (b *builder) addNode(nd *node) error {
 		Resolved:  pkg.Resolved,
 		VCS:       m.res.typ == "git",
 		Integrity: pkg.Integrity,
+		Aliases:   b.aliases[m],
 	}}
 	pkg.Unresolved = unresolved
 	b.pkgs[nd.depPath] = pkg
