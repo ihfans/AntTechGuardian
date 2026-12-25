@@ -344,7 +344,7 @@ func (c *confusion) origin(p *domain.Package, o *domain.Origin) judgement {
 			return judgement{verdict: verdictOther} // a crate of the workspace
 		}
 		return c.source(p.Ecosystem, classify(o.Resolved, "", o.VCS))
-	case formatPython, formatPipfile, formatRequirements:
+	case formatPython, formatPixi, formatPipfile, formatRequirements:
 		return c.python(p.Ecosystem, o)
 	}
 	if o.Bundled && o.Resolved == "" {

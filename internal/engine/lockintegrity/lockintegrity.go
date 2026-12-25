@@ -175,6 +175,7 @@ const (
 	formatPNPM
 	formatBun
 	formatPython // poetry.lock, uv.lock, pdm.lock, pylock.toml
+	formatPixi
 	formatPipfile
 	formatRequirements
 	formatCargo
@@ -202,7 +203,10 @@ func formatOf(e domain.Ecosystem, file string) format {
 			return formatPython
 		case "Pipfile.lock":
 			return formatPipfile
-		case "Pipfile", "pyproject.toml", "setup.cfg", "setup.py":
+		case "pixi.lock":
+			return formatPixi
+		case "Pipfile", "pyproject.toml", "setup.cfg", "setup.py",
+			"hatch.toml", "pixi.toml", "uv.toml", "tox.ini", "tox.toml", "noxfile.py":
 			return formatNone
 		}
 		if domain.IsPylock(base) {
@@ -330,7 +334,7 @@ func (c *checker) origin(p *domain.Package, o *domain.Origin) {
 	case formatNone:
 		c.gap(o.Location.Path, CheckAll, GapFormat)
 		return
-	case formatPython, formatPipfile, formatRequirements:
+	case formatPython, formatPixi, formatPipfile, formatRequirements:
 		c.records++
 		c.python(s, o, f)
 		return
@@ -658,6 +662,9 @@ func (c *checker) python(s subject, o *domain.Origin, f format) {
 		} else {
 			c.fileHashes(s).present++
 		}
+	case f == formatPixi && o.Integrity == "" && len(o.Artifacts) == 0:
+		// Pixi has no hash for a package from a plain URL.
+		c.gap(file, CheckHash, GapNotRecorded)
 	case f == formatRequirements && !c.hashMode[file]:
 		// Hashes are optional in a requirements file.
 		c.gap(file, CheckHash, GapNotRecorded)

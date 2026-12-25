@@ -131,7 +131,7 @@ func (j *Sources) record(p *domain.Package, o *domain.Origin) Source {
 			}
 		}
 		return j.source(e, classify(o.Resolved, "", o.VCS))
-	case formatPython, formatPipfile, formatRequirements:
+	case formatPython, formatPixi, formatPipfile, formatRequirements:
 		return j.python(e, o)
 	default:
 		name := ""

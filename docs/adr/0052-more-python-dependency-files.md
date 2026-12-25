@@ -63,12 +63,17 @@ Pixi. The PyPI packages of all environments and platforms are reported without
 a scope. Conda packages are one entry without a name, as in ADR-0046. What the
 lockfile has is not repeated from the manifest next to it.
 
+The lockfile integrity rules treat it like the other lockfiles of Python: a
+package from an index needs a hash there. One from a plain URL has none.
+
 **Files of tools.** `hatch.toml`, `pixi.toml` and `tox.toml` are read like the
 tables of these tools in `pyproject.toml`, `[tool.tox]` included. The settings
 of a `hatch.toml` also replace those of `[tool.hatch]` when the files of
 `hatch-requirements-txt` are looked up. `uv.toml` can only add build
 dependencies (`extra-build-dependencies`), which are read there and in
-`[tool.uv]`.
+`[tool.uv]`. For the lockfile integrity rules these files, `tox.ini` and
+`noxfile.py` are manifests, like `pyproject.toml`: they are not judged as if
+they said what is installed.
 
 **tox.** `requires` and every `deps` are development dependencies, whatever
 the condition in front of a line. Constraints are not applied: which
@@ -85,6 +90,9 @@ unresolved entry `session.install (set by code)`.
 - Projects with such files get packages and findings that were missing. Their
   exit code can change from 0 to 1 or 3.
 - A project with a `tox.ini` or `noxfile.py` gets more unresolved entries.
+- A repository without a commit in a `tox.ini` is no `AG-LOCK-002` finding, as in
+  `pyproject.toml`. It stays in the report as an unresolved entry. A project
+  whose only failing finding was that one passes the policy.
 - A list of single words in a directory named `deps` is read as requirements.
   It adds unresolved entries, not findings about versions.
 - A list of bare names in a file without a telling name, such as
