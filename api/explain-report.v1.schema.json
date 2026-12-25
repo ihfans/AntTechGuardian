@@ -227,7 +227,7 @@
     },
     "rating": {
       "type": "string",
-      "description": "Qualitative CVSS rating.",
+      "description": "Qualitative rating with the names of CVSS.",
       "enum": [
         "critical",
         "high",
@@ -507,6 +507,7 @@
         "model",
         "rules",
         "cvss_rating",
+        "publisher_rating",
         "kev",
         "malicious",
         "fix_available",
@@ -534,6 +535,10 @@
         "cvss_rating": {
           "$ref": "#/$defs/rating",
           "description": "unknown for findings that are not about an advisory."
+        },
+        "publisher_rating": {
+          "$ref": "#/$defs/rating",
+          "description": "Most severe rating that a publisher states in words for an advisory record without a CVSS vector. It is not computed and has no score. unknown when there is none or the word is not known."
         },
         "kev": {
           "description": "null when the vulnerability is not listed or the catalog was not available.",
