@@ -118,6 +118,7 @@ func TestRegressionCorpus(t *testing.T) {
 		}
 	}
 	var vulns, rules regression.Counts
+	summary := regression.NewSummary(c)
 	for _, cs := range c.Cases {
 		t.Run(cs.ID, func(t *testing.T) {
 			setClock(t, c.Time(cs))
@@ -137,6 +138,7 @@ func TestRegressionCorpus(t *testing.T) {
 			for _, d := range stale {
 				t.Errorf("known divergence did not occur, remove it from corpus.json: %s", d.Difference)
 			}
+			summary.Add(c, cs, out)
 			vulns.Add(out.Vulnerabilities)
 			for _, n := range out.Rules {
 				rules.Add(n)
@@ -145,6 +147,12 @@ func TestRegressionCorpus(t *testing.T) {
 	}
 	t.Logf("vulnerabilities %+v", vulns)
 	t.Logf("rules %+v", rules)
+	// scripts/benchmark reads the counts from this file.
+	if name := os.Getenv("ANTGUARD_REGRESSION_REPORT"); name != "" {
+		if err := summary.Write(name); err != nil {
+			t.Fatal(err)
+		}
+	}
 }
 
 // TestRegressionCorpusIsComplete fails when an ecosystem or a rule has no

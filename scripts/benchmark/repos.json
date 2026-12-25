@@ -1,0 +1,166 @@
+{
+  "osv_scanner": {
+    "version": "2.8.1",
+    "url": "https://github.com/google/osv-scanner/releases/download/v{version}/{file}",
+    "sha256": {
+      "osv-scanner_darwin_amd64": "a4c9f489224ef5e0696fb7bb4d85bacdf24b668107af0c072f91298d68662c45",
+      "osv-scanner_darwin_arm64": "93c32a5854767fe0d99a5065ee082d9d9f62a20499b3dae2d0d7d21e62d84fe5",
+      "osv-scanner_linux_amd64": "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f",
+      "osv-scanner_linux_arm64": "883a9bd165b837e92a745ec87d7a307d663420009f553d1a78415a399a7d63fc",
+      "osv-scanner_windows_amd64.exe": "aa70d283726977941ff7a0f227601f763b359b68d81f24e8514e7fe7b90809af",
+      "osv-scanner_windows_arm64.exe": "b69ad6146847a06e01047dd1f67512745fd725289b67394235608943f6a087d9"
+    }
+  },
+  "repositories": [
+    {
+      "name": "prometheus/prometheus",
+      "commit": "c05c15512acb675e3f6cd662a6727854e93fc024",
+      "ref": "v2.51.0",
+      "covers": "Go and npm, March 2024"
+    },
+    {
+      "name": "gohugoio/hugo",
+      "commit": "6db7f67a95e7fe431df9c2b83e88aa4befdd832e",
+      "ref": "default branch",
+      "covers": "Go, several modules, current"
+    },
+    {
+      "name": "caddyserver/caddy",
+      "commit": "5d7ae8cad6598afddddab8fe68dcae058d67b0d6",
+      "ref": "default branch",
+      "covers": "Go, current"
+    },
+    {
+      "name": "traefik/traefik",
+      "commit": "d99d2f95e66a28ee8180634dc80fdf13ba68c62a",
+      "ref": "v3.0.0",
+      "covers": "Go, Yarn 1 and requirements file, April 2024"
+    },
+    {
+      "name": "mozilla/pdf.js",
+      "commit": "1086b4080466e160a1fe77fbc40b20575b061c3b",
+      "ref": "default branch",
+      "covers": "npm, current"
+    },
+    {
+      "name": "bitwarden/clients",
+      "commit": "e7cd2503d25d70409c2c403a022d7bc2f87458b6",
+      "ref": "web-v2024.4.0",
+      "covers": "npm and Cargo monorepo, April 2024"
+    },
+    {
+      "name": "vuejs/core",
+      "commit": "b5448f0c6a6deac5307b09e012aeb035f277004f",
+      "ref": "default branch",
+      "covers": "pnpm, current"
+    },
+    {
+      "name": "withastro/astro",
+      "commit": "0e074fb39073909b0e507f79a9bd8d22b28f6036",
+      "ref": "astro@4.5.0",
+      "covers": "large pnpm workspace, March 2024"
+    },
+    {
+      "name": "excalidraw/excalidraw",
+      "commit": "81046ccd6b5d7e81786df6e7c253be4b143fa3fd",
+      "ref": "v0.17.3",
+      "covers": "Yarn 1, February 2024"
+    },
+    {
+      "name": "mastodon/mastodon",
+      "commit": "bdb6650ebc73566a09482521a43b457270b3c44a",
+      "ref": "v4.2.8",
+      "covers": "Yarn, with a Ruby lockfile that is not supported, February 2024"
+    },
+    {
+      "name": "jupyterlab/jupyterlab",
+      "commit": "88e8203f85997960fa3f6f0a20b7eb7e6921bf49",
+      "ref": "default branch",
+      "covers": "Yarn 2+ and Python, current"
+    },
+    {
+      "name": "honojs/hono",
+      "commit": "4e045df87f25992af6ec0be559f1e372ca10a382",
+      "ref": "default branch",
+      "covers": "Bun next to other lockfiles, current"
+    },
+    {
+      "name": "anomalyco/opencode",
+      "commit": "16cf4bee32b7d609fbd7e6116464d10e2fff60dc",
+      "ref": "default branch",
+      "covers": "Bun and Cargo, large, current"
+    },
+    {
+      "name": "python-poetry/poetry",
+      "commit": "c3e22d63f50256f588bd1438eedcd761a1507a43",
+      "ref": "1.8.2",
+      "covers": "Poetry, March 2024"
+    },
+    {
+      "name": "fastapi/full-stack-fastapi-template",
+      "commit": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "ref": "default branch",
+      "covers": "uv and Bun, current"
+    },
+    {
+      "name": "pdm-project/pdm",
+      "commit": "ce3973e925da47f16ad686c75a2082d81ac0984a",
+      "ref": "default branch",
+      "covers": "PDM, current"
+    },
+    {
+      "name": "litestar-org/litestar",
+      "commit": "238b3c43740a9c93a1c4e60f18559709940b0ece",
+      "ref": "v2.8.0",
+      "covers": "PDM, April 2024"
+    },
+    {
+      "name": "paperless-ngx/paperless-ngx",
+      "commit": "6b17ba29342469220f59abec658910535ff05476",
+      "ref": "v2.7.0",
+      "covers": "Pipenv and npm, April 2024"
+    },
+    {
+      "name": "pypi/warehouse",
+      "commit": "7dc151045aed016c70239bed93aee5b565e17406",
+      "ref": "default branch",
+      "covers": "hashed requirements files and npm, current"
+    },
+    {
+      "name": "zulip/zulip",
+      "commit": "a17af4b1ea5398a193f9a9d00d82a1c6b9595440",
+      "ref": "8.3",
+      "covers": "hashed requirements files and pnpm, March 2024"
+    },
+    {
+      "name": "BurntSushi/ripgrep",
+      "commit": "496a9db8afade4e21334133af92fabff15f7cf4e",
+      "ref": "default branch",
+      "covers": "Cargo, current"
+    },
+    {
+      "name": "alacritty/alacritty",
+      "commit": "bb8ea18ea848f67ce981b0c2446d1eee2c49eada",
+      "ref": "v0.13.2",
+      "covers": "Cargo, March 2024"
+    },
+    {
+      "name": "denoland/deno",
+      "commit": "9c6eca1064de029e560377bef831e69d22c5c00b",
+      "ref": "v1.42.0",
+      "covers": "large Cargo workspace, March 2024"
+    },
+    {
+      "name": "docker/awesome-compose",
+      "commit": "2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959",
+      "ref": "default branch",
+      "covers": "Compose, Dockerfiles and small projects in many languages"
+    },
+    {
+      "name": "nextcloud/docker",
+      "commit": "d4b0e03ac41ab20b301cbe0377d34333def83434",
+      "ref": "default branch",
+      "covers": "Dockerfiles"
+    }
+  ]
+}

@@ -58,7 +58,7 @@ The labels are complete: every record in `data/` about a package of a case needs
 
 ## Known divergences
 
-If `antguard` disagrees with a source, the expectation stays as it is. The difference goes into `known_divergences` in `corpus.json`, word for word and with a reason. The test fails when a listed difference no longer occurs, so a fix also removes its entry. Measurements must count these entries: they are not excused, only known.
+If `antguard` disagrees with a source, the expectation stays as it is. The difference goes into `known_divergences` in `corpus.json`, word for word and with a reason. The test fails when a listed difference no longer occurs, so a fix also removes its entry. Measurements must count these entries: they are not excused, only known. The [accuracy benchmark](../../docs/benchmarks/phase1.md) does.
 
 ## Adding a case
 

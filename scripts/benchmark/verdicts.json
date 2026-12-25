@@ -1,0 +1,108 @@
+{
+  "vulnerabilities": [
+    {
+      "id": "git-range-next-to-versions",
+      "class": "undecided",
+      "match": {"antguard": "undetermined", "issue": "git-range-unsupported", "api": "not affected"},
+      "reason": "The PyPI advisory record has a range of git commits next to its range of releases. antguard does not evaluate commits and ends as incomplete, although the range of releases of the same record excludes the version (ADR-0013). osv-scanner and api.osv.dev use the releases."
+    },
+    {
+      "id": "unparsable-bound",
+      "class": "undecided",
+      "match": {"antguard": "undetermined", "issue": "invalid-event-version", "api": "not affected"},
+      "reason": "A bound in the record is not a valid version of the ecosystem, for example 19.03.9 for a Go module or 13.0 for an npm package. antguard refuses to compare it; the other two tools read it leniently."
+    },
+    {
+      "id": "version-list-wider-than-range",
+      "class": "false_positive",
+      "match": {"ids": "PYSEC-2024-230", "antguard": "affected", "name": "certifi", "version": ["2020\\.6\\.20", "2020\\.12\\.5"]},
+      "reason": "The advisory of the maintainers (GHSA-248v-346w-9cwc) covers 2021.5.30 up to 2024.7.4, and so does the range of PYSEC-2024-230. The version list of that record also names older releases. antguard and api.osv.dev follow the list, osv-scanner does not report the version."
+    },
+    {
+      "id": "malware-name-from-git",
+      "class": "false_positive",
+      "match": {"ids": "MAL-2022-2612", "antguard": "affected", "name": "duo_web_sdk"},
+      "reason": "The record is about a package with this name on the npm registry. The lockfile obtains it from the git repository of the vendor (github.com/duosecurity/duo_web_sdk). antguard reports it with the source as evidence, as ADR-0040 decided, and the policy fails the scan for malware."
+    },
+    {
+      "id": "own-workspace-member",
+      "class": "reference_error",
+      "match": {"repo": "jupyterlab/jupyterlab", "name": "@jupyterlab/help-extension", "version": "0\\.0\\.0-use\\.local"},
+      "reason": "The package is a member of the scanned workspace. Yarn writes the placeholder version 0.0.0-use.local for it; it is not an installed release."
+    },
+    {
+      "id": "yarn-resolution-mismatch",
+      "class": "missed_disclosed",
+      "match": {"repo": "jupyterlab/jupyterlab", "antguard": "file not read", "paths": "yarn\\.lock$"},
+      "reason": "antguard rejects both large yarn.lock files because the entry of @lezer/highlight has version 1.2.0 and the resolution npm:1.2.1. The rest of the file is not read either. The scan ends with PARSE_ERROR and exit code 3."
+    },
+    {
+      "id": "pnpm-peer-suffix",
+      "class": "reference_error",
+      "match": {"repo": ["withastro/astro", "zulip/zulip"], "ecosystem": "npm", "antguard": "affected", "reference": "not listed", "paths": "pnpm-lock\\.yaml$"},
+      "reason": "The lockfile (version 6.0) contains the package only with a peer dependency suffix, such as /drizzle-orm@0.29.5(@libsql/client@0.4.3). osv-scanner does not list these entries."
+    },
+    {
+      "id": "requirements-directory",
+      "class": "missed_silent",
+      "match": {"antguard": "not listed", "ecosystem": "PyPI", "paths": "(^|/)requirements/[^/]+\\.txt$"},
+      "reason": "Pinned requirements files in a directory requirements/ (dev.txt, prod.txt) that no requirements.txt includes. antguard looks only for the file name requirements*.txt and does not say that it left these out. osv-scanner does not read them either."
+    },
+    {
+      "id": "constraints-file",
+      "class": "out_of_scope",
+      "match": {"antguard": "not listed", "ecosystem": "PyPI", "paths": "(^|/)constraints\\.txt$"},
+      "reason": "A pip constraints file limits versions, it does not install packages."
+    },
+    {
+      "id": "pyproject-pin",
+      "class": "out_of_scope",
+      "match": {"antguard": "affected", "reference": "not listed", "paths": "pyproject\\.toml$"},
+      "reason": "An exact pin in pyproject.toml without a lockfile. antguard reads it as an installed version; osv-scanner does not read this file."
+    },
+    {
+      "id": "manifest-without-lockfile",
+      "class": "missed_disclosed",
+      "match": {"antguard": "not compared", "ecosystem": "npm", "paths": "package\\.json$"},
+      "reason": "An exact version in a package.json without a lockfile. antguard treats all entries of such a file as unresolved and lists the advisories under not_checked; the exit code does not change."
+    }
+  ],
+  "inventory": [
+    {
+      "id": "pnpm-peer-suffix-package",
+      "class": "reference_error",
+      "match": {"only": "antguard", "ecosystem": "npm", "path": "(.*/)?pnpm-lock\\.yaml"},
+      "reason": "Entries with a peer dependency suffix in lockfile version 6.0; each was found in the file."
+    },
+    {
+      "id": "pipenv-category",
+      "class": "reference_error",
+      "match": {"only": "antguard", "repo": "paperless-ngx/paperless-ngx", "path": "Pipfile\\.lock"},
+      "reason": "Packages of the custom category typing-dev of the lockfile; each was found in the file with this version."
+    },
+    {
+      "id": "git-source",
+      "class": "out_of_scope",
+      "match": {"only": "antguard", "name": "duo_web_sdk"},
+      "reason": "A package from git. osv-scanner lists it by commit instead of by name and version."
+    },
+    {
+      "id": "yarn-alias-name",
+      "class": "misnamed",
+      "match": {"repo": "mastodon/mastodon", "path": "yarn\\.lock", "name": ["string-width(-cjs)?", "wrap-ansi(-cjs)?"]},
+      "reason": "Yarn 1 joined an alias (string-width-cjs@npm:string-width) and the real package in one entry. antguard lists only the alias; the resolved URL names the real package. Its advisories are not looked up under the right name."
+    },
+    {
+      "id": "own-package",
+      "class": "first_party",
+      "match": {"only": "reference", "version": ["workspace:.*", "0\\.0\\.0", "0\\.51\\.0", "2024\\.[34]\\.[0-9]", "0\\.1\\.0", "1"], "name": ["@prometheus-io/.*", "@bitwarden/.*", "@opencode/.*", "bazz", "emails", "frontend", "app"]},
+      "reason": "Packages of the scanned repository itself. antguard treats them as first-party code and leaves them out."
+    },
+    {
+      "id": "lower-bound-as-version",
+      "class": "reference_error",
+      "match": {"only": "reference", "name": "mkdocs-traefiklabs"},
+      "reason": "The file says mkdocs-traefiklabs>=100.0.7. osv-scanner takes the lower bound as the version; antguard lists it as unresolved."
+    }
+  ]
+}
