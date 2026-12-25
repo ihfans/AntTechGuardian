@@ -1,0 +1,42 @@
+{
+  "coverage": [
+    {
+      "path": "local/Dockerfile",
+      "status": "scanned"
+    },
+    {
+      "path": "local/action.yml",
+      "status": "scanned"
+    },
+    {
+      "path": "missing/action.yaml",
+      "status": "scanned"
+    },
+    {
+      "path": "remote/action.yml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/antguard-fixture/action@3.1",
+      "name": "docker.io/antguard-fixture/action",
+      "version": "3.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": "remote/action.yml:5",
+          "reference": "docker.io/antguard-fixture/action:3.1"
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "source": "../build/Dockerfile",
+      "kind": "path",
+      "location": "missing/action.yaml:4"
+    }
+  ]
+}

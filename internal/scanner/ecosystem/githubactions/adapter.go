@@ -55,17 +55,17 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	return buildResult(fsys, p, f.uses)
+	return buildResult(fsys, p, f)
 }
 
-// buildResult turns the references of the file p into packages. Everything
+// buildResult turns the references and images of the file p into packages. Everything
 // a file uses is a direct dependency. The scope is unknown, which counts as
 // production: a workflow does not say whether it tests or publishes, and
 // both run with the credentials of the repository.
-func buildResult(fsys fs.FS, p string, uses []use) (*domain.ParseResult, error) {
+func buildResult(fsys fs.FS, p string, f *File) (*domain.ParseResult, error) {
 	g := domain.NewDependencyGraph()
 	res := &domain.ParseResult{Graph: g}
-	for _, u := range uses {
+	for _, u := range f.uses {
 		loc := domain.Location{Path: p, Line: u.line}
 		var pkg *domain.Package
 		var err error
@@ -90,6 +90,11 @@ func buildResult(fsys fs.FS, p string, uses []use) (*domain.ParseResult, error) 
 		}
 		if _, err := g.AddPackage(pkg); err != nil {
 			return nil, fmt.Errorf("line %d: uses %q: %w", u.line, u.raw, err)
+		}
+	}
+	for i := range f.images {
+		if err := f.images[i].addTo(res, fsys, p); err != nil {
+			return nil, err
 		}
 	}
 	return res, nil

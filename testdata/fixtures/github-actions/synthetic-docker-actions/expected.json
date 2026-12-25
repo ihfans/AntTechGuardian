@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Docker actions: a prebuilt image, a Dockerfile that is scanned on its own, and a Dockerfile that is not in the scanned files.",
+  "ecosystem": "github-actions",
+  "synthetic": true,
+  "inputs": [
+    "local/Dockerfile",
+    "local/action.yml",
+    "missing/action.yaml",
+    "remote/action.yml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "docker.io/antguard-fixture/action",
+      "version": "3.1",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": "remote/action.yml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "local/action.yml",
+      "missing/action.yaml",
+      "remote/action.yml",
+      "local/Dockerfile"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "docker-action"
+  ]
+}

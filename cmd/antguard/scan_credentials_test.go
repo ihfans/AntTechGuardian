@@ -41,9 +41,14 @@ func TestScanHidesCredentials(t *testing.T) {
 		"setuptools error": {"pyproject.toml", "[project]\ndynamic = [\"dependencies\"]\n[tool.setuptools.dynamic]\ndependencies = { file = \"URL/a.txt\" }\n"},
 		"uv": {"uv.lock", "version = 1\nrequires-python = \">=3.12\"\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = { git = \"URL/a.git?rev=x#" + commit + "\" }\n\n" +
 			"[[package]]\nname = \"b\"\nversion = \"1.0.0\"\nsource = { registry = \"URL\" }\n"},
-		"cargo":       {"Cargo.lock", "version = 4\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"registry+URL\"\n"},
-		"cargo error": {"Cargo.lock", "version = 4\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"odd+URL\"\n"},
-		"workflow":    {".github/workflows/ci.yml", "on: push\njobs:\n  a:\n    runs-on: x\n    steps:\n      - uses: URL\n"},
+		"cargo":         {"Cargo.lock", "version = 4\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"registry+URL\"\n"},
+		"cargo error":   {"Cargo.lock", "version = 4\n\n[[package]]\nname = \"a\"\nversion = \"1.0.0\"\nsource = \"odd+URL\"\n"},
+		"workflow":      {".github/workflows/ci.yml", "on: push\njobs:\n  a:\n    runs-on: x\n    steps:\n      - uses: URL\n"},
+		"container":     {".github/workflows/ci.yml", "jobs:\n  a:\n    container: \"URL\"\n"},
+		"container job": {".github/workflows/ci.yml", "jobs:\n  a:\n    container:\n      image: \"URL/${{ matrix.tag }}\"\n      credentials: { username: u, password: \"URL\" }\n"},
+		"service":       {".github/workflows/ci.yml", "jobs:\n  a:\n    services:\n      db:\n        image: alpine:3.20\n        credentials: { username: u, password: \"URL\" }\n      x: \"${{ env.X || 'URL' }}\"\n"},
+		"action image":  {"action.yml", "runs:\n  using: docker\n  image: \"docker://URL\"\n"},
+		"action file":   {"action.yml", "runs:\n  using: docker\n  image: \"URL/Dockerfile\"\n"},
 	}
 	for format, f := range files {
 		for kind, u := range urls {

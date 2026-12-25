@@ -388,13 +388,22 @@ barisnya. Tidak ada yang dicari lewat jaringan.
 
 - Ref yang tidak menyebut satu rilis tertentu (`v4`, `main`, sebuah branch)
   ditandai `unresolved`.
-- `docker://image` adalah paket image container.
+- `docker://image` adalah paket image container. Begitu juga image sebuah job
+  (`container:`), image di `services:`, dan image action Docker
+  (`runs.image`). Isi image tidak dipindai. Image yang memuat ekspresi
+  (`${{ matrix.image }}`) dicantumkan di `unresolved`; ekspresinya tidak
+  dievaluasi, juga bila file itu mencantumkan semua nilainya. Bila hanya tag
+  atau digest yang berupa ekspresi, nama image-nya ikut dilaporkan. Image
+  kosong berarti tidak ada container. Kredensial registry tidak pernah masuk
+  hasil.
+- `runs.image` juga bisa menunjuk Dockerfile. File itu dianggap kode sendiri
+  bila ikut dibaca scan; kalau tidak, path-nya dicantumkan di `unresolved`.
 - `./path` dan `$/path` adalah kode Anda sendiri. Bila targetnya tidak ada di
   antara file yang di-scan, misalnya karena workflow men-checkout repository
   lain lebih dulu, referensinya dicantumkan di `unresolved`.
 - Anchor dan alias YAML didukung. File gagal di-parse (exit `3`) bila GitHub
-  akan menolak isinya: referensi tanpa `@ref`, ekspresi di `uses`, key ganda
-  atau merge key (`<<`), atau `uses` di bawah key yang tidak dikenal antguard.
+  akan menolak isinya: referensi tanpa `@ref`, ekspresi di `uses` atau
+  `runs.image`, image yang tidak valid, key ganda atau merge key (`<<`), atau `uses` di bawah key yang tidak dikenal antguard.
 - **Advisory.** Action dengan versi lengkap (`v45.0.7`) dicocokkan dengan
   advisory ekosistem `GitHub Actions`, yang harus ada di database setiap
   project yang memakai action:
@@ -411,9 +420,7 @@ barisnya. Tidak ada yang dicari lewat jaringan.
   pun. Cari commit itu di repository-nya dan bandingkan sendiri rilisnya
   dengan advisory.
 - **Batasan.** Scan memercayai nama tag rilis; tag yang sudah dipindah tidak
-  terlihat. Image di `container:`, `services:`, dan
-  `runs.image` belum dilaporkan, begitu juga apa yang dipakai oleh action itu
-  sendiri.
+  terlihat. Apa yang dipakai oleh action itu sendiri tidak dilaporkan.
 
 Lihat [ADR-0030](adr/0030-github-actions-references.md) dan
 [ADR-0038](adr/0038-github-actions-advisories.md).

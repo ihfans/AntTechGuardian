@@ -1,0 +1,5 @@
+# Image names are fictitious.
+name: remote
+runs:
+  using: docker
+  image: docker://antguard-fixture/action:3.1

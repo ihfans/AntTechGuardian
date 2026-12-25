@@ -378,13 +378,22 @@ line. Nothing is looked up in the network.
 
 - A ref that names no particular release (`v4`, `main`, a branch) is marked
   `unresolved`.
-- `docker://image` is a container image package.
+- `docker://image` is a container image package. So are the images of a job
+  (`container:`), of its `services:` and of a Docker action (`runs.image`).
+  The contents of images are not scanned. An image that contains an
+  expression (`${{ matrix.image }}`) is listed under `unresolved`; the
+  expression is not evaluated, also when the file lists every value. When
+  only the tag or digest is an expression, the image name is reported with
+  it. An empty image means no container. Registry credentials are not read
+  into the result.
+- `runs.image` can also name a Dockerfile. It is your own code when the scan
+  reads that file; otherwise the path is listed under `unresolved`.
 - `./path` and `$/path` are your own code. When the target is not among the
   scanned files, for example because the workflow checks out another
   repository first, the reference is listed under `unresolved`.
 - YAML anchors and aliases are supported. A file fails to parse (exit `3`)
   when GitHub would reject what it uses: a reference without `@ref`, an
-  expression in `uses`, duplicate or merge (`<<`) keys, or a `uses` below a
+  expression in `uses` or `runs.image`, an invalid image, duplicate or merge (`<<`) keys, or a `uses` below a
   key that antguard does not know.
 - **Advisories.** An action used by a complete version (`v45.0.7`) is
   compared with the advisories of the ecosystem `GitHub Actions`, which every
@@ -400,8 +409,7 @@ line. Nothing is looked up in the network.
   not verified and decides nothing. Look the commit up in the repository and
   compare its release with the advisory yourself.
 - **Limits.** The scan trusts the name of a release tag; it does not see that
-  a tag was moved. Images in `container:`, `services:` and `runs.image` are not
-  reported, and neither is what the used actions use themselves.
+  a tag was moved. What the used actions use themselves is not reported.
 
 See [ADR-0030](adr/0030-github-actions-references.md) and
 [ADR-0038](adr/0038-github-actions-advisories.md).

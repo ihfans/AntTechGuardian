@@ -55,10 +55,11 @@ func keySet(s string) map[string]bool {
 }
 
 type walker struct {
-	ctx   context.Context
-	uses  []use
-	seen  map[*yaml.Node]bool
-	steps int
+	ctx    context.Context
+	uses   []use
+	images []image
+	seen   map[*yaml.Node]bool
+	steps  int
 	// stepOf holds the model of every step, text the size of the visited
 	// text.
 	stepOf map[*yaml.Node]*Step
@@ -111,12 +112,12 @@ func parseWorkflow(ctx context.Context, data []byte) (*File, error) {
 			f.Jobs = append(f.Jobs, j)
 		}
 	}
-	f.uses = w.uses
+	f.uses, f.images = w.uses, w.images
 	return f, nil
 }
 
-// parseAction reads an action file. Only composite actions have steps. A
-// file without "runs" is not an action GitHub could run.
+// parseAction reads an action file. Only composite actions have steps, and
+// only Docker actions an image. A file without "runs" is not an action GitHub could run.
 func parseAction(ctx context.Context, data []byte) (*File, error) {
 	f := &File{}
 	root, err := load(data)
@@ -141,8 +142,18 @@ func parseAction(ctx context.Context, data []byte) (*File, error) {
 	if err := unknownUses(runs, runsKeys); err != nil {
 		return nil, err
 	}
-	if es, err = lookup(runs, "steps"); err != nil || es[0].val == nil {
-		return f, err
+	if es, err = lookup(runs, "steps", "using", "image"); err != nil {
+		return nil, err
+	}
+	img, err := actionImage(es[1], es[2])
+	if err != nil {
+		return nil, err
+	}
+	if img != nil {
+		f.images = append(f.images, *img)
+	}
+	if es[0].val == nil {
+		return f, nil
 	}
 	j := &Job{Line: es[0].key.Line}
 	if err := w.stepList(j, es[0].val, 0); err != nil {
@@ -172,7 +183,7 @@ func (w *walker) job(key, n *yaml.Node) (*Job, error) {
 	if err := unknownUses(job, jobKeys); err != nil {
 		return nil, err
 	}
-	es, err := lookup(job, "uses", "steps")
+	es, err := lookup(job, "uses", "steps", "container", "services")
 	if err != nil {
 		return nil, err
 	}
@@ -180,6 +191,9 @@ func (w *walker) job(key, n *yaml.Node) (*Job, error) {
 		if err := w.add(es[0], job, true); err != nil {
 			return nil, err
 		}
+	}
+	if err := w.jobImages(es[2], es[3]); err != nil {
+		return nil, err
 	}
 	j, err := w.readJob(key.Value, job, key.Line)
 	if err != nil {

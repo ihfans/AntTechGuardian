@@ -49,10 +49,25 @@ rules: `docker://` is a container image, `./` and `$/` are the repository
 itself. A local target that is not among the scanned files is reported as an
 unresolved path, because a workflow can check out other code there.
 
+**Images without `uses`.** The image of a job (`container`), of each entry of
+its `services` and of a Docker action (`runs.image`) is a container image
+package, read like the runner reads it: a string or a mapping with `image`,
+with or without `docker://`. An empty value means no container, which is how
+a matrix switches one off. `credentials` are never interpreted. An image with
+an expression is an unresolved requirement (ADR-0011), with the image name
+when only the tag or digest is an expression and the text as written
+otherwise. Expressions are not evaluated: even a matrix with fixed values can
+be changed by `include`, `exclude` and conditions, and a wrong list would
+look complete. `services` can be an expression as a whole; that is one
+requirement. `runs.image` without `docker://` must name a Dockerfile. It is
+first-party when the scan reads that file, and an unresolved path otherwise.
+
 **Fail closed.** Parse errors are: references GitHub rejects (no ref, an
-expression, no workflow path in a job), duplicate keys, merge keys (GitHub
+expression, no workflow path in a job), images that are not valid
+references, a container mapping without `image`, a Docker action without an
+image, duplicate keys, merge keys (GitHub
 supports anchors and aliases, not `<<`), a key that differs from `uses`,
-`steps`, `jobs`, `runs` or `parallel` only in letter case, and a `uses` key
+`steps`, `jobs`, `runs`, `container`, `services`, `image` or `parallel` only in letter case, and a `uses` key
 below a key this version does not know. The last rule is for syntax GitHub
 adds later: `parallel` steps are such an addition. A file without jobs or
 without `runs` runs nothing and is valid here, for example a workflow that
@@ -78,7 +93,9 @@ and `explain` does not call such a package unaffected.
   scripts need the parsed file as well.
 - Files that GitHub accepts today can fail here after GitHub adds syntax that
   holds `uses` keys. That is reported (exit code 3), not skipped.
-- Images in `container:`, `services:` and `runs.image` are not reported yet.
+- The images of workflows are the same packages as those of Dockerfiles, so
+  one image used in both is listed once with both places. Their contents are
+  not scanned.
 - The actions that a used action uses are unknown: reading them needs the
   network.
 - On GitHub Enterprise Server the same reference can name a repository of

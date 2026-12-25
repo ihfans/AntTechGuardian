@@ -143,6 +143,19 @@ func ImagePackage(reference string, scope domain.Scope, loc domain.Location) (*d
 	return pkg, nil
 }
 
+// UnknownPart stands for a part of a reference that a file does not
+// determine, see [UnresolvedImage]. Input containing the byte is not a text
+// file.
+const UnknownPart = "\x00"
+
+// UnresolvedImage describes an image reference that depends on values from
+// outside the file. raw is the reference as written, masked the same with
+// [UnknownPart] for everything that is not known. Other adapters use it for
+// the variables of their formats.
+func UnresolvedImage(raw, masked string, scope domain.Scope, loc domain.Location) domain.Requirement {
+	return unresolvedRequirement(imageUse{raw: raw, expanded: masked, scope: scope}, loc)
+}
+
 // unresolvedRequirement describes a reference that depends on a value the
 // file does not give (a build argument without a default, an environment
 // variable). When the image name is known and only the tag or digest is

@@ -1,0 +1,4 @@
+name: local
+runs:
+  using: docker
+  image: Dockerfile

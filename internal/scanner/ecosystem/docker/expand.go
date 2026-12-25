@@ -12,7 +12,7 @@ import (
 // determined from the file (a build argument without a default, an
 // environment variable). Input containing the byte is rejected before
 // expansion, so it never comes from the file itself.
-const unknownMark = "\x00"
+const unknownMark = UnknownPart
 
 const (
 	// maxExpansion bounds the length of an expanded value.

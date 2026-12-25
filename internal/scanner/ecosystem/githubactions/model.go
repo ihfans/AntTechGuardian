@@ -35,7 +35,8 @@ type File struct {
 	WorkingDirectory string
 	Jobs             []*Job
 
-	uses []use
+	uses   []use
+	images []image
 }
 
 // Trigger is one event that starts a workflow.

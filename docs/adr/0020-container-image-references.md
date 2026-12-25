@@ -141,6 +141,10 @@ references, 4,096 services, YAML nesting up to 64 levels, expanded values
 up to 64 KiB and 16 nested substitutions. Input with NUL bytes is not a
 text file and fails to parse.
 
+**Other files.** Images that GitHub Actions workflows and actions name are
+read by the adapter for those files (ADR-0030), with the same grammar and
+identity. An expression there is an unknown part like a variable here.
+
 ## Consequences
 
 - Image references appear in scan results with their exact pinning

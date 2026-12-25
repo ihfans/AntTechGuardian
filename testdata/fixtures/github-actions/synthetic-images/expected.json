@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic workflow with every form of job and service image: text, mapping with credentials, docker://, digest, no tag, empty, alias and expressions. Expressions are reported as unresolved, credentials are never read.",
+  "ecosystem": "github-actions",
+  "synthetic": true,
+  "inputs": [
+    ".github/workflows/ci.yml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "docker.io/antguard-fixture/text",
+      "version": "1.0",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/service-text",
+      "version": "1.1",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "ghcr.example.invalid/antguard-fixture/mapping",
+      "version": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/service",
+      "version": "2.0",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/floating",
+      "version": "latest",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      ".github/workflows/ci.yml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "container",
+    "services",
+    "unresolved"
+  ]
+}

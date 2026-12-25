@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic workflow with an invalid container image: the file fails to parse instead of losing the image.",
+  "ecosystem": "github-actions",
+  "synthetic": true,
+  "inputs": [
+    ".github/workflows/ci.yml"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [],
+    "failed": [
+      ".github/workflows/ci.yml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "container",
+    "fail-closed"
+  ]
+}

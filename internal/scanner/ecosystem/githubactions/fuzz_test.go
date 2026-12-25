@@ -63,6 +63,7 @@ func FuzzWorkflow(f *testing.F) {
 		"jobs: {a: {steps: &s [{uses: a/b@v1}, {parallel: *s}]}}",
 		"jobs:\n  a: &a\n    uses: a/b/.github/workflows/c.yml@v1 # v1\n  b: *a\n",
 		"jobs: {a: {steps: [{uses: docker://a:1}, {uses: ./x}, {uses: $/y}]}}",
+		"jobs: {a: {container: 'docker://a:1', services: {b: &b {image: 'x/${{ '}}' }}:1', credentials: {username: u, password: p}}, c: *b}}}",
 	} {
 		f.Add([]byte(s))
 	}
@@ -72,6 +73,8 @@ func FuzzWorkflow(f *testing.F) {
 
 func FuzzAction(f *testing.F) {
 	fixtureSeeds(f, false)
+	f.Add([]byte("runs: {using: docker, image: 'docker://a:1'}"))
+	f.Add([]byte("runs: {using: docker, image: ../Dockerfile}"))
 	f.Fuzz(func(t *testing.T, data []byte) { fuzzParse(t, "action.yml", data) })
 }
 

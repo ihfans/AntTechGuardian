@@ -1,0 +1,11 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "parse_error",
+      "detail": "line 6: container: invalid image name \"Antguard-Fixture:Not\": repository names must be lowercase"
+    }
+  ],
+  "packages": [],
+  "requirements": []
+}

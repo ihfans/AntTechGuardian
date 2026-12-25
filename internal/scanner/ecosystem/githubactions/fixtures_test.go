@@ -16,16 +16,18 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/docker"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/githubactions"
 	"github.com/ihfans/AntTechGuardian/internal/testutil"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/fixture"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/golden"
 )
 
-// scanDir scans dir with only the GitHub Actions adapter registered.
+// scanDir scans dir with the GitHub Actions adapter, and the one that reads
+// the Dockerfiles of actions.
 func scanDir(t *testing.T, dir string) *scanner.Result {
 	t.Helper()
-	reg, err := scanner.NewRegistry(githubactions.Adapter{})
+	reg, err := scanner.NewRegistry(githubactions.Adapter{}, docker.Adapter{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,9 +159,11 @@ type dumpNode struct {
 }
 
 type dumpRequirement struct {
-	Source   string `json:"source"`
-	Kind     string `json:"kind"`
-	Location string `json:"location"`
+	Name      string `json:"name,omitempty"`
+	Specifier string `json:"specifier,omitempty"`
+	Source    string `json:"source"`
+	Kind      string `json:"kind"`
+	Location  string `json:"location"`
 }
 
 type dumpFile struct {
@@ -200,7 +204,7 @@ func dump(res *scanner.Result) dumpResult {
 	}
 	for _, q := range res.Requirements {
 		d.Requirements = append(d.Requirements, dumpRequirement{
-			Source: q.Source, Kind: string(q.Kind), Location: loc(q.Location),
+			Name: q.Name, Specifier: q.Specifier, Source: q.Source, Kind: string(q.Kind), Location: loc(q.Location),
 		})
 	}
 	return d

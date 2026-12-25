@@ -3,7 +3,8 @@
 // Package githubactions identifies the third-party code that GitHub Actions
 // workflows (.github/workflows/*.yml, *.yaml) and composite actions
 // (action.yml, action.yaml) run: the actions of steps and the reusable
-// workflows of jobs, both named by a "uses" key.
+// workflows of jobs, both named by a "uses" key, and the container images of
+// jobs, their services and Docker actions.
 //
 // A reference "owner/repo/path@ref" is a package of
 // [domain.EcosystemGitHubActions] with the Package URL
@@ -13,7 +14,10 @@
 // the version named by a comment next to a commit SHA.
 //
 // The kind of a ref is not guessed (see [domain.ClassifyGitRef]) and nothing
-// is looked up in the network. "docker://" references are container images.
+// is looked up in the network. "docker://" references are container images,
+// like the images of "container", "services" and "runs.image". One that an
+// expression decides about is reported as an unresolved requirement.
+// Credentials for a registry are never reported.
 // References to the repository itself ("./path", "$/path") are first-party.
 //
 // Files are read like GitHub reads them, and fail closed: a reference

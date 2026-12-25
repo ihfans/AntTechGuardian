@@ -47,7 +47,7 @@ func TestNothingToRun(t *testing.T) {
 		{workflowFile, "jobs: {a: , b: {steps: }, c: {steps: [null, {run: x}]}}\n---\n"},
 		{"action.yml", ""},
 		{"action.yml", "name: another tool's file\nsteps: [a]\n"},
-		{"action.yml", "runs: {using: docker, image: Dockerfile}\n"},
+		{workflowFile, "jobs: {a: {container: , services: }, b: {container: '', services: {x: , y: '', z: {image: ''}}}}\n"},
 		{"action.yml", "inputs: {uses: {default: a/b@v1}}\nruns: {using: node24, main: x.js}\n"},
 	} {
 		res, err := parseFile(t, tc.name, tc.data)

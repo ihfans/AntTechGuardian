@@ -1,0 +1,53 @@
+# Container images of jobs and services. Image names are fictitious.
+on: push
+jobs:
+  text:
+    runs-on: ubuntu-latest
+    container: antguard-fixture/text:1.0
+    services:
+      short: antguard-fixture/service-text:1.1
+    steps: []
+  mapping:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.example.invalid/antguard-fixture/mapping@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      credentials:
+        username: antguard-fixture-user
+        password: antguard-fixture-password
+      env:
+        image: antguard-fixture/not-an-image:1
+    services:
+      db: &db
+        image: docker://antguard-fixture/service:2.0
+        credentials:
+          username: ${{ github.actor }}
+          password: ${{ secrets.TOKEN }}
+        ports: ["5432:5432"]
+      again: *db
+      floating:
+        image: antguard-fixture/floating
+      off:
+        image: ""
+    steps: []
+  expressions:
+    strategy:
+      matrix:
+        image: ["antguard-fixture/one:1", "antguard-fixture/two:2"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    services:
+      tag:
+        image: antguard-fixture/tagged:${{ matrix.tag }}
+      registry:
+        image: ${{ vars.REGISTRY }}/antguard-fixture/app:1.0
+      optional:
+        image: ${{ matrix.db && 'antguard-fixture/db:}}' || '' }}
+    steps: []
+  computed:
+    runs-on: ubuntu-latest
+    container:
+      image: >-
+        ${{ inputs.image
+        || 'antguard-fixture/default:1' }}
+    services: ${{ fromJSON(inputs.services) }}
+    steps: []
