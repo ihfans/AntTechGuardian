@@ -56,9 +56,8 @@ with or without `docker://`. An empty value means no container, which is how
 a matrix switches one off. `credentials` are never interpreted. An image with
 an expression is an unresolved requirement (ADR-0011), with the image name
 when only the tag or digest is an expression and the text as written
-otherwise. Expressions are not evaluated: even a matrix with fixed values can
-be changed by `include`, `exclude` and conditions, and a wrong list would
-look complete. `services` can be an expression as a whole; that is one
+otherwise. Expressions are not evaluated, except for the fixed values of a
+matrix (ADR-0047). `services` can be an expression as a whole; that is one
 requirement. `runs.image` without `docker://` must name a Dockerfile. It is
 first-party when the scan reads that file, and an unresolved path otherwise.
 

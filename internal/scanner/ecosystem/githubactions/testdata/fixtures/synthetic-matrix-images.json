@@ -1,0 +1,130 @@
+{
+  "coverage": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:docker/antguard-fixture/db@3.1",
+      "name": "docker.io/antguard-fixture/db",
+      "version": "3.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:17",
+          "reference": "docker.io/antguard-fixture/db:3.1"
+        }
+      ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/db@3.10",
+      "name": "docker.io/antguard-fixture/db",
+      "version": "3.10",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:17",
+          "reference": "docker.io/antguard-fixture/db:3.10"
+        }
+      ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/db@4.0",
+      "name": "docker.io/antguard-fixture/db",
+      "version": "4.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:17",
+          "reference": "docker.io/antguard-fixture/db:4.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/included@1.0",
+      "name": "docker.io/antguard-fixture/included",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:15",
+          "reference": "docker.io/antguard-fixture/included:1.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/listed@1.0",
+      "name": "docker.io/antguard-fixture/listed",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:15",
+          "reference": "docker.io/antguard-fixture/listed:1.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/listed@2.0",
+      "name": "docker.io/antguard-fixture/listed",
+      "version": "2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:15",
+          "reference": "docker.io/antguard-fixture/listed:2.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/nested@1.0?repository_url=ghcr.example.invalid",
+      "name": "ghcr.example.invalid/antguard-fixture/nested",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:27",
+          "reference": "ghcr.example.invalid/antguard-fixture/nested:1.0"
+        }
+      ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/partly@1.0",
+      "name": "docker.io/antguard-fixture/partly",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:36",
+          "reference": "docker.io/antguard-fixture/partly:1.0"
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "name": "docker.io/antguard-fixture/partly",
+      "specifier": "antguard-fixture/partly:${{ matrix.tag }}",
+      "source": "",
+      "kind": "registry",
+      "location": ".github/workflows/ci.yml:36"
+    },
+    {
+      "name": "docker.io/antguard-fixture/computed",
+      "specifier": "antguard-fixture/computed:${{ matrix.tag }}",
+      "source": "",
+      "kind": "registry",
+      "location": ".github/workflows/ci.yml:43"
+    }
+  ]
+}

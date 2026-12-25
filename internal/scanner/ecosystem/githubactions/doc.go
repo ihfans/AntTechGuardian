@@ -16,7 +16,8 @@
 // The kind of a ref is not guessed (see [domain.ClassifyGitRef]) and nothing
 // is looked up in the network. "docker://" references are container images,
 // like the images of "container", "services" and "runs.image". One that an
-// expression decides about is reported as an unresolved requirement.
+// expression decides about is reported as an unresolved requirement, except
+// that the values a "strategy.matrix" lists are filled in.
 // Credentials for a registry are never reported.
 // References to the repository itself ("./path", "$/path") are first-party.
 //

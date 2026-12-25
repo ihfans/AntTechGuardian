@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic workflow with images from a matrix: lists with exclude and include, a number without quotes (3.10 is 3.1), a container as a mapping, a list with an expression, and a computed matrix. What an expression decides stays unresolved.",
+  "ecosystem": "github-actions",
+  "synthetic": true,
+  "inputs": [
+    ".github/workflows/ci.yml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "docker.io/antguard-fixture/listed",
+      "version": "1.0",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/listed",
+      "version": "2.0",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/included",
+      "version": "1.0",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/db",
+      "version": "3.1",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/db",
+      "version": "3.10",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/db",
+      "version": "4.0",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "ghcr.example.invalid/antguard-fixture/nested",
+      "version": "1.0",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/partly",
+      "version": "1.0",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      ".github/workflows/ci.yml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "container",
+    "services",
+    "unresolved"
+  ]
+}

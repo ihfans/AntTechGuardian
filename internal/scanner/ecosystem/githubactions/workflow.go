@@ -64,10 +64,19 @@ type walker struct {
 	// text.
 	stepOf map[*yaml.Node]*Step
 	text   int
+	// matrix is the matrix of the job that is read, nil for none.
+	matrix   *yaml.Node
+	matrices matrixExpander
+	// seenImage holds the images looked at, recorded those that were found.
+	seenImage map[imageUse]bool
+	recorded  map[keyImage]bool
 }
 
 func newWalker(ctx context.Context) *walker {
-	return &walker{ctx: ctx, seen: map[*yaml.Node]bool{}, stepOf: map[*yaml.Node]*Step{}}
+	return &walker{
+		ctx: ctx, seen: map[*yaml.Node]bool{}, stepOf: map[*yaml.Node]*Step{},
+		seenImage: map[imageUse]bool{}, recorded: map[keyImage]bool{},
+	}
 }
 
 // parseWorkflow reads a workflow. A file without jobs, or without content,
@@ -193,6 +202,7 @@ func (w *walker) job(key, n *yaml.Node) (*Job, error) {
 			return nil, err
 		}
 	}
+	w.matrix = matrixOf(job)
 	if err := w.jobImages(es[2], es[3]); err != nil {
 		return nil, err
 	}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Synthetic workflow with every form of job and service image: text, mapping with credentials, docker://, digest, no tag, empty, alias and expressions. Expressions are reported as unresolved, credentials are never read.",
+  "description": "Synthetic workflow with every form of job and service image: text, mapping with credentials, docker://, digest, no tag, empty, alias and expressions. Fixed values of a matrix are packages, other expressions are reported as unresolved, credentials are never read.",
   "ecosystem": "github-actions",
   "synthetic": true,
   "inputs": [
@@ -39,6 +39,20 @@
     {
       "name": "docker.io/antguard-fixture/floating",
       "version": "latest",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/one",
+      "version": "1",
+      "ecosystem": "container-image",
+      "direct": true,
+      "source": ".github/workflows/ci.yml"
+    },
+    {
+      "name": "docker.io/antguard-fixture/two",
+      "version": "2",
       "ecosystem": "container-image",
       "direct": true,
       "source": ".github/workflows/ci.yml"

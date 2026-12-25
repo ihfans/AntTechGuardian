@@ -35,6 +35,19 @@
       ]
     },
     {
+      "key": "pkg:docker/antguard-fixture/one@1",
+      "name": "docker.io/antguard-fixture/one",
+      "version": "1",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:37",
+          "reference": "docker.io/antguard-fixture/one:1"
+        }
+      ]
+    },
+    {
       "key": "pkg:docker/antguard-fixture/service-text@1.1",
       "name": "docker.io/antguard-fixture/service-text",
       "version": "1.1",
@@ -72,15 +85,22 @@
           "reference": "docker.io/antguard-fixture/text:1.0"
         }
       ]
+    },
+    {
+      "key": "pkg:docker/antguard-fixture/two@2",
+      "name": "docker.io/antguard-fixture/two",
+      "version": "2",
+      "scope": "prod",
+      "relationship": "direct",
+      "uses": [
+        {
+          "location": ".github/workflows/ci.yml:37",
+          "reference": "docker.io/antguard-fixture/two:2"
+        }
+      ]
     }
   ],
   "requirements": [
-    {
-      "name": "${{ matrix.image }}",
-      "source": "",
-      "kind": "registry",
-      "location": ".github/workflows/ci.yml:37"
-    },
     {
       "name": "docker.io/antguard-fixture/tagged",
       "specifier": "antguard-fixture/tagged:${{ matrix.tag }}",

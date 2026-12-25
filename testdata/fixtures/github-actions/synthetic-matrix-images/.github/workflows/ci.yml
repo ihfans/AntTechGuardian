@@ -1,0 +1,45 @@
+name: matrix images
+on: push
+jobs:
+  listed:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: ['antguard-fixture/listed:1.0', 'antguard-fixture/listed:2.0', 'antguard-fixture/excluded:1.0']
+        db: [3.10, '3.10']
+        exclude:
+          - image: antguard-fixture/excluded:1.0
+        include:
+          - image: antguard-fixture/included:1.0
+            db: '4.0'
+    container: ${{ matrix.image }}
+    services:
+      db: antguard-fixture/db:${{ matrix.db }}
+    steps:
+      - run: make
+  nested:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {name: with, container: {image: 'ghcr.example.invalid/antguard-fixture/nested:1.0', options: --init}}
+          - {name: without}
+    container: ${{ matrix.container }}
+    steps:
+      - run: make
+  partly:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        tag: ['1.0', "${{ inputs.tag }}"]
+    container:
+      image: antguard-fixture/partly:${{ matrix.tag }}
+    steps:
+      - run: make
+  computed:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{ fromJSON(needs.listed.outputs.matrix) }}
+    container: antguard-fixture/computed:${{ matrix.tag }}
+    steps:
+      - run: make

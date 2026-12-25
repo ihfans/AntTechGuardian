@@ -403,12 +403,19 @@ barisnya. Tidak ada yang dicari lewat jaringan.
   ditandai `unresolved`.
 - `docker://image` adalah paket image container. Begitu juga image sebuah job
   (`container:`), image di `services:`, dan image action Docker
-  (`runs.image`). Isi image tidak dipindai. Image yang memuat ekspresi
-  (`${{ matrix.image }}`) dicantumkan di `unresolved`; ekspresinya tidak
-  dievaluasi, juga bila file itu mencantumkan semua nilainya. Bila hanya tag
-  atau digest yang berupa ekspresi, nama image-nya ikut dilaporkan. Image
-  kosong berarti tidak ada container. Kredensial registry tidak pernah masuk
-  hasil.
+  (`runs.image`). Isi image tidak dipindai. Image kosong berarti tidak ada
+  container. Kredensial registry tidak pernah masuk hasil.
+- Image yang memakai nilai matrix (`${{ matrix.image }}`,
+  `postgres:${{ matrix.version }}`) dilaporkan satu kali untuk tiap nilai yang
+  tercantum di file, dengan `include` dan `exclude` diterapkan seperti di
+  GitHub. Perhatikan bahwa GitHub membaca `3.10` tanpa tanda kutip sebagai
+  angka `3.1`. Bila sebagian matrix dihitung saat berjalan (`fromJSON(...)`,
+  `inputs`, `outputs`), image yang diketahui dilaporkan dan image itu juga
+  dicantumkan di `unresolved`, karena mungkin ada yang lain. Hal yang sama
+  berlaku untuk matrix dengan lebih dari 4.096 kombinasi. Ekspresi lain hanya
+  dicantumkan di `unresolved`; bila hanya tag atau digest yang berupa
+  ekspresi, nama image-nya ikut dilaporkan. Lihat
+  [ADR-0047](adr/0047-static-matrix-images.md).
 - `runs.image` juga bisa menunjuk Dockerfile. File itu dianggap kode sendiri
   bila ikut dibaca scan; kalau tidak, path-nya dicantumkan di `unresolved`.
 - `./path` dan `$/path` adalah kode Anda sendiri. Bila targetnya tidak ada di

@@ -37,12 +37,15 @@ type image struct {
 // container records the image of a "container" key or of one service: a
 // string, or a mapping with an "image" key. The credentials next to it are
 // not looked at. No value and an empty image mean no container, which is how a
-// matrix switches one off.
+// matrix switches one off. An image that takes its parts from a matrix with
+// fixed values is recorded once for each value.
 func (w *walker) container(e entry, what string) error {
 	if err := w.visit(e.val); err != nil {
 		return err
 	}
+	whole := true // the value can be a mapping in the matrix
 	if deref(e.val).Kind == yaml.MappingNode {
+		whole = false
 		es, err := lookup(deref(e.val), "image")
 		if err != nil {
 			return err
@@ -52,10 +55,12 @@ func (w *walker) container(e entry, what string) error {
 		}
 		e = es[0]
 	}
-	if w.seen[e.key] {
+	// Jobs can share a container through an alias and have other matrices.
+	use := imageUse{e.key, w.matrix}
+	if w.seenImage[use] {
 		return nil
 	}
-	w.seen[e.key] = true
+	w.seenImage[use] = true
 	v, err := scalar(e.val, what)
 	if err != nil {
 		return err
@@ -68,8 +73,34 @@ func (w *walker) container(e entry, what string) error {
 	if err != nil {
 		return fmt.Errorf("line %d: %s: %w", e.key.Line, what, err)
 	}
-	w.images = append(w.images, image{ref: ref, masked: masked, line: e.key.Line, what: what})
+	refs, complete := []string{ref}, true
+	if masked != ref {
+		refs, complete = w.matrices.imagesOf(v.Text, w.matrix, whole)
+	}
+	for _, r := range refs {
+		w.addImage(e.key, image{ref: r, masked: r, line: e.key.Line, what: what})
+	}
+	if !complete {
+		w.addImage(e.key, image{ref: ref, masked: masked, line: e.key.Line, what: what})
+	}
 	return nil
+}
+
+// imageUse is a key with an image in a job with a matrix, nil for none.
+type imageUse struct{ key, matrix *yaml.Node }
+
+// addImage records an image of the given key once.
+func (w *walker) addImage(key *yaml.Node, img image) {
+	id := keyImage{key, img.ref}
+	if !w.recorded[id] {
+		w.recorded[id] = true
+		w.images = append(w.images, img)
+	}
+}
+
+type keyImage struct {
+	key *yaml.Node
+	ref string
 }
 
 // jobImages records the images of the "container" and "services" keys of a
@@ -85,7 +116,9 @@ func (w *walker) jobImages(container, services entry) error {
 	}
 	m := deref(services.val)
 	if m.Kind == yaml.ScalarNode && strings.Contains(m.Value, "${{") {
-		// The whole mapping is computed.
+		// The whole mapping is computed. A matrix would have to hold the
+		// mapping of all services, which is not looked at.
+		w.matrix = nil
 		return w.container(services, "services")
 	}
 	if m.Kind != yaml.MappingNode {

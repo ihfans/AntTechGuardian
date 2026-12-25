@@ -393,12 +393,18 @@ line. Nothing is looked up in the network.
   `unresolved`.
 - `docker://image` is a container image package. So are the images of a job
   (`container:`), of its `services:` and of a Docker action (`runs.image`).
-  The contents of images are not scanned. An image that contains an
-  expression (`${{ matrix.image }}`) is listed under `unresolved`; the
-  expression is not evaluated, also when the file lists every value. When
-  only the tag or digest is an expression, the image name is reported with
-  it. An empty image means no container. Registry credentials are not read
-  into the result.
+  The contents of images are not scanned. An empty image means no container.
+  Registry credentials are not read into the result.
+- An image with values of a matrix (`${{ matrix.image }}`,
+  `postgres:${{ matrix.version }}`) is reported once for each value that the
+  file lists, with `include` and `exclude` applied like GitHub does. Note
+  that GitHub reads `3.10` without quotes as the number `3.1`. When a part
+  of the matrix is computed (`fromJSON(...)`, `inputs`, `outputs`), the known
+  images are reported and the image is also listed under `unresolved`,
+  because there can be others. The same holds for a matrix with more than
+  4,096 combinations. Every other expression is only listed under
+  `unresolved`; when only the tag or digest is an expression, with the image
+  name. See [ADR-0047](adr/0047-static-matrix-images.md).
 - `runs.image` can also name a Dockerfile. It is your own code when the scan
   reads that file; otherwise the path is listed under `unresolved`.
 - `./path` and `$/path` are your own code. When the target is not among the
