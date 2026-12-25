@@ -44,7 +44,12 @@
 // # Identity and origin
 //
 // Aliases ("npm:real@range") are reported under the real package name,
-// taken from the resolution in the Yarn 2 format. Patched packages
+// taken from the resolution in the Yarn 2 format and from the keys in the
+// Yarn 1 format. A Yarn 1 entry whose keys name different packages is
+// reported once for each of them, unless the "resolutions" of the project
+// explain it. The version of a registry package in the Yarn 2 format is the
+// one in the resolution, which Yarn installs, even if the version field
+// differs. Patched packages
 // ("patch:") are reported as the package they patch. Local directories
 // ("portal:", "link:", "file:" directories) are first-party code, and
 // their dependencies are roots as well. The integrity hash ("integrity" in

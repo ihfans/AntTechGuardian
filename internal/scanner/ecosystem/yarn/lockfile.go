@@ -50,6 +50,9 @@ type entry struct {
 	// wsPath is the directory of a workspace, relative to the lockfile.
 	wsPath string
 	deps   []dep
+	// declared is set for a Yarn 1 entry whose keys name different
+	// packages: the package each descriptor names, in the same order.
+	declared []string
 }
 
 // lockfile is a parsed lockfile: its entries in file order and an index

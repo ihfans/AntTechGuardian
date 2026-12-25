@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "description": "A Yarn 2 and later entry whose version field differs from its resolution. Yarn installs the version of the resolution, so that one is reported, and the other entries are kept.",
+  "ecosystem": "yarn",
+  "synthetic": true,
+  "inputs": [
+    "package.json",
+    "yarn.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/a",
+      "version": "1.2.1",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/b",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package.json",
+      "yarn.lock"
+    ]
+  },
+  "tags": [
+    "yarn",
+    "yarn-berry"
+  ]
+}

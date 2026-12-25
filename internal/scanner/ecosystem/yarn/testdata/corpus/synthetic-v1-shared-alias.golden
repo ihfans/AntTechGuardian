@@ -1,0 +1,11 @@
+== yarn.lock
+packages:
+  pkg:npm/%40antguard-fixture/fork@2.0.0 name="@antguard-fixture/fork" scope=dev resolved=https://registry.yarnpkg.com/@antguard-fixture/fork/-/fork-2.0.0.tgz#2222222222222222222222222222222222222222 integrity=sha512-Zm9yay0yL... at=yarn.lock:11
+  pkg:npm/%40antguard-fixture/real@3.0.0 name="@antguard-fixture/real" scope=prod root resolved=https://registry.yarnpkg.com/@antguard-fixture/real/-/real-3.0.0.tgz#1111111111111111111111111111111111111111 integrity=sha512-cmVhbC0zL... at=yarn.lock:5
+  pkg:npm/%40antguard-fixture/user@1.0.0 name="@antguard-fixture/user" scope=prod root resolved=https://registry.yarnpkg.com/@antguard-fixture/user/-/user-1.0.0.tgz#3333333333333333333333333333333333333333 integrity=sha512-dXNlci0xL... at=yarn.lock:16
+edges:
+  pkg:npm/%40antguard-fixture/user@1.0.0 -> pkg:npm/%40antguard-fixture/fork@2.0.0 [prod]
+== classified graph
+  pkg:npm/%40antguard-fixture/fork@2.0.0 transitive prod depth=2
+  pkg:npm/%40antguard-fixture/real@3.0.0 direct prod depth=1
+  pkg:npm/%40antguard-fixture/user@1.0.0 direct prod depth=1

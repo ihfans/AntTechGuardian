@@ -1,0 +1,7 @@
+{
+  "name": "@antguard-fixture/root",
+  "dependencies": {
+    "@antguard-fixture/a": "^1.0.0",
+    "@antguard-fixture/b": "^1.0.0"
+  }
+}

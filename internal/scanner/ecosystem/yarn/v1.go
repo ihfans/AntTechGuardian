@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -304,11 +305,26 @@ func v1Entry(n *v1Node) (*entry, error) {
 // v1Identity derives the real package name and the kind of an entry from
 // its keys: an alias key ("x@npm:real@^1") names the real package, a key
 // with a "file:" directory or "link:" range a local directory.
+//
+// Yarn joins the keys that resolved to the same file in one entry, so an
+// alias and the package it stands for share one. Its "name" field is the
+// name the first of them is installed under, which may be the alias, so
+// it never overrides a name that a registry key states. It only counts for
+// entries with nothing but URLs, repositories and paths as ranges. Keys
+// that name different packages are left to [builder.splitEntries].
 func v1Identity(e *entry, nameField string) error {
-	var name string
+	if nameField != "" {
+		if err := checkDepName(fmt.Sprintf("line %d: name", e.line), nameField); err != nil {
+			return err
+		}
+	}
+	// registry are the distinct names that registry keys state, other the
+	// names given to the remaining keys.
+	var registry, other []string
+	declared := make([]string, len(e.descriptors))
 	local, remote := 0, 0
-	for _, d := range e.descriptors {
-		keyName, rng, err := splitDescriptor(d)
+	for i, d := range e.descriptors {
+		name, rng, err := splitDescriptor(d)
 		if err != nil {
 			return fmt.Errorf("line %d: %w", e.line, err)
 		}
@@ -316,14 +332,16 @@ func v1Identity(e *entry, nameField string) error {
 		if err != nil {
 			return fmt.Errorf("line %d: %w", e.line, err)
 		}
-		if !isAlias {
-			real = keyName
-		}
-		switch {
-		case name == "":
+		names := &other
+		if isAlias {
 			name = real
-		case name != real && nameField == "":
-			return fmt.Errorf("line %d: the keys of the entry name different packages (%q and %q)", e.line, name, real)
+		}
+		if isAlias || registryRange(rng) {
+			names = &registry
+		}
+		declared[i] = name
+		if !slices.Contains(*names, name) {
+			*names = append(*names, name)
 		}
 		if strings.HasPrefix(rng, "link:") || strings.HasPrefix(rng, "file:") && !npm.TarballPath(strings.TrimPrefix(rng, "file:")) {
 			local++
@@ -331,18 +349,29 @@ func v1Identity(e *entry, nameField string) error {
 			remote++
 		}
 	}
-	if nameField != "" {
-		if err := checkDepName(fmt.Sprintf("line %d: name", e.line), nameField); err != nil {
-			return err
-		}
-		name = nameField
-	}
 	if local > 0 && remote > 0 {
 		return fmt.Errorf("line %d: the keys of the entry mix local directories and packages", e.line)
 	}
 	if local > 0 {
 		e.kind = kindLocal
 	}
-	e.name = name
+	switch {
+	case len(registry) > 0:
+		e.name = registry[0]
+		if len(registry) > 1 {
+			e.declared = declared
+		}
+	case nameField != "":
+		e.name = nameField
+	case len(other) > 1:
+		return fmt.Errorf("line %d: the keys of the entry name different packages (%q and %q)", e.line, other[0], other[1])
+	default:
+		e.name = other[0]
+	}
 	return nil
 }
+
+// registryRange reports whether Yarn 1 looks the range up in the registry
+// under the name in the key: a version, a semver range or a tag. All other
+// ranges (URLs, "user/repo", paths) hold a colon or a slash.
+func registryRange(rng string) bool { return !strings.ContainsAny(rng, ":/") }

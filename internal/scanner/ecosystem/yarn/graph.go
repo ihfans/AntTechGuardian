@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
@@ -65,6 +66,7 @@ func (b *builder) build(ctx context.Context) error {
 	if err := b.loadManifests(ctx); err != nil {
 		return err
 	}
+	b.splitEntries()
 	for i, e := range b.lf.entries {
 		if i%checkEvery == 0 {
 			if err := ctx.Err(); err != nil {
@@ -99,6 +101,66 @@ func (b *builder) build(ctx context.Context) error {
 	}
 	b.reachableScopes()
 	return b.commit()
+}
+
+// splitEntries divides the Yarn 1 entries whose keys name different
+// packages into one entry for each name. Yarn writes such an entry when
+// the project's "resolutions" replace a package by another one; the keys
+// that the replacement explains then belong to the replacement. Any other
+// key keeps the package it names, together with the recorded file, so a
+// file that belongs to another package stays visible for every name it is
+// recorded for: adding a key to an entry never renames the others.
+func (b *builder) splitEntries() {
+	if !slices.ContainsFunc(b.lf.entries, func(e *entry) bool { return e.declared != nil }) {
+		return
+	}
+	var out []*entry
+	for _, e := range b.lf.entries {
+		if e.declared == nil {
+			out = append(out, e)
+			continue
+		}
+		parts := make(map[string]*entry)
+		for i, d := range e.descriptors {
+			name := e.declared[i]
+			if real, ok := b.replacement(e, name); ok {
+				name = real
+			}
+			p := parts[name]
+			if p == nil {
+				c := *e
+				p = &c
+				p.name, p.descriptors, p.declared = name, nil, nil
+				parts[name] = p
+				out = append(out, p)
+			}
+			p.descriptors = append(p.descriptors, d)
+			b.lf.byDesc[d] = p
+		}
+	}
+	b.lf.entries = out
+}
+
+// replacement returns the package that the "resolutions" of a Yarn 1
+// project install in place of name ("name": "npm:real@range"), if the
+// entry e has the key Yarn writes for that resolution.
+func (b *builder) replacement(e *entry, name string) (string, bool) {
+	if len(b.manifests) == 0 {
+		return "", false
+	}
+	for _, r := range b.manifests[0].m.Resolutions {
+		// The pattern is a path of package names and "**"; a scoped name
+		// takes two of its segments.
+		parent, ok := strings.CutSuffix(r.Pattern, name)
+		if !ok || parent != "" && (!strings.HasSuffix(parent, "/") || strings.HasPrefix(path.Base(parent), "@")) {
+			continue
+		}
+		real, _, ok, err := npm.ParseAlias(r.Spec)
+		if ok && err == nil && slices.Contains(e.descriptors, name+"@"+r.Spec) {
+			return real, true
+		}
+	}
+	return "", false
 }
 
 // addNode builds the package of one entry. Workspaces and local

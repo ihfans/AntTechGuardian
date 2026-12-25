@@ -269,23 +269,52 @@ func berryIdentity(e *entry, resolution string) error {
 		// Packages of some registries carry the archive URL as a
 		// parameter: "name@npm:1.0.0::__archiveUrl=...".
 		rest, _, _ = strings.Cut(rest, "::")
-		if rest != e.version {
-			return fmt.Errorf("resolution %q does not match version %q", resolution, e.version)
-		}
 		if !npm.ExactVersion(rest) {
 			return fmt.Errorf("resolution %q has no exact version", resolution)
 		}
+		// Yarn fetches and verifies the version in the resolution. The
+		// version field is a copy that it neither compares nor corrects,
+		// so the two can differ after a merge of the lockfile.
+		e.version = rest
 	case "patch":
-		// "patch:inner#patchfile::params", with the inner locator
-		// URL-encoded: the patched package is the inner one.
-		inner, _, _ := strings.Cut(rest, "#")
-		if dec, err := url.PathUnescape(inner); err == nil {
-			if n, _, err := splitDescriptor(dec); err == nil {
-				e.name = n
-			}
+		name, version := patchedPackage(rest)
+		if name != "" {
+			e.name = name
+		}
+		if version != "" {
+			e.version = version // as for "npm:"
 		}
 	}
 	return nil
+}
+
+// patchedPackage returns the package that a "patch:" reference changes:
+// "inner#patchfile::params", with the inner locator URL-encoded, which may
+// be a patch itself. version is empty unless the package comes from the
+// registry with an exact version.
+func patchedPackage(ref string) (name, version string) {
+	for {
+		inner, _, _ := strings.Cut(ref, "#")
+		dec, err := url.PathUnescape(inner)
+		if err != nil {
+			return name, ""
+		}
+		n, r, err := splitDescriptor(dec)
+		if err != nil {
+			return name, ""
+		}
+		name = n
+		if next, ok := strings.CutPrefix(r, "patch:"); ok {
+			ref = next // shorter every time
+			continue
+		}
+		// Early releases of Yarn 2 left out the "npm:".
+		v, _, _ := strings.Cut(strings.TrimPrefix(r, "npm:"), "::")
+		if !npm.ExactVersion(v) {
+			return name, ""
+		}
+		return name, v
+	}
 }
 
 // cleanRelative checks that a workspace directory is a clean relative

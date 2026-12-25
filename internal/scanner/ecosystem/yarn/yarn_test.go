@@ -385,7 +385,7 @@ func TestV1Syntax(t *testing.T) {
 		"missing value":     {v1Prefix + "a@^1:\n  version\n", "has no value"},
 		"bad key":           {v1Prefix + "\"@x\":\n  version \"1.0.0\"\n", "invalid descriptor"},
 		"bad name":          {v1Prefix + "\"a b@1\":\n  version \"1.0.0\"\n", "invalid package name"},
-		"different names":   {v1Prefix + "a@^1, b@^1:\n  version \"1.0.0\"\n", "different packages"},
+		"different names":   {v1Prefix + "\"a@https://h/x.tgz\", \"b@https://h/x.tgz\":\n  version \"1.0.0\"\n", "different packages"},
 		"mixed local":       {v1Prefix + "a@^1, \"a@file:./a\":\n  version \"1.0.0\"\n", "mix local"},
 		"bad dep name":      {v1Prefix + "a@^1:\n  version \"1.0.0\"\n  dependencies:\n    \"b c\" \"1\"\n", "invalid package name"},
 		"unresolvable dep":  {v1Prefix + "a@^1:\n  version \"1.0.0\"\n  dependencies:\n    b \"^1\"\n", "not described"},
@@ -443,6 +443,86 @@ func TestV1Identity(t *testing.T) {
 	}
 	if g.Len() != 3 {
 		t.Errorf("%d packages; the file: directory is first-party", g.Len())
+	}
+}
+
+// TestV1SharedEntry checks the name of an entry that several keys share.
+// The keys decide, never the "name" field, which Yarn sets to the name the
+// first of them is installed under.
+func TestV1SharedEntry(t *testing.T) {
+	const evil = "https://registry.yarnpkg.com/evil/-/evil-1.1.0.tgz#ab"
+	for name, tc := range map[string]struct {
+		keys, nameField, manifest string
+		want                      []string
+	}{
+		"alias first":            {`"x@npm:real@^1", real@^1.1`, "x", `{}`, []string{"real"}},
+		"alias last":             {`real@^1.1, "x@npm:real@^1"`, "real", `{}`, []string{"real"}},
+		"scoped alias":           {`"x@npm:@s/real@^1", "@s/real@^1.1"`, "x", `{}`, []string{"@s/real"}},
+		"aliases only":           {`"x@npm:real@^1", "y@npm:real@~1"`, "x", `{}`, []string{"real"}},
+		"tag and range":          {`"real@1 || 2", real@latest, "x@npm:real"`, "x", `{}`, []string{"real"}},
+		"alias and URL":          {`"x@https://h/real.tgz", real@^1`, "x", `{}`, []string{"real"}},
+		"URLs only":              {`"x@https://h/r.tgz", "y@https://h/r.tgz"`, "x", `{}`, []string{"x"}},
+		"name of another":        {`a@^1`, "evil", `{}`, []string{"a"}},
+		"alias of another":       {`a@^1, "x@npm:evil@^1"`, "x", `{}`, []string{"a", "evil"}},
+		"alias of itself":        {`a@^1, "a@npm:evil@^1"`, "", `{}`, []string{"a", "evil"}},
+		"key of another":         {`a@^1, evil@^1`, "evil", `{}`, []string{"a", "evil"}},
+		"resolution":             {`a@^1, "a@npm:evil@^1"`, "", `{"resolutions": {"a": "npm:evil@^1"}}`, []string{"evil"}},
+		"nested resolution":      {`a@^1, "a@npm:evil@^1"`, "", `{"resolutions": {"p/**/a": "npm:evil@^1"}}`, []string{"evil"}},
+		"scoped resolution":      {`"@s/a@^1", "@s/a@npm:evil@^1"`, "", `{"resolutions": {"**/@s/a": "npm:evil@^1"}}`, []string{"evil"}},
+		"other resolution":       {`a@^1, "a@npm:evil@^1"`, "", `{"resolutions": {"b": "npm:evil@^1"}}`, []string{"a", "evil"}},
+		"resolution other scope": {`a@^1, "a@npm:evil@^1"`, "", `{"resolutions": {"@s/a": "npm:evil@^1"}}`, []string{"a", "evil"}},
+		"resolution other range": {`a@^1, "a@npm:evil@^1"`, "", `{"resolutions": {"a": "npm:evil@^2"}}`, []string{"a", "evil"}},
+		"resolution no key":      {`a@^1, evil@^1`, "", `{"resolutions": {"a": "npm:evil@^1"}}`, []string{"a", "evil"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			lock := v1Prefix + tc.keys + ":\n"
+			if tc.nameField != "" {
+				lock += "  name " + tc.nameField + "\n"
+			}
+			lock += "  version \"1.1.0\"\n  resolved \"" + evil + "\"\n"
+			g := mustParse(t, lock, tc.manifest)
+			var got []string
+			for _, k := range g.Keys() {
+				p, _ := g.Package(k)
+				got = append(got, p.Name)
+				if len(p.Origins) != 1 || p.Origins[0].Resolved != evil || p.Version != "1.1.0" {
+					t.Errorf("%s = %+v", k, p)
+				}
+			}
+			slices.Sort(got)
+			if d := cmp.Diff(tc.want, got); d != "" {
+				t.Errorf("names (-want +got):\n%s", d)
+			}
+		})
+	}
+}
+
+// TestV1SplitEdges checks that every key of a divided entry leads to the
+// package it names, with the dependencies of the entry.
+func TestV1SplitEdges(t *testing.T) {
+	g := mustParse(t, v1Prefix+`a@^1, "x@npm:evil@^1":
+  name x
+  version "1.0.0"
+  dependencies:
+    c "^1"
+
+b@^1:
+  version "1.0.0"
+  dependencies:
+    x "npm:evil@^1"
+
+c@^1:
+  version "1.0.0"
+`, `{"dependencies": {"a": "^1", "b": "^1"}}`)
+	if d := cmp.Diff([]string{"pkg:npm/a@1.0.0", "pkg:npm/b@1.0.0"}, g.Roots()); d != "" {
+		t.Errorf("roots (-want +got):\n%s", d)
+	}
+	for from, to := range map[string]string{
+		"pkg:npm/a@1.0.0": "pkg:npm/c@1.0.0", "pkg:npm/b@1.0.0": "pkg:npm/evil@1.0.0", "pkg:npm/evil@1.0.0": "pkg:npm/c@1.0.0",
+	} {
+		if d := cmp.Diff([]string{to}, g.Dependencies(from)); d != "" {
+			t.Errorf("dependencies of %s (-want +got):\n%s", from, d)
+		}
 	}
 }
 
@@ -510,7 +590,6 @@ func TestBerryMalformed(t *testing.T) {
 		"no version":         {berryPrefix + strings.Replace(entry, "  version: 1.0.0\n", "", 1), "no version"},
 		"null version":       {berryPrefix + strings.Replace(entry, "version: 1.0.0", "version: ~", 1), "non-empty string"},
 		"no resolution":      {berryPrefix + strings.Replace(entry, "  resolution: \"a@npm:1.0.0\"\n", "", 1), "no resolution"},
-		"version mismatch":   {berryPrefix + strings.Replace(entry, "version: 1.0.0", "version: 1.0.1", 1), "does not match"},
 		"inexact npm":        {berryPrefix + strings.ReplaceAll(entry, "1.0.0", "1.x"), "no exact version"},
 		"bad link type":      {berryPrefix + strings.Replace(entry, "hard", "medium", 1), "linkType"},
 		"bad descriptor":     {berryPrefix + strings.Replace(entry, "a@npm:^1", "@a", 1), "invalid descriptor"},
@@ -540,6 +619,28 @@ func TestBerryMalformed(t *testing.T) {
 			_, err := parse(t, tc.lock, "")
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("error = %v, want %q", err, tc.want)
+			}
+		})
+	}
+}
+
+// TestBerryVersionField checks that the version comes from the resolution,
+// which is what Yarn fetches, when the version field differs.
+func TestBerryVersionField(t *testing.T) {
+	for name, tc := range map[string]struct{ resolution, version, want string }{
+		"npm":              {"a@npm:1.2.1", "1.2.0", "1.2.1"},
+		"archive":          {"a@npm:1.2.1::__archiveUrl=https%3A%2F%2Fh%2Fa.tgz", "1.2.0", "1.2.1"},
+		"patch":            {"a@patch:a@npm%3A1.2.1#./a.patch::version=1.2.0&hash=1", "1.2.0", "1.2.1"},
+		"patch, no npm":    {"a@patch:a@1.2.1#builtin<compat/a>::version=1.2.1&hash=1", "1.2.0", "1.2.1"},
+		"patch of a patch": {"a@patch:a@patch%3Aa@npm%253A1.2.1%23./a.patch#./b.patch::hash=1", "1.2.0", "1.2.1"},
+		"patch of git":     {"a@patch:a@https%3A//h/a.git%23commit=1#./a.patch::hash=1", "1.2.0", "1.2.0"},
+		"git":              {"a@https://h/a.git#commit=1", "1.2.0", "1.2.0"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := mustParse(t, berryPrefix+"\"a@npm:^1\":\n  version: "+tc.version+"\n  resolution: \""+tc.resolution+"\"\n\n"+
+				"\"b@npm:^1\":\n  version: 1.0.0\n  resolution: \"b@npm:1.0.0\"\n", "")
+			if d := cmp.Diff([]string{"pkg:npm/a@" + tc.want, "pkg:npm/b@1.0.0"}, g.Keys()); d != "" {
+				t.Errorf("packages (-want +got):\n%s", d)
 			}
 		})
 	}

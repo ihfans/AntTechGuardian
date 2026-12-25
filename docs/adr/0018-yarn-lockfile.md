@@ -66,12 +66,13 @@ choices are not dictated by the formats:
    error, so a stale or truncated lockfile fails closed.
 5. **Identity.** Packages are npm packages (`pkg:npm/...`). The name is
    the real one: from the resolution in Yarn 2 (which names the aliased
-   package), from the `npm:` alias or the `name` field in Yarn 1. A patched
-   package is reported as the package it patches; its original entry is
-   the same package. In Yarn 2, the version of an `npm:` resolution must
-   match the `version` field. A version that is not exact (a git or
-   tarball dependency) is kept as recorded and the package is marked
-   `Unresolved`; no version is ever guessed.
+   package), from the keys in Yarn 1 (see 10). A patched package is
+   reported as the package it patches; its original entry is the same
+   package. In Yarn 2, the version of an `npm:` resolution, or of the
+   `npm:` package inside a patch, is the version of the package (see 11).
+   A version that is not exact (a git or tarball dependency) is kept as
+   recorded and the package is marked `Unresolved`; no version is ever
+   guessed.
 6. **First-party code and scopes.** Workspaces (`workspace:` resolutions
    in Yarn 2; in Yarn 1 the directories the `workspaces` field of the
    `package.json` next to the lockfile matches, in array or object form,
@@ -104,6 +105,32 @@ choices are not dictated by the formats:
    for Yarn 2 from the resolution lines alone, without decoding the whole
    lockfile; for Yarn 1 from the `workspaces` patterns and the `file:` and
    `link:` declarations of the project's manifests.
+10. **Yarn 1 entries with several names.** Yarn 1 joins all keys that
+    resolved to the same file, so an alias and the package it stands for
+    share an entry:
+    `"string-width-cjs@npm:string-width@^4.2.0", string-width@^4.1.0`. Its
+    `name` field is the name the first key is installed under, here the
+    alias, and not the name of the package. The name therefore comes from
+    the keys that ask the registry: the target of an `npm:` alias, or the
+    name in a key with a version, range or tag. The `name` field, and the
+    names of keys with a URL, repository or path, only count when there is
+    no such key. When the registry keys name different packages, the entry
+    is divided into one package per name, each with the recorded URL. A key
+    or `name` field added to the entry of another package thus cannot
+    rename it, and the rule for a file of another package (ADR-0023) still
+    reports it. One case is legitimate: `resolutions` in the project's
+    `package.json` that replace a package by another one
+    (`"a": "npm:b@^2"`) make Yarn write `a@^1, "a@npm:b@^2"`. The keys of
+    `a` then belong to `b`, but only if the `package.json` has that
+    resolution and the entry has its key.
+11. **Yarn 2 version field.** Yarn reads the package from `resolution`: it
+    downloads the archive that locator names and stores the `checksum`
+    under it. The `version` field is only copied along, without a
+    comparison, so a lockfile where the two differ keeps installing the
+    version of the resolution. JupyterLab releases contain such an entry.
+    The version of the resolution is reported and the field is ignored.
+    Refusing the file, as this adapter first did, hid every other package
+    of the lockfile.
 
 ## Consequences
 

@@ -137,6 +137,52 @@ func TestScanIntegrityTextGolden(t *testing.T) {
 	}
 }
 
+// TestScanYarnAlias checks an entry that an alias shares with the package it
+// stands for, and that no key or name added to the entry of another package
+// hides a tarball that is not its own.
+func TestScanYarnAlias(t *testing.T) {
+	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
+	const (
+		app  = `{"dependencies": {"semver": "^7.0.0", "x": "npm:semver@^7.0.0"}}`
+		only = `{"dependencies": {"other": "^7.0.0"}}`
+	)
+	for name, tc := range map[string]struct {
+		keys, nameField, manifest string
+		vulnerable                bool
+		integrity                 []string
+	}{
+		"alias and package":        {`semver@^7.0.0, "x@npm:semver@^7.0.0"`, "x", app, true, nil},
+		"other package":            {`other@^7.0.0`, "", only, false, []string{"006 critical other"}},
+		"name field":               {`other@^7.0.0`, "semver", only, false, []string{"006 critical other"}},
+		"alias key":                {`other@^7.0.0, "x@npm:semver@^7.0.0"`, "x", only, true, []string{"006 critical other"}},
+		"alias key, same name":     {`other@^7.0.0, "other@npm:semver@^7.0.0"`, "", only, true, []string{"006 critical other"}},
+		"key of the package":       {`other@^7.0.0, semver@^7.0.0`, "semver", only, true, []string{"006 critical other"}},
+		"URL key":                  {`"x@https://registry.yarnpkg.com/semver/-/semver-7.5.1.tgz", other@^7.0.0`, "x", only, false, []string{"006 critical other"}},
+		"alias of another package": {`"x@npm:other@^7.0.0", other@^7.0.0`, "x", only, false, []string{"006 critical other"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			lock := "# yarn lockfile v1\n\n" + tc.keys + ":\n"
+			if tc.nameField != "" {
+				lock += "  name " + tc.nameField + "\n"
+			}
+			lock += "  version \"7.5.1\"\n  resolved \"https://registry.yarnpkg.com/semver/-/semver-7.5.1.tgz#c90c4d631cf74720e46b21c1d37ea07edfab91ec\"\n" +
+				"  integrity sha512-Wvss5ivl8TMRZXXESstBA4uR5iXgEN/VC5/sOcuXdVLzcdkz4HWetIoRfG5gb5X+ij/G9rw9YoGn3QoQ8OCSpw==\n"
+			dir := temprepo.New(t, map[string]string{"yarn.lock": lock, "package.json": tc.manifest}, temprepo.Options{})
+			r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+			rep := decodeScan(t, r)
+			if got := integritySummary(rep); !slices.Equal(got, tc.integrity) {
+				t.Errorf("integrity findings %v, want %v", got, tc.integrity)
+			}
+			if got := strings.Contains(r.stdout, "GHSA-c2qf-rxjj-qqgw"); got != tc.vulnerable {
+				t.Errorf("semver advisory reported: %v, want %v", got, tc.vulnerable)
+			}
+			if r.code != domain.ExitPolicyFail {
+				t.Errorf("exit %d, want 1; stderr: %s", r.code, r.stderr)
+			}
+		})
+	}
+}
+
 func TestScanConfiguredRegistries(t *testing.T) {
 	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
 	files := npmLock("7.6.0")

@@ -1,0 +1,12 @@
+{
+  "name": "@antguard-fixture/root",
+  "private": true,
+  "dependencies": {
+    "@antguard-fixture/real": "^3.0.0",
+    "@antguard-fixture/alias": "npm:@antguard-fixture/real@^3.0.0",
+    "@antguard-fixture/user": "^1.0.0"
+  },
+  "resolutions": {
+    "@antguard-fixture/replaced": "npm:@antguard-fixture/fork@^2.0.0"
+  }
+}

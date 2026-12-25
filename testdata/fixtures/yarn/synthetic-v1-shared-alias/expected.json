@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "description": "Yarn 1 entries shared by keys with different names: an alias and the package it stands for, whose name field holds the alias, and a package that the resolutions of the project replace by another one. Both are reported under the name of the installed package.",
+  "ecosystem": "yarn",
+  "synthetic": true,
+  "inputs": [
+    "package.json",
+    "yarn.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "@antguard-fixture/fork",
+      "version": "2.0.0",
+      "direct": false,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/real",
+      "version": "3.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    },
+    {
+      "name": "@antguard-fixture/user",
+      "version": "1.0.0",
+      "direct": true,
+      "source": "yarn.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package.json",
+      "yarn.lock"
+    ]
+  },
+  "tags": [
+    "yarn",
+    "yarn-v1",
+    "alias",
+    "resolutions"
+  ]
+}

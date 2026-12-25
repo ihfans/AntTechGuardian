@@ -1,0 +1,8 @@
+== yarn.lock
+packages:
+  pkg:npm/%40antguard-fixture/a@1.2.1 name="@antguard-fixture/a" scope=prod root resolved=@antguard-fixture/a@npm:1.2.1 integrity=11111111 at=yarn.lock:8
+  pkg:npm/%40antguard-fixture/b@1.0.0 name="@antguard-fixture/b" scope=prod root resolved=@antguard-fixture/b@npm:1.0.0 integrity=22222222 at=yarn.lock:15
+edges:
+== classified graph
+  pkg:npm/%40antguard-fixture/a@1.2.1 direct prod depth=1
+  pkg:npm/%40antguard-fixture/b@1.0.0 direct prod depth=1
