@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "description": "Manifests without a lockfile that inherit a dependency from a workspace whose root is not in the scan, not there or broken. Cargo refuses them too, and the missing declaration can pin a version, so each stays a visible gap.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "alone/Cargo.toml",
+    "broken/Cargo.toml",
+    "broken/member/Cargo.toml",
+    "pointed/Cargo.toml"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [],
+    "failed": [
+      "alone/Cargo.toml",
+      "broken/Cargo.toml",
+      "broken/member/Cargo.toml",
+      "pointed/Cargo.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "workspace",
+    "fail-closed"
+  ]
+}

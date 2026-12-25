@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+[package]
+name = "antguard-fixture-member"
+version = "0.1.0"
+
+[dependencies]
+antguard-fixture-log = { workspace = true }

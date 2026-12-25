@@ -1,0 +1,27 @@
+{
+  "coverage": [
+    {
+      "path": "alone/Cargo.toml",
+      "status": "parse_error",
+      "detail": "alone/Cargo.toml: dependency antguard-fixture-log is inherited from the workspace, but no workspace root was found in the scanned directory"
+    },
+    {
+      "path": "broken/Cargo.toml",
+      "status": "parse_error",
+      "detail": "broken/Cargo.toml: toml: line 3: expected '.' or ']' to end table name, but got '\\n' instead"
+    },
+    {
+      "path": "broken/member/Cargo.toml",
+      "status": "parse_error",
+      "detail": "broken/member/Cargo.toml: dependency antguard-fixture-log is inherited from the workspace, but no workspace root was found in the scanned directory"
+    },
+    {
+      "path": "pointed/Cargo.toml",
+      "status": "parse_error",
+      "detail": "pointed/Cargo.toml: dependency antguard-fixture-log is inherited from the workspace, but no workspace root was found in the scanned directory"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

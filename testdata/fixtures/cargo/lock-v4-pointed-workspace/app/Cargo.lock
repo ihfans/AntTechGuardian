@@ -1,0 +1,18 @@
+version = 4
+
+[[package]]
+name = "antguard-fixture-lib"
+version = "0.1.0"
+dependencies = ["antguard-fixture-log", "antguard-fixture-pin"]
+
+[[package]]
+name = "antguard-fixture-log"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+
+[[package]]
+name = "antguard-fixture-pin"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"

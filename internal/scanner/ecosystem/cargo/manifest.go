@@ -690,32 +690,42 @@ func exactVersion(req string) (string, bool) {
 	return v, true
 }
 
-// coveredByLockfile reports whether a lockfile in an ancestor directory
-// inside the scanned directory describes m: either m is a member of the
-// workspace of the manifest next to that lockfile, or the lockfile lists a
-// local crate named like m.
+// coveredByLockfile reports whether a lockfile inside the scanned directory
+// describes m: one in an ancestor directory, or the one of the workspace that
+// m belongs to, which package.workspace can place anywhere.
 func coveredByLockfile(ctx context.Context, reader *manifestReader, m *manifest) (bool, error) {
 	for dir := m.dir; dir != "."; {
 		if err := ctx.Err(); err != nil {
 			return false, err
 		}
 		dir = path.Dir(dir)
-		lock := path.Join(dir, lockName)
-		if !exists(reader.fsys, lock) {
-			continue
-		}
-		// An unreadable ancestor manifest is reported when that file
-		// itself is scanned; here it only cannot be used.
-		if anc, err := reader.read(dir); err == nil && anc != nil {
-			if ok, err := anc.isMember(m.dir); err == nil && ok {
-				return true, nil
-			}
-		}
-		if lockListsLocal(reader.fsys, lock, m.name) {
+		if reader.lockCovers(dir, m) {
 			return true, nil
 		}
 	}
-	return false, nil
+	root, err := reader.root(ctx, m)
+	if err != nil || root == nil {
+		return false, err
+	}
+	return reader.lockCovers(root.dir, m), nil
+}
+
+// lockCovers reports whether there is a lockfile in dir that describes m:
+// either m is a member of the workspace of the manifest next to that
+// lockfile, or the lockfile lists a local crate named like m.
+func (r *manifestReader) lockCovers(dir string, m *manifest) bool {
+	lock := path.Join(dir, lockName)
+	if !exists(r.fsys, lock) {
+		return false
+	}
+	// An unreadable manifest is reported when that file itself is scanned;
+	// here it only cannot be used.
+	if root, err := r.read(dir); err == nil && root != nil {
+		if ok, err := root.isMember(m.dir); err == nil && ok {
+			return true
+		}
+	}
+	return lockListsLocal(r.fsys, lock, m.name)
 }
 
 // lockListsLocal reports whether the lockfile at file lists a local crate

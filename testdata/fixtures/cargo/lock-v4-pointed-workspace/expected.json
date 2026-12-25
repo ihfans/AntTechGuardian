@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "A workspace member that is not below the root and names it with package.workspace. The lockfile next to the root describes it, so its declarations are not reported a second time.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "app/Cargo.lock",
+    "app/Cargo.toml",
+    "lib/Cargo.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-log",
+      "version": "1.0.5",
+      "direct": true,
+      "source": "app/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-pin",
+      "version": "2.0.0",
+      "direct": true,
+      "source": "app/Cargo.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "app/Cargo.lock",
+      "app/Cargo.toml",
+      "lib/Cargo.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "workspace",
+    "lockfile-v4"
+  ]
+}

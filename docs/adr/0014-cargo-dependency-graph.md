@@ -65,15 +65,18 @@ dependency graph. The formats leave several choices open:
    are available, a local crate that is not inside the lockfile's
    directory is reported as an unresolved `path` requirement (ADR-0011).
 7. **Manifests.** A `Cargo.toml` next to a `Cargo.lock`, a virtual
-   manifest, and a manifest that an ancestor lockfile covers (it is a
+   manifest, and a manifest that a lockfile covers (one in an ancestor
+   directory or next to the workspace root of 8; the manifest is a
    workspace member of the manifest next to that lockfile, or the lockfile
    lists a local crate with its name) add nothing. Otherwise each declared
    dependency is a requirement (ADR-0011) with its specifier, kind
    (registry, git, path), source and scope. Workspace-inherited
    declarations are resolved from the workspace root (see 8) inside the
    scanned directory; if there is none, or it does not declare the
-   dependency, the file fails to parse. Only an exact `=x.y.z` requirement
-   on crates.io pins one version and resolves to a direct package.
+   dependency, the file fails to parse. Cargo refuses such a manifest as
+   well, and the declaration that is missing can pin a version. Only an
+   exact `=x.y.z` requirement on crates.io pins one version and resolves to
+   a direct package.
 8. **Workspace root.** A path dependency can belong to another workspace
    than the lockfile: a `fuzz` directory with its own `[workspace]` usually
    depends on the crate above it. `dependency.workspace = true` is

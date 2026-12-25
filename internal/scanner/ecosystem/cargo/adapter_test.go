@@ -197,6 +197,43 @@ exclude = ["crates/old"]
 	}
 }
 
+// TestManifestCoveredByPointer checks members that name a workspace elsewhere
+// with package.workspace: its lockfile describes them, and only then.
+func TestManifestCoveredByPointer(t *testing.T) {
+	crate := func(name, root string) string {
+		return "[package]\nname = \"" + name + "\"\nversion = \"0.1.0\"\n" + root + "[dependencies]\nx = \"=1.0.0\"\n"
+	}
+	files := map[string]string{
+		"app/Cargo.toml":      "[workspace]\nmembers = [\"../lib\", \"../group\"]\n",
+		"app/Cargo.lock":      "version = 4\n\n[[package]]\nname = \"used\"\nversion = \"0.1.0\"\n",
+		"open/Cargo.toml":     "[workspace]\nmembers = [\"../loose\"]\n",
+		"lib/Cargo.toml":      crate("lib", "workspace = \"../app\"\n"),
+		"used/Cargo.toml":     crate("used", "workspace = \"../app\"\n"),
+		"other/Cargo.toml":    crate("other", "workspace = \"../app\"\n"),
+		"loose/Cargo.toml":    crate("loose", "workspace = \"../open\"\n"),
+		"gone/Cargo.toml":     crate("gone", "workspace = \"../missing\"\n"),
+		"outside/Cargo.toml":  crate("outside", "workspace = \"../../app\"\n"),
+		"plain/Cargo.toml":    crate("plain", ""),
+		"group/Cargo.toml":    crate("group", "workspace = \"../app\"\n"),
+		"group/in/Cargo.toml": crate("used", ""),
+	}
+	for p, covered := range map[string]bool{
+		"lib/Cargo.toml":      true,  // a member
+		"used/Cargo.toml":     true,  // a path dependency that the lockfile lists
+		"group/in/Cargo.toml": true,  // led there by the manifest above it
+		"other/Cargo.toml":    false, // neither: Cargo refuses it
+		"loose/Cargo.toml":    false, // no lockfile
+		"gone/Cargo.toml":     false,
+		"outside/Cargo.toml":  false,
+		"plain/Cargo.toml":    false,
+	} {
+		res := mustParse(t, files, p)
+		if got := len(res.Requirements) == 0 && res.Graph.Len() == 0; got != covered {
+			t.Errorf("%s: covered = %t, want %t", p, got, covered)
+		}
+	}
+}
+
 func TestManifestScopesAndKinds(t *testing.T) {
 	m := `[package]
 name = "app"
