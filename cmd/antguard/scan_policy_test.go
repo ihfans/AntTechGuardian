@@ -63,11 +63,52 @@ func TestScanPolicyException(t *testing.T) {
 	}
 }
 
+// TestScanCooldownExceptionSpelling: an exception applies to every spelling
+// of the same PyPI release and Go module.
+func TestScanCooldownExceptionSpelling(t *testing.T) {
+	setClock(t, policyNow)
+	recent := policyNow.Add(-24 * time.Hour)
+	for name, tt := range map[string]struct {
+		eco     domain.Ecosystem
+		release storage.Release
+		files   map[string]string
+		pkg     string
+	}{
+		"PyPI": {
+			domain.EcosystemPyPI, storage.Release{Name: "acme-utils", Version: "1.0rc1", Published: recent},
+			map[string]string{"requirements.txt": "Acme.Utils==1.0-RC1\n"}, "pkg:pypi/acme__UTILS@1.0.RC1",
+		},
+		"Go": {
+			domain.EcosystemGo, storage.Release{Name: "example.com/Acme/utils", Version: "v1.0.0", Published: recent},
+			map[string]string{
+				"go.mod": "module example.com/app\n\ngo 1.26.0\n\nrequire example.com/Acme/utils v1.0.0\n",
+				"go.sum": "example.com/Acme/utils v1.0.0 h1:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=\nexample.com/Acme/utils v1.0.0/go.mod h1:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=\n",
+			}, "pkg:golang/example.com/Acme/utils@v1.0.0",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			db := newTestDB(t, policyNow.Add(-time.Hour), testEcosystems)
+			addTestReleases(t, db, tt.eco, policyNow, policyNow.Add(-time.Hour), tt.release)
+			before := decodeScan(t, scanIn(t, temprepo.New(t, tt.files, temprepo.Options{}), "scan", "--db-path", db, "--output", "json"))
+			if releaseCounts(before) != [3]int{1, 0, 0} {
+				t.Fatalf("without exception: %+v", before.Cooldown)
+			}
+			tt.files[".antguard.yaml"] = exceptions("release-cooldown " + tt.pkg + " 2027-01-05")
+			rep := decodeScan(t, scanIn(t, temprepo.New(t, tt.files, temprepo.Options{}), "scan", "--db-path", db, "--output", "json"))
+			if releaseCounts(rep) != [3]int{0, 0, 1} || rep.Policy.Exceptions[0].Status != "applied" {
+				t.Errorf("cooldown %+v exceptions %+v", rep.Cooldown.Summary, rep.Policy.Exceptions)
+			}
+		})
+	}
+}
+
 // TestScanInvalidPolicy: an invalid policy stops the scan with exit code
 // 3, but does not break commands that evaluate no policy.
 func TestScanInvalidPolicy(t *testing.T) {
 	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
-	for _, config := range []string{"policies: []\n", "policy:\n  fail_severity: severe\n", "policy: off\n"} {
+	for _, config := range []string{"policies: []\n", "policy:\n  fail_severity: severe\n", "policy: off\n",
+		exceptions("release-cooldown pkg:npm/acme-*@1.0.0 2027-01-05"), exceptions("release-cooldown pkg:github/actions/checkout@v4.1.0 2027-01-05"),
+	} {
 		files := npmLock("7.5.1")
 		files[".antguard.yaml"] = config
 		dir := temprepo.New(t, files, temprepo.Options{})

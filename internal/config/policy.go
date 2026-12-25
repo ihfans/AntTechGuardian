@@ -10,8 +10,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/package-url/packageurl-go"
+	"golang.org/x/mod/module"
+
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/pkgpattern"
+	"github.com/ihfans/AntTechGuardian/internal/version/golang"
 	"github.com/ihfans/AntTechGuardian/internal/version/pep440"
 	"github.com/ihfans/AntTechGuardian/internal/version/semver"
 )
@@ -144,8 +148,8 @@ func parseException(v any) (PolicyException, error) {
 	}
 	var err error
 	x.Package, err = exceptionPackage(text("package"))
-	if err == nil && (x.Rule == PolicyConfusionPublic || x.Rule == PolicyConfusionSearched) {
-		x.Package, err = confusionPackage(x.Package)
+	if err == nil && slices.Contains(ExceptionRules(), x.Rule) {
+		x.Package, err = reportedPackage(x.Rule, x.Package)
 	}
 	if err != nil {
 		errs = append(errs, fmt.Errorf("package %w", err))
@@ -182,16 +186,23 @@ func exceptionPackage(s string) (string, error) {
 	return p.ToString(), nil
 }
 
-// confusionPackage returns the form in which a scan reports the package of a
-// dependency confusion exception. Names and versions that no lockfile entry
-// can have are errors: such an exception would never apply.
-func confusionPackage(s string) (string, error) {
+// reportedPackage returns the form in which a scan reports the package of an
+// exception for rule. Names and versions that no scanned file can have, and
+// ecosystems the rule never covers, are errors: such an exception would never
+// apply.
+func reportedPackage(rule, s string) (string, error) {
 	p, err := domain.ParsePURL(s)
 	if err != nil {
 		return "", err
 	}
 	eco, _ := domain.EcosystemForPURLType(p.Type)
-	if !pkgpattern.Supported(eco) {
+	switch {
+	case eco == domain.EcosystemGo && rule == PolicyReleaseCooldown:
+		return modulePackage(s, p)
+	case pkgpattern.Supported(eco):
+	case rule == PolicyReleaseCooldown:
+		return "", fmt.Errorf("%q: the release cooldown only covers npm, pypi, cargo and golang packages", s)
+	default:
 		return "", fmt.Errorf("%q: the dependency confusion rules only cover npm, pypi and cargo packages", s)
 	}
 	name := p.Name
@@ -218,6 +229,25 @@ func confusionPackage(s string) (string, error) {
 	p.Namespace, p.Name = "", name
 	if i := strings.LastIndexByte(name, '/'); i >= 0 {
 		p.Namespace, p.Name = name[:i], name[i+1:]
+	}
+	return p.ToString(), nil
+}
+
+// modulePackage checks the path and version of a Go module. The Package URL
+// is in lower case already, like the one a scan reports.
+func modulePackage(s string, p packageurl.PackageURL) (string, error) {
+	path := p.Name
+	if p.Namespace != "" {
+		path = p.Namespace + "/" + path
+	}
+	if err := module.CheckPath(path); err != nil {
+		return "", fmt.Errorf("%q must name one Go module: %w", s, err)
+	}
+	if v, err := golang.Canonical(p.Version); err != nil || v != p.Version {
+		return "", fmt.Errorf("%q must name one exact version as go.mod writes it, such as v1.2.3", s)
+	}
+	if err := module.Check(path, p.Version); err != nil {
+		return "", fmt.Errorf("%q: %w", s, err)
 	}
 	return p.ToString(), nil
 }

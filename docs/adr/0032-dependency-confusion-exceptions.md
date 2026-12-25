@@ -9,7 +9,7 @@ The rules `AG-DEPCONF-001` and `AG-DEPCONF-002` ([ADR-0027](0027-dependency-conf
 
 ## Decision
 
-1. **Same mechanism.** `policy.exceptions` accepts the two rule IDs as `rule`, next to `release-cooldown`. `reason`, `expires`, the limit of 90 days, the meaning of dates, `POLICY_INVALID` for mistakes and the statuses `applied`, `expired` and `unused` are the same. Existing entries keep their meaning.
+1. **Same mechanism.** `policy.exceptions` accepts the two rule IDs as `rule`, next to `release-cooldown`. `reason`, `expires`, the limit of 90 days, the meaning of dates, `POLICY_INVALID` for mistakes and the statuses `applied`, `expired` and `unused` are the same. The package of a `release-cooldown` entry is checked by the same code (decision 6), with Go modules as an additional ecosystem. An entry that could never apply, such as `pkg:npm/acme-*@1.0.0`, was only listed as `unused` before and is now `POLICY_INVALID`.
 2. **One rule per entry.** `AG-DEPCONF-*` or a common name is not accepted. That a version was checked and may come from the public registry (`001`) does not say that it may be looked up in several indexes (`002`).
 3. **One exact version.** The purpose of the attack is to publish a higher version, so an exception without a version would accept the attack. As a result an unpinned requirement cannot have an exception: pin it first.
 4. **Only these findings.** The exception replaces the verdict of `severity-threshold` for the finding of that rule. Advisories, KEV entries, malware, `AG-LOCK-*` and the cooldown for the same version are judged as before. A finding without a risk level is never accepted.
