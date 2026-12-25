@@ -236,11 +236,36 @@ func decodePipfile(p string, data []byte) (map[string]map[string]any, error) {
 	return out, nil
 }
 
-// parsePipfile parses a Pipenv manifest. When a Pipfile.lock is next to
-// it, the lockfile is the source of truth and the Pipfile contributes
-// nothing (the lockfile parser reads it for the direct dependencies).
-// Otherwise every declaration is reported as a requirement: pinned ones
-// ("==1.2.3") resolve to a package, the rest stay unresolved.
+// pipfileLocked returns the normalized names that the Pipfile.lock next to p
+// records, in any section. One that is missing or cannot be read records
+// nothing here; the latter is reported when the lockfile itself is parsed.
+func pipfileLocked(fsys fs.FS, p string) map[string]bool {
+	names := map[string]bool{}
+	data, err := readFile(fsys, sibling(p, pipfileLock))
+	if err != nil {
+		return names
+	}
+	var raw map[string]json.RawMessage
+	if json.Unmarshal(data, &raw) != nil {
+		return names
+	}
+	for section, v := range raw {
+		var entries map[string]json.RawMessage
+		if section == "_meta" || json.Unmarshal(v, &entries) != nil {
+			continue
+		}
+		for name := range entries {
+			names[normalizeName(name)] = true
+		}
+	}
+	return names
+}
+
+// parsePipfile parses a Pipenv manifest. Every declaration is reported as a
+// requirement: pinned ones ("==1.2.3") resolve to a package, the rest stay
+// unresolved. Left out is what a Pipfile.lock next to it records: that is the
+// source of truth, and its parser reports it. A declaration that was added
+// after the last lock is therefore still reported.
 func parsePipfile(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
 	data, err := readFile(fsys, p)
 	if err != nil {
@@ -251,13 +276,14 @@ func parsePipfile(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResul
 		return nil, err
 	}
 	b := newBuilder(ctx)
-	if exists(fsys, sibling(p, pipfileLock)) {
-		return b.result()
-	}
+	locked := pipfileLocked(fsys, p)
 	for _, section := range sortedKeys(tables) {
 		scope := pipfileSectionScope[section]
 		pkgs := tables[section]
 		for _, name := range sortedKeys(pkgs) {
+			if locked[normalizeName(name)] {
+				continue
+			}
 			req := domain.Requirement{Name: name, Kind: domain.RequirementRegistry, Scope: scope, Location: domain.Location{Path: p}}
 			spec := ""
 			switch v := pkgs[name].(type) {

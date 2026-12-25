@@ -63,6 +63,9 @@ that `uv.lock` lists with a marker in its project metadata. Only the bounds
 on the Python version in a plain `and` marker are compared; any other marker
 is not evaluated, so the declaration stays visible.
 
+A `Pipfile` next to a `Pipfile.lock` follows the same rule: only the names the
+lockfile records are left to it.
+
 Dependencies declared as `dynamic` are known when they are in files named for
 setuptools, in the Poetry table the build uses, or in a lockfile that was
 resolved for the project. Otherwise only code or a build plugin knows them.

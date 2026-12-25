@@ -1,0 +1,72 @@
+{
+  "coverage": [
+    {
+      "path": "Pipfile",
+      "status": "scanned"
+    },
+    {
+      "path": "Pipfile.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-dev-missing@3.0",
+      "name": "antguard-fixture-dev-missing",
+      "version": "3.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-locked@1.5.0",
+      "name": "antguard-fixture-locked",
+      "version": "1.5.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile.lock"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-missing@2.0",
+      "name": "antguard-fixture-missing",
+      "version": "2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "Pipfile"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-dev-missing",
+      "specifier": "==3.0",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "Pipfile",
+      "package": "pkg:pypi/antguard-fixture-dev-missing@3.0"
+    },
+    {
+      "name": "antguard-fixture-missing",
+      "specifier": "==2.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "Pipfile",
+      "package": "pkg:pypi/antguard-fixture-missing@2.0"
+    },
+    {
+      "name": "antguard-fixture-open",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "Pipfile"
+    }
+  ]
+}

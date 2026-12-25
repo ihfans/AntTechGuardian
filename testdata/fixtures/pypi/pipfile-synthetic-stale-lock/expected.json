@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic Pipfile with a Pipfile.lock that misses some of its entries: they are reported as without a lockfile.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "Pipfile",
+    "Pipfile.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-dev-missing",
+      "version": "3.0",
+      "direct": true,
+      "source": "Pipfile"
+    },
+    {
+      "name": "antguard-fixture-locked",
+      "version": "1.5.0",
+      "direct": true,
+      "source": "Pipfile.lock"
+    },
+    {
+      "name": "antguard-fixture-missing",
+      "version": "2.0",
+      "direct": true,
+      "source": "Pipfile"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Pipfile",
+      "Pipfile.lock"
+    ],
+    "failed": []
+  },
+  "tags": [
+    "synthetic",
+    "manifest",
+    "lockfile"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

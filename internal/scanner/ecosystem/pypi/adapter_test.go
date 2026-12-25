@@ -317,10 +317,19 @@ func TestPipfileLockErrors(t *testing.T) {
 	}
 }
 
-func TestPipfileWithLockIsEmpty(t *testing.T) {
-	res := mustParse(t, map[string]string{"Pipfile": "[packages]\na = \"==1.0\"\n", "Pipfile.lock": "{}"}, "Pipfile")
-	if res.Graph.Len() != 0 || len(res.Requirements) != 0 {
-		t.Errorf("Pipfile next to a lockfile contributed %d packages and %d requirements", res.Graph.Len(), len(res.Requirements))
+// TestPipfileNextToLock: only what the lockfile records is left out, so a
+// stale lockfile cannot hide a declaration.
+func TestPipfileNextToLock(t *testing.T) {
+	const manifest = "[packages]\nDjango_X = \"==1.0\"\nb = \"==2.0\"\nc = \"*\"\n[dev-packages]\nd = \"==3.0\"\n"
+	lock := `{"_meta":{"pipfile-spec":6},"default":{"django-x":{"version":"==1.0"}},"develop":{"d":{"version":"==3.0"}}}`
+	res := mustParse(t, map[string]string{"Pipfile": manifest, "Pipfile.lock": lock}, "Pipfile")
+	if res.Graph.Len() != 1 || len(res.Requirements) != 2 {
+		t.Errorf("got %d packages and %d requirements, want b as a package and b and c as requirements", res.Graph.Len(), len(res.Requirements))
+	}
+	// A lockfile that records nothing hides nothing.
+	res = mustParse(t, map[string]string{"Pipfile": manifest, "Pipfile.lock": "{}"}, "Pipfile")
+	if res.Graph.Len() != 3 || len(res.Requirements) != 4 {
+		t.Errorf("empty lockfile: got %d packages and %d requirements, want 3 and 4", res.Graph.Len(), len(res.Requirements))
 	}
 	mustFail(t, map[string]string{"Pipfile": "[packages]\na = \">=x\"\n"}, "Pipfile", "invalid version specifier")
 	mustFail(t, map[string]string{"Pipfile": "[packages]\na = 1\n"}, "Pipfile", "value of type")

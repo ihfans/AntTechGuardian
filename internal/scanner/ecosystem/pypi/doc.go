@@ -34,8 +34,8 @@
 //     is development; other sections are Pipenv categories with an
 //     unknown scope. The lockfile has no dependency relations; direct
 //     dependencies come from the Pipfile next to it.
-//   - Pipfile, only when there is no Pipfile.lock next to it: its entries
-//     are reported like requirements (pinned or unresolved).
+//   - Pipfile: its entries are reported like requirements (pinned or
+//     unresolved), except for names that a Pipfile.lock next to it records.
 //   - pdm.lock (lock_version 3.x and 4.x). Scope comes from the package
 //     groups together with the pyproject.toml groups; direct dependencies
 //     come from the pyproject.toml ([project], [dependency-groups],

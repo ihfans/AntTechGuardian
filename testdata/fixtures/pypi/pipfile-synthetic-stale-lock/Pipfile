@@ -1,0 +1,7 @@
+[packages]
+antguard-fixture-locked = "==1.5.0"
+antguard-fixture-missing = "==2.0"
+antguard-fixture-open = "*"
+
+[dev-packages]
+antguard-fixture-dev-missing = "==3.0"
