@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/db-import.v1.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "AntTechGuardian offline bundle import, version 1",
+  "type": "object",
+  "description": "Output of \"antguard db import --output json\". It is printed when the database was replaced, also when \"exit\" says that the data is stale. Nothing is printed when the import fails: see the exit code. Unknown fields must be ignored: a new version of antguard can add fields and values.",
+  "required": [
+    "bundle",
+    "sha256",
+    "sha256_compared",
+    "signed",
+    "path",
+    "database",
+    "schema_version",
+    "replaced",
+    "older",
+    "previous_unreadable",
+    "advisories",
+    "size_bytes",
+    "freshness",
+    "sources",
+    "duration_seconds",
+    "exit",
+    "attribution"
+  ],
+  "properties": {
+    "bundle": {
+      "type": "string",
+      "description": "The bundle as named on the command line. Remove it before sharing the output.",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "description": "SHA-256 of the bundle file.",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sha256_compared": {
+      "type": "boolean",
+      "description": "True when --sha256 was given. The file had that checksum."
+    },
+    "signed": {
+      "type": "boolean",
+      "description": "True when a signature was verified or written. Bundles are not signed yet, so it is always false."
+    },
+    "path": {
+      "type": "string",
+      "description": "The replaced or created database on this machine. Remove it before sharing the output.",
+      "minLength": 1
+    },
+    "database": {
+      "$ref": "#/$defs/bundled_database"
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Version of the database layout after the import. Higher than database.schema_version when an older layout was converted."
+    },
+    "replaced": {
+      "type": "boolean",
+      "description": "True when there was a database before."
+    },
+    "older": {
+      "type": "array",
+      "description": "Sources for which the replaced database had newer data. Always empty without --allow-older, because the import is then refused.",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "previous_fetched_at"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "previous_fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fetch time in the replaced database."
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fetch time in the bundle. Absent when the bundle does not have the source."
+          }
+        }
+      }
+    },
+    "previous_unreadable": {
+      "type": "boolean",
+      "description": "True when the replaced database could not be read, so nothing is known about its data. Needs --allow-older."
+    },
+    "advisories": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Advisory records in the database after the import."
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Size of the database file."
+    },
+    "freshness": {
+      "type": "object",
+      "description": "Verdict on the age of the data and the policy behind it.",
+      "required": [
+        "state",
+        "evaluated_at",
+        "mode",
+        "ci",
+        "enforced",
+        "relaxed"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "description": "missing: the database holds no source.",
+          "enum": [
+            "fresh",
+            "stale",
+            "missing"
+          ]
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "mode": {
+          "type": "string",
+          "description": "Configured db.mode.",
+          "enum": [
+            "online",
+            "airgapped"
+          ]
+        },
+        "ci": {
+          "type": "boolean",
+          "description": "True in CI mode."
+        },
+        "enforced": {
+          "type": "boolean",
+          "description": "True when a stale database makes the exit code 3."
+        },
+        "max_age_override": {
+          "type": "string",
+          "description": "The configured db.max_age, which replaces the built-in limits.",
+          "examples": [
+            "3d"
+          ]
+        },
+        "relaxed": {
+          "type": "boolean",
+          "description": "True when db.max_age allows data older than a built-in limit."
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "exit": {
+      "type": "object",
+      "description": "The exit code and its reasons.",
+      "required": [
+        "code",
+        "reasons"
+      ],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "enum": [
+            0,
+            3
+          ],
+          "description": "0: the database can be used. 3: it holds no source, or it is stale and that is enforced."
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reason"
+          },
+          "description": "Empty when the code is 0."
+        }
+      }
+    },
+    "attribution": {
+      "$ref": "#/$defs/attribution"
+    }
+  },
+  "$defs": {
+    "bundled_database": {
+      "type": "object",
+      "description": "The database file inside the bundle.",
+      "required": [
+        "schema_version",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Version of the database layout. It is not the version of this format."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "description": "SHA-256 of the unpacked file.",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Attribution notice.",
+      "required": [
+        "organization",
+        "url",
+        "text"
+      ],
+      "properties": {
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        },
+        "text": {
+          "const": "by:sumberdev",
+          "type": "string"
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "required": [
+        "code",
+        "exit_code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code. More can be added.",
+          "pattern": "^[A-Z][A-Z_]*$",
+          "examples": [
+            "POLICY_FAIL",
+            "COVERAGE_UNSUPPORTED",
+            "PARSE_ERROR",
+            "DB_MISSING",
+            "DB_STALE",
+            "MATCH_INCOMPLETE"
+          ]
+        },
+        "exit_code": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "What the reason is about, such as a file or a policy rule."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "Freshness of a source.",
+      "required": [
+        "source",
+        "fetched_at",
+        "origin",
+        "age_seconds",
+        "max_age_seconds",
+        "limit_feed",
+        "feeds",
+        "stale",
+        "clock_skew"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "examples": [
+            "osv-direct/npm",
+            "ghsa",
+            "cisa-kev",
+            "release-index/go"
+          ]
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "upstream_modified": {
+          "type": "string",
+          "description": "Absent when the source does not say it.",
+          "format": "date-time"
+        },
+        "origin": {
+          "type": "string",
+          "description": "Where the data was downloaded from."
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Time from fetched_at to evaluated_at; 0 with clock_skew."
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The limit that applies."
+        },
+        "limit_feed": {
+          "type": "string",
+          "description": "The feed whose limit applies. More can be added.",
+          "examples": [
+            "advisories",
+            "malware",
+            "kev",
+            "releases"
+          ]
+        },
+        "feeds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The kinds of data that the source delivers."
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "clock_skew": {
+          "type": "boolean",
+          "description": "True when fetched_at is in the future."
+        }
+      }
+    }
+  }
+}

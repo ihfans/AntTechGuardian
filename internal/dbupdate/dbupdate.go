@@ -2,7 +2,9 @@
 
 // Package dbupdate updates the local vulnerability database from the OSV
 // exports ("osv-direct" mode, [Update]), the CISA KEV catalog ([UpdateKEV])
-// and the GitHub Advisory Database ([UpdateGHSA], [UpdateGHSAMalware]).
+// and the GitHub Advisory Database ([UpdateGHSA], [UpdateGHSAMalware]). It
+// also builds a new database ([Build]) and moves one to a machine without
+// network access ([Export], [Import]).
 //
 // An update never modifies the database in use. It copies the current
 // database to a temporary file next to it, imports into the copy, checks the
@@ -182,9 +184,7 @@ func apply(ctx context.Context, opts copyOptions, fn func(st *storage.Store, fre
 	}
 	defer func() {
 		if retErr != nil {
-			for _, p := range []string{tmp, tmp + "-wal", tmp + "-shm", tmp + "-journal"} {
-				_ = os.Remove(p)
-			}
+			removeDB(tmp)
 		}
 	}()
 

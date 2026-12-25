@@ -9,8 +9,6 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/ihfans/AntTechGuardian/internal/domain"
-	"github.com/ihfans/AntTechGuardian/internal/exitcode"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/kev"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
@@ -88,10 +86,7 @@ func UpdateKEV(ctx context.Context, opts KEVOptions) (*KEVReport, error) {
 		return err
 	})
 	if err != nil {
-		if errors.Is(err, kev.ErrNetwork) || errors.Is(err, kev.ErrCatalog) || errors.Is(err, ErrKEVRollback) {
-			return nil, exitcode.New(domain.ReasonDBUpdateFailed, fmt.Errorf("%s: %w", kev.SourceName, err))
-		}
-		return nil, err
+		return nil, kevError(err)
 	}
 	rep.Path = path
 	rep.SizeBytes = size

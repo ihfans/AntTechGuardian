@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/db-build.v1.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "AntTechGuardian vulnerability database build, version 1",
+  "type": "object",
+  "description": "Output of \"antguard db build --output json\". Nothing is printed when the command fails: see the exit code. Unknown fields must be ignored: a new version of antguard can add fields and values.",
+  "required": [
+    "path",
+    "advisories",
+    "size_bytes",
+    "duration_seconds",
+    "signed",
+    "archives",
+    "kev",
+    "attribution"
+  ],
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "The database file on this machine. Remove it before sharing the output.",
+      "minLength": 1
+    },
+    "advisories": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Advisory records in the database."
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Size of the database file."
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "signed": {
+      "type": "boolean",
+      "description": "True when a signature of the data was verified. No current source is signed."
+    },
+    "archives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/archive"
+      },
+      "description": "One entry per requested ecosystem."
+    },
+    "kev": {
+      "type": "object",
+      "description": "The CISA KEV catalog that was imported.",
+      "required": [
+        "catalog",
+        "coverage"
+      ],
+      "properties": {
+        "catalog": {
+          "$ref": "#/$defs/kev_catalog"
+        },
+        "coverage": {
+          "$ref": "#/$defs/kev_coverage"
+        }
+      }
+    },
+    "attribution": {
+      "$ref": "#/$defs/attribution"
+    }
+  },
+  "$defs": {
+    "archive": {
+      "type": "object",
+      "description": "The export of one ecosystem.",
+      "required": [
+        "ecosystem",
+        "url",
+        "fetched_at",
+        "not_modified",
+        "bytes",
+        "checksum_verified",
+        "records",
+        "stored",
+        "rejected",
+        "withdrawn",
+        "malicious"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "url": {
+          "type": "string",
+          "description": "Where the data was downloaded from."
+        },
+        "fetched_at": {
+          "type": "string",
+          "description": "Time of the download, or of the check that found no change.",
+          "format": "date-time"
+        },
+        "upstream_modified": {
+          "type": "string",
+          "description": "Absent when the server does not say it.",
+          "format": "date-time"
+        },
+        "not_modified": {
+          "type": "boolean",
+          "description": "True when the export did not change since the last update. Then nothing was downloaded, and the counts are 0."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the download."
+        },
+        "checksum_verified": {
+          "type": "boolean",
+          "description": "True when the download matched a checksum that the server published."
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Records in the export."
+        },
+        "stored": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Records that were imported."
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Invalid records that were skipped."
+        },
+        "withdrawn": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Imported records that are withdrawn."
+        },
+        "malicious": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Imported records about malicious packages."
+        }
+      }
+    },
+    "kev_catalog": {
+      "type": "object",
+      "required": [
+        "version",
+        "released",
+        "entries",
+        "url",
+        "fetched_at"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "released": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "url": {
+          "type": "string"
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "kev_coverage": {
+      "type": "object",
+      "description": "How many entries match an advisory in the database.",
+      "required": [
+        "entries",
+        "mapped",
+        "unmapped",
+        "ratio",
+        "ransomware_known",
+        "by_ecosystem"
+      ],
+      "properties": {
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mapped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Entries with at least one advisory in the database."
+        },
+        "unmapped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "mapped divided by entries; 0 when there are no entries."
+        },
+        "ransomware_known": {
+          "type": "object",
+          "description": "The entries with known use in ransomware campaigns.",
+          "required": [
+            "entries",
+            "mapped",
+            "unmapped"
+          ],
+          "properties": {
+            "entries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mapped": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Entries with at least one advisory in the database."
+            },
+            "unmapped": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "by_ecosystem": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ecosystem",
+              "mapped"
+            ],
+            "properties": {
+              "ecosystem": {
+                "$ref": "#/$defs/ecosystem"
+              },
+              "mapped": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Attribution notice.",
+      "required": [
+        "organization",
+        "url",
+        "text"
+      ],
+      "properties": {
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        },
+        "text": {
+          "const": "by:sumberdev",
+          "type": "string"
+        }
+      }
+    },
+    "ecosystem": {
+      "type": "string",
+      "description": "Ecosystem name as used by OSV, or container-image. More can be added.",
+      "minLength": 1,
+      "examples": [
+        "npm",
+        "PyPI",
+        "Go",
+        "crates.io",
+        "GitHub Actions",
+        "container-image"
+      ]
+    }
+  }
+}

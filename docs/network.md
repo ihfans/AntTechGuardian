@@ -6,7 +6,7 @@ AntTechGuardian is local-first. This page lists every outbound network connectio
 
 ## In short
 
-- **Only `antguard db update` uses the network,** and only while it runs. `scan`, `explain`, `why`, `db status`, `version`, `completion` and `help` work offline.
+- **Only `antguard db update` and `antguard db build` use the network,** and only while they run. `db build` contacts the hosts of the sources `osv-direct` and `cisa-kev`. `scan`, `explain`, `why`, `db status`, `db export`, `db import`, `version`, `completion` and `help` work offline.
 - **Nothing about your project is sent:** no code, package names, file names or identifiers. No account, token or cookie is used.
 - **No telemetry,** no update check, no analytics, no crash reports. None is planned.
 
@@ -69,7 +69,7 @@ These checks find damage and mistakes, not a compromised source.
 
 ## Working without a network
 
-A scan needs no network, only a database. To make sure that nothing connects, turn on **air-gapped mode**: `--airgapped`, `db.mode: airgapped` or `ANTGUARD_DB_MODE=airgapped`, together with a `db.max_age`. Then `db update` is refused with exit code `2` before any request. An automated test checks that no request arrives. You bring in the database as a file: update it on a connected machine and copy it. See [air-gapped mode](cli.md#air-gapped-mode) for the steps.
+A scan needs no network, only a database. To make sure that nothing connects, turn on **air-gapped mode**: `--airgapped`, `db.mode: airgapped` or `ANTGUARD_DB_MODE=airgapped`, together with a `db.max_age`. Then `db update` and `db build` are refused with exit code `2` before any request. An automated test checks that no request arrives. You bring in the database as a file, with `db export` on a connected machine and `db import` on the other: see [offline bundle](cli.md#offline-bundle). The bundle is not signed.
 
 ## Check it yourself
 
@@ -109,7 +109,7 @@ None of the following exists yet. They are listed so that users and reviewers kn
 | Purpose | Destination (planned) | Data sent | Default |
 | --- | --- | --- | --- |
 | Vulnerability database download and update verification | OCI registry hosting the signed database (for example `ghcr.io`) and its TUF metadata, see [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Standard HTTPS/OCI requests; no project or package data | On when the user runs a scan or `db update`; disabled with `--airgapped` |
-| Building the database locally from original sources (`antguard db build`) | OSV data exports, the GitHub Advisory Database and the CISA KEV catalog (as above), FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
+| More sources for a locally built database (`antguard db build`) | FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
 | Registry lookups for release age (cooldown) and provenance | Package registries (for example npm, PyPI) | Package names and versions | **Off**, explicit opt-in |
 | Container image scanning from a registry | The registry the user names | Image reference and the user's registry credentials (if configured) | Only when the user scans a remote image |
 | Third-party canary services | The service the user configures | Canary identifiers | **Off**, explicit opt-in |

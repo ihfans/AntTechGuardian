@@ -1032,7 +1032,7 @@ incomplete coverage. Machine-readable reports list every condition under
 | `DB_MISSING` | 3 | No vulnerability database is available. |
 | `DB_STALE` | 3 | The vulnerability database is older than allowed. |
 | `DB_UNVERIFIED` | 3 | The vulnerability database could not be verified. |
-| `DB_UPDATE_FAILED` | 3 | The vulnerability database could not be updated: unreachable source, HTTP error or invalid data, another update of the same database in progress, or (Windows) the file is open in another process. The previous database is left unchanged. |
+| `DB_UPDATE_FAILED` | 3 | The vulnerability database could not be updated: unreachable source, HTTP error or invalid data, another update of the same database in progress, a bundle that is older than the database, or (Windows) the file is open in another process. The previous database is left unchanged. |
 | `MATCH_INCOMPLETE` | 3 | For at least one package it could not be decided whether an advisory applies (for example a range given only as git commits). The subject names the advisory and the package. |
 | `LOOKUP_NOT_FOUND` | 3 | The identifier given to `antguard explain` is neither in the vulnerability database nor among the findings of the project, so the question could not be answered. |
 | `POLICY_INVALID` | 3 | The policy could not be loaded or is invalid. |
@@ -1120,6 +1120,30 @@ the source, which the field `source` names: `osv-direct`, `ghsa` or
 `ghsa-malware` (same form), `cisa-kev`, or `release-index`. The forms are
 described by one [JSON Schema](../api/db-update.v1.schema.json). A failed
 update prints no JSON object, only the error on stderr and the exit code.
+
+### `antguard db build`
+
+```
+antguard db build --ecosystem npm --ecosystem PyPI --db-path ./vulndb.sqlite
+```
+
+Builds a new database from the original sources, without data from an earlier
+one. It is short for `db update --source osv-direct --fresh` followed by
+`db update --source cisa-kev`, with one difference: the file appears only when
+all sources were imported. Use it to make a separate database, for example to
+[export](#offline-bundle) it or to compare it with another one. To keep a
+database current use `db update`, which downloads only what changed. It can
+also add the other sources to the new database.
+
+| Flag | Meaning |
+| --- | --- |
+| `--ecosystem <name>` | Required, repeatable, as for `osv-direct`. |
+| `--db-path <file>` | The file to create. |
+| `--replace` | Allow the file to exist. Its data is not kept. Without this flag an existing file is an error (exit `2`). |
+| `-o, --output text\|json` | Output format, see the [JSON Schema](../api/db-build.v1.schema.json). |
+
+Failures, the update lock and [air-gapped mode](#air-gapped-mode) work as for
+`db update`.
 
 ### GitHub Advisory Database
 
@@ -1378,22 +1402,80 @@ database (for example `7d`); without it the configuration is invalid
 In this mode:
 
 - No command contacts the network for the vulnerability database.
-  `antguard db update` is refused with exit `2` before any request; there
-  is no online check of any kind.
-- The database is brought in as a file: run `antguard db update` on a
-  connected machine, copy the resulting `vulndb.sqlite` to the air-gapped
-  machine (default cache location or `--db-path`). Copy it while no update
-  is running on the source machine, and replace the target file in one
-  step (copy next to it, then rename) so that a scan never reads a half
-  copied file.
+  `antguard db update` and `antguard db build` are refused with exit `2`
+  before any request; there is no online check of any kind.
+- The database is brought in as a file, the
+  [offline bundle](#offline-bundle): export it on a connected machine and
+  import it here.
 - Freshness is measured against `db.max_age` from the fetch time recorded
   on the connected machine, and is enforced (exit `3`, `DB_STALE`) in every
   run, interactive or CI. The report shows the mode and the limit.
 
-Limits of this mode today: a copied `osv-direct` database is not signed,
-so nothing proves that the file was not changed on the way; protect the
-transfer yourself. A signed offline bundle (`antguard db export
---offline-bundle`) is planned.
+### Offline bundle
+
+```
+# connected machine
+antguard db update --source osv-direct --ecosystem npm
+antguard db export --offline-bundle antguard-db.tar.gz
+
+# air-gapped machine
+antguard db import antguard-db.tar.gz --sha256 <checksum printed by the export>
+```
+
+A bundle is one compressed file with the whole database. Neither command uses
+the network.
+
+> **A bundle is not signed.** Nothing in it proves who made it, or that its
+> data and fetch times are genuine. The checksum inside only finds damage.
+> `db export` prints the SHA-256 of the file: send it to the other machine
+> over another channel, for example by phone or a ticket, and pass it to
+> `--sha256`. This proves that the file is the exported one. Signed bundles
+> are planned ([ADR-0002](adr/0002-tuf-and-db-distribution.md)).
+
+**The age of the data does not change.** [Freshness](#freshness) counts from
+the time each source was fetched on the connected machine, not from the
+export or import. So update before you export.
+
+`antguard db export`:
+
+| Flag | Meaning |
+| --- | --- |
+| `--offline-bundle <file>` | The bundle to write. Required. An existing file is not overwritten (exit `2`). |
+| `--db-path <file>` | The database to export. It is not changed. |
+| `-o, --output text\|json` | Output format, see the [JSON Schema](../api/db-export.v1.schema.json). |
+
+A stale database is exported with a warning; in CI and air-gapped mode it is
+not (exit `3`, `DB_STALE`). The same database gives the same bundle, byte for
+byte, with the same version of antguard.
+
+`antguard db import <bundle>`:
+
+| Flag | Meaning |
+| --- | --- |
+| `--sha256 <checksum>` | Expected SHA-256 of the file, compared before its content is read. |
+| `--allow-older` | Import although the current database is ahead of the bundle (see below). |
+| `--db-path <file>` | The database to create or replace. |
+| `-o, --output text\|json` | Output format, see the [JSON Schema](../api/db-import.v1.schema.json). |
+
+- The bundle is unpacked next to the database and checked before it replaces
+  the database in one step: format, size, checksum, structure (exactly the
+  tables antguard creates, nothing else) and integrity. A bundle that fails
+  exits with `3` (`DB_UNVERIFIED`), and the database stays as it was.
+- The bundle may come from an older version of antguard; its database is
+  converted. If it comes from a newer version with another database layout,
+  it is refused: update antguard on this machine.
+- The import is refused (exit `3`, `DB_UPDATE_FAILED`) when the current
+  database has newer data for any source, has a source that the bundle does
+  not have, or cannot be read. `--allow-older` replaces it anyway and says
+  what was lost. The bundle replaces the whole database; nothing is merged.
+- Data that is too old is still imported, because it can be better than what
+  was there. The command then exits with `3` (`DB_STALE`) in CI and
+  air-gapped mode, like a scan.
+- A source with a fetch time in the future is refused: check the clocks of
+  both machines.
+- Like an update, both commands need space for a second copy of the database.
+
+Copying `vulndb.sqlite` by hand still works, but none of this is checked then.
 
 ### Data licenses
 

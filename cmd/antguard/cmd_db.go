@@ -64,7 +64,7 @@ func registerDBCmd(a *app, root *cobra.Command) {
 			return newUsageError(cmd.CommandPath(), a.loc.T("err_missing_command"))
 		},
 	}
-	db.AddCommand(newDBUpdateCmd(a), newDBStatusCmd(a))
+	db.AddCommand(newDBUpdateCmd(a), newDBStatusCmd(a), newDBBuildCmd(a), newDBExportCmd(a), newDBImportCmd(a))
 	root.AddCommand(db)
 }
 
@@ -188,13 +188,8 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 	}
 	// The lock covers the whole update, network requests included, so a
 	// second update waits for nothing and changes nothing.
-	lock, err := dbupdate.AcquireLock(file)
+	lock, err := a.lockDB(file)
 	if err != nil {
-		if errors.Is(err, storage.ErrLocked) {
-			return exitcode.New(domain.ReasonDBUpdateFailed, errors.New(a.loc.T("db_err_locked", map[string]any{
-				"Path": file, "Lock": storage.LockPath(file),
-			})))
-		}
 		return err
 	}
 	defer func() { _ = lock.Unlock() }()
@@ -208,33 +203,11 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 		return a.dbUpdateReleases(ctx, cmd, f, file, lock)
 	}
 
-	provider, err := osv.New(osv.Options{
-		BaseURL:   osvBaseURL,
-		UserAgent: "antguard/" + buildinfo.Get().Version,
-		Backoff:   osvRetryBackoff,
-		TempDir:   filepath.Dir(file),
-		Logger:    a.logger,
-	})
+	provider, ecos, err := a.osvProvider(ctx, path, file, f.ecosystems)
 	if err != nil {
 		return err
 	}
-
-	known, err := provider.Ecosystems(ctx)
-	if err != nil {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		return a.updateFailed(err)
-	}
-	ecos, err := a.resolveEcosystems(path, f.ecosystems, known)
-	if err != nil {
-		return err
-	}
-
-	progress := io.Discard
-	if a.cfg.LogLevel != config.LogError {
-		progress = cmd.ErrOrStderr()
-	}
+	progress := a.progressOutput(cmd)
 	rep, err := dbupdate.Update(ctx, dbupdate.Options{
 		Path:       file,
 		Ecosystems: ecos,
@@ -247,18 +220,68 @@ func (a *app) dbUpdate(ctx context.Context, cmd *cobra.Command, f dbUpdateFlags)
 		},
 	})
 	if err != nil {
-		if errors.Is(err, storage.ErrInUse) {
-			return exitcode.New(domain.ReasonDBUpdateFailed, errors.New(a.loc.T("db_err_in_use", map[string]any{"Path": file})))
-		}
-		if r, ok := exitcode.ReasonOf(err); ok && r == domain.ReasonDBUpdateFailed {
-			return a.updateFailed(err)
-		}
-		return err
+		return a.writeFailed(file, err)
 	}
 	if f.output == outputJSON {
 		return writeJSON(cmd.OutOrStdout(), updateJSON(rep))
 	}
 	return a.printUpdate(cmd.OutOrStdout(), rep)
+}
+
+// lockDB takes the update lock of the database file.
+func (a *app) lockDB(file string) (*storage.Lock, error) {
+	lock, err := dbupdate.AcquireLock(file)
+	if errors.Is(err, storage.ErrLocked) {
+		return nil, exitcode.New(domain.ReasonDBUpdateFailed, errors.New(a.loc.T("db_err_locked", map[string]any{
+			"Path": file, "Lock": storage.LockPath(file),
+		})))
+	}
+	return lock, err
+}
+
+// writeFailed explains why the database file was not updated. Errors
+// without an update failure in them are returned as they are.
+func (a *app) writeFailed(file string, err error) error {
+	if errors.Is(err, storage.ErrInUse) {
+		return exitcode.New(domain.ReasonDBUpdateFailed, errors.New(a.loc.T("db_err_in_use", map[string]any{"Path": file})))
+	}
+	if r, ok := exitcode.ReasonOf(err); ok && r == domain.ReasonDBUpdateFailed {
+		return a.updateFailed(err)
+	}
+	return err
+}
+
+// osvProvider returns the provider of the OSV exports and the ecosystems
+// that the arguments name. It contacts OSV.
+func (a *app) osvProvider(ctx context.Context, cmdPath, file string, ecosystems []string) (*osv.Provider, []domain.Ecosystem, error) {
+	provider, err := osv.New(osv.Options{
+		BaseURL:   osvBaseURL,
+		UserAgent: "antguard/" + buildinfo.Get().Version,
+		Backoff:   osvRetryBackoff,
+		TempDir:   filepath.Dir(file),
+		Logger:    a.logger,
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	known, err := provider.Ecosystems(ctx)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, nil, ctx.Err()
+		}
+		return nil, nil, a.updateFailed(err)
+	}
+	ecos, err := a.resolveEcosystems(cmdPath, ecosystems, known)
+	return provider, ecos, err
+}
+
+// progressOutput returns where progress is written: stderr, or nowhere with
+// --quiet.
+func (a *app) progressOutput(cmd *cobra.Command) io.Writer {
+	if a.cfg.LogLevel == config.LogError {
+		return io.Discard
+	}
+	return cmd.ErrOrStderr()
 }
 
 // resolveEcosystems maps the requested names onto the names OSV
@@ -291,7 +314,23 @@ func (a *app) resolveEcosystems(cmdPath string, requested []string, known []doma
 
 func (a *app) printUpdate(w io.Writer, rep *dbupdate.Report) error {
 	var b strings.Builder
-	for _, r := range rep.Archives {
+	a.writeImported(&b, rep.Archives)
+	b.WriteString(a.loc.T("db_update_done", map[string]any{
+		"Path":       rep.Path,
+		"Advisories": rep.Advisories,
+		"Size":       humanBytes(rep.SizeBytes),
+		"Duration":   rep.Duration.Round(100 * time.Millisecond).String(),
+	}) + "\n")
+	b.WriteString(a.loc.T("db_note_osv_direct") + "\n")
+	b.WriteString(a.loc.T("db_note_licenses") + "\n")
+	b.WriteString("\n" + attribution.Terminal() + "\n")
+	_, err := io.WriteString(w, b.String())
+	return err
+}
+
+// writeImported writes what was imported from each OSV export.
+func (a *app) writeImported(b *strings.Builder, archives []*osv.ArchiveResult) {
+	for _, r := range archives {
 		if r.NotModified {
 			b.WriteString(a.loc.T("db_update_not_modified", map[string]any{"Ecosystem": r.Ecosystem}) + "\n")
 			continue
@@ -310,17 +349,6 @@ func (a *app) printUpdate(w io.Writer, rep *dbupdate.Report) error {
 			"Checksum":  check,
 		}) + "\n")
 	}
-	b.WriteString(a.loc.T("db_update_done", map[string]any{
-		"Path":       rep.Path,
-		"Advisories": rep.Advisories,
-		"Size":       humanBytes(rep.SizeBytes),
-		"Duration":   rep.Duration.Round(100 * time.Millisecond).String(),
-	}) + "\n")
-	b.WriteString(a.loc.T("db_note_osv_direct") + "\n")
-	b.WriteString(a.loc.T("db_note_licenses") + "\n")
-	b.WriteString("\n" + attribution.Terminal() + "\n")
-	_, err := io.WriteString(w, b.String())
-	return err
 }
 
 type archiveJSON struct {
@@ -361,17 +389,21 @@ func optTime(t time.Time) *time.Time {
 }
 
 func updateJSON(rep *dbupdate.Report) updateReportJSON {
-	out := updateReportJSON{
+	return updateReportJSON{
 		Source:          sourceOSVDirect,
 		Path:            rep.Path,
 		Advisories:      rep.Advisories,
 		SizeBytes:       rep.SizeBytes,
 		DurationSeconds: rep.Duration.Seconds(),
-		Archives:        []archiveJSON{},
+		Archives:        archivesJSON(rep.Archives),
 		Attribution:     attribution.Meta(),
 	}
-	for _, r := range rep.Archives {
-		out.Archives = append(out.Archives, archiveJSON{
+}
+
+func archivesJSON(archives []*osv.ArchiveResult) []archiveJSON {
+	out := []archiveJSON{}
+	for _, r := range archives {
+		out = append(out, archiveJSON{
 			Ecosystem:        string(r.Ecosystem),
 			URL:              r.URL,
 			FetchedAt:        r.FetchedAt.UTC(),
@@ -495,56 +527,24 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 	if fi, err := os.Stat(file); err == nil {
 		size = fi.Size()
 	}
-	policy := a.freshnessPolicy()
-	fr := freshness.Evaluate(meta.Sources, policy, clock())
+	fr := freshness.Evaluate(meta.Sources, a.freshnessPolicy(), clock())
 	var exit exitcode.Result
 	exit.AddExitReasons(fr.Failing())
 
 	s := statusJSON{
-		Path:          file,
-		SchemaVersion: meta.SchemaVersion,
-		BuiltAt:       optTime(meta.BuiltAt),
-		Advisories:    count,
-		SizeBytes:     size,
-		Freshness: freshnessJSON{
-			State:          freshnessState(fr),
-			EvaluatedAt:    fr.Now.UTC(),
-			Mode:           a.cfg.DB.Mode,
-			CI:             policy.CI,
-			Enforced:       policy.Enforced(),
-			MaxAgeOverride: a.cfg.DB.MaxAgeText,
-			Relaxed:        policy.Relaxed(),
-		},
+		Path:           file,
+		SchemaVersion:  meta.SchemaVersion,
+		BuiltAt:        optTime(meta.BuiltAt),
+		Advisories:     count,
+		SizeBytes:      size,
+		Freshness:      a.freshnessReport(fr),
 		ConfigWarnings: a.configWarnings(),
-		Sources:        []sourceJSON{},
+		Sources:        sourcesReport(meta.Sources, fr),
 		KEV:            kevInfo,
 		ReleaseIndex:   releaseInfo,
 		DataLicenses:   []licenseJSON{},
 		Exit:           exit.Summary(),
 		Attribution:    attribution.Meta(),
-	}
-	byName := map[string]storage.SourceFreshness{}
-	for _, f := range meta.Sources {
-		byName[f.Source] = f
-	}
-	for _, v := range fr.Sources {
-		f := byName[v.Source]
-		feeds := make([]string, 0, len(v.Feeds))
-		for _, fd := range v.Feeds {
-			feeds = append(feeds, string(fd))
-		}
-		s.Sources = append(s.Sources, sourceJSON{
-			Source:           f.Source,
-			FetchedAt:        f.FetchedAt.UTC(),
-			UpstreamModified: optTime(f.UpstreamModified),
-			Origin:           f.Origin,
-			AgeSeconds:       int64(v.Age / time.Second),
-			MaxAgeSeconds:    int64(v.MaxAge / time.Second),
-			LimitFeed:        string(v.LimitFeed),
-			Feeds:            feeds,
-			Stale:            v.Stale,
-			ClockSkew:        v.Future,
-		})
 	}
 	for _, l := range meta.Licenses {
 		s.DataLicenses = append(s.DataLicenses, licenseJSON(l))
@@ -558,6 +558,49 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 		return err
 	}
 	return a.freshnessVerdict(cmd.ErrOrStderr(), fr)
+}
+
+// freshnessReport describes fr and the policy of this run.
+func (a *app) freshnessReport(fr freshness.Report) freshnessJSON {
+	return freshnessJSON{
+		State:          freshnessState(fr),
+		EvaluatedAt:    fr.Now.UTC(),
+		Mode:           a.cfg.DB.Mode,
+		CI:             fr.Policy.CI,
+		Enforced:       fr.Policy.Enforced(),
+		MaxAgeOverride: a.cfg.DB.MaxAgeText,
+		Relaxed:        fr.Policy.Relaxed(),
+	}
+}
+
+// sourcesReport describes the sources in the order of fr, which was
+// evaluated from them.
+func sourcesReport(sources []storage.SourceFreshness, fr freshness.Report) []sourceJSON {
+	out := []sourceJSON{}
+	byName := map[string]storage.SourceFreshness{}
+	for _, f := range sources {
+		byName[f.Source] = f
+	}
+	for _, v := range fr.Sources {
+		f := byName[v.Source]
+		feeds := make([]string, 0, len(v.Feeds))
+		for _, fd := range v.Feeds {
+			feeds = append(feeds, string(fd))
+		}
+		out = append(out, sourceJSON{
+			Source:           f.Source,
+			FetchedAt:        f.FetchedAt.UTC(),
+			UpstreamModified: optTime(f.UpstreamModified),
+			Origin:           f.Origin,
+			AgeSeconds:       int64(v.Age / time.Second),
+			MaxAgeSeconds:    int64(v.MaxAge / time.Second),
+			LimitFeed:        string(v.LimitFeed),
+			Feeds:            feeds,
+			Stale:            v.Stale,
+			ClockSkew:        v.Future,
+		})
+	}
+	return out
 }
 
 func freshnessState(r freshness.Report) string {
@@ -693,15 +736,42 @@ func (a *app) printStatus(w io.Writer, s statusJSON, fr freshness.Report) error 
 	if len(s.Sources) == 0 {
 		b.WriteString("  " + a.loc.T("db_status_none") + "\n")
 	}
+	a.writeSources(&b, s.Sources, fr)
 	osvDirect, fromGHSA := false, false
-	for i, f := range s.Sources {
+	for _, f := range s.Sources {
+		osvDirect = osvDirect || strings.HasPrefix(f.Source, dbupdate.SourcePrefix)
+		fromGHSA = fromGHSA || f.Source == sourceGHSA || f.Source == sourceGHSAMalware
+	}
+
+	a.writeKEVStatus(&b, s.KEV)
+	a.writeReleaseStatus(&b, s.ReleaseIndex)
+
+	b.WriteString("\n" + a.loc.T("db_status_licenses") + "\n")
+	if len(s.DataLicenses) == 0 {
+		b.WriteString("  " + a.loc.T("db_status_none") + "\n")
+	}
+	for _, l := range s.DataLicenses {
+		fmt.Fprintf(&b, "  %s: %s (%s)", l.Attribution, l.License, l.Source)
+		if l.URL != "" {
+			b.WriteString(" " + l.URL)
+		}
+		b.WriteString("\n")
+	}
+	if osvDirect {
+		b.WriteString("\n" + a.loc.T("db_note_osv_direct") + "\n")
+	}
+	if fromGHSA {
+		b.WriteString("\n" + a.loc.T("db_note_ghsa_https") + "\n" + a.loc.T("db_note_ghsa_osv") + "\n")
+	}
+	b.WriteString("\n" + attribution.Terminal() + "\n")
+	_, err := io.WriteString(w, b.String())
+	return err
+}
+
+// writeSources writes the age of each source. fr was evaluated from sources.
+func (a *app) writeSources(b *strings.Builder, sources []sourceJSON, fr freshness.Report) {
+	for i, f := range sources {
 		v := fr.Sources[i]
-		if strings.HasPrefix(f.Source, dbupdate.SourcePrefix) {
-			osvDirect = true
-		}
-		if f.Source == sourceGHSA || f.Source == sourceGHSAMalware {
-			fromGHSA = true
-		}
 		upstream := a.loc.T("db_status_unknown")
 		if f.UpstreamModified != nil {
 			upstream = f.UpstreamModified.Format(time.RFC3339)
@@ -728,30 +798,6 @@ func (a *app) printStatus(w io.Writer, s statusJSON, fr freshness.Report) error 
 			b.WriteString("    " + f.Origin + "\n")
 		}
 	}
-
-	a.writeKEVStatus(&b, s.KEV)
-	a.writeReleaseStatus(&b, s.ReleaseIndex)
-
-	b.WriteString("\n" + a.loc.T("db_status_licenses") + "\n")
-	if len(s.DataLicenses) == 0 {
-		b.WriteString("  " + a.loc.T("db_status_none") + "\n")
-	}
-	for _, l := range s.DataLicenses {
-		fmt.Fprintf(&b, "  %s: %s (%s)", l.Attribution, l.License, l.Source)
-		if l.URL != "" {
-			b.WriteString(" " + l.URL)
-		}
-		b.WriteString("\n")
-	}
-	if osvDirect {
-		b.WriteString("\n" + a.loc.T("db_note_osv_direct") + "\n")
-	}
-	if fromGHSA {
-		b.WriteString("\n" + a.loc.T("db_note_ghsa_https") + "\n" + a.loc.T("db_note_ghsa_osv") + "\n")
-	}
-	b.WriteString("\n" + attribution.Terminal() + "\n")
-	_, err := io.WriteString(w, b.String())
-	return err
 }
 
 func writeJSON(w io.Writer, v any) error {

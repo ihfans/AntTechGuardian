@@ -6,7 +6,7 @@ db_long = '''
 Manage the local vulnerability database that scans are matched against.
 
 The database is a single file in the antguard cache directory. Only
-"db update" contacts the network; see docs/network.md.'''
+"db update" and "db build" contact the network; see docs/network.md.'''
 
 db_update_short = "Update the vulnerability database from its source"
 db_update_long = '''
@@ -64,13 +64,13 @@ db_flag_output = "output format: text or json"
 db_err_source_required = "--source is required (supported: {{.Supported}})"
 db_err_ecosystem_required = "name at least one ecosystem with --ecosystem, for example --ecosystem Go"
 db_err_unknown_ecosystem = "unknown OSV ecosystem {{.Value}} (the list is at {{.URL}})"
-db_err_airgapped = "air-gapped mode is enabled (--airgapped or db.mode: airgapped), and \"db update\" would use the network. Copy a database file updated on a connected machine to {{.Path}} instead."
+db_err_airgapped = "air-gapped mode is enabled (--airgapped or db.mode: airgapped), and \"db update\" would use the network. Bring the database in as a file instead: \"antguard db export --offline-bundle <file>\" on a connected machine, then \"antguard db import <file>\" here (database: {{.Path}})."
 db_err_locked = "another \"antguard db update\" is updating {{.Path}} (lock file {{.Lock}}). Wait until it finishes and run the command again."
 db_err_in_use = "could not replace {{.Path}}: another process, for example a running scan, has it open. Close it and run the command again. The previous database was left unchanged."
-db_err_missing = "there is no vulnerability database at {{.Path}}. Create it with \"antguard db update --source osv-direct --ecosystem <name>\"."
+db_err_missing = "there is no vulnerability database at {{.Path}}. Create it with \"antguard db update --source osv-direct --ecosystem <name>\", or import a bundle with \"antguard db import <file>\"."
 db_err_no_sources = "the vulnerability database contains no data from any source. Run \"antguard db update --source osv-direct --ecosystem <name>\"."
 db_err_stale = "the vulnerability database is older than allowed: {{.Sources}}. Run \"antguard db update\", or relax the limit explicitly with db.max_age (the relaxation is shown in every report)."
-db_err_stale_airgapped = "the vulnerability database is older than db.max_age allows: {{.Sources}}. Import a newer database file."
+db_err_stale_airgapped = "the vulnerability database is older than db.max_age allows: {{.Sources}}. Import a newer bundle with \"antguard db import <file>\"."
 db_warn_stale = "the vulnerability database is older than allowed: {{.Sources}}. Run \"antguard db update\". In CI this fails the run with exit code 3."
 db_err_kev_flags = "--ecosystem, --fresh and --window do not apply to --source cisa-kev, which always downloads the whole catalog"
 db_err_update_failed = "could not update the vulnerability database: {{.Error}}. The previous database was left unchanged."
@@ -157,3 +157,94 @@ db_note_ghsa_malware = "Note: older malicious package reports come from the OSV 
 db_note_ghsa_malware_separate = "Note: the repository does not contain GitHub's malicious package advisories; --source ghsa-malware reads the recent ones."
 db_note_ghsa_osv = "Note: GitHub advisories complement the OSV exports and do not replace them. A scan still needs --source osv-direct for every ecosystem of the project."
 db_note_ghsa_https = "Note: GitHub Advisory Database data is protected by HTTPS only; GitHub publishes no checksum or signature for it."
+
+# db build, db export and db import.
+db_build_short = "Build a new database from the original sources"
+db_build_long = '''
+Build a new vulnerability database from the original sources, without data
+from an earlier one: the OSV.dev exports of the named ecosystems and the
+CISA KEV catalog.
+
+This is the same as "db update --source osv-direct --fresh" followed by
+"db update --source cisa-kev", in one step: the new file appears only when
+every source was imported. Use it to create a separate database, for example
+to export it or to compare it with another one. To keep a database current
+use "db update", which downloads only what changed. "db update" also adds the
+other sources (ghsa, ghsa-malware, release-index) to a database built here.
+
+An existing file is not touched without --replace. In air-gapped mode
+(--airgapped) this command is disabled because it would use the network.'''
+db_flag_replace = "replace the database file if it exists; its data is not kept"
+db_err_airgapped_build = "air-gapped mode is enabled (--airgapped or db.mode: airgapped), and \"db build\" would use the network. Build the database on a connected machine and bring it here with \"antguard db export\" and \"antguard db import\"."
+db_err_build_exists = "{{.Path}} already exists. Choose another file with --db-path, update it with \"antguard db update\", or pass --replace to build it again without its current data."
+db_build_done = "Database built: {{.Path}} ({{.Advisories}} advisories, {{.Size}}, took {{.Duration}})"
+
+db_export_short = "Write the database to a bundle for a machine without network access"
+db_export_long = '''
+Write the local vulnerability database to one compressed file, the offline
+bundle, that "antguard db import" reads on another machine. Does not use the
+network and does not change the database.
+
+The bundle is not signed. The command prints its SHA-256: send that to the
+other machine over another channel and pass it to "db import --sha256". This
+shows that the file is the one you exported, not that its data is genuine.
+
+The age of the data does not change: it counts from the time each source was
+fetched, not from the export or the import. So run "db update" before the
+export. A stale database is exported with a warning, and in CI not at all
+(exit code 3, DB_STALE).
+
+The same database always gives the same bundle with the same antguard
+version. An existing file is not overwritten.'''
+db_flag_offline_bundle = "bundle file to write, for example antguard-db.tar.gz (required; must not exist)"
+db_err_bundle_required = "name the bundle file to write with --offline-bundle, for example --offline-bundle antguard-db.tar.gz"
+db_err_export_exists = "{{.Path}} already exists and is not overwritten. Choose another name or remove the file."
+db_err_export_directory = "the directory for {{.Path}} does not exist"
+db_step_copy = "Copying the database"
+db_step_check = "Checking the database"
+db_step_compress = "Writing the bundle"
+db_step_hash = "Computing the SHA-256 of the bundle"
+db_step_unpack = "Unpacking the bundle"
+db_export_done = "Bundle written: {{.Path}} ({{.Size}}; database: {{.Advisories}} advisories, {{.DatabaseSize}}; took {{.Duration}})"
+db_note_bundle_unsigned_export = "Note: the bundle is not signed. Send the SHA-256 to the other machine over another channel and compare it there with \"antguard db import --sha256\"."
+db_note_bundle_age = "Note: the age of the data counts from the fetch times above. Exporting and importing do not change them."
+
+db_import_short = "Replace the database with one from a bundle"
+db_import_long = '''
+Replace the local vulnerability database with the one in a bundle that
+"antguard db export --offline-bundle" wrote. Does not use the network and
+works in air-gapped mode.
+
+The bundle is unpacked next to the database and checked: format, checksum,
+size, database structure and integrity. Only then does it replace the
+database, in one step. If anything is wrong the command exits with code 3 and
+the database stays as it was. A bundle from a newer antguard with another
+database layout is refused; an older layout is converted.
+
+A bundle is not signed. The checksum inside finds damage, but whoever changes
+the data can change it too. Compare the file with --sha256 and the value that
+"db export" printed, received over another channel.
+
+A bundle is refused if the current database has newer data for any source,
+or a source that the bundle does not have. --allow-older replaces it anyway.
+
+The age of the data counts from the time each source was fetched on the other
+machine. If it is too old, the import still happens, and in CI and air-gapped
+mode the command exits with code 3 (DB_STALE), like a scan.'''
+db_flag_sha256 = "expected SHA-256 of the bundle file, compared before it is read"
+db_flag_allow_older = "replace the database even if it has newer data, or sources that the bundle does not have"
+db_err_import_args = "\"antguard db import\" accepts one bundle, unexpected: {{.Args}}"
+db_err_sha256 = "invalid --sha256 {{.Value}}: expected 64 hexadecimal digits"
+db_err_bundle_missing = "the bundle {{.Path}} does not exist"
+db_err_bundle_not_file = "the bundle {{.Path}} is not a regular file"
+db_err_import_refused = "the bundle {{.Path}} was not imported: {{.Error}}. The previous database was left unchanged."
+db_err_import_older = "the bundle was not imported, because the current database is ahead of it: {{.Sources}}. The previous database was left unchanged. Export a newer bundle, or pass --allow-older to replace the database anyway."
+db_err_import_unreadable = "the bundle was not imported, because the current database cannot be read and may have newer data: {{.Error}}. It was left unchanged. Pass --allow-older to replace it anyway."
+db_warn_import_older = "newer data was replaced because of --allow-older: {{.Sources}}"
+db_warn_import_unreadable = "a database that could not be read was replaced because of --allow-older: {{.Error}}"
+db_import_source_older = "{{.Source}} was fetched {{.Current}}, in the bundle {{.Bundle}}"
+db_import_source_missing = "{{.Source}} (fetched {{.Current}}) is not in the bundle"
+db_import_done = "Bundle imported: {{.Path}} ({{.Advisories}} advisories, {{.Size}}, took {{.Duration}})"
+db_import_sha256_compared = "The file has the SHA-256 given with --sha256."
+db_import_sha256_not_compared = "Compare this value with the one that \"antguard db export\" printed, or pass it with --sha256."
+db_note_bundle_unsigned_import = "Note: the bundle is not signed. Nothing proves who made it or that its data and fetch times are genuine."

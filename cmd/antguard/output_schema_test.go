@@ -30,6 +30,9 @@ const (
 	versionSchemaFile  = "version.v1.schema.json"
 	dbStatusSchemaFile = "db-status.v1.schema.json"
 	dbUpdateSchemaFile = "db-update.v1.schema.json"
+	dbBuildSchemaFile  = "db-build.v1.schema.json"
+	dbExportSchemaFile = "db-export.v1.schema.json"
+	dbImportSchemaFile = "db-import.v1.schema.json"
 )
 
 // outputSchema describes a published schema other than that of the scan
@@ -61,6 +64,9 @@ var outputSchemas = []outputSchema{
 		"kev_update":           reflect.TypeFor[kevUpdateJSON](),
 		"release_index_update": reflect.TypeFor[releaseUpdateJSON](),
 	}},
+	{file: dbBuildSchemaFile, command: []string{"db", "build"}, typ: reflect.TypeFor[buildReportJSON]()},
+	{file: dbExportSchemaFile, command: []string{"db", "export"}, typ: reflect.TypeFor[exportReportJSON]()},
+	{file: dbImportSchemaFile, command: []string{"db", "import"}, typ: reflect.TypeFor[importReportJSON]()},
 }
 
 // checkOutputSchema validates the JSON output of the commands with a
@@ -208,6 +214,25 @@ func TestSchemasShareDefinitions(t *testing.T) {
 			t.Errorf("%s: %s differs from %s: make them equal", dbUpdateSchemaFile, name, dbStatusSchemaFile)
 		}
 	}
+	build, imported, exported := readSchema(t, dbBuildSchemaFile), readSchema(t, dbImportSchemaFile), readSchema(t, dbExportSchemaFile)
+	for _, c := range []struct {
+		file      string
+		got, want map[string]any
+		path      string
+	}{
+		{dbBuildSchemaFile, build, update, "$defs/archive"},
+		{dbBuildSchemaFile, build, update, "$defs/kev_catalog"},
+		{dbBuildSchemaFile, build, update, "$defs/kev_coverage"},
+		{dbImportSchemaFile, imported, status, "properties/freshness"},
+		{dbImportSchemaFile, imported, status, "properties/exit"},
+		{dbImportSchemaFile, imported, status, "$defs/source"},
+		{dbExportSchemaFile, exported, status, "$defs/source"},
+		{dbExportSchemaFile, exported, imported, "$defs/bundled_database"},
+	} {
+		if !reflect.DeepEqual(schemaAt(t, c.got, c.path), schemaAt(t, c.want, c.path)) {
+			t.Errorf("%s: %s differs from the other schemas of \"db\": make them equal", c.file, c.path)
+		}
+	}
 	index := schemaAt(t, update, "$defs/release_ecosystem/properties").(map[string]any)
 	for name, want := range schemaAt(t, status, "properties/release_index/items/properties").(map[string]any) {
 		if !reflect.DeepEqual(index[name], want) {
@@ -220,7 +245,7 @@ func TestSchemasShareDefinitions(t *testing.T) {
 // TestSchemaIDs: a schema says where it is published and under which
 // license.
 func TestSchemaIDs(t *testing.T) {
-	for _, file := range []string{scanSchemaFile, explainSchemaFile, whySchemaFile, versionSchemaFile, dbStatusSchemaFile, dbUpdateSchemaFile} {
+	for _, file := range []string{scanSchemaFile, explainSchemaFile, whySchemaFile, versionSchemaFile, dbStatusSchemaFile, dbUpdateSchemaFile, dbBuildSchemaFile, dbExportSchemaFile, dbImportSchemaFile} {
 		root := readSchema(t, file)
 		if root["$id"] != "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/"+file ||
 			root["$comment"] != "SPDX-License-Identifier: Apache-2.0" {

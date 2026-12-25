@@ -56,6 +56,7 @@ Kode exit `0` berarti lolos, `1` policy gagal, `2` perintah salah, dan `3` tidak
 - [Cooldown rilis](docs/release-cooldown.id.md): `antguard scan` gagal untuk versi paket yang dipublikasikan kurang dari `minimum_release_age` lalu (default 3 hari), memakai indeks rilis lokal (sejauh ini Go, PyPI, dan crates.io); versi yang umurnya tidak diketahui ditampilkan sebagai tidak diperiksa.
 - [Policy](docs/policy.id.md): paket berbahaya, kerentanan yang dieksploitasi (CISA KEV), versi dalam masa cooldown, dan temuan berisiko tinggi atau kritis menggagalkan scan (kode exit 1); risiko di bawahnya menjadi peringatan. Ambang dan pengecualian cooldown yang berkedaluwarsa diatur di `.antguard.yaml`.
 - [Panduan untuk paket berbahaya](docs/incident-response.id.md): sejak kapan versinya ada di lockfile (dari riwayat git, tanpa menjalankan git), jenis secret yang perlu diganti, dan jejak tercatat yang ada di project.
+- [Bundel offline](docs/cli.id.md#bundel-offline): `antguard db export` dan `antguard db import` membawa database ke mesin tanpa akses jaringan; umur datanya tetap terlihat. Bundel belum ditandatangani; bandingkan SHA-256-nya.
 - Tooling build, test, lint, dan fuzz (`make build test lint fuzz`).
 
 ## Roadmap (direncanakan, belum tersedia)
@@ -88,7 +89,7 @@ make test lint      # test (dengan -race) dan golangci-lint
 - [Kode exit](docs/exit-codes.id.md): apa yang harus dilakukan
 - [Konfigurasi](docs/configuration.id.md)
 - [Referensi command line](docs/cli.id.md): semua perintah, flag, pengaturan, format file, dan field JSON.
-- [Perilaku jaringan](docs/network.id.md): hanya `antguard db update` yang terhubung, dan tidak mengirim apa pun tentang project Anda.
+- [Perilaku jaringan](docs/network.id.md): hanya `antguard db update` dan `antguard db build` yang terhubung, dan tidak mengirim apa pun tentang project Anda.
 - [Pemberitahuan atribusi](docs/attribution.id.md): tempat `by:sumberdev` muncul dan cara output baru wajib menyertakannya.
 
 Dokumen teknis lainnya saat ini tersedia dalam bahasa Inggris:

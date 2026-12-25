@@ -64,6 +64,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0059](0059-git-ranges-next-to-release-ranges.md) | Git ranges next to release ranges | Accepted |
 | [0060](0060-ignored-settings.md) | Settings that have no effect | Accepted |
 | [0066](0066-installed-copies-and-package-hashes.md) | Installed copies of malicious packages, and the hash in the lockfile | Accepted |
+| [0067](0067-offline-database-bundle.md) | Offline database bundle | Accepted |
 
 ## Adding an ADR
 

@@ -8,6 +8,9 @@
 | [`version.v1.schema.json`](version.v1.schema.json) | `antguard version --output json` |
 | [`db-status.v1.schema.json`](db-status.v1.schema.json) | `antguard db status --output json` |
 | [`db-update.v1.schema.json`](db-update.v1.schema.json) | `antguard db update --output json` |
+| [`db-build.v1.schema.json`](db-build.v1.schema.json) | `antguard db build --output json` |
+| [`db-export.v1.schema.json`](db-export.v1.schema.json) | `antguard db export --output json` |
+| [`db-import.v1.schema.json`](db-import.v1.schema.json) | `antguard db import --output json` |
 
 The schemas use [JSON Schema 2020-12](https://json-schema.org/draft/2020-12). Each one is complete: it does not refer to another file.
 
@@ -37,7 +40,7 @@ The other outputs do not name the version of their format. They follow the same 
 - A command that fails before it has an answer prints nothing on stdout. Examples are a usage error, `antguard db status` without a database and an `antguard db update` that failed. Check the exit code and that there is output before you parse it.
 - `explain` and `why` still print a report when the answer is not complete. `exit.code` is then 3, and `exit.reasons` says why.
 - `status` is the answer. `explain` exits with 0 also when the project is affected: use `scan` to fail a build.
-- `explain` and `why` do not contain the location of the project. `db status` and `db update` contain the full `path` of the database: remove it before you share the output.
+- `explain` and `why` do not contain the location of the project. The outputs of `db` contain the full `path` of the database or bundle: remove it before you share the output.
 - `db update` has one form per kind of source. Read `source` first: `osv-direct`, `ghsa` and `ghsa-malware` (the same form), `cisa-kev` or `release-index`.
 
 ## Validating

@@ -323,7 +323,7 @@ func (s *Store) checkNotNewer(ctx context.Context, db *sql.DB) error {
 
 // schemaVersion reads the migration version; a database without the
 // version table has version 0.
-func schemaVersion(ctx context.Context, db *sql.DB) (int64, error) {
+func schemaVersion(ctx context.Context, db querier) (int64, error) {
 	var n int
 	err := db.QueryRowContext(ctx,
 		"SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = ?", gooseTable).Scan(&n)
@@ -347,38 +347,9 @@ func schemaVersion(ctx context.Context, db *sql.DB) (int64, error) {
 // a while on a large database; run it after the database changed on disk
 // (for example after a download), not before every query.
 func (s *Store) Check(ctx context.Context) error {
-	rows, err := s.read.QueryContext(ctx, "PRAGMA integrity_check")
-	if err != nil {
-		return classify(fmt.Errorf("integrity check: %w", err))
+	if err := checkIntegrity(ctx, s.read); err != nil {
+		return err
 	}
-	var problems []string
-	for rows.Next() {
-		var line string
-		if err := rows.Scan(&line); err != nil {
-			_ = rows.Close()
-			return classify(fmt.Errorf("integrity check: %w", err))
-		}
-		if line != "ok" {
-			problems = append(problems, line)
-		}
-	}
-	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
-		return classify(fmt.Errorf("integrity check: %w", err))
-	}
-	if len(problems) > 0 {
-		const maxShown = 5
-		shown := problems[:min(len(problems), maxShown)]
-		return unverified(fmt.Errorf("%w: %s", ErrCorrupt, strings.Join(shown, "; ")))
-	}
-
-	var fkViolations int
-	if err := s.read.QueryRowContext(ctx, "SELECT count(*) FROM pragma_foreign_key_check").Scan(&fkViolations); err != nil {
-		return classify(fmt.Errorf("foreign key check: %w", err))
-	}
-	if fkViolations > 0 {
-		return unverified(fmt.Errorf("%w: %d foreign key violations", ErrCorrupt, fkViolations))
-	}
-
 	v, err := s.SchemaVersion(ctx)
 	if err != nil {
 		return err

@@ -56,6 +56,7 @@ Exit code `0` means passed, `1` that the policy failed, `2` a wrong command, and
 - [Release cooldown](docs/release-cooldown.md): `antguard scan` fails on package versions published less than `minimum_release_age` ago (default 3 days), using a local release index (Go, PyPI and crates.io so far); versions whose age is unknown are listed as not checked.
 - [Policy](docs/policy.md): malicious packages, exploited vulnerabilities (CISA KEV), versions inside the cooldown and findings of high or critical risk fail the scan (exit code 1); lower risk is a warning. The threshold and expiring cooldown exceptions are set in `.antguard.yaml`.
 - [Guidance for malicious packages](docs/incident-response.md): since when the version is in the lockfile (from the git history, without running git), which kinds of secrets to rotate and which recorded traces are in the project.
+- [Offline bundle](docs/cli.md#offline-bundle): `antguard db export` and `antguard db import` bring the database to a machine without network access; the age of the data stays visible. The bundle is not signed yet; compare its SHA-256.
 - Build, test, lint and fuzz tooling (`make build test lint fuzz`).
 
 ## Roadmap (planned, not implemented)
@@ -91,7 +92,7 @@ make test lint      # tests (with -race) and golangci-lint
 - [Attribution notice](docs/attribution.md) ([Bahasa Indonesia](docs/attribution.id.md)): where `by:sumberdev` appears and how new outputs must include it.
 - [JSON report format](api/README.md) with its JSON Schema
 - [Threat model](docs/threat-model.md)
-- [Network behaviour](docs/network.md) ([Bahasa Indonesia](docs/network.id.md)): only `antguard db update` connects, and it sends nothing about your project.
+- [Network behaviour](docs/network.md) ([Bahasa Indonesia](docs/network.id.md)): only `antguard db update` and `antguard db build` connect, and they send nothing about your project.
 - [Risk model (draft)](docs/risk-model.md)
 - [Accuracy benchmark](docs/benchmarks/phase1.md): what `antguard` finds, misses and leaves open on a labelled corpus and on 25 public repositories.
 - [Architecture decision records](docs/adr/README.md)

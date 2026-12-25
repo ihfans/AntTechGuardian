@@ -6,7 +6,7 @@ AntTechGuardian bekerja secara lokal (local-first). Halaman ini mencantumkan set
 
 ## Singkatnya
 
-- **Hanya `antguard db update` yang memakai jaringan,** dan hanya selama perintah itu berjalan. `scan`, `explain`, `why`, `db status`, `version`, `completion`, dan `help` bekerja offline.
+- **Hanya `antguard db update` dan `antguard db build` yang memakai jaringan,** dan hanya selama perintah itu berjalan. `db build` menghubungi host dari sumber `osv-direct` dan `cisa-kev`. `scan`, `explain`, `why`, `db status`, `db export`, `db import`, `version`, `completion`, dan `help` bekerja offline.
 - **Tidak ada informasi tentang project yang dikirim:** tidak ada kode, nama paket, nama file, atau identifier. Tidak ada akun, token, atau cookie yang dipakai.
 - **Tidak ada telemetri,** pemeriksaan pembaruan, analitik, atau laporan crash. Tidak ada pula yang direncanakan.
 
@@ -69,7 +69,7 @@ Pemeriksaan ini menemukan kerusakan dan kesalahan, bukan sumber yang sudah disus
 
 ## Bekerja tanpa jaringan
 
-Scan tidak butuh jaringan, hanya database. Untuk memastikan tidak ada yang terhubung, aktifkan **mode air-gapped**: `--airgapped`, `db.mode: airgapped`, atau `ANTGUARD_DB_MODE=airgapped`, bersama `db.max_age`. Setelah itu `db update` ditolak dengan kode exit `2` sebelum ada request. Test otomatis memeriksa bahwa tidak ada request yang datang. Database dibawa masuk sebagai file: perbarui di mesin yang terhubung lalu salin. Langkahnya ada di [mode air-gapped](cli.id.md#mode-air-gapped).
+Scan tidak butuh jaringan, hanya database. Untuk memastikan tidak ada yang terhubung, aktifkan **mode air-gapped**: `--airgapped`, `db.mode: airgapped`, atau `ANTGUARD_DB_MODE=airgapped`, bersama `db.max_age`. Setelah itu `db update` dan `db build` ditolak dengan kode exit `2` sebelum ada request. Test otomatis memeriksa bahwa tidak ada request yang datang. Database dibawa masuk sebagai file, dengan `db export` di mesin yang terhubung dan `db import` di mesin tujuan: lihat [bundel offline](cli.id.md#bundel-offline). Bundelnya tidak ditandatangani.
 
 ## Memeriksanya sendiri
 
@@ -109,7 +109,7 @@ Tidak satu pun dari ini sudah ada. Daftar ini dibuat supaya pengguna dan reviewe
 | Tujuan | Alamat (rencana) | Data yang dikirim | Bawaan |
 | --- | --- | --- | --- |
 | Mengunduh database kerentanan dan memverifikasi pembaruannya | Registry OCI yang menyimpan database bertanda tangan (misalnya `ghcr.io`) dan metadata TUF-nya, lihat [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Request HTTPS/OCI biasa; tanpa data project atau paket | Aktif saat pengguna menjalankan scan atau `db update`; mati dengan `--airgapped` |
-| Membangun database secara lokal dari sumber asli (`antguard db build`) | Ekspor data OSV, GitHub Advisory Database, dan katalog CISA KEV (seperti di atas), data FIRST EPSS, NVD, dan sumber advisory publik lain | Hanya request data publik massal; tanpa data project | Hanya saat pengguna menjalankan perintah ini |
+| Sumber tambahan untuk database yang dibangun sendiri (`antguard db build`) | Data FIRST EPSS, NVD, dan sumber advisory publik lain | Hanya request data publik massal; tanpa data project | Hanya saat pengguna menjalankan perintah ini |
 | Pencarian ke registry untuk umur rilis (cooldown) dan provenance | Registry paket (misalnya npm, PyPI) | Nama dan versi paket | **Mati**, harus diaktifkan secara eksplisit |
 | Scan image container dari registry | Registry yang disebut pengguna | Referensi image dan kredensial registry pengguna (jika dikonfigurasi) | Hanya saat pengguna men-scan image jarak jauh |
 | Layanan canary pihak ketiga | Layanan yang dikonfigurasi pengguna | Identifier canary | **Mati**, harus diaktifkan secara eksplisit |

@@ -56,6 +56,8 @@ Penyebab umum: flag salah ketik, target yang tidak ada atau berupa file, nilai t
 | "Advisory yang tidak bisa dievaluasi" | `MATCH_INCOMPLETE` | Lihat [di bawah](#advisory-yang-tidak-bisa-diputuskan) |
 | Error: policy tidak valid | `POLICY_INVALID` | Perbaiki bagian `policy`. Tidak ada yang di-scan |
 | Error: database kerentanan gagal diperbarui | `DB_UPDATE_FAILED` | Periksa jaringan atau proxy lalu coba lagi. Database sebelumnya tidak berubah |
+| Error: bundel ... tidak diimpor | `DB_UNVERIFIED` | Filenya rusak, diubah, atau berasal dari antguard yang lebih baru. Bandingkan SHA-256-nya dan ekspor ulang: lihat [bundel offline](cli.id.md#bundel-offline). Database sebelumnya tidak berubah |
+| Error: bundel tidak diimpor, karena database sekarang lebih baru | `DB_UPDATE_FAILED` | Ekspor bundel yang lebih baru dengan semua sumber, atau terima kehilangannya dengan `--allow-older` |
 | Error: dibatalkan | `INTERRUPTED` | Jalankan lagi |
 
 `--allow-partial` menerima file yang tidak didukung untuk satu kali scan. Flag itu tidak menerima file yang gagal di-parse, database yang tidak ada, atau advisory yang tidak bisa diputuskan.

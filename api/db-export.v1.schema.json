@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/db-export.v1.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "AntTechGuardian offline bundle export, version 1",
+  "type": "object",
+  "description": "Output of \"antguard db export --output json\". Nothing is printed when the export fails: see the exit code. Unknown fields must be ignored: a new version of antguard can add fields and values.",
+  "required": [
+    "bundle",
+    "sha256",
+    "size_bytes",
+    "signed",
+    "database",
+    "advisories",
+    "sources",
+    "duration_seconds",
+    "attribution"
+  ],
+  "properties": {
+    "bundle": {
+      "type": "string",
+      "description": "The written bundle on this machine. Remove it before sharing the output.",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "description": "SHA-256 of the bundle file, for \"antguard db import --sha256\".",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Size of the bundle."
+    },
+    "signed": {
+      "type": "boolean",
+      "description": "True when a signature was verified or written. Bundles are not signed yet, so it is always false."
+    },
+    "database": {
+      "$ref": "#/$defs/bundled_database"
+    },
+    "advisories": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Advisory records in the database."
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "attribution": {
+      "$ref": "#/$defs/attribution"
+    }
+  },
+  "$defs": {
+    "bundled_database": {
+      "type": "object",
+      "description": "The database file inside the bundle.",
+      "required": [
+        "schema_version",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Version of the database layout. It is not the version of this format."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "description": "SHA-256 of the unpacked file.",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Attribution notice.",
+      "required": [
+        "organization",
+        "url",
+        "text"
+      ],
+      "properties": {
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        },
+        "text": {
+          "const": "by:sumberdev",
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "Freshness of a source.",
+      "required": [
+        "source",
+        "fetched_at",
+        "origin",
+        "age_seconds",
+        "max_age_seconds",
+        "limit_feed",
+        "feeds",
+        "stale",
+        "clock_skew"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "examples": [
+            "osv-direct/npm",
+            "ghsa",
+            "cisa-kev",
+            "release-index/go"
+          ]
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "upstream_modified": {
+          "type": "string",
+          "description": "Absent when the source does not say it.",
+          "format": "date-time"
+        },
+        "origin": {
+          "type": "string",
+          "description": "Where the data was downloaded from."
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Time from fetched_at to evaluated_at; 0 with clock_skew."
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The limit that applies."
+        },
+        "limit_feed": {
+          "type": "string",
+          "description": "The feed whose limit applies. More can be added.",
+          "examples": [
+            "advisories",
+            "malware",
+            "kev",
+            "releases"
+          ]
+        },
+        "feeds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The kinds of data that the source delivers."
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "clock_skew": {
+          "type": "boolean",
+          "description": "True when fetched_at is in the future."
+        }
+      }
+    }
+  }
+}

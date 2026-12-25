@@ -92,8 +92,9 @@ const (
 	// ReasonDBUpdateFailed (exit 3): the vulnerability database could not
 	// be updated, for example because the source was unreachable, answered
 	// with an error or served invalid data, another update of the same
-	// database was in progress, or the file was open in another process
-	// (Windows). The previous database, if any, is left unchanged.
+	// database was in progress, a bundle was older than the database, or
+	// the file was open in another process (Windows). The previous
+	// database, if any, is left unchanged.
 	ReasonDBUpdateFailed ReasonCode = "DB_UPDATE_FAILED"
 	// ReasonMatchIncomplete (exit 3): for at least one package the scan
 	// could not decide whether an advisory applies, for example because the

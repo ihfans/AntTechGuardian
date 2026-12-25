@@ -56,6 +56,8 @@ Typical causes: a misspelled flag, a target that does not exist or is a file, an
 | "Advisories that could not be evaluated" | `MATCH_INCOMPLETE` | See [below](#undecided-advisories) |
 | Error: invalid policy | `POLICY_INVALID` | Correct the `policy` section. Nothing was scanned |
 | Error: could not update the vulnerability database | `DB_UPDATE_FAILED` | Check the network or proxy and try again. The previous database is unchanged |
+| Error: the bundle ... was not imported | `DB_UNVERIFIED` | The file is damaged, was changed, or comes from a newer antguard. Compare its SHA-256 and export it again: see [offline bundle](cli.md#offline-bundle). The previous database is unchanged |
+| Error: the bundle was not imported, because the current database is ahead of it | `DB_UPDATE_FAILED` | Export a newer bundle with all sources, or accept the loss with `--allow-older` |
 | Error: interrupted | `INTERRUPTED` | Run it again |
 
 `--allow-partial` accepts unsupported files for one run. It does not accept parse errors, a missing database or undecided advisories.

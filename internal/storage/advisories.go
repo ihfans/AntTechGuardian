@@ -411,19 +411,8 @@ func (s *Store) Metadata(ctx context.Context) (Metadata, error) {
 				return fmt.Errorf("metadata %s: %w", MetaBuiltAt, err)
 			}
 		}
-		fresh, err := q.ListSourceFreshness(ctx)
-		if err != nil {
+		if m.Sources, err = listSources(ctx, q); err != nil {
 			return err
-		}
-		for _, f := range fresh {
-			sf := SourceFreshness{Source: f.Source, Origin: f.Origin}
-			if sf.FetchedAt, err = parseTime(f.FetchedAt); err != nil {
-				return err
-			}
-			if sf.UpstreamModified, err = parseNullTime(f.UpstreamModified); err != nil {
-				return err
-			}
-			m.Sources = append(m.Sources, sf)
 		}
 		lics, err := q.ListDataLicenses(ctx)
 		if err != nil {
@@ -435,6 +424,25 @@ func (s *Store) Metadata(ctx context.Context) (Metadata, error) {
 		return nil
 	})
 	return m, err
+}
+
+func listSources(ctx context.Context, q *queries.Queries) ([]SourceFreshness, error) {
+	rows, err := q.ListSourceFreshness(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []SourceFreshness
+	for _, f := range rows {
+		sf := SourceFreshness{Source: f.Source, Origin: f.Origin}
+		if sf.FetchedAt, err = parseTime(f.FetchedAt); err != nil {
+			return nil, err
+		}
+		if sf.UpstreamModified, err = parseNullTime(f.UpstreamModified); err != nil {
+			return nil, err
+		}
+		out = append(out, sf)
+	}
+	return out, nil
 }
 
 // view runs fn in a read-only transaction so that it sees one consistent

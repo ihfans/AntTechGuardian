@@ -81,4 +81,4 @@ A pull request can change `.antguard.yaml` and so relax its own check. Have chan
 
 ## Without internet access
 
-Update the database on a connected machine and copy the file: see [air-gapped mode](cli.md#air-gapped-mode).
+Export the database on a connected machine and import it: see [offline bundle](cli.md#offline-bundle).

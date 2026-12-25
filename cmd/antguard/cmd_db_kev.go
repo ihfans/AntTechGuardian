@@ -25,13 +25,7 @@ import (
 // dbUpdateKEV runs "db update --source cisa-kev" with the update lock
 // already held.
 func (a *app) dbUpdateKEV(ctx context.Context, cmd *cobra.Command, file string, lock *storage.Lock, output string) error {
-	provider, err := kev.New(kev.Options{
-		URL:       kevURL,
-		UserAgent: "antguard/" + buildinfo.Get().Version,
-		Backoff:   osvRetryBackoff,
-		Logger:    a.logger,
-		Now:       clock,
-	})
+	provider, err := a.kevProvider()
 	if err != nil {
 		return err
 	}
@@ -60,6 +54,16 @@ func (a *app) dbUpdateKEV(ctx context.Context, cmd *cobra.Command, file string, 
 	return a.printKEVUpdate(cmd.OutOrStdout(), rep)
 }
 
+func (a *app) kevProvider() (*kev.Provider, error) {
+	return kev.New(kev.Options{
+		URL:       kevURL,
+		UserAgent: "antguard/" + buildinfo.Get().Version,
+		Backoff:   osvRetryBackoff,
+		Logger:    a.logger,
+		Now:       clock,
+	})
+}
+
 // percent formats part/whole with one decimal, or "n/a" for an empty
 // whole.
 func percent(part, whole int64) string {
@@ -80,15 +84,15 @@ func (a *app) kevCoverageLines(c storage.KEVCoverage) []string {
 	if len(c.ByEcosystem) > 0 {
 		parts := make([]string, 0, len(c.ByEcosystem))
 		for _, e := range c.ByEcosystem {
-			parts = append(parts, fmt.Sprintf("%s %d", e.Ecosystem, e.Count))
+			parts = append(parts, fmt.Sprintf("%s %d", quote(string(e.Ecosystem)), e.Count))
 		}
 		lines = append(lines, a.loc.T("db_kev_coverage_ecosystems", map[string]any{"List": strings.Join(parts, ", ")}))
 	}
 	return lines
 }
 
-func (a *app) printKEVUpdate(w io.Writer, rep *dbupdate.KEVReport) error {
-	var b strings.Builder
+// writeKEVImport writes what was imported from the KEV catalog.
+func (a *app) writeKEVImport(b *strings.Builder, rep *dbupdate.KEVReport) {
 	cat := rep.Catalog
 	if rep.Fetch.NotModified {
 		b.WriteString(a.loc.T("db_kev_not_modified", map[string]any{"Version": cat.Version, "Entries": cat.Count}) + "\n")
@@ -104,6 +108,11 @@ func (a *app) printKEVUpdate(w io.Writer, rep *dbupdate.KEVReport) error {
 	for _, l := range a.kevCoverageLines(rep.Coverage) {
 		b.WriteString(l + "\n")
 	}
+}
+
+func (a *app) printKEVUpdate(w io.Writer, rep *dbupdate.KEVReport) error {
+	var b strings.Builder
+	a.writeKEVImport(&b, rep)
 	b.WriteString(a.loc.T("db_update_done", map[string]any{
 		"Path":       rep.Path,
 		"Advisories": rep.Advisories,

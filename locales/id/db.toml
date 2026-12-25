@@ -6,7 +6,7 @@ db_long = '''
 Kelola database kerentanan lokal yang dipakai untuk mencocokkan hasil scan.
 
 Database berupa satu file di direktori cache antguard. Hanya "db update"
-yang menghubungi jaringan; lihat docs/network.md.'''
+dan "db build" yang menghubungi jaringan; lihat docs/network.md.'''
 
 db_update_short = "Perbarui database kerentanan dari sumbernya"
 db_update_long = '''
@@ -65,13 +65,13 @@ db_flag_output = "format output: text atau json"
 db_err_source_required = "--source wajib diisi (didukung: {{.Supported}})"
 db_err_ecosystem_required = "sebutkan minimal satu ekosistem dengan --ecosystem, misalnya --ecosystem Go"
 db_err_unknown_ecosystem = "ekosistem OSV {{.Value}} tidak dikenal (daftarnya ada di {{.URL}})"
-db_err_airgapped = "mode air-gapped aktif (--airgapped atau db.mode: airgapped), sedangkan \"db update\" akan memakai jaringan. Salin file database yang diperbarui di mesin yang terhubung ke {{.Path}}."
+db_err_airgapped = "mode air-gapped aktif (--airgapped atau db.mode: airgapped), sedangkan \"db update\" akan memakai jaringan. Bawa database sebagai file: \"antguard db export --offline-bundle <file>\" di mesin yang terhubung, lalu \"antguard db import <file>\" di sini (database: {{.Path}})."
 db_err_locked = "\"antguard db update\" lain sedang memperbarui {{.Path}} (file lock {{.Lock}}). Tunggu sampai selesai lalu jalankan perintah ini lagi."
 db_err_in_use = "{{.Path}} tidak bisa diganti: proses lain, misalnya scan yang sedang berjalan, sedang membukanya. Tutup proses itu lalu jalankan perintah ini lagi. Database sebelumnya tidak diubah."
-db_err_missing = "tidak ada database kerentanan di {{.Path}}. Buat dengan \"antguard db update --source osv-direct --ecosystem <nama>\"."
+db_err_missing = "tidak ada database kerentanan di {{.Path}}. Buat dengan \"antguard db update --source osv-direct --ecosystem <nama>\", atau impor bundel dengan \"antguard db import <file>\"."
 db_err_no_sources = "database kerentanan tidak berisi data dari sumber mana pun. Jalankan \"antguard db update --source osv-direct --ecosystem <nama>\"."
 db_err_stale = "database kerentanan lebih tua dari batas yang diizinkan: {{.Sources}}. Jalankan \"antguard db update\", atau longgarkan batasnya secara eksplisit dengan db.max_age (pelonggaran ini tercantum di setiap laporan)."
-db_err_stale_airgapped = "database kerentanan lebih tua dari batas db.max_age: {{.Sources}}. Impor file database yang lebih baru."
+db_err_stale_airgapped = "database kerentanan lebih tua dari batas db.max_age: {{.Sources}}. Impor bundel yang lebih baru dengan \"antguard db import <file>\"."
 db_warn_stale = "database kerentanan lebih tua dari batas yang diizinkan: {{.Sources}}. Jalankan \"antguard db update\". Di CI kondisi ini menggagalkan proses dengan kode keluar 3."
 db_err_kev_flags = "--ecosystem, --fresh, dan --window tidak berlaku untuk --source cisa-kev, yang selalu mengunduh seluruh katalog"
 db_err_update_failed = "database kerentanan gagal diperbarui: {{.Error}}. Database sebelumnya tidak diubah."
@@ -158,3 +158,97 @@ db_note_ghsa_malware = "Catatan: laporan paket berbahaya yang lebih lama berasal
 db_note_ghsa_malware_separate = "Catatan: repositori ini tidak memuat advisory paket berbahaya GitHub; --source ghsa-malware membaca yang terbaru."
 db_note_ghsa_osv = "Catatan: advisory GitHub melengkapi ekspor OSV dan tidak menggantikannya. Scan tetap membutuhkan --source osv-direct untuk setiap ekosistem project."
 db_note_ghsa_https = "Catatan: data GitHub Advisory Database hanya dilindungi HTTPS; GitHub tidak menerbitkan checksum atau tanda tangan untuknya."
+
+# db build, db export dan db import.
+db_build_short = "Bangun database baru dari sumber aslinya"
+db_build_long = '''
+Bangun database kerentanan baru dari sumber aslinya, tanpa data dari database
+sebelumnya: ekspor OSV.dev untuk ekosistem yang disebut dan katalog CISA KEV.
+
+Ini sama dengan "db update --source osv-direct --fresh" yang dilanjutkan
+"db update --source cisa-kev", dalam satu langkah: file baru muncul hanya bila
+semua sumber selesai diimpor. Pakai untuk membuat database terpisah, misalnya
+untuk diekspor atau dibandingkan dengan database lain. Untuk menjaga database
+tetap baru, pakai "db update" yang hanya mengunduh perubahan. "db update" juga
+menambahkan sumber lain (ghsa, ghsa-malware, release-index) ke database yang
+dibangun di sini.
+
+File yang sudah ada tidak disentuh tanpa --replace. Dalam mode air-gapped
+(--airgapped) perintah ini dinonaktifkan karena akan memakai jaringan.'''
+db_flag_replace = "gantikan file database bila sudah ada; datanya tidak disimpan"
+db_err_airgapped_build = "mode air-gapped aktif (--airgapped atau db.mode: airgapped), sedangkan \"db build\" akan memakai jaringan. Bangun database di mesin yang terhubung lalu bawa ke sini dengan \"antguard db export\" dan \"antguard db import\"."
+db_err_build_exists = "{{.Path}} sudah ada. Pilih file lain dengan --db-path, perbarui dengan \"antguard db update\", atau beri --replace untuk membangunnya ulang tanpa data yang sekarang."
+db_build_done = "Database dibangun: {{.Path}} ({{.Advisories}} advisory, {{.Size}}, selesai dalam {{.Duration}})"
+
+db_export_short = "Tulis database ke bundel untuk mesin tanpa akses jaringan"
+db_export_long = '''
+Tulis database kerentanan lokal ke satu file terkompresi, yaitu bundel offline,
+yang dibaca "antguard db import" di mesin lain. Tidak memakai jaringan dan tidak
+mengubah database.
+
+Bundel ini tidak ditandatangani. Perintah ini mencetak SHA-256-nya: kirim nilai
+itu ke mesin tujuan lewat jalur lain dan berikan ke "db import --sha256". Ini
+menunjukkan bahwa filenya sama dengan yang kamu ekspor, bukan bahwa datanya
+asli.
+
+Umur data tidak berubah: dihitung dari waktu setiap sumber diambil, bukan dari
+waktu ekspor atau impor. Jadi jalankan "db update" sebelum mengekspor. Database
+yang basi diekspor dengan peringatan, dan di CI tidak diekspor sama sekali
+(exit code 3, DB_STALE).
+
+Database yang sama selalu menghasilkan bundel yang sama dengan versi antguard
+yang sama. File yang sudah ada tidak ditimpa.'''
+db_flag_offline_bundle = "file bundel yang ditulis, misalnya antguard-db.tar.gz (wajib; belum boleh ada)"
+db_err_bundle_required = "sebutkan file bundel yang akan ditulis dengan --offline-bundle, misalnya --offline-bundle antguard-db.tar.gz"
+db_err_export_exists = "{{.Path}} sudah ada dan tidak ditimpa. Pilih nama lain atau hapus filenya."
+db_err_export_directory = "direktori untuk {{.Path}} tidak ada"
+db_step_copy = "Menyalin database"
+db_step_check = "Memeriksa database"
+db_step_compress = "Menulis bundel"
+db_step_hash = "Menghitung SHA-256 bundel"
+db_step_unpack = "Membuka bundel"
+db_export_done = "Bundel ditulis: {{.Path}} ({{.Size}}; database: {{.Advisories}} advisory, {{.DatabaseSize}}; selesai dalam {{.Duration}})"
+db_note_bundle_unsigned_export = "Catatan: bundel ini tidak ditandatangani. Kirim SHA-256 ke mesin tujuan lewat jalur lain dan bandingkan di sana dengan \"antguard db import --sha256\"."
+db_note_bundle_age = "Catatan: umur data dihitung dari waktu pengambilan di atas. Ekspor dan impor tidak mengubahnya."
+
+db_import_short = "Gantikan database dengan database dari bundel"
+db_import_long = '''
+Gantikan database kerentanan lokal dengan database di dalam bundel yang ditulis
+"antguard db export --offline-bundle". Tidak memakai jaringan dan bisa dipakai
+dalam mode air-gapped.
+
+Bundel dibuka di samping database lalu diperiksa: format, checksum, ukuran,
+struktur, dan integritas database. Baru setelah itu bundel menggantikan
+database, dalam satu langkah. Bila ada yang salah, perintah ini berakhir dengan
+exit code 3 dan database tetap seperti semula. Bundel dari antguard yang lebih
+baru dengan susunan database lain ditolak; susunan yang lebih lama dikonversi.
+
+Bundel tidak ditandatangani. Checksum di dalamnya menemukan kerusakan, tetapi
+siapa pun yang mengubah datanya bisa mengubah checksum itu juga. Bandingkan
+filenya memakai --sha256 dengan nilai yang dicetak "db export" dan diterima
+lewat jalur lain.
+
+Bundel ditolak bila database sekarang punya data yang lebih baru untuk salah
+satu sumber, atau punya sumber yang tidak ada di bundel. --allow-older tetap
+menggantikannya.
+
+Umur data dihitung dari waktu setiap sumber diambil di mesin asal. Bila terlalu
+tua, impor tetap dilakukan, dan di CI serta mode air-gapped perintah ini
+berakhir dengan exit code 3 (DB_STALE), sama seperti scan.'''
+db_flag_sha256 = "SHA-256 file bundel yang diharapkan, dibandingkan sebelum isinya dibaca"
+db_flag_allow_older = "gantikan database walaupun datanya lebih baru, atau punya sumber yang tidak ada di bundel"
+db_err_import_args = "\"antguard db import\" menerima satu bundel, tidak dikenal: {{.Args}}"
+db_err_sha256 = "--sha256 {{.Value}} tidak valid: harus 64 digit heksadesimal"
+db_err_bundle_missing = "bundel {{.Path}} tidak ada"
+db_err_bundle_not_file = "bundel {{.Path}} bukan file biasa"
+db_err_import_refused = "bundel {{.Path}} tidak diimpor: {{.Error}}. Database sebelumnya tidak diubah."
+db_err_import_older = "bundel tidak diimpor, karena database sekarang lebih baru: {{.Sources}}. Database sebelumnya tidak diubah. Ekspor bundel yang lebih baru, atau beri --allow-older untuk tetap menggantikan database."
+db_err_import_unreadable = "bundel tidak diimpor, karena database sekarang tidak bisa dibaca dan mungkin punya data yang lebih baru: {{.Error}}. Database itu tidak diubah. Beri --allow-older untuk tetap menggantikannya."
+db_warn_import_older = "data yang lebih baru digantikan karena --allow-older: {{.Sources}}"
+db_warn_import_unreadable = "database yang tidak bisa dibaca digantikan karena --allow-older: {{.Error}}"
+db_import_source_older = "{{.Source}} diambil {{.Current}}, di bundel {{.Bundle}}"
+db_import_source_missing = "{{.Source}} (diambil {{.Current}}) tidak ada di bundel"
+db_import_done = "Bundel diimpor: {{.Path}} ({{.Advisories}} advisory, {{.Size}}, selesai dalam {{.Duration}})"
+db_import_sha256_compared = "File ini punya SHA-256 yang diberikan dengan --sha256."
+db_import_sha256_not_compared = "Bandingkan nilai ini dengan yang dicetak \"antguard db export\", atau berikan dengan --sha256."
+db_note_bundle_unsigned_import = "Catatan: bundel ini tidak ditandatangani. Tidak ada yang membuktikan siapa pembuatnya atau bahwa data dan waktu pengambilannya asli."

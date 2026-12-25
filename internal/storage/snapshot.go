@@ -51,6 +51,11 @@ func Snapshot(ctx context.Context, src, dst string) error {
 // the directory ends up as it was. query_only cannot be used either,
 // because it also forbids VACUUM INTO; the connection runs nothing else.
 func snapshotURI(path string, busyMillis int64) string {
+	return fileURI(path, "mode=rw", fmt.Sprintf("_pragma=busy_timeout(%d)", busyMillis))
+}
+
+// fileURI returns an SQLite URI of the file at path with the parameters.
+func fileURI(path string, params ...string) string {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		abs = path
@@ -60,7 +65,7 @@ func snapshotURI(path string, busyMillis int64) string {
 		p = "/" + p // Windows drive letter: file:///C:/...
 	}
 	p = strings.NewReplacer("%", "%25", "#", "%23", "?", "%3f").Replace(p)
-	return fmt.Sprintf("file://%s?mode=rw&_pragma=busy_timeout(%d)", p, busyMillis)
+	return "file://" + p + "?" + strings.Join(params, "&")
 }
 
 // Replace moves the database file src over dst, replacing it atomically on

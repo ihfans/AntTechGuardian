@@ -1057,7 +1057,7 @@ cakupan yang tidak lengkap. Laporan mesin mencantumkan setiap kondisi di
 | `DB_MISSING` | 3 | Database kerentanan tidak tersedia. |
 | `DB_STALE` | 3 | Database kerentanan melewati batas kesegaran. |
 | `DB_UNVERIFIED` | 3 | Database kerentanan tidak dapat diverifikasi. |
-| `DB_UPDATE_FAILED` | 3 | Database kerentanan gagal diperbarui: sumber tidak terjangkau, error HTTP atau data tidak valid, pembaruan lain pada database yang sama sedang berjalan, atau (Windows) file sedang dibuka proses lain. Database sebelumnya tidak diubah. |
+| `DB_UPDATE_FAILED` | 3 | Database kerentanan gagal diperbarui: sumber tidak terjangkau, error HTTP atau data tidak valid, pembaruan lain pada database yang sama sedang berjalan, bundel lebih tua daripada database, atau (Windows) file sedang dibuka proses lain. Database sebelumnya tidak diubah. |
 | `MATCH_INCOMPLETE` | 3 | Untuk setidaknya satu paket, tidak bisa diputuskan apakah suatu advisory berlaku (misalnya range yang hanya berupa commit git). Subjeknya menyebut advisory dan paketnya. |
 | `LOOKUP_NOT_FOUND` | 3 | ID yang diberikan ke `antguard explain` tidak ada di database kerentanan maupun di antara temuan project, jadi pertanyaannya tidak bisa dijawab. |
 | `POLICY_INVALID` | 3 | Policy tidak dapat dimuat atau tidak valid. |
@@ -1150,6 +1150,30 @@ bergantung pada sumbernya, yang disebut di field `source`: `osv-direct`,
 `release-index`. Semua bentuk dijelaskan oleh satu
 [JSON Schema](../api/db-update.v1.schema.json). Pembaruan yang gagal tidak
 mencetak objek JSON, hanya pesan error di stderr dan exit code.
+
+### `antguard db build`
+
+```
+antguard db build --ecosystem npm --ecosystem PyPI --db-path ./vulndb.sqlite
+```
+
+Membangun database baru dari sumber aslinya, tanpa data dari database
+sebelumnya. Ini bentuk singkat dari `db update --source osv-direct --fresh` yang
+dilanjutkan `db update --source cisa-kev`, dengan satu perbedaan: filenya muncul
+hanya bila semua sumber selesai diimpor. Pakai untuk membuat database terpisah,
+misalnya untuk [diekspor](#bundel-offline) atau dibandingkan dengan database
+lain. Untuk menjaga database tetap baru, pakai `db update` yang hanya mengunduh
+perubahan. Perintah itu juga bisa menambahkan sumber lain ke database baru ini.
+
+| Flag | Arti |
+| --- | --- |
+| `--ecosystem <nama>` | Wajib, bisa diulang, seperti pada `osv-direct`. |
+| `--db-path <file>` | File yang dibuat. |
+| `--replace` | Izinkan file yang sudah ada. Datanya tidak disimpan. Tanpa flag ini, file yang sudah ada adalah error (exit `2`). |
+| `-o, --output text\|json` | Format keluaran, lihat [JSON Schema](../api/db-build.v1.schema.json). |
+
+Kegagalan, lock pembaruan, dan [mode air-gapped](#mode-air-gapped) berlaku
+seperti pada `db update`.
 
 ### GitHub Advisory Database
 
@@ -1419,23 +1443,85 @@ valid (exit `2`, `CONFIG_INVALID`).
 Dalam mode ini:
 
 - Tidak ada perintah yang menghubungi jaringan untuk database kerentanan.
-  `antguard db update` ditolak dengan exit `2` sebelum ada request; tidak
-  ada pemeriksaan online dalam bentuk apa pun.
-- Database dibawa masuk sebagai file: jalankan `antguard db update` di mesin
-  yang terhubung, lalu salin `vulndb.sqlite` hasilnya ke mesin air-gapped
-  (lokasi cache bawaan atau `--db-path`). Salin saat tidak ada pembaruan
-  yang berjalan di mesin sumber, dan ganti file tujuan dalam satu langkah
-  (salin ke sampingnya, lalu rename) supaya scan tidak pernah membaca file
-  yang baru setengah tersalin.
+  `antguard db update` dan `antguard db build` ditolak dengan exit `2` sebelum
+  ada request; tidak ada pemeriksaan online dalam bentuk apa pun.
+- Database dibawa masuk sebagai file, yaitu
+  [bundel offline](#bundel-offline): ekspor di mesin yang terhubung lalu
+  impor di sini.
 - Kesegaran diukur terhadap `db.max_age` dari waktu pengambilan yang
   tercatat di mesin yang terhubung, dan diterapkan (exit `3`, `DB_STALE`)
   di setiap proses, interaktif maupun CI. Laporan menampilkan mode dan
   batasnya.
 
-Batas mode ini saat ini: database `osv-direct` yang disalin tidak
-ditandatangani, jadi tidak ada yang membuktikan file itu tidak diubah di
-perjalanan; lindungi sendiri proses pemindahannya. Bundel offline bertanda
-tangan (`antguard db export --offline-bundle`) direncanakan.
+### Bundel offline
+
+```
+# mesin yang terhubung
+antguard db update --source osv-direct --ecosystem npm
+antguard db export --offline-bundle antguard-db.tar.gz
+
+# mesin air-gapped
+antguard db import antguard-db.tar.gz --sha256 <checksum yang dicetak saat ekspor>
+```
+
+Bundel adalah satu file terkompresi berisi seluruh database. Kedua perintah
+tidak memakai jaringan.
+
+> **Bundel tidak ditandatangani.** Tidak ada isinya yang membuktikan siapa
+> pembuatnya, atau bahwa data dan waktu pengambilannya asli. Checksum di
+> dalamnya hanya menemukan kerusakan. `db export` mencetak SHA-256 filenya:
+> kirim nilai itu ke mesin tujuan lewat jalur lain, misalnya telepon atau
+> tiket, lalu berikan ke `--sha256`. Ini membuktikan bahwa filenya memang yang
+> diekspor. Bundel bertanda tangan direncanakan
+> ([ADR-0002](adr/0002-tuf-and-db-distribution.md)).
+
+**Umur data tidak berubah.** [Kesegaran](#kesegaran) dihitung dari waktu setiap
+sumber diambil di mesin yang terhubung, bukan dari waktu ekspor atau impor.
+Jadi perbarui database sebelum mengekspor.
+
+`antguard db export`:
+
+| Flag | Arti |
+| --- | --- |
+| `--offline-bundle <file>` | Bundel yang ditulis. Wajib. File yang sudah ada tidak ditimpa (exit `2`). |
+| `--db-path <file>` | Database yang diekspor. Tidak diubah. |
+| `-o, --output text\|json` | Format keluaran, lihat [JSON Schema](../api/db-export.v1.schema.json). |
+
+Database yang basi diekspor dengan peringatan; di CI dan mode air-gapped tidak
+diekspor (exit `3`, `DB_STALE`). Database yang sama menghasilkan bundel yang
+sama, byte demi byte, dengan versi antguard yang sama.
+
+`antguard db import <bundel>`:
+
+| Flag | Arti |
+| --- | --- |
+| `--sha256 <checksum>` | SHA-256 file yang diharapkan, dibandingkan sebelum isinya dibaca. |
+| `--allow-older` | Tetap impor walaupun database sekarang lebih baru daripada bundel (lihat di bawah). |
+| `--db-path <file>` | Database yang dibuat atau digantikan. |
+| `-o, --output text\|json` | Format keluaran, lihat [JSON Schema](../api/db-import.v1.schema.json). |
+
+- Bundel dibuka di samping database dan diperiksa sebelum menggantikan
+  database dalam satu langkah: format, ukuran, checksum, struktur (persis
+  tabel yang dibuat antguard, tidak ada yang lain), dan integritas. Bundel
+  yang gagal diperiksa keluar dengan `3` (`DB_UNVERIFIED`), dan database tetap
+  seperti semula.
+- Bundel boleh berasal dari versi antguard yang lebih lama; databasenya
+  dikonversi. Bila berasal dari versi yang lebih baru dengan susunan database
+  lain, bundel ditolak: perbarui antguard di mesin ini.
+- Impor ditolak (exit `3`, `DB_UPDATE_FAILED`) bila database sekarang punya
+  data yang lebih baru untuk salah satu sumber, punya sumber yang tidak ada di
+  bundel, atau tidak bisa dibaca. `--allow-older` tetap menggantikannya dan
+  menyebutkan apa yang hilang. Bundel menggantikan seluruh database; tidak ada
+  yang digabungkan.
+- Data yang terlalu tua tetap diimpor, karena bisa lebih baik daripada yang ada
+  sebelumnya. Perintah ini lalu keluar dengan `3` (`DB_STALE`) di CI dan mode
+  air-gapped, sama seperti scan.
+- Sumber dengan waktu pengambilan di masa depan ditolak: periksa jam kedua
+  mesin.
+- Seperti pembaruan, kedua perintah butuh ruang untuk salinan kedua database.
+
+Menyalin `vulndb.sqlite` secara manual masih bisa, tetapi semua pemeriksaan ini
+tidak dilakukan.
 
 ### Lisensi data
 

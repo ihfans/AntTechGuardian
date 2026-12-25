@@ -81,4 +81,4 @@ Pull request bisa mengubah `.antguard.yaml` dan dengan itu melonggarkan pemeriks
 
 ## Tanpa akses internet
 
-Perbarui database di mesin yang terhubung lalu salin filenya: lihat [mode air-gapped](cli.id.md#mode-air-gapped).
+Ekspor database di mesin yang terhubung lalu impor: lihat [bundel offline](cli.id.md#bundel-offline).
