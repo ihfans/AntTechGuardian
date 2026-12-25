@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "The script injection example of the GitHub documentation: the title of the pull request is pasted into the script.",
+  "description": "The script injection example of the GitHub documentation, in a workflow whose token can write.",
   "ecosystem": "github-actions",
   "kind": "positive",
   "covers": [
@@ -9,14 +9,21 @@
   "counterpart": "github-actions/ci-script-environment",
   "origin": {
     "type": "reconstructed",
-    "detail": "The example of the GitHub documentation (github/docs, MIT for code) with the event pull_request_target"
+    "detail": "The step is the example of the GitHub documentation (github/docs); the event and the permissions around it were added"
   },
   "packages": [],
   "vulnerabilities": [],
   "rules": [
     {
       "rule": "AG-CI-005",
-      "path": ".github/workflows/ci.yml"
+      "path": ".github/workflows/ci.yml",
+      "level": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
     }
   ],
   "exit_code": 1,
@@ -24,6 +31,7 @@
     "POLICY_FAIL severity-threshold"
   ],
   "references": [
-    "https://docs.github.com/en/actions/concepts/security/script-injections"
+    "https://docs.github.com/en/actions/concepts/security/script-injections",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0035-ci-hardening-rules.md"
   ]
 }

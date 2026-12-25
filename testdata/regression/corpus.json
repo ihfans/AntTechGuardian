@@ -1,13 +1,6 @@
 {
   "schema_version": 1,
   "now": "2026-12-25T12:00:00Z",
-  "inactive_rules": {
-    "AG-CI-001": "The CI hardening rules are not part of antguard yet.",
-    "AG-CI-002": "The CI hardening rules are not part of antguard yet.",
-    "AG-CI-003": "The CI hardening rules are not part of antguard yet.",
-    "AG-CI-004": "The CI hardening rules are not part of antguard yet.",
-    "AG-CI-005": "The CI hardening rules are not part of antguard yet."
-  },
   "known_divergences": [
     {
       "case": "pypi/idna-requirements-patched",
@@ -62,6 +55,44 @@
       "want": "0: ",
       "got": "3: MATCH_INCOMPLETE PYSEC-2014-82 pkg:pypi/jinja2@3.1.5; MATCH_INCOMPLETE PYSEC-2019-220 pkg:pypi/jinja2@3.1.5",
       "reason": "A git range next to the version range cannot be evaluated without the commits of the repository, so the scan ends as incomplete. docs/adr/0013-vulnerability-matching.md accepts this on purpose; OSV.dev and GitHub say that the version is not affected."
+    },
+    {
+      "case": "github-actions/ci-issue-comment-checkout",
+      "kind": "missing",
+      "subject": "AG-CI-003 .github/workflows/ci.yml",
+      "reason": "The rule does not look at issue_comment and other events than pull_request_target and workflow_run. docs/adr/0035-ci-hardening-rules.md names this limit."
+    },
+    {
+      "case": "github-actions/ci-issue-comment-checkout",
+      "kind": "exit",
+      "subject": "exit",
+      "want": "1: POLICY_FAIL severity-threshold",
+      "got": "0: ",
+      "reason": "The rule does not look at issue_comment and other events than pull_request_target and workflow_run. docs/adr/0035-ci-hardening-rules.md names this limit."
+    },
+    {
+      "case": "pypi/listed-version-tahoe-vulnerable",
+      "kind": "detail",
+      "subject": "tahoe-lafs 1.9 GHSA-v62p-cjv8-35xh severity",
+      "want": "medium",
+      "got": "unknown",
+      "reason": "GitHub rates the advisory as moderate in database_specific.severity but publishes no CVSS vector. antguard reads only vectors (docs/risk-model.md), so the level is unknown, which fails the scan."
+    },
+    {
+      "case": "pypi/listed-version-tahoe-vulnerable",
+      "kind": "detail",
+      "subject": "tahoe-lafs 1.9 GHSA-v62p-cjv8-35xh policy",
+      "want": "warn: severity-threshold",
+      "got": "fail: severity-unknown",
+      "reason": "GitHub rates the advisory as moderate in database_specific.severity but publishes no CVSS vector. antguard reads only vectors (docs/risk-model.md), so the level is unknown, which fails the scan."
+    },
+    {
+      "case": "pypi/listed-version-tahoe-vulnerable",
+      "kind": "exit",
+      "subject": "exit",
+      "want": "0: ",
+      "got": "1: POLICY_FAIL severity-unknown",
+      "reason": "GitHub rates the advisory as moderate in database_specific.severity but publishes no CVSS vector. antguard reads only vectors (docs/risk-model.md), so the level is unknown, which fails the scan."
     }
   ]
 }

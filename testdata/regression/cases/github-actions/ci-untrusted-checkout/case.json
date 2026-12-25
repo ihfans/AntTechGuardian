@@ -9,12 +9,12 @@
   "counterpart": "github-actions/ci-trusted-checkout",
   "origin": {
     "type": "reconstructed",
-    "detail": "The published example with current, pinned actions and limited permissions, so that only this weakness remains"
+    "detail": "The published example with a current release of the actions, limited permissions and an explicit secret, so that no other weakness is mixed in"
   },
   "packages": [
     {
       "name": "actions/checkout",
-      "version": "11bd71901bbe5b1630ceea73d27597364c9af683"
+      "version": "v4.2.2"
     },
     {
       "name": "actions/setup-node",
@@ -25,7 +25,26 @@
   "rules": [
     {
       "rule": "AG-CI-003",
-      "path": ".github/workflows/ci.yml"
+      "path": ".github/workflows/ci.yml",
+      "level": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "rule": "AG-CI-001",
+      "path": ".github/workflows/ci.yml",
+      "level": "low",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      },
+      "package": "actions/checkout"
     }
   ],
   "exit_code": 1,
@@ -33,6 +52,7 @@
     "POLICY_FAIL severity-threshold"
   ],
   "references": [
-    "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/"
+    "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0035-ci-hardening-rules.md"
   ]
 }

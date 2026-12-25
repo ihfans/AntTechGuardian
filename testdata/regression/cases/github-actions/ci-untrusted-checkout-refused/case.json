@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "description": "The same example with a release of actions/checkout that refuses the code of forks.",
+  "ecosystem": "github-actions",
+  "kind": "positive",
+  "covers": [
+    "AG-CI-003"
+  ],
+  "counterpart": "github-actions/ci-trusted-checkout",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "The published example with a current release of the actions, limited permissions and an explicit secret, so that no other weakness is mixed in"
+  },
+  "packages": [
+    {
+      "name": "actions/checkout",
+      "version": "v4.4.0"
+    },
+    {
+      "name": "actions/setup-node",
+      "version": "49933ea5288caeca8642d1e84afbd3f7d6820020"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-CI-003",
+      "path": ".github/workflows/ci.yml",
+      "level": "low",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "rule": "AG-CI-001",
+      "path": ".github/workflows/ci.yml",
+      "level": "low",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      },
+      "package": "actions/checkout"
+    }
+  ],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0035-ci-hardening-rules.md",
+    "https://github.com/actions/checkout/blob/main/README.md"
+  ]
+}

@@ -54,9 +54,6 @@ type Corpus struct {
 	SchemaVersion int `json:"schema_version"`
 	// Now is the time of the scan for cases without their own.
 	Now time.Time `json:"now"`
-	// InactiveRules are labelled in the cases, but antguard does not have
-	// them yet. The value says why. See [Corpus.Active].
-	InactiveRules map[string]string `json:"inactive_rules"`
 	// KnownDivergences are differences between antguard and the sources
 	// that are not fixed yet.
 	KnownDivergences []Divergence `json:"known_divergences"`
@@ -132,7 +129,9 @@ type Vulnerability struct {
 	// FixedIn is the first fixed version for the installed one; empty if
 	// the sources name none.
 	FixedIn string `json:"fixed_in,omitempty"`
-	// Severity is the rating of the GitHub Advisory Database, or "unknown".
+	// Severity is the most severe rating of the affected records: that of
+	// the GitHub Advisory Database, or one computed from a CVSS vector. It
+	// is "unknown" if no source has one.
 	Severity  string `json:"severity,omitempty"`
 	Malicious bool   `json:"malicious,omitempty"`
 	// KEV is "listed" or "ransomware" for entries of the KEV catalog.
@@ -148,8 +147,8 @@ type NotChecked struct {
 	IDs     []string `json:"ids"`
 }
 
-// Rule is an expected finding of a rule. Level and Policy are left out
-// where the documentation does not define them.
+// Rule is an expected finding of a rule. Level is left out for the release
+// cooldown, which has none.
 type Rule struct {
 	Rule    string  `json:"rule"`
 	Package string  `json:"package,omitempty"`
@@ -210,13 +209,6 @@ func (c *Corpus) Time(cs *Case) time.Time {
 		return *cs.Now
 	}
 	return c.Now
-}
-
-// Active reports whether a case can be scanned: a case that is only about
-// inactive rules cannot.
-func (c *Corpus) Active(cs *Case) bool {
-	return !slices.ContainsFunc(cs.Covers, func(s string) bool { return c.InactiveRules[s] != "" }) ||
-		slices.ContainsFunc(cs.Covers, func(s string) bool { return c.InactiveRules[s] == "" })
 }
 
 // RecordPath returns the path of the record with the given ID, or "".
@@ -291,7 +283,7 @@ func (c *Corpus) loadData() error {
 		if _, dup := c.Records[rec.ID]; dup {
 			return fmt.Errorf("record %s is listed twice", rec.ID)
 		}
-		r.aliases = append(rec.Aliases, rec.ID)
+		r.aliases = slices.Concat(rec.Aliases, []string{rec.ID})
 		for _, a := range rec.Affected {
 			r.names = append(r.names, packageKey(a.Package.Ecosystem, a.Package.Name))
 			for _, rg := range a.Ranges {
@@ -382,6 +374,9 @@ func (c *Corpus) problems(cs *Case) (out []string) {
 	if st, err := os.Stat(cs.Project()); err != nil || !st.IsDir() {
 		add("no project directory")
 	}
+	if cs.ExitCode < 0 || cs.ExitCode > 3 || (cs.ExitCode == 0) != (len(cs.ExitReasons) == 0) {
+		add("exit_code and exit_reasons do not agree")
+	}
 	checkPolicy := func(what string, p *Policy) {
 		if p != nil && (!slices.Contains(actions, p.Action) || len(p.Rules) == 0) {
 			add("%s: policy is not valid", what)
@@ -459,6 +454,9 @@ func (c *Corpus) problems(cs *Case) (out []string) {
 	}
 	for _, r := range cs.Rules {
 		checkPolicy(r.Rule, r.Policy)
+		if r.Policy == nil {
+			add("%s: policy is required", r.Rule)
+		}
 		if r.Rule == "" || r.Path == "" {
 			add("a rule needs an ID and a path")
 		}

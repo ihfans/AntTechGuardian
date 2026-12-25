@@ -113,8 +113,7 @@ type report struct {
 	} `json:"exit"`
 }
 
-// Compare compares the JSON report of a scan with a case. Findings of
-// inactive rules are ignored.
+// Compare compares the JSON report of a scan with a case.
 func (c *Corpus) Compare(cs *Case, data []byte) (*Outcome, error) {
 	var rep report
 	if err := decodeJSON(data, &rep, false); err != nil {
@@ -151,9 +150,6 @@ func (c *Corpus) Compare(cs *Case, data []byte) (*Outcome, error) {
 	usedRule := make([]bool, len(cs.Rules))
 	for _, f := range rep.Findings {
 		if f.RuleID != "" {
-			if c.InactiveRules[f.RuleID] != "" {
-				continue
-			}
 			name := ""
 			if f.Package != nil {
 				name = f.Package.Name
@@ -172,16 +168,12 @@ func (c *Corpus) Compare(cs *Case, data []byte) (*Outcome, error) {
 			default:
 				usedRule[i] = true
 				n.TruePositive++
-				if r := cs.Rules[i]; r.Level != "" {
-					got := ""
-					if f.Risk != nil {
-						got = f.Risk.Level
-					}
-					detail(subject, "level", r.Level, got)
+				level := ""
+				if f.Risk != nil {
+					level = f.Risk.Level
 				}
-				if r := cs.Rules[i]; r.Policy != nil {
-					detail(subject, "policy", policyText(r.Policy), policyText(f.Policy))
-				}
+				detail(subject, "level", cs.Rules[i].Level, level)
+				detail(subject, "policy", policyText(cs.Rules[i].Policy), policyText(f.Policy))
 			}
 			out.Rules[f.RuleID] = n
 			continue
@@ -239,7 +231,7 @@ func (c *Corpus) Compare(cs *Case, data []byte) (*Outcome, error) {
 		}
 	}
 	for i, r := range cs.Rules {
-		if usedRule[i] || c.InactiveRules[r.Rule] != "" {
+		if usedRule[i] {
 			continue
 		}
 		n := out.Rules[r.Rule]
@@ -248,7 +240,7 @@ func (c *Corpus) Compare(cs *Case, data []byte) (*Outcome, error) {
 		diff(DiffMissing, strings.TrimSpace(r.Rule+" "+r.Path+" "+r.Package), "", "")
 	}
 	for _, name := range cs.Covers {
-		if _, reported := out.Rules[name]; cs.Kind == Negative && strings.HasPrefix(name, "AG-") && !reported && c.InactiveRules[name] == "" {
+		if _, reported := out.Rules[name]; cs.Kind == Negative && strings.HasPrefix(name, "AG-") && !reported {
 			out.Rules[name] = Counts{TrueNegative: 1}
 		}
 	}

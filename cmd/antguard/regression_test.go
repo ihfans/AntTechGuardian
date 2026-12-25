@@ -13,6 +13,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/cihardening"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/kev/kevtest"
@@ -119,9 +120,6 @@ func TestRegressionCorpus(t *testing.T) {
 	var vulns, rules regression.Counts
 	for _, cs := range c.Cases {
 		t.Run(cs.ID, func(t *testing.T) {
-			if !c.Active(cs) {
-				t.Skip("only about inactive rules")
-			}
 			setClock(t, c.Time(cs))
 			r := scanIn(t, cs.Project(), "scan", "--db-path", dbs[c.Time(cs)], "--output", "json")
 			decodeScan(t, r) // validates the report against its schema
@@ -168,14 +166,11 @@ func TestRegressionCorpusIsComplete(t *testing.T) {
 			t.Errorf("ecosystem %s has no case", eco)
 		}
 	}
-	checks := slices.Concat(lockintegrity.Rules, []string{
+	checks := slices.Concat(lockintegrity.Rules, cihardening.Rules, []string{
 		"advisory", lockintegrity.RulePublic, lockintegrity.RuleSearched, cooldown.RuleID,
 		policy.RuleMalware, policy.RuleKEV, policy.RuleKEVRansomware, config.PolicyReleaseCooldown,
 		policy.RuleSeverityThreshold, policy.RuleSeverityUnknown,
 	})
-	for rule := range c.InactiveRules {
-		checks = append(checks, rule)
-	}
 	for _, name := range checks {
 		for _, kind := range []string{regression.Positive, regression.Negative} {
 			if !have[fmt.Sprint(kind, " ", name)] {

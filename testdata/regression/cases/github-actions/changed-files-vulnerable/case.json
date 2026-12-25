@@ -51,6 +51,13 @@
     {
       "rule": "AG-CI-001",
       "path": ".github/workflows/ci.yml",
+      "level": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      },
       "package": "tj-actions/changed-files"
     }
   ],

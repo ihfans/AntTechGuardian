@@ -26,6 +26,7 @@
   "exit_code": 0,
   "exit_reasons": [],
   "references": [
-    "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/"
+    "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0035-ci-hardening-rules.md"
   ]
 }

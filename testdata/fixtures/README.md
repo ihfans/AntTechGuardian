@@ -4,6 +4,9 @@ This directory holds the regression corpus of AntTechGuardian: small project
 trees whose scan result is known in advance. Each case states which packages,
 findings, coverage and exit code `antguard` must produce for it.
 
+Whole scans against real advisories, labelled from the advisory sources, are in
+[testdata/regression](../regression/README.md).
+
 ## Layout
 
 ```

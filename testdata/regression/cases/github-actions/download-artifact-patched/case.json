@@ -32,6 +32,13 @@
     {
       "rule": "AG-CI-001",
       "path": ".github/workflows/ci.yml",
+      "level": "low",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      },
       "package": "actions/download-artifact"
     }
   ],

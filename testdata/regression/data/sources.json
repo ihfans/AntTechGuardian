@@ -456,6 +456,24 @@
    }
   },
   {
+   "file": "osv/pypi/GHSA-v62p-cjv8-35xh.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-v62p-cjv8-35xh.json",
+   "modified": "2024-11-22T05:12:30.935147Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-v62p-cjv8-35xh",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "tahoe-lafs",
+      "range": "= 1.9.0",
+      "first_patched": null
+     }
+    ]
+   }
+  },
+  {
    "file": "osv/pypi/GHSA-vqfr-h8mv-ghfj.json",
    "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-vqfr-h8mv-ghfj.json",
    "modified": "2026-10-27T16:45:03.535584040Z",

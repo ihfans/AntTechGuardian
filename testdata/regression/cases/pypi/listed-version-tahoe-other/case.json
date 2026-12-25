@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "description": "A version that the only advisory does not list.",
+  "ecosystem": "pypi",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pypi/listed-version-tahoe-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "requirements.txt with exact versions, written by hand"
+  },
+  "packages": [
+    {
+      "name": "tahoe-lafs",
+      "version": "1.11.0"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "tahoe-lafs",
+      "version": "1.11.0",
+      "ids": [
+        "GHSA-v62p-cjv8-35xh"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-v62p-cjv8-35xh"
+  ]
+}

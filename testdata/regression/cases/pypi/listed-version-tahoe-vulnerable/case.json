@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "description": "The only advisory lists the version 1.9.0 and has no range. The file writes the same version as 1.9, which PEP 440 says is equal.",
+  "ecosystem": "pypi",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pypi/listed-version-tahoe-other",
+  "origin": {
+    "type": "generated",
+    "detail": "requirements.txt with exact versions, written by hand"
+  },
+  "packages": [
+    {
+      "name": "tahoe-lafs",
+      "version": "1.9"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "tahoe-lafs",
+      "version": "1.9",
+      "ids": [
+        "GHSA-v62p-cjv8-35xh"
+      ],
+      "status": "affected",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-v62p-cjv8-35xh",
+    "https://packaging.python.org/en/latest/specifications/version-specifiers/#version-matching"
+  ]
+}

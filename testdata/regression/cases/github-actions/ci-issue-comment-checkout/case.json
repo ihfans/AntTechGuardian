@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "description": "A comment on a pull request starts a build of its code with a secret in reach. GitHub Security Lab describes the pattern.",
+  "ecosystem": "github-actions",
+  "kind": "positive",
+  "covers": [
+    "AG-CI-003"
+  ],
+  "counterpart": "github-actions/ci-trusted-checkout",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "Written from the description in the article, which has no complete example"
+  },
+  "packages": [
+    {
+      "name": "actions/checkout",
+      "version": "v4.2.2"
+    },
+    {
+      "name": "actions/setup-node",
+      "version": "49933ea5288caeca8642d1e84afbd3f7d6820020"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-CI-003",
+      "path": ".github/workflows/ci.yml",
+      "level": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "rule": "AG-CI-001",
+      "path": ".github/workflows/ci.yml",
+      "level": "low",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      },
+      "package": "actions/checkout"
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://securitylab.github.com/resources/github-actions-new-patterns-and-mitigations/",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0035-ci-hardening-rules.md"
+  ]
+}

@@ -9,7 +9,7 @@
   "counterpart": "github-actions/ci-script-injection",
   "origin": {
     "type": "reconstructed",
-    "detail": "The example of the GitHub documentation (github/docs, MIT for code) with the event pull_request_target"
+    "detail": "The step is the example of the GitHub documentation (github/docs); the event and the permissions around it were added"
   },
   "packages": [],
   "vulnerabilities": [],
@@ -17,6 +17,7 @@
   "exit_code": 0,
   "exit_reasons": [],
   "references": [
-    "https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable"
+    "https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0035-ci-hardening-rules.md"
   ]
 }

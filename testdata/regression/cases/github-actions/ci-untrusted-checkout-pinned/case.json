@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "description": "The same example with actions/checkout pinned to a commit. Its release is not known, and later releases refuse the checkout.",
+  "ecosystem": "github-actions",
+  "kind": "positive",
+  "covers": [
+    "AG-CI-003"
+  ],
+  "counterpart": "github-actions/ci-trusted-checkout",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "The published example with a current release of the actions, limited permissions and an explicit secret, so that no other weakness is mixed in"
+  },
+  "packages": [
+    {
+      "name": "actions/checkout",
+      "version": "11bd71901bbe5b1630ceea73d27597364c9af683"
+    },
+    {
+      "name": "actions/setup-node",
+      "version": "49933ea5288caeca8642d1e84afbd3f7d6820020"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-CI-003",
+      "path": ".github/workflows/ci.yml",
+      "level": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0035-ci-hardening-rules.md",
+    "https://github.com/actions/checkout/blob/main/README.md"
+  ]
+}
