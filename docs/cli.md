@@ -82,6 +82,11 @@ selects another database file. The scan never uses the network.
   finds it affected (`MATCH_INCOMPLETE`), for example a range given only as
   git commits. Only the sources of the ecosystems the project uses are
   judged.
+- **Git ranges.** When an advisory states the affected releases and also a
+  range of git commits, the releases decide. The commits are not evaluated,
+  and the report says so: one line with the number of such advisories, the
+  list with `--verbose` and in `git_ranges_set_aside` of the JSON report. If
+  the range of releases cannot be read, the advisory stays undecided.
 - **Risk.** Each finding gets a risk level (`critical`, `high`, `medium`,
   `low`, `informational`, `unknown`) from the rules of
   [`risk-model/v0`](risk-model.md): the most severe CVSS rating of its
@@ -145,8 +150,7 @@ version must also pass the [release cooldown](#release-cooldown):
 | `malicious` | The installed version is malicious. Follow the [guidance](#malicious-packages); an upgrade does not undo what it did. |
 
 A version for which an advisory cannot be evaluated is rejected too, because
-a scan of it would end with exit code `3`. This is common for PyPI, where
-many records also have a range of git commits.
+a scan of it would end with exit code `3`.
 
 **The command.** It is meant for a shell in the directory of the lockfile,
 and keeps the install scripts of packages from running where the package
@@ -740,7 +744,7 @@ by:sumberdev · https://sumberdev.com
 | `project` | `name`: the name of the scanned directory. |
 | `target` | The scanned directory relative to the working directory, or only its name when it is elsewhere. |
 | `scan` | `started_at` and `finished_at`. |
-| `summary` | Coverage and matching: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `excluded` (manifests and lockfiles left out by `scope.exclude`; in no other count; absent when 0), `compared` (packages compared by version), `advisories` (advisory records evaluated), `undetermined`, `not_checked`, `not_matched`. Findings of every check: `findings` (total), `by_risk` (every level) and `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. A count that was not checked is `null`, never `0`. |
+| `summary` | Coverage and matching: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (also those accepted with `--allow-partial`; `parse_errors` are never accepted), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (gaps accepted by an acknowledgement that has not expired; included in `gaps`), `excluded` (manifests and lockfiles left out by `scope.exclude`; in no other count; absent when 0), `compared` (packages compared by version), `advisories` (advisory records evaluated), `undetermined`, `git_ranges_set_aside` (the advisories in that list, once per package version), `not_checked`, `not_matched`. Findings of every check: `findings` (total), `by_risk` (every level) and `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. A count that was not checked is `null`, never `0`. |
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
 | `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `compared` (`true` when the version was compared with advisories; `false` is not a pass), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
@@ -753,6 +757,7 @@ by:sumberdev · https://sumberdev.com
 | `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`, `installed` with `searched` and `copies[]` (`path`, `name`, `version`, `status` `malicious`, `other_version` or `unknown`), `archives[]` (`path`, `status` `same`, `different`, `not_in_advisory`, `not_in_lockfile` or `not_comparable`, and the recorded file)), `general_secrets[]`, `search`, `installed_search` (`status`, `node_modules`, `site_packages`, `packages`, `unread`, `unread_paths[]`, `limit`), `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems that are not matched with advisories: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
+| `git_ranges_set_aside[]` | One entry per package version with advisories that do not affect it by their ranges of releases and that also have a range of git commits, which was not evaluated: `package`, `advisories`. |
 | `not_checked[]` | Dependencies whose advisories are open, because their version is not known or they do not come from the public registry: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, and for [GitHub Actions](#github-actions) `ref_kind` and `version_comment` (what a comment next to a commit claims, not verified). For packages from other sources `source_kind` (`vcs`, `other_host`, `local`, `unreadable`) and `source`; `declared` is then the installed version. |
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Every `scope.exclude` entry in configuration order; absent when there are none: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
@@ -825,7 +830,7 @@ are accepted as in `scan`.
 `status`, `advisories[]` (the database records), `kev[]`, `kev_available`,
 `findings[]` (as in `scan`, plus `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `remediations[]`, `undetermined[]`, `not_checked[]`,
-`not_affected[]` (with `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
+`not_affected[]` (with `upper_bounds[]` and `git_ranges_set_aside[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
 (malicious packages only, as in `scan`), `lockfile_integrity` (rules only, as in `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`
 and `attribution`. The format is described by a

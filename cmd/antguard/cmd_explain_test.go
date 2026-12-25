@@ -133,8 +133,8 @@ func TestExplainNotAffected(t *testing.T) {
 	}{
 		{"outside range", "CVE-2022-25883", npmLock("7.5.2"), explainNotAffected, domain.ExitOK, nil,
 			[]string{"semver 7.5.2 (npm) package-lock.json", "does not prove that they are safe"}},
-		{"undetermined", "pysec-2023-74", req("requests==2.31.0\n"), explainUndetermined, domain.ExitIncomplete, []string{"MATCH_INCOMPLETE"},
-			[]string{"UNDETERMINED", "git-range-unsupported", "It may be affected"}},
+		{"git range next to the versions", "pysec-2023-74", req("requests==2.31.0\n"), explainNotAffected, domain.ExitOK, nil,
+			[]string{"A range of git commits next to them was not evaluated: PYSEC-2023-74.", "does not prove that they are safe"}},
 		{"version not known", "GHSA-j8r2-6x86-q33q", req("requests>=2.0\n"), explainNotChecked, domain.ExitIncomplete, []string{"MATCH_INCOMPLETE"},
 			[]string{"requests >=2.0 (PyPI) requirements.txt:1", "its installed version is not known"}},
 		{"absent", "CVE-2022-25883", req("flask==3.0.0\n"), explainAbsent, domain.ExitOK, nil,
@@ -171,10 +171,35 @@ func TestExplainNotAffected(t *testing.T) {
 	}
 }
 
+// TestExplainGitRange: a git range alone is undetermined, also with an alias
+// that says "not affected"; next to a range of releases it is named.
+func TestExplainGitRange(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{"requirements.txt": "requests==2.31.0\n"}, temprepo.Options{})
+	db := newTestDB(t, time.Now(), testEcosystems, gitOnlyRecord(t), osvRecord(t, "GHSA-j8r2-6x86-q33q"))
+	for _, id := range []string{"PYSEC-2023-74", "GHSA-j8r2-6x86-q33q"} {
+		r, rep := explainIn(t, dir, db, id)
+		if r.code != domain.ExitIncomplete || rep.Status != explainUndetermined || !slices.Equal(exitCodes(&rep), []string{"MATCH_INCOMPLETE"}) {
+			t.Errorf("%s: exit %d status %s reasons %v", id, r.code, rep.Status, exitCodes(&rep))
+		}
+		r = explainText(t, dir, db, id)
+		for _, s := range []string{"UNDETERMINED", "git-range-unsupported", "It may be affected"} {
+			if !strings.Contains(r.stdout, s) {
+				t.Errorf("%s: text lacks %q:\n%s", id, s, r.stdout)
+			}
+		}
+	}
+
+	db = newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "PYSEC-2023-74"), osvRecord(t, "GHSA-j8r2-6x86-q33q"))
+	_, rep := explainIn(t, dir, db, "GHSA-j8r2-6x86-q33q")
+	if len(rep.NotAffected) != 1 || !slices.Equal(rep.NotAffected[0].SetAside, []string{"PYSEC-2023-74"}) {
+		t.Errorf("not affected = %+v", rep.NotAffected)
+	}
+}
+
 // TestExplainIgnoresOtherAdvisories: what the scan cannot decide about
 // another advisory does not make this answer incomplete.
 func TestExplainIgnoresOtherAdvisories(t *testing.T) {
-	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"), osvRecord(t, "PYSEC-2023-74"))
+	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"), gitOnlyRecord(t))
 	files := npmLock("7.5.1")
 	files["requirements.txt"] = "requests==2.31.0\n"
 	r, rep := explainIn(t, temprepo.New(t, files, temprepo.Options{}), db, "CVE-2022-25883")

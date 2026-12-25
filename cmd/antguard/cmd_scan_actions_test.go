@@ -143,7 +143,7 @@ func TestScanActionUndetermined(t *testing.T) {
 		undetermined int
 	}{
 		"pypa/gh-action-pypi-publish@v1.14.2":          {domain.ExitPolicyFail, 0},
-		"pypa/gh-action-pypi-publish@v1.14.3":          {domain.ExitIncomplete, 1}, // fixed, but there is a git range too
+		"pypa/gh-action-pypi-publish@v1.14.3":          {domain.ExitOK, 0}, // fixed; the git range does not decide
 		"pypa/gh-action-pypi-publish@release/v1":       {domain.ExitOK, 0},
 		"pypa/gh-action-pypi-publish@" + testActionSHA: {domain.ExitOK, 0},
 		"reviewdog/action-setup@v1.3.0":                {domain.ExitIncomplete, 1}, // "1" can be the series

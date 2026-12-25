@@ -35,7 +35,7 @@ Everything in a suggestion comes from sources that others write: package names f
 ## Consequences
 
 - For npm the status is `age_unknown` at best, because there is no release index for it ([ADR-0021](0021-release-index.md)).
-- Many PyPI packages get `none_usable`, since records with an additional range of git commits cannot be evaluated outside their version range. A scan of the upgraded version would report the same gap.
+- Many PyPI packages get `none_usable`, since records with an additional range of git commits cannot be evaluated outside their version range. A scan of the upgraded version would report the same gap. (Since [ADR-0059](0059-git-ranges-next-to-release-ranges.md) this holds only for records without a readable version range.)
 - Poetry and Pipenv have no option that stops the build script of a package without a wheel while they resolve it. The command is shown with a warning.
 - Whether the registry still offers the version, whether it was yanked, its provenance and its compatibility are not checked, and the output says so.
 - A higher version than needed can be suggested when the fix of an old release line is not published as a fixed version.

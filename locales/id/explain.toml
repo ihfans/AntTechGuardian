@@ -89,6 +89,7 @@ explain_other_source_heading = "Disebut advisory, tetapi bukan paket publik (ver
 explain_other_source = "Bukan paket publik: {{.Source}}. Bisa jadi fork atau paket lain, jadi confidence-nya lebih rendah."
 explain_result_other_source = "TIDAK BISA DIPUTUSKAN: paket dengan nama dari {{.ID}} terpasang, tetapi tidak berasal dari registry publik. Versinya di luar range terdampak, dan itu tidak membuktikan apa pun untuk paket seperti ini. Paket itu mungkin terdampak."
 explain_upper_bound = "Hanya karena batas atas di luar range: {{.Advisory}} ({{.Source}}) menerbitkan {{.Range}} tanpa akhir dan menyebut \"{{.Bound}}\" di {{.Field}}."
+explain_git_ranges_set_aside = "Diputuskan oleh range rilis. Range commit git di sampingnya tidak dievaluasi: {{.Advisories}}."
 explain_not_affected_heading = "Versi terpasang di luar range terdampak:"
 
 explain_result_affected = "{{.ID}} berdampak pada project ini (versi paket terdampak: {{.Count}}). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini."

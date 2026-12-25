@@ -137,6 +137,7 @@ scan_not_checked_commit = "pinned to a commit: which release that is, is not kno
 scan_not_checked_commit_comment = "pinned to a commit: which release that is, is not known (a comment says {{.Comment}}, not verified and not used)"
 scan_not_checked_ref = "names no particular release: a tag or branch can move"
 scan_actions_not_compared = "{{.Count}} more GitHub Actions are pinned to a commit or use a name that can move, so no version was compared. No advisory in the database names them."
+scan_git_ranges_set_aside = "{{.Count}} advisories for {{.Packages}} packages also have a range of git commits, which was not evaluated. Their release ranges do not include the installed version, so they are not findings (use --verbose or --output json for the list)."
 scan_verdict_no_packages = "No packages were found, so no vulnerability matching was needed."
 scan_verdict_no_database = "Vulnerability matching did not run: the vulnerability database is missing."
 scan_verdict_findings = "Findings: {{.Count}} ({{.Failing}} fail the policy, {{.Warning}} warnings, {{.Accepted}} accepted by exceptions). This is not a clean result."

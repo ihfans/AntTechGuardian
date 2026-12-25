@@ -331,6 +331,13 @@ type scanUndetermined struct {
 	Issues     []string    `json:"issues"`
 }
 
+// scanSetAside names the advisories of a package whose git ranges were not
+// evaluated because their release ranges decided.
+type scanSetAside struct {
+	Package    scanPackage `json:"package"`
+	Advisories []string    `json:"advisories"`
+}
+
 type scanNotChecked struct {
 	Ecosystem  string   `json:"ecosystem"`
 	Name       string   `json:"name"`
@@ -371,6 +378,7 @@ func packageJSON(p *domain.Package) scanPackage {
 func (rep *scanReport) addMatch(mo *matchOutcome) {
 	rep.Database = mo.db
 	rep.Undetermined = []scanUndetermined{}
+	rep.SetAside = []scanSetAside{}
 	rep.NotChecked = []scanNotChecked{}
 	rep.NotMatched = []scanNotMatched{}
 	for _, p := range mo.notMatched {
@@ -393,6 +401,11 @@ func (rep *scanReport) addMatch(mo *matchOutcome) {
 			AdvisoryID: string(u.AdvisoryID), Aliases: ids(u.Aliases), Package: packageJSON(&p),
 			Issues: append([]string{}, u.Issues...),
 		})
+	}
+	for i := range m.SetAside {
+		s := &m.SetAside[i]
+		rep.SetAside = append(rep.SetAside, scanSetAside{Package: packageJSON(&s.Package), Advisories: ids(s.Advisories)})
+		rep.Summary.SetAside += len(s.Advisories)
 	}
 	for _, n := range m.NotChecked {
 		if len(n.Advisories) == 0 {
@@ -592,8 +605,27 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 		}
 		more(len(list) - n)
 	}
+	a.writeSetAsideText(b, rep)
 	if n := rep.unnamedActions; n > 0 {
 		b.WriteString("\n" + a.loc.T("scan_actions_not_compared", map[string]any{"Count": n}) + "\n")
+	}
+}
+
+// writeSetAsideText says in one line how many git ranges were set aside. Old
+// Python advisories often have one, so the packages are only listed with --verbose.
+func (a *app) writeSetAsideText(b *strings.Builder, rep scanReport) {
+	if len(rep.SetAside) == 0 {
+		return
+	}
+	b.WriteString("\n" + a.loc.T("scan_git_ranges_set_aside", map[string]any{
+		"Count": rep.Summary.SetAside, "Packages": len(rep.SetAside),
+	}) + "\n")
+	if a.cfg.LogLevel != config.LogInfo && a.cfg.LogLevel != config.LogDebug {
+		return
+	}
+	for _, s := range rep.SetAside {
+		fmt.Fprintf(b, "  %s %s (%s): %s\n", quote(s.Package.Name), quote(s.Package.Version), s.Package.Ecosystem,
+			quote(strings.Join(s.Advisories, ", ")))
 	}
 }
 

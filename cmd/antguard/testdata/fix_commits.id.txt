@@ -1,6 +1,8 @@
 scan: diperbaiki di: 2.31.0
 scan: diperbaiki di kode sumber oleh (commit, bukan versi rilis): https://github.com/psf/requests 74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5
-scan: tidak dipakai, ada advisory yang tidak bisa dievaluasi untuknya (PYSEC-2023-74): 2.31.0
+scan: requests 2.30.0 -> 2.31.0 (PyPI) requirements.txt:1 [umur rilis TIDAK DIPERIKSA]
+scan: jalankan: pip install --only-binary :all: requests==2.31.0
 explain: Versi aman  : 2.31.0 (minimum); semua yang dipublikasikan: 2.31.0
 explain: diperbaiki di kode sumber oleh (commit, bukan versi rilis): https://github.com/psf/requests 74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5
-explain: tidak dipakai, ada advisory yang tidak bisa dievaluasi untuknya (PYSEC-2023-74): 2.31.0
+explain: requests 2.30.0 -> 2.31.0 (PyPI) requirements.txt:1 [umur rilis TIDAK DIPERIKSA]
+explain: jalankan: pip install --only-binary :all: requests==2.31.0

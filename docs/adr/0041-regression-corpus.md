@@ -29,7 +29,7 @@ To find regressions in verdicts, and to count false positives and false negative
 - Verdicts derived from the documentation are only as good as its reading. A mistake in a document would be a mistake in the label.
 - When it was introduced, 28 deliberate faults were put into version ranges, matching, rules and policy one at a time. The corpus found all of them.
 - Three differences were known at that point:
-  - PyPI records with a git range next to the version range end as incomplete also for fixed versions, as [ADR-0013](0013-vulnerability-matching.md) decided.
+  - PyPI records with a git range next to the version range end as incomplete also for fixed versions, as [ADR-0013](0013-vulnerability-matching.md) decided. They no longer do since [ADR-0059](0059-git-ranges-next-to-release-ranges.md).
   - `issue_comment` workflows that check out pull request code are not reported, a limit named in [ADR-0035](0035-ci-hardening-rules.md) at that time. They are since [ADR-0048](0048-checkout-after-a-comment.md).
   - An advisory that GitHub rates without publishing a CVSS vector has the level `unknown`, because only vectors are read.
 

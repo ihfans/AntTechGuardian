@@ -219,8 +219,18 @@ func TestPlanChoosesVersion(t *testing.T) {
 		},
 		{
 			name: "undetermined", purl: "pkg:pypi/acme@1.0", pkg: "acme",
-			advs:   []*domain.Advisory{gitFix(adv("TEST-1", pypi, "acme", "0,1.1"))},
+			advs:   []*domain.Advisory{adv("TEST-1", pypi, "acme", "0,1.1"), gitFix(adv("TEST-2", pypi, "acme"))},
 			status: NoneUsable, rejected: "1.1 undetermined",
+		},
+		{
+			name: "unreadable range next to a git range", purl: "pkg:pypi/acme@1.0", pkg: "acme",
+			advs:   []*domain.Advisory{adv("TEST-1", pypi, "acme", "0,1.1"), gitFix(adv("TEST-2", pypi, "acme", "0,?"))},
+			status: NoneUsable, rejected: "1.1 undetermined",
+		},
+		{
+			name: "git range next to the versions", purl: "pkg:pypi/acme@1.0", pkg: "acme",
+			advs:   []*domain.Advisory{gitFix(adv("TEST-1", pypi, "acme", "0,1.1"))},
+			status: Recommended, safe: "1.1", target: "1.1", change: ChangeMinor,
 		},
 		{
 			name: "withdrawn advisories do not count", purl: "pkg:npm/acme@1.0.0", pkg: "acme",

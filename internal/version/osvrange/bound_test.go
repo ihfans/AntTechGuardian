@@ -38,7 +38,7 @@ func TestApplyUpperBound(t *testing.T) {
 		{"action", entry(actions, rng(eco, intro("2.26.11"))), "< 3.0.0", "v4.39.7", NotAffected, true},
 		{"go pseudo-version", entry(golang, rng(semver, intro("0"))), "< 0.0.0-20260407035653-2f416e5253f1",
 			"v0.0.0-20260407035652-000000000000", Affected, true},
-		{"git range next to it", entry(actions, rng(eco, intro("0")), git), "< 2.0.0", "v2.0.0", NotEvaluable, true},
+		{"git range next to it", entry(actions, rng(eco, intro("0")), git), "< 2.0.0", "v2.0.0", NotAffected, true},
 
 		// Everything else leaves the range open.
 		{"no bound", entry(npm, rng(semver, intro("0"))), "", "9.0.0", Affected, false},

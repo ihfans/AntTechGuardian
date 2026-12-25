@@ -75,6 +75,20 @@ func FuzzEvaluate(f *testing.F) {
 				}
 			}
 		}
+		// A GIT range next to a range of releases never changes the verdict,
+		// and alone it is never decided.
+		git := domain.Range{Type: domain.RangeGit, Repo: "https://example.invalid/r", Events: []domain.RangeEvent{{Introduced: "0"}}}
+		for _, eco := range ecosystems {
+			release := domain.Range{Type: domain.RangeEcosystem, Events: events}
+			alone, both := Evaluate(entry(eco, release), v), Evaluate(entry(eco, git, release), v)
+			checkInvariants(t, both)
+			if both.Status != alone.Status || (both.Status == NotAffected) != (len(both.SetAside) == 1) {
+				t.Fatalf("%s %q on %q: %s became %s next to a git range, set aside %v", eco, spec, v, alone.Status, both.Status, both.SetAside)
+			}
+			if r := Evaluate(entry(eco, git), v); r.Status != NotEvaluable {
+				t.Fatalf("%s: a git range alone gave %s", eco, r.Status)
+			}
+		}
 		// A version listed in the versions list is always affected.
 		af := entry(domain.EcosystemNPM, domain.Range{Type: domain.RangeSemver, Events: events})
 		af.Versions = []string{v}

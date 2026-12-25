@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -125,9 +126,9 @@ func TestGitHubActions(t *testing.T) {
 		t.Errorf("short listed version: %+v", r)
 	}
 
-	// A git range stays undecided for a version outside the version range.
+	// A git range next to the version range does not decide.
 	git := entry(domain.EcosystemGitHubActions, rng(domain.RangeEcosystem, intro("0"), fixed("1.14.3")), rng(domain.RangeGit, intro("0"), fixed("abc")))
-	expect(t, git, check{"v1.14.2", Affected}, check{"v1.14.3", NotEvaluable})
+	expect(t, git, check{"v1.14.2", Affected}, check{"v1.14.3", NotAffected})
 
 	// Series are a matter of GitHub Actions only.
 	npm := domain.Affected{Ecosystem: domain.EcosystemNPM, Name: "x", Versions: []string{"1"}}
@@ -180,8 +181,18 @@ func TestNotEvaluable(t *testing.T) {
 		{"empty event", entry(domain.EcosystemNPM, domain.Range{Type: domain.RangeSemver, Events: []domain.RangeEvent{intro("0"), {}}}), "0.5.0", ReasonInvalidRange},
 		{"unknown type", entry(domain.EcosystemNPM, rng("SOMETHING", intro("0"))), "0.5.0", ReasonInvalidRange},
 		{"no data", domain.Affected{Ecosystem: domain.EcosystemNPM, Name: "x"}, "1.0.0", ReasonNoData},
-		{"evaluable range says no, git unknown", entry(domain.EcosystemPyPI,
-			rng(domain.RangeGit, intro("0"), fixed("abc")), rng(domain.RangeEcosystem, intro("2.3.0"), fixed("2.31.0"))), "2.2.1", ReasonGitRange},
+		{"two git ranges", entry(domain.EcosystemPyPI, rng(domain.RangeGit, intro("0"), fixed("abc")), rng(domain.RangeGit, intro("0"), fixed("def"))), "1.0", ReasonGitRange},
+		{"unreadable range next to git", entry(domain.EcosystemPyPI,
+			rng(domain.RangeEcosystem, intro("0"), fixed("not a version")), rng(domain.RangeGit, intro("0"), fixed("abc"))), "9.0", ReasonInvalidEvent},
+		{"unknown range type next to git", entry(domain.EcosystemPyPI,
+			rng("SOMETHING", intro("0"), fixed("1.0")), rng(domain.RangeGit, intro("0"), fixed("abc"))), "9.0", ReasonInvalidRange},
+		{"no comparator next to git", entry("Debian:12",
+			rng(domain.RangeEcosystem, intro("0"), fixed("1.0")), rng(domain.RangeGit, intro("0"), fixed("abc"))), "9.0", ReasonNoComparator},
+		{"one of two release ranges unreadable, git", entry(domain.EcosystemPyPI,
+			rng(domain.RangeEcosystem, intro("0"), fixed("1.0")), rng(domain.RangeEcosystem, intro("2.0"), fixed("?")),
+			rng(domain.RangeGit, intro("0"), fixed("abc"))), "9.0", ReasonInvalidEvent},
+		{"one of two release ranges unreadable", entry(domain.EcosystemPyPI,
+			rng(domain.RangeEcosystem, intro("0"), fixed("1.0")), rng(domain.RangeEcosystem, intro("2.0"), fixed("?"))), "9.0", ReasonInvalidEvent},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -192,8 +203,36 @@ func TestNotEvaluable(t *testing.T) {
 			if r.Err() == nil {
 				t.Error("Err() is nil for a not-evaluable result")
 			}
+			if len(r.SetAside) != 0 {
+				t.Errorf("set aside %v, although nothing decided", r.SetAside)
+			}
 		})
 	}
+
+	// A short listed version leaves the entry open, git range or not.
+	short := entry(domain.EcosystemGitHubActions, rng(domain.RangeEcosystem, intro("0"), fixed("1.0.0")), rng(domain.RangeGit, intro("0"), fixed("abc")))
+	short.Versions = []string{"1"}
+	if r := Evaluate(short, "v1.3.0"); r.Status != NotEvaluable || len(r.SetAside) != 0 {
+		t.Errorf("ambiguous listed version: %+v", r)
+	}
+}
+
+// TestGitRangeSetAside: ranges of releases decide an entry that also has GIT
+// ranges, and the result names the ranges that were left out.
+func TestGitRangeSetAside(t *testing.T) {
+	git := rng(domain.RangeGit, intro("0"), fixed("abc"))
+	first := rng(domain.RangeEcosystem, intro("0"), fixed("1.0"))
+	second := rng(domain.RangeEcosystem, intro("2.0"), fixed("2.5"))
+	af := entry(domain.EcosystemPyPI, git, first, git, second)
+	expect(t, af, check{"0.9", Affected}, check{"1.0", NotAffected}, check{"2.0", Affected}, check{"2.5", NotAffected})
+	r := Evaluate(af, "3.0")
+	if r.Status != NotAffected || r.Reason != ReasonOutsideRanges || len(r.Unevaluated) != 0 || !slices.Equal(r.SetAside, []int{0, 2}) {
+		t.Errorf("got %+v", r)
+	}
+	if r := Evaluate(entry(domain.EcosystemPyPI, first), "3.0"); r.Status != NotAffected || len(r.SetAside) != 0 {
+		t.Errorf("without a git range: %+v", r)
+	}
+	expect(t, entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0.0")), git), check{"0.9.0", Affected}, check{"1.0.0", NotAffected})
 }
 
 func TestAffectedDespiteIssues(t *testing.T) {
@@ -339,11 +378,10 @@ func TestRealRecords(t *testing.T) {
 			{"2.31.0", NotAffected}, {"2.32.3", NotAffected}, {"2.2.1", NotAffected},
 		}},
 		// Same vulnerability from the PyPA database: the entry also has a
-		// GIT range, so versions outside the versions list cannot be
-		// decided without the repository.
+		// GIT range, and the range of releases decides.
 		{"PYSEC-2023-74", "requests", []check{
 			{"2.30.0", Affected}, {"2.3.0", Affected},
-			{"2.31.0", NotEvaluable}, {"2.2.1", NotEvaluable},
+			{"2.31.0", NotAffected}, {"2.2.1", NotAffected},
 		}},
 		// smallvec insert_many: "corrected in smallvec 0.6.14 and 1.6.1".
 		{"RUSTSEC-2021-0003", "smallvec", []check{

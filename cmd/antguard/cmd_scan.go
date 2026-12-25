@@ -299,7 +299,7 @@ const (
 // names the schema file api/scan-report.v1.schema.json and changes when a
 // field is removed, renamed or changes meaning; the minor number changes
 // when a field or a value is added.
-const scanSchemaVersion = "1.2"
+const scanSchemaVersion = "1.3"
 
 // scanReport is the JSON form of "antguard scan". Field names are stable
 // and never translated. The published schema in api/ describes every field;
@@ -338,6 +338,10 @@ type scanReport struct {
 	// Undetermined lists advisories for which the scan could not decide
 	// whether the installed version is affected (exit code 3).
 	Undetermined []scanUndetermined `json:"undetermined"`
+	// SetAside lists the advisories that do not affect the installed version
+	// by their release ranges and also have a git range, which was not
+	// evaluated.
+	SetAside []scanSetAside `json:"git_ranges_set_aside"`
 	// NotChecked lists dependencies whose advisories are open: the version
 	// is not known, or the package is not from the public registry.
 	NotChecked []scanNotChecked `json:"not_checked"`
@@ -412,6 +416,9 @@ type scanSummary struct {
 	Advisories int `json:"advisories"`
 	// Undetermined counts advisories that could not be decided.
 	Undetermined int `json:"undetermined"`
+	// SetAside counts the advisories in git_ranges_set_aside, once per
+	// package version.
+	SetAside int `json:"git_ranges_set_aside"`
 	// NotChecked counts the entries of not_checked.
 	NotChecked int `json:"not_checked"`
 	// NotMatched counts packages of ecosystems without advisory data.

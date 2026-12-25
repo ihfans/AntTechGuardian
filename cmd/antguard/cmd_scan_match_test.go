@@ -177,11 +177,47 @@ func TestScanStaleDatabase(t *testing.T) {
 	}
 }
 
-// TestScanUndeterminedAdvisoryFailsClosed uses the real records of
-// CVE-2023-32681 in requests: PYSEC-2023-74 has a GIT range, so a fixed
-// version cannot be decided from it, and its GHSA alias does not settle it.
-func TestScanUndeterminedAdvisoryFailsClosed(t *testing.T) {
+// gitOnlyRecord is the real record PYSEC-2023-74 without its range of releases.
+func gitOnlyRecord(t *testing.T) *domain.Advisory {
+	t.Helper()
+	adv := osvRecord(t, "PYSEC-2023-74")
+	adv.Affected[0].Ranges = slices.DeleteFunc(adv.Affected[0].Ranges, func(r domain.Range) bool { return r.Type != domain.RangeGit })
+	return adv
+}
+
+// TestScanGitRangeSetAside uses the real records of CVE-2023-32681 in
+// requests: PYSEC-2023-74 has a git range next to its range of releases, which
+// decides. The report says so once, however many advisories there are.
+func TestScanGitRangeSetAside(t *testing.T) {
 	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "PYSEC-2023-74"), osvRecord(t, "GHSA-j8r2-6x86-q33q"))
+	dir := temprepo.New(t, map[string]string{"requirements.txt": "requests==2.31.0\n"}, temprepo.Options{})
+	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+	rep := decodeScan(t, r)
+	if r.code != domain.ExitOK || len(rep.Undetermined) != 0 || len(rep.Exit.Reasons) != 0 {
+		t.Fatalf("exit %d\n%s", r.code, r.stdout)
+	}
+	if rep.Summary.SetAside != 1 || len(rep.SetAside) != 1 || rep.SetAside[0].Package.PURL != "pkg:pypi/requests@2.31.0" ||
+		!slices.Equal(rep.SetAside[0].Advisories, []string{"PYSEC-2023-74"}) {
+		t.Errorf("set aside %+v, count %d", rep.SetAside, rep.Summary.SetAside)
+	}
+	for lang, want := range map[string]string{
+		"en": "1 advisories for 1 packages also have a range of git commits, which was not evaluated",
+		"id": "1 advisory untuk 1 paket juga punya range commit git, yang tidak dievaluasi",
+	} {
+		r := scanIn(t, dir, "--lang", lang, "scan", "--db-path", db)
+		if strings.Count(r.stdout, want) != 1 || strings.Contains(r.stdout, "PYSEC-2023-74") {
+			t.Errorf("%s:\n%s", lang, r.stdout)
+		}
+		if r := scanIn(t, dir, "--lang", lang, "--verbose", "scan", "--db-path", db); !strings.Contains(r.stdout, "\n  requests 2.31.0 (PyPI): PYSEC-2023-74\n") {
+			t.Errorf("%s, verbose:\n%s", lang, r.stdout)
+		}
+	}
+}
+
+// TestScanUndeterminedAdvisoryFailsClosed: a git range alone cannot be
+// decided, and an alias that says "not affected" does not settle it.
+func TestScanUndeterminedAdvisoryFailsClosed(t *testing.T) {
+	db := newTestDB(t, time.Now(), testEcosystems, gitOnlyRecord(t), osvRecord(t, "GHSA-j8r2-6x86-q33q"))
 
 	dir := temprepo.New(t, map[string]string{"requirements.txt": "requests==2.31.0\n"}, temprepo.Options{})
 	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
@@ -191,6 +227,9 @@ func TestScanUndeterminedAdvisoryFailsClosed(t *testing.T) {
 	rep := decodeScan(t, r)
 	if got := reasonCodes(rep); len(got) != 1 || got[0] != "MATCH_INCOMPLETE PYSEC-2023-74 pkg:pypi/requests@2.31.0" {
 		t.Errorf("reasons = %v", got)
+	}
+	if len(rep.SetAside) != 0 || rep.Summary.SetAside != 0 {
+		t.Errorf("set aside = %+v", rep.SetAside)
 	}
 	if len(rep.Undetermined) != 1 || !strings.Contains(rep.Undetermined[0].Issues[0], "git-range-unsupported") {
 		t.Errorf("undetermined = %+v", rep.Undetermined)

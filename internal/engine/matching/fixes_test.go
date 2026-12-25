@@ -19,6 +19,8 @@ func TestFixes(t *testing.T) {
 	git := synthetic("TEST-4", npm, "demo", domain.RangeGit, ev{Introduced: "0"}, ev{Fixed: "abc"})
 	git.Affected[0].Ranges[0].Repo = "https://example.invalid/demo"
 	git.Aliases = []domain.AdvisoryID{"TEST-2"}
+	both := synthetic("TEST-9", npm, "demo", domain.RangeSemver, ev{Introduced: "0"}, ev{Fixed: "2.0.1"})
+	both.Affected[0].Ranges = append(both.Affected[0].Ranges, git.Affected[0].Ranges...)
 	withdrawn := synthetic("TEST-5", npm, "demo", domain.RangeSemver, ev{Introduced: "0"}, ev{Fixed: "1.0.0"})
 	withdrawn.Withdrawn = withdrawn.Provenance.FetchedAt
 
@@ -34,6 +36,7 @@ func TestFixes(t *testing.T) {
 		{"highest fix of the aliases", "pkg:npm/demo@2.0.4", "demo", []*domain.Advisory{two, alias}, "2.0.4"},
 		{"affected by one alias", "pkg:npm/demo@2.0.2", "demo", []*domain.Advisory{two, alias}, ""},
 		{"undetermined alias", "pkg:npm/demo@2.0.1", "demo", []*domain.Advisory{two, git}, ""},
+		{"git range next to the versions", "pkg:npm/demo@2.0.1", "demo", []*domain.Advisory{both}, "2.0.1"},
 		{"never affected", "pkg:npm/demo@1.0.0", "demo", []*domain.Advisory{
 			synthetic("TEST-6", npm, "demo", domain.RangeSemver, ev{Introduced: "1.5.0"}, ev{Fixed: "1.6.0"})}, ""},
 		{"only last affected known", "pkg:npm/demo@1.6.0", "demo", []*domain.Advisory{

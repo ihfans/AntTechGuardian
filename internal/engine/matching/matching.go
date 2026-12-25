@@ -33,14 +33,18 @@
 //
 // A group is decided by its records: affected when any record finds the
 // version affected, not affected when every record evaluated all of its
-// ranges and none contains the version. Otherwise the group is
-// undetermined: some record has a range that cannot be evaluated (a GIT
-// range, an unknown range type, a version that does not parse), and no
+// ranges of releases and none contains the version. Otherwise the group is
+// undetermined: some record has a range that cannot be evaluated (a GIT range
+// alone, an unknown range type, a version that does not parse), and no
 // record of the group decided that the version is affected. Undetermined
 // groups are reported in [Result.Undetermined] and make the scan incomplete
 // (reason MATCH_INCOMPLETE, exit code 3). A record that is evaluable never
 // overrides one that is not: an undetermined record keeps its group
 // undetermined unless another record finds the version affected.
+//
+// A GIT range next to ranges of releases in the same entry is set aside when
+// those could all be evaluated. Records that do not affect the version only
+// with such a range set aside are listed in [Result.SetAside].
 //
 // # Upper bounds outside of the range
 //
@@ -181,6 +185,15 @@ type NotChecked struct {
 	Advisories []domain.AdvisoryID
 }
 
+// SetAside names the records that do not affect a package version by their
+// ranges of releases and that also have a GIT range, which was not evaluated.
+type SetAside struct {
+	// Package is the package that was evaluated.
+	Package domain.Package
+	// Advisories are the identifiers of the records, sorted.
+	Advisories []domain.AdvisoryID
+}
+
 // Result is the outcome of [Match].
 type Result struct {
 	// Findings are the matched findings, sorted by ID, each with its ID
@@ -189,6 +202,9 @@ type Result struct {
 	// Undetermined lists the groups that could not be decided, sorted by
 	// package key and advisory.
 	Undetermined []Undetermined
+	// SetAside lists the packages for which GIT ranges were set aside, sorted
+	// by package key.
+	SetAside []SetAside
 	// NotChecked lists dependencies with unknown versions, sorted by
 	// location and name.
 	NotChecked []NotChecked
@@ -230,6 +246,7 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 	type outcome struct {
 		findings     []domain.Finding
 		undetermined []Undetermined
+		setAside     []domain.AdvisoryID
 		notChecked   []NotChecked
 		notMatched   *domain.Package
 		compared     bool
@@ -263,7 +280,7 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 					o.ids = append(o.ids, a.ID)
 				}
 				var clear []domain.AdvisoryID
-				o.findings, o.undetermined, clear, o.err = matchPackage(ctx, n, advs, g, opts, now)
+				o.findings, o.undetermined, clear, o.setAside, o.err = matchPackage(ctx, n, advs, g, opts, now)
 				if len(clear) == 0 {
 					continue
 				}
@@ -293,13 +310,16 @@ feed:
 	res := &Result{Findings: []domain.Finding{}}
 	seen := map[domain.AdvisoryID]bool{}
 	var errs []error
-	for _, o := range outs {
+	for i, o := range outs {
 		if o.err != nil {
 			errs = append(errs, o.err)
 			continue
 		}
 		res.Findings = append(res.Findings, o.findings...)
 		res.Undetermined = append(res.Undetermined, o.undetermined...)
+		if len(o.setAside) > 0 {
+			res.SetAside = append(res.SetAside, SetAside{Package: nodes[i].Package, Advisories: o.setAside})
+		}
 		res.NotChecked = append(res.NotChecked, o.notChecked...)
 		if o.notMatched != nil {
 			res.NotMatched = append(res.NotMatched, *o.notMatched)
@@ -340,6 +360,7 @@ feed:
 	slices.SortFunc(res.Undetermined, func(a, b Undetermined) int {
 		return cmp.Or(strings.Compare(a.Package.Key(), b.Package.Key()), strings.Compare(string(a.AdvisoryID), string(b.AdvisoryID)))
 	})
+	slices.SortFunc(res.SetAside, func(a, b SetAside) int { return strings.Compare(a.Package.Key(), b.Package.Key()) })
 	slices.SortFunc(res.NotChecked, func(a, b NotChecked) int {
 		return cmp.Or(strings.Compare(a.Location.Path, b.Location.Path), cmp.Compare(a.Location.Line, b.Location.Line),
 			strings.Compare(a.Name, b.Name), strings.Compare(a.Declared, b.Declared))
@@ -357,6 +378,8 @@ type record struct {
 	hits []hit
 	// issues explain an undetermined record.
 	issues []string
+	// setAside is set when a GIT range of a matching entry was left out.
+	setAside bool
 	// fixed lists the fixed versions of the matching entries, commits
 	// their fixing commits.
 	fixed   []string
@@ -398,6 +421,8 @@ func evaluate(adv *domain.Advisory, p *domain.Package, bounds bool) (record, boo
 			if err := r.Err(); err != nil {
 				rec.issues = append(rec.issues, string(adv.ID)+": "+oneLine(err.Error()))
 			}
+		case osvrange.NotAffected:
+			rec.setAside = rec.setAside || len(r.SetAside) > 0
 		}
 	}
 	switch {
@@ -435,8 +460,9 @@ func evaluateGroups(advs []*domain.Advisory, p *domain.Package) [][]record {
 }
 
 // matchPackage evaluates the advisories of one resolved package. clear lists
-// the records that do not affect its version.
-func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, opts Options, now time.Time) (findings []domain.Finding, undetermined []Undetermined, clear []domain.AdvisoryID, _ error) {
+// the records that do not affect its version, setAside those of them with a
+// GIT range that was set aside.
+func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, opts Options, now time.Time) (findings []domain.Finding, undetermined []Undetermined, clear, setAside []domain.AdvisoryID, _ error) {
 	p := n.Package
 	for _, grp := range evaluateGroups(advs, &p) {
 		ids := groupIDs(grp)
@@ -455,12 +481,12 @@ func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g 
 			if opts.KEV != nil {
 				var err error
 				if kevs, err = lookupKEV(ctx, opts.KEV, ids); err != nil {
-					return nil, nil, nil, err
+					return nil, nil, nil, nil, err
 				}
 			}
 			fs, err := buildFindings(n, affected, ids, g, opts, kevs, now)
 			if err != nil {
-				return nil, nil, nil, err
+				return nil, nil, nil, nil, err
 			}
 			findings = append(findings, fs...)
 		case len(open) > 0:
@@ -478,10 +504,13 @@ func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g 
 		default:
 			for _, r := range grp {
 				clear = append(clear, r.adv.ID)
+				if r.setAside {
+					setAside = append(setAside, r.adv.ID)
+				}
 			}
 		}
 	}
-	return findings, undetermined, domain.SortAdvisoryIDs(clear), nil
+	return findings, undetermined, domain.SortAdvisoryIDs(clear), domain.SortAdvisoryIDs(setAside), nil
 }
 
 // groupByAlias partitions records into groups of records that share an

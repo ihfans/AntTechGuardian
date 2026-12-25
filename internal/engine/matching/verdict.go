@@ -11,8 +11,8 @@ import (
 
 // Verdict is what a set of advisories says about one package version. An
 // advisory group (see the package documentation) is in at most one list,
-// under the identifier [Match] would use. A group in no list was evaluated
-// completely and does not affect the version.
+// under the identifier [Match] would use. A group in no list was decided and
+// does not affect the version.
 type Verdict struct {
 	// Malicious are the groups that call the version malicious, Affected
 	// the other groups that affect it.
@@ -21,7 +21,7 @@ type Verdict struct {
 	Undetermined []domain.AdvisoryID
 }
 
-// Clear reports whether every group was evaluated and none affects the
+// Clear reports whether every group was decided and none affects the
 // version.
 func (v *Verdict) Clear() bool {
 	return len(v.Malicious) == 0 && len(v.Affected) == 0 && len(v.Undetermined) == 0

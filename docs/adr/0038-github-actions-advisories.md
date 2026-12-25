@@ -39,7 +39,7 @@ Pinning to a commit is the recommended practice, so failing on it would punish t
 
 **Versions.** One or more numbers, optionally with `refs/tags/`, `v`, a pre-release and build metadata; missing numbers are zero; order as in Semantic Versioning. So `41` as a fixed version is 41.0.0. As a listed or last affected version a short number is ambiguous: `1` can be the release 1.0.0 or every release that the tag `v1` pointed to. For the other versions of that series the answer is "cannot be decided".
 
-**Fail closed.** For a complete version, an advisory that cannot be decided is `MATCH_INCOMPLETE` (exit code 3), as in every ecosystem ([ADR-0013](0013-vulnerability-matching.md)). That covers the ambiguous numbers above and versions outside the version range of an advisory that also has a git range.
+**Fail closed.** For a complete version, an advisory that cannot be decided is `MATCH_INCOMPLETE` (exit code 3), as in every ecosystem ([ADR-0013](0013-vulnerability-matching.md)). That covers the ambiguous numbers above and versions outside the version range of an advisory that also has a git range. (The latter are decided by the version range since [ADR-0059](0059-git-ranges-next-to-release-ranges.md).)
 
 **Data.** A project that uses an action needs a current `osv-direct` export of `GitHub Actions`. Without it the scan ends with `DB_MISSING` (exit code 3) and prints the command that imports it. This also holds when every action is pinned to a commit, because only the data tells which of them have advisories. Data from `--source ghsa` is used in addition and does not replace the export, as for every ecosystem.
 
@@ -50,7 +50,7 @@ Pinning to a commit is the recommended practice, so failing on it would punish t
 ## Consequences
 
 - Every project with a workflow that uses an action needs one more import, about 0.1 MiB. Until then its scans fail with exit code 3, also where they passed before. The database must be migrated once by any `antguard db update`.
-- Some fixed versions stay undecided: `pypa/gh-action-pypi-publish@v1.14.3` is the fixed release, but the advisory also has a git range. The same holds for `reviewdog/action-setup@v1.5.0` because of the listed version `1`.
+- Some fixed versions stay undecided: `pypa/gh-action-pypi-publish@v1.14.3` is the fixed release, but the advisory also has a git range (decided since [ADR-0059](0059-git-ranges-next-to-release-ranges.md)). The same holds for `reviewdog/action-setup@v1.5.0` because of the listed version `1`.
 - GHSA-vqf5-2xx6-9wfm has an entry for `github/codeql-action` from 2.26.11 without an upper bound in the range; GitHub states "< 3.0.0" next to it. [ADR-0039](0039-upper-bound-outside-the-range.md) applies that bound, so newer versions such as `v4.39.7` are not reported.
 - An attack that moves a release tag is not visible: `v46.0.1` is judged by its name.
 - On 18,702 tags of the 50 repositories with advisories, the verdicts were the same as those of a separate evaluator written in Python for this check: 25,615 pairs of advisory and version, no difference.

@@ -216,6 +216,9 @@ type explainNotAffectedPkg struct {
 	// UpperBounds are the ranges that contain the version as published, and
 	// the bound outside of the range that excludes it.
 	UpperBounds []explainUpperBound `json:"upper_bounds"`
+	// SetAside are the records with a git range that was not evaluated,
+	// because their release ranges decided.
+	SetAside []string `json:"git_ranges_set_aside"`
 }
 
 // explainUpperBound is an upper bound that an advisory states outside of its
@@ -596,12 +599,15 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 	}
 	rep.Remediations = remediationsJSON(mo, e.findings)
 	for _, n := range e.notAffected {
-		p := explainNotAffectedPkg{Package: packageJSON(&n.Package), Locations: []scanLocation{}, UpperBounds: []explainUpperBound{}}
+		p := explainNotAffectedPkg{Package: packageJSON(&n.Package), Locations: []scanLocation{}, UpperBounds: []explainUpperBound{}, SetAside: []string{}}
 		for _, u := range matching.BoundedOut(e.records, &n.Package) {
 			p.UpperBounds = append(p.UpperBounds, explainUpperBound{
 				AdvisoryID: string(u.AdvisoryID), Source: u.Source, Range: u.Range, UpperBound: u.UpperBound,
 				Field: matching.UpperBoundSource,
 			})
+		}
+		if mo.result != nil {
+			p.SetAside = setAsideOf(mo.result.SetAside, n.Key, e.records)
 		}
 		for _, l := range n.Package.Locations {
 			p.Locations = append(p.Locations, scanLocation{Path: l.Path, Line: l.Line})
@@ -616,6 +622,23 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 		}
 	}
 	return rep
+}
+
+// setAsideOf returns the identifiers of the records whose git range was set
+// aside for the package with the key.
+func setAsideOf(list []matching.SetAside, key string, records []*domain.Advisory) []string {
+	out := []string{}
+	for i := range list {
+		if list[i].Package.Key() != key {
+			continue
+		}
+		for _, id := range list[i].Advisories {
+			if slices.ContainsFunc(records, func(r *domain.Advisory) bool { return r.ID == id }) {
+				out = append(out, string(id))
+			}
+		}
+	}
+	return out
 }
 
 func advisoryJSON(r *domain.Advisory) explainAdvisory {
@@ -857,6 +880,11 @@ func (a *app) writeOtherPackages(b *strings.Builder, rep *explainReport) {
 					"Advisory": quote(u.AdvisoryID), "Source": quote(u.Source), "Range": prose(rangeText(u.Range)),
 					"Bound": quote(u.UpperBound), "Field": u.Field,
 				})) + "\n")
+			}
+			if len(p.SetAside) > 0 {
+				b.WriteString("    " + a.loc.T("explain_git_ranges_set_aside", map[string]any{
+					"Advisories": quote(strings.Join(p.SetAside, ", ")),
+				}) + "\n")
 			}
 		}
 		a.writeMore(b, "  ", len(rep.NotAffected)-n)

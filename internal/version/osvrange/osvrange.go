@@ -20,8 +20,13 @@
 // be determined: GIT ranges (which need the repository's commit graph), an
 // ecosystem without a comparator, versions that do not parse, unknown range
 // types and malformed ranges. A version is reported [NotAffected] only when
-// every range was evaluated and none of them contains it, so callers can
-// fail closed on uncertainty.
+// every range of releases (SEMVER and ECOSYSTEM) was evaluated and none of
+// them contains it, so callers can fail closed on uncertainty.
+//
+// A GIT range alone is never decided. Next to a range of releases in the same
+// entry it is set aside when every range of releases could be evaluated: those
+// state the affected versions of the package itself. [Result.SetAside] names
+// the GIT ranges for which this happened, so that callers can show it.
 package osvrange
 
 import (
@@ -54,8 +59,9 @@ const (
 	// NotEvaluable means the answer could not be determined; see
 	// [Result.Reason] and [Result.Unevaluated].
 	NotEvaluable Status = iota
-	// NotAffected means every range was evaluated and none contains the
-	// version, and the version is not listed.
+	// NotAffected means every range of releases was evaluated and none
+	// contains the version, and the version is not listed. GIT ranges next
+	// to them are in [Result.SetAside].
 	NotAffected
 	// Affected means the version is listed or lies within a range.
 	Affected
@@ -80,8 +86,8 @@ const (
 	ReasonListed Reason = "listed-version"
 	// ReasonInRange: the version lies within a range.
 	ReasonInRange Reason = "in-range"
-	// ReasonOutsideRanges: every range was evaluated and none contains the
-	// version.
+	// ReasonOutsideRanges: every range of releases was evaluated and none
+	// contains the version.
 	ReasonOutsideRanges Reason = "outside-ranges"
 	// ReasonGitRange: GIT ranges need the repository's commit graph.
 	ReasonGitRange Reason = "git-range-unsupported"
@@ -131,7 +137,12 @@ type Result struct {
 	// versions list decided) and is always non-empty for [NotEvaluable]
 	// unless Reason is ReasonNoData. For [NotEvaluable] results, ranges
 	// not listed here were evaluated and do not contain the version.
+	// Always empty for [NotAffected].
 	Unevaluated []Issue
+	// SetAside lists the indexes of the GIT ranges that a [NotAffected]
+	// result leaves out, because the ranges of releases next to them decided.
+	// Empty for every other result.
+	SetAside []int
 }
 
 // Err returns the issues of a [NotEvaluable] result joined into one error,
@@ -189,6 +200,12 @@ func Evaluate(af domain.Affected, v string) Result {
 	}
 	switch {
 	case res.Status == Affected:
+	case releasesDecide(af.Ranges, res.Unevaluated):
+		for _, is := range res.Unevaluated {
+			res.SetAside = append(res.SetAside, is.Range)
+		}
+		res.Unevaluated = nil
+		res.Status, res.Reason = NotAffected, ReasonOutsideRanges
 	case len(res.Unevaluated) > 0:
 		res.Status, res.Reason = NotEvaluable, res.Unevaluated[0].Reason
 	case len(af.Ranges) == 0 && len(af.Versions) == 0:
@@ -197,6 +214,15 @@ func Evaluate(af domain.Affected, v string) Result {
 		res.Status, res.Reason = NotAffected, ReasonOutsideRanges
 	}
 	return res
+}
+
+// releasesDecide reports whether the ranges of releases decide an entry whose
+// only open issues are GIT ranges: there is at least one, and all of them were
+// evaluated.
+func releasesDecide(ranges []domain.Range, open []Issue) bool {
+	return len(open) > 0 &&
+		!slices.ContainsFunc(open, func(is Issue) bool { return is.Reason != ReasonGitRange }) &&
+		slices.ContainsFunc(ranges, func(r domain.Range) bool { return r.Type != domain.RangeGit })
 }
 
 // listed reports whether v is in af.Versions: an exact string match as in

@@ -21,6 +21,7 @@
     "findings",
     "remediations",
     "undetermined",
+    "git_ranges_set_aside",
     "not_checked",
     "not_matched",
     "release_cooldown",
@@ -37,7 +38,7 @@
       "description": "Version of the report format. The minor number grows when fields or values are added.",
       "pattern": "^1\\.[0-9]+$",
       "examples": [
-        "1.2"
+        "1.3"
       ]
     },
     "tool": {
@@ -316,6 +317,13 @@
         "$ref": "#/$defs/undetermined"
       },
       "description": "Advisories that could not be evaluated. They make the scan incomplete."
+    },
+    "git_ranges_set_aside": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/git_ranges_set_aside"
+      },
+      "description": "Advisories that do not affect the installed version by their release ranges and that also have a range of git commits, which was not evaluated. One entry per package version. They do not change the exit code."
     },
     "not_checked": {
       "type": "array",
@@ -1623,6 +1631,26 @@
         }
       }
     },
+    "git_ranges_set_aside": {
+      "type": "object",
+      "description": "The advisories of a package version whose git ranges were not evaluated.",
+      "required": [
+        "package",
+        "advisories"
+      ],
+      "properties": {
+        "package": {
+          "$ref": "#/$defs/package"
+        },
+        "advisories": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "not_checked": {
       "type": "object",
       "description": "A dependency with advisories that are open: its version is not known, or it does not come from the public registry (source_kind is present).",
@@ -2910,6 +2938,7 @@
         "compared",
         "advisories",
         "undetermined",
+        "git_ranges_set_aside",
         "not_checked",
         "not_matched",
         "findings",
@@ -2985,6 +3014,11 @@
         "undetermined": {
           "type": "integer",
           "minimum": 0
+        },
+        "git_ranges_set_aside": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Advisories in git_ranges_set_aside, counted once per package version."
         },
         "not_checked": {
           "type": "integer",

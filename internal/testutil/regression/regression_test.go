@@ -45,7 +45,7 @@ func TestLoadRejects(t *testing.T) {
 		"rule path":           {"cases/npm/lock-host/case.json", `"path": "package-lock.json"`, `"path": "none.json"`, "none.json does not exist"},
 		"provenance":          {"data/sources.json", `"license": "CC0-1.0"`, `"license": ""`, "does not describe"},
 		"unlisted record":     {"data/sources.json", `"file": "osv/pypi/GHSA-jfmj-5v4g-7637.json"`, `"file": "osv/pypi/PYSEC-2024-60.json"`, "sources.json does not describe"},
-		"divergence of what":  {"corpus.json", `"case": "pypi/idna-requirements-patched"`, `"case": "pypi/none"`, "known divergence"},
+		"divergence of what":  {"corpus.json", `"known_divergences": []`, `"known_divergences": [{"case": "pypi/none", "kind": "exit", "subject": "exit", "reason": "x"}]`, "known divergence"},
 		"malicious not known": {"cases/npm/malware-chalk-debug/case.json", `"malicious": true,`, ``, "malicious does not agree"},
 	}
 	src := os.DirFS(corpusDir(t))

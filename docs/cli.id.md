@@ -82,6 +82,11 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   yang sama yang menyatakannya terdampak (`MATCH_INCOMPLETE`), misalnya
   range yang hanya berupa commit git. Hanya sumber untuk ekosistem yang
   dipakai project yang dinilai.
+- **Range git.** Jika advisory menyebut rilis yang terdampak dan juga range
+  commit git, rilis yang memutuskan. Commit-nya tidak dievaluasi, dan laporan
+  mengatakannya: satu baris berisi jumlah advisory seperti itu, daftarnya
+  dengan `--verbose` dan di `git_ranges_set_aside` pada laporan JSON. Jika
+  range rilisnya tidak bisa dibaca, advisory itu tetap tidak bisa diputuskan.
 - **Risiko.** Setiap temuan mendapat level risiko (`critical`, `high`,
   `medium`, `low`, `informational`, `unknown`) dari aturan
   [`risk-model/v0`](risk-model.md) (dalam bahasa Inggris): rating CVSS
@@ -146,8 +151,7 @@ disarankan juga harus lolos [cooldown rilis](#cooldown-rilis):
 | `malicious` | Versi terpasang berbahaya. Ikuti [panduannya](#paket-berbahaya); upgrade tidak membatalkan yang sudah dilakukannya. |
 
 Versi yang tidak bisa dievaluasi terhadap suatu advisory juga ditolak, karena
-scan atas versi itu akan berakhir dengan exit code `3`. Ini sering terjadi di
-PyPI, karena banyak record-nya juga memuat rentang commit git.
+scan atas versi itu akan berakhir dengan exit code `3`.
 
 **Perintahnya.** Dijalankan di shell dari direktori lockfile, dan mencegah
 install script paket berjalan bila package manager punya opsinya:
@@ -761,7 +765,7 @@ by:sumberdev · https://sumberdev.com
 | `project` | `name`: nama direktori yang di-scan. |
 | `target` | Direktori yang di-scan, relatif terhadap direktori kerja, atau hanya namanya bila berada di tempat lain. |
 | `scan` | `started_at` dan `finished_at`. |
-| `summary` | Cakupan dan pencocokan: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `excluded` (manifest dan lockfile yang dikecualikan `scope.exclude`; tidak masuk hitungan lain; tidak ada bila 0), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `undetermined`, `not_checked`, `not_matched`. Temuan semua pemeriksaan: `findings` (total), `by_risk` (semua level) dan `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. Jumlah yang tidak diperiksa bernilai `null`, tidak pernah `0`. |
+| `summary` | Cakupan dan pencocokan: `files`, `scanned`, `unsupported`, `parse_errors`, `gaps` (termasuk yang diterima dengan `--allow-partial`; `parse_errors` tidak pernah diterima), `packages`, `direct`, `transitive`, `unresolved`, `acknowledged` (celah yang diterima lewat pengakuan yang belum kedaluwarsa; termasuk dalam `gaps`), `excluded` (manifest dan lockfile yang dikecualikan `scope.exclude`; tidak masuk hitungan lain; tidak ada bila 0), `compared` (paket yang dicocokkan berdasarkan versi), `advisories` (record advisory yang dievaluasi), `undetermined`, `git_ranges_set_aside` (advisory di daftar itu, sekali per versi paket), `not_checked`, `not_matched`. Temuan semua pemeriksaan: `findings` (total), `by_risk` (semua level) dan `unrated`, `by_action` (`fail`, `warn`, `ignore`), `by_check`, `malicious`, `vulnerabilities`, `fix_available`, `exploited`, `exploited_ransomware`. Jumlah yang tidak diperiksa bernilai `null`, tidak pernah `0`. |
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
 | `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `compared` (`true` bila versinya dicocokkan dengan advisory; `false` bukan berarti lolos), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
@@ -774,6 +778,7 @@ by:sumberdev · https://sumberdev.com
 | `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`, `installed` dengan `searched` dan `copies[]` (`path`, `name`, `version`, `status` `malicious`, `other_version`, atau `unknown`), `archives[]` (`path`, `status` `same`, `different`, `not_in_advisory`, `not_in_lockfile`, atau `not_comparable`, dan file yang tercatat)), `general_secrets[]`, `search`, `installed_search` (`status`, `node_modules`, `site_packages`, `packages`, `unread`, `unread_paths[]`, `limit`), `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem yang tidak dicocokkan dengan advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
+| `git_ranges_set_aside[]` | Satu entri per versi paket yang punya advisory yang menurut range rilisnya tidak berdampak, dan yang juga punya range commit git, yang tidak dievaluasi: `package`, `advisories`. |
 | `not_checked[]` | Dependency yang advisory-nya belum terjawab, karena versinya tidak diketahui atau paketnya tidak berasal dari registry publik: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, dan untuk [GitHub Actions](#github-actions) `ref_kind` serta `version_comment` (klaim komentar di samping commit, tidak diverifikasi). Untuk paket dari sumber lain `source_kind` (`vcs`, `other_host`, `local`, `unreadable`) dan `source`; `declared` lalu berisi versi terpasang. |
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Setiap entri `scope.exclude` sesuai urutan konfigurasi; tidak ada bila tidak ada entri: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
@@ -846,7 +851,7 @@ konfigurasi diterima seperti pada `scan`.
 `status`, `advisories[]` (record di database), `kev[]`, `kev_available`,
 `findings[]` (seperti `scan`, ditambah `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `remediations[]`, `undetermined[]`, `not_checked[]`,
-`not_affected[]` (dengan `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
+`not_affected[]` (dengan `upper_bounds[]` dan `git_ranges_set_aside[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
 (hanya paket berbahaya, seperti pada `scan`), `lockfile_integrity` (hanya untuk aturan, seperti pada `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`,
 dan `attribution`. Formatnya dijelaskan oleh sebuah

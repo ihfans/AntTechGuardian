@@ -2232,7 +2232,8 @@
       "required": [
         "package",
         "locations",
-        "upper_bounds"
+        "upper_bounds",
+        "git_ranges_set_aside"
       ],
       "properties": {
         "package": {
@@ -2278,6 +2279,13 @@
             }
           },
           "description": "Upper bounds that an advisory states outside of its range and that exclude the version. Without them the version would be affected."
+        },
+        "git_ranges_set_aside": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Records that also have a range of git commits, which was not evaluated because their release ranges decided."
         }
       }
     },

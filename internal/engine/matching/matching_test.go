@@ -236,14 +236,24 @@ func TestMatchPythonAliasGroup(t *testing.T) {
 		t.Errorf("fix commits (-want +got):\n%s", diff)
 	}
 
-	// 2.31.0 is fixed according to the ECOSYSTEM ranges, but the PYSEC
-	// record's GIT range cannot be evaluated. No record of the group finds
-	// the version affected, so the group stays undetermined (fail-closed),
-	// even though the GHSA alias alone would say "not affected".
+	// 2.31.0 is fixed according to the ECOSYSTEM ranges. They decide, and the
+	// GIT range of the PYSEC record is named as set aside.
 	g = buildGraph(t, pkgSpec{purl: "pkg:pypi/requests@2.31.0", name: "requests", locs: []string{"requirements.txt"}, root: true})
 	res = match(t, src, g)
-	if len(res.Findings) != 0 || len(res.Undetermined) != 1 {
-		t.Fatalf("2.31.0: findings %d undetermined %d, want 0 and 1", len(res.Findings), len(res.Undetermined))
+	if len(res.Findings) != 0 || len(res.Undetermined) != 0 || len(res.ExitReasons()) != 0 {
+		t.Fatalf("2.31.0: findings %d undetermined %+v, want none", len(res.Findings), res.Undetermined)
+	}
+	if len(res.SetAside) != 1 || res.SetAside[0].Package.Name != "requests" || !slices.Equal(res.SetAside[0].Advisories, []domain.AdvisoryID{"PYSEC-2023-74"}) {
+		t.Errorf("set aside = %+v", res.SetAside)
+	}
+
+	// With the GIT range alone the record is open. Its GHSA alias says "not
+	// affected", but another record never decides (fail-closed).
+	gitOnly := realAdvisory(t, "PYSEC-2023-74")
+	gitOnly.Affected[0].Ranges = slices.DeleteFunc(gitOnly.Affected[0].Ranges, func(r domain.Range) bool { return r.Type != domain.RangeGit })
+	res = match(t, &memSource{advs: []*domain.Advisory{gitOnly, realAdvisory(t, "GHSA-j8r2-6x86-q33q")}}, g)
+	if len(res.Findings) != 0 || len(res.Undetermined) != 1 || len(res.SetAside) != 0 {
+		t.Fatalf("git range alone: findings %d undetermined %d set aside %+v, want 0, 1 and none", len(res.Findings), len(res.Undetermined), res.SetAside)
 	}
 	u := res.Undetermined[0]
 	if u.AdvisoryID != "PYSEC-2023-74" || len(u.Issues) != 1 || !strings.Contains(u.Issues[0], string(osvrange.ReasonGitRange)) {
@@ -259,6 +269,76 @@ func TestMatchPythonAliasGroup(t *testing.T) {
 	ghsaOnly := &memSource{advs: []*domain.Advisory{realAdvisory(t, "GHSA-j8r2-6x86-q33q")}}
 	if res := match(t, ghsaOnly, g); len(res.Findings) != 0 || len(res.Undetermined) != 0 {
 		t.Errorf("GHSA only: findings %d undetermined %d, want none", len(res.Findings), len(res.Undetermined))
+	}
+}
+
+// TestMatchGitRangeNextToReleases: what decides when a record has a GIT range
+// and ranges of releases, for vulnerabilities and malware.
+func TestMatchGitRangeNextToReleases(t *testing.T) {
+	type ev = domain.RangeEvent
+	git := domain.Range{Type: domain.RangeGit, Repo: "https://example.invalid/demo", Events: []ev{{Introduced: "0"}}}
+	release := func(from, fixed string) domain.Range {
+		return domain.Range{Type: domain.RangeSemver, Events: []ev{{Introduced: from}, {Fixed: fixed}}}
+	}
+	record := func(id string, ranges ...domain.Range) *domain.Advisory {
+		a := synthetic(id, domain.EcosystemNPM, "demo", domain.RangeSemver)
+		a.Affected[0].Ranges = ranges
+		return a
+	}
+	alias := record("TEST-ALIAS", release("0", "2.0.0"))
+	alias.Aliases = []domain.AdvisoryID{"TEST-1"}
+	// Each entry of a record needs its own range of releases.
+	split := record("TEST-1", release("0", "2.0.0"))
+	split.Affected = append(split.Affected, record("x", git).Affected...)
+
+	const affected, open, setAside, clear = "affected", "open", "set aside", "clear"
+	for _, tt := range []struct {
+		name, version string
+		advs          []*domain.Advisory
+		want          string
+	}{
+		{"outside", "2.0.0", []*domain.Advisory{record("TEST-1", git, release("0", "2.0.0"))}, setAside},
+		{"inside", "1.0.0", []*domain.Advisory{record("TEST-1", git, release("0", "2.0.0"))}, affected},
+		{"no git range", "2.0.0", []*domain.Advisory{alias}, clear},
+		{"git range alone", "2.0.0", []*domain.Advisory{record("TEST-1", git)}, open},
+		{"git range alone, alias outside", "2.0.0", []*domain.Advisory{record("TEST-1", git), alias}, open},
+		{"unreadable range", "2.0.0", []*domain.Advisory{record("TEST-1", git, release("0", "x"))}, open},
+		{"unreadable range, alias outside", "2.0.0", []*domain.Advisory{record("TEST-1", git, release("0", "x")), alias}, open},
+		{"one of two ranges unreadable", "3.0.0", []*domain.Advisory{record("TEST-1", git, release("0", "2.0.0"), release("2.5.0", "x"))}, open},
+		{"git range in an entry of its own", "2.0.0", []*domain.Advisory{split}, open},
+		{"alias affected", "1.0.0", []*domain.Advisory{record("TEST-1", git, release("0", "0.5.0")), alias}, affected},
+		{"alias open", "2.0.0", []*domain.Advisory{record("TEST-1", git, release("0", "2.0.0")), func() *domain.Advisory {
+			a := record("TEST-2", git)
+			a.Aliases = []domain.AdvisoryID{"TEST-1"}
+			return a
+		}()}, open},
+		{"malware, outside", "2.0.0", []*domain.Advisory{record("MAL-2026-1", git, release("1.0.0", "1.0.1"))}, setAside},
+		{"malware, inside", "1.0.0", []*domain.Advisory{record("MAL-2026-1", git, release("1.0.0", "1.0.1"))}, affected},
+		{"malware, git range alone", "2.0.0", []*domain.Advisory{record("MAL-2026-1", git)}, open},
+		{"malware, unreadable range", "2.0.0", []*domain.Advisory{record("MAL-2026-1", git, release("1.0.0", "x"))}, open},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			g := buildGraph(t, pkgSpec{purl: "pkg:npm/demo@" + tt.version, name: "demo", locs: []string{"package-lock.json"}, root: true})
+			res := match(t, &memSource{advs: tt.advs}, g)
+			got := clear
+			switch {
+			case len(res.Findings) > 0:
+				got = affected
+			case len(res.Undetermined) > 0:
+				got = open
+			case len(res.SetAside) > 0:
+				got = setAside
+			}
+			if got != tt.want || got != setAside && len(res.SetAside) != 0 || (got == open) != (domain.ResolveExitCode(res.ExitReasons()) == domain.ExitIncomplete) {
+				t.Errorf("got %s, want %s; set aside %+v, reasons %+v", got, tt.want, res.SetAside, res.ExitReasons())
+			}
+			// An upgrade to this version is judged in the same way.
+			p := g.Nodes()[0].Package
+			v := Judge(tt.advs, &p)
+			if v.Clear() != (tt.want == setAside || tt.want == clear) || (len(v.Undetermined) > 0) != (tt.want == open) {
+				t.Errorf("judged as %+v, want %s", v, tt.want)
+			}
+		})
 	}
 }
 

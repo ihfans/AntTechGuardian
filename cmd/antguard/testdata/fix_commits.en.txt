@@ -1,6 +1,8 @@
 scan: fixed in: 2.31.0
 scan: fixed in the source code by (a commit, not a released version): https://github.com/psf/requests 74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5
-scan: not used, advisories could not be evaluated for them (PYSEC-2023-74): 2.31.0
+scan: requests 2.30.0 -> 2.31.0 (PyPI) requirements.txt:1 [release age NOT CHECKED]
+scan: run: pip install --only-binary :all: requests==2.31.0
 explain: Fixed versions : 2.31.0 (minimum); all published: 2.31.0
 explain: fixed in the source code by (a commit, not a released version): https://github.com/psf/requests 74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5
-explain: not used, advisories could not be evaluated for them (PYSEC-2023-74): 2.31.0
+explain: requests 2.30.0 -> 2.31.0 (PyPI) requirements.txt:1 [release age NOT CHECKED]
+explain: run: pip install --only-binary :all: requests==2.31.0
