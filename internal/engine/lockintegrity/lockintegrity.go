@@ -783,6 +783,23 @@ func (c *checker) declared(r domain.RegistryRef) {
 		map[string]string{"issue": issueNoTLSCheck, "source": u.HostPort(), "host": u.HostPort()})
 }
 
+// foreignHost reports whether a URL with a variable names, in front of the
+// variable, a host that has no configured registry. The value of the variable
+// does not change that, so it must not hide the host.
+func (c *checker) foreignHost(e domain.Ecosystem, raw string) bool {
+	fixed, rest, _ := strings.Cut(raw, "$")
+	scheme := strings.Index(fixed, "://")
+	if scheme < 0 || !strings.Contains(fixed[scheme+3:], "/") || strings.Contains(rest, "@") {
+		return false // the variable can be a part of the host
+	}
+	u, err := registryurl.Parse(fixed)
+	if err != nil {
+		return false
+	}
+	bases, _ := c.allowed(e)
+	return !slices.ContainsFunc(bases, func(b registryurl.URL) bool { return b.Host == u.Host && b.Port == u.Port })
+}
+
 // configured checks a registry that a configuration file of a package manager
 // names. Such a file often holds credentials and some registries have a token
 // in the path, so only the scheme and the host are shown.
@@ -792,7 +809,7 @@ func (c *checker) configured(r domain.RegistryRef) {
 	case r.URL == "":
 		c.gap(r.Location.Path, CheckHost, GapUnreadable)
 		return
-	case strings.Contains(r.URL, "$"):
+	case strings.Contains(r.URL, "$") && !c.foreignHost(s.eco, r.URL):
 		c.gap(r.Location.Path, CheckHost, GapEnvironment)
 		return
 	}
