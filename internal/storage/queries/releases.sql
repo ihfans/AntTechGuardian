@@ -19,8 +19,8 @@ DELETE FROM release_versions WHERE ecosystem = ?;
 DELETE FROM release_coverage WHERE ecosystem = ?;
 
 -- name: UpsertReleaseCoverage :exec
-INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds, yanked_listed)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (ecosystem) DO UPDATE SET
     source = excluded.source,
     covered_from = excluded.covered_from,
@@ -28,14 +28,15 @@ ON CONFLICT (ecosystem) DO UPDATE SET
     cursor = excluded.cursor,
     scope = excluded.scope,
     listed = excluded.listed,
-    window_seconds = excluded.window_seconds;
+    window_seconds = excluded.window_seconds,
+    yanked_listed = excluded.yanked_listed;
 
 -- name: GetReleaseCoverage :one
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds, yanked_listed
 FROM release_coverage WHERE ecosystem = ?;
 
 -- name: ListReleaseCoverage :many
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds, yanked_listed
 FROM release_coverage ORDER BY ecosystem;
 
 -- name: GetRelease :one
@@ -46,10 +47,10 @@ WHERE ecosystem = ? AND name = ? AND version = ?;
 SELECT count(*) FROM release_versions WHERE ecosystem = ?;
 
 -- name: InsertReleaseListing :exec
-INSERT INTO release_listings (ecosystem, name, versions) VALUES (?, ?, ?);
+INSERT INTO release_listings (ecosystem, name, versions, yanked) VALUES (?, ?, ?, ?);
 
 -- name: DeleteReleaseListingsOf :exec
 DELETE FROM release_listings WHERE ecosystem = ?;
 
 -- name: GetReleaseListing :one
-SELECT versions FROM release_listings WHERE ecosystem = ? AND name = ?;
+SELECT versions, yanked FROM release_listings WHERE ecosystem = ? AND name = ?;

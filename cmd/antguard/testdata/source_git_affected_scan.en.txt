@@ -10,7 +10,7 @@ Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 0
 
 Findings (1):
   [✖ CRITICAL] RUSTSEC-2021-0003  smallvec 1.6.0 (crates.io)
-      in Cargo.lock:10
+      in Cargo.lock:10 (direct)
       aliases: CVE-2021-25900, GHSA-43w2-9j62-hq99
       fixed in: 0.6.14, 1.6.1
       CVSS rating: critical; risk rules (risk-model/v0): base-cvss, kev-unavailable

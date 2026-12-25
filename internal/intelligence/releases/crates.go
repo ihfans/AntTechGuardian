@@ -37,7 +37,7 @@ const (
 
 	maxCratesMetadata = 64 << 10
 	// maxCrates, maxVersions and maxVersionText bound what is kept in
-	// memory: names, and 12 bytes plus the version text per version. The
+	// memory: names, and 12 bytes (see [versionRef]) plus the version text per version. The
 	// dump of December 2026 has about 4 million versions.
 	maxCrates      = 5_000_000
 	maxVersions    = 30_000_000
@@ -76,7 +76,8 @@ type CratesOptions struct {
 // Crates reads the daily crates.io database dump. It is a snapshot, not a
 // feed: one page holds everything, and an update reads the next dump as a
 // whole. Of the archive only three files are downloaded, with range
-// requests. Yanked versions are included: yanking does not unpublish.
+// requests. Yanked versions are included, because yanking does not unpublish,
+// and named as such in the listing.
 type Crates struct {
 	url      string
 	client   *inet.Client
@@ -243,6 +244,8 @@ type versionRef struct {
 	crate uint32
 	off   uint32
 	len   uint8
+	// yanked fits into the padding of the struct.
+	yanked bool
 }
 
 type recentVersion struct {
@@ -256,7 +259,7 @@ func (t *versionTable) num(r versionRef) []byte { return t.text[r.off : r.off+ui
 // readVersions reads versions.csv: all versions, and with their time those
 // created at or after since. No version may be newer than latest.
 func readVersions(r io.Reader, since, latest time.Time) (*versionTable, error) {
-	c, err := newDumpCSV(r, "crate_id", "num", "created_at")
+	c, err := newDumpCSV(r, "crate_id", "num", "created_at", "yanked")
 	if err != nil {
 		return nil, err
 	}
@@ -283,10 +286,14 @@ func readVersions(r io.Reader, since, latest time.Time) (*versionTable, error) {
 		if created.After(latest) {
 			return nil, fmt.Errorf("%w: row %d: version created at %s, after the dump was made", ErrFeed, c.row, v[2])
 		}
+		yanked, err := parseBool(v[3])
+		if err != nil {
+			return nil, fmt.Errorf("%w: row %d: yanked: %w", ErrFeed, c.row, err)
+		}
 		if len(t.rows) == maxVersions || len(t.text)+len(v[1]) > maxVersionText {
 			return nil, fmt.Errorf("%w: more than %d versions or %d bytes of version numbers", ErrFeed, maxVersions, maxVersionText)
 		}
-		t.rows = append(t.rows, versionRef{crate: crate, off: uint32(len(t.text)), len: uint8(len(v[1]))}) //nolint:gosec // bounded above
+		t.rows = append(t.rows, versionRef{crate: crate, off: uint32(len(t.text)), len: uint8(len(v[1])), yanked: yanked}) //nolint:gosec // bounded above
 		t.text = append(t.text, v[1]...)
 		if !created.Before(since) {
 			t.recent = append(t.recent, recentVersion{crate: crate, num: string(v[1]), created: created.UTC()})
@@ -317,18 +324,22 @@ func (t *versionTable) check(names map[uint32]string) error {
 }
 
 // listed yields every crate that has versions, with all of them.
-func (t *versionTable) listed(names map[uint32]string) iter.Seq2[string, []string] {
-	return func(yield func(string, []string) bool) {
-		var versions []string
+func (t *versionTable) listed(names map[uint32]string) iter.Seq[Listing] {
+	return func(yield func(Listing) bool) {
+		var versions, yanked []string
 		for i, r := range t.rows {
-			versions = append(versions, string(t.num(r)))
+			v := string(t.num(r))
+			versions = append(versions, v)
+			if r.yanked {
+				yanked = append(yanked, v)
+			}
 			if i+1 < len(t.rows) && t.rows[i+1].crate == r.crate {
 				continue
 			}
-			if !yield(names[r.crate], versions) {
+			if !yield(Listing{Name: names[r.crate], Versions: versions, Yanked: yanked}) {
 				return
 			}
-			versions = versions[:0]
+			versions, yanked = versions[:0], yanked[:0]
 		}
 	}
 }
@@ -370,6 +381,17 @@ func readCrates(r io.Reader) (map[uint32]string, error) {
 		names[id] = name
 		seen[name] = struct{}{}
 	}
+}
+
+// parseBool reads a boolean as PostgreSQL writes it.
+func parseBool(b []byte) (bool, error) {
+	switch string(b) {
+	case "t":
+		return true, nil
+	case "f":
+		return false, nil
+	}
+	return false, fmt.Errorf("invalid boolean %q", b)
 }
 
 func parseID(b []byte) (uint32, error) {

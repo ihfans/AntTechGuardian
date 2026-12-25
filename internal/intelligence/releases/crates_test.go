@@ -76,11 +76,15 @@ func TestCratesDump(t *testing.T) {
 		t.Errorf("releases = %q", got)
 	}
 	listed := map[string]string{}
-	for name, versions := range page.Listed {
-		listed[name] = strings.Join(versions, " ")
+	yanked := map[string]string{}
+	for l := range page.Listed {
+		listed[l.Name], yanked[l.Name] = strings.Join(l.Versions, " "), strings.Join(l.Yanked, " ")
 	}
 	if len(listed) != 2 || listed["synthetic-one"] != "1.0.0 1.0.1" || listed["synthetic-two"] != "0.1.0+build.5 0.1.1" {
 		t.Errorf("listed = %v", listed)
+	}
+	if yanked["synthetic-one"] != "1.0.1" || yanked["synthetic-two"] != "" {
+		t.Errorf("yanked = %v", yanked)
 	}
 	if received == 0 || received != total {
 		t.Errorf("progress ended at %d of %d", received, total)
@@ -194,8 +198,8 @@ func TestCratesDumpReplacedDuringDownload(t *testing.T) {
 }
 
 func TestCratesRejects(t *testing.T) {
-	const versionsHeader = "crate_id,created_at,num\n"
-	const okVersion = "1,2026-12-22 00:00:00+00,1.0.0\n"
+	const versionsHeader = "crate_id,created_at,num,yanked\n"
+	const okVersion = "1,2026-12-22 00:00:00+00,1.0.0,f\n"
 	const okCrates = "id,name\n1,synthetic\n"
 	file := func(i int, content string) func([]releasestest.DumpFile) []releasestest.DumpFile {
 		return func(f []releasestest.DumpFile) []releasestest.DumpFile {
@@ -215,18 +219,21 @@ func TestCratesRejects(t *testing.T) {
 		"large metadata":     {file(1, strings.Repeat(" ", maxCratesMetadata+1)), "out of bounds"},
 		"column missing":     {file(3, "crate_id,num\n1,1.0.0\n"), `0 columns named "created_at"`},
 		"column twice":       {file(3, "crate_id,num,num,created_at\n"), `2 columns named "num"`},
+		"no yanked column":   {file(3, "crate_id,created_at,num\n1,2026-12-22 00:00:00+00,1.0.0\n"), `0 columns named "yanked"`},
+		"bad yanked":         {file(3, versionsHeader+"1,2026-12-22 00:00:00+00,1.0.0,true\n"), "invalid boolean"},
+		"no yanked value":    {file(3, versionsHeader+"1,2026-12-22 00:00:00+00,1.0.0,\n"), "invalid boolean"},
 		"empty versions":     {file(3, versionsHeader), "no versions"},
 		"empty file":         {file(3, ""), "no header"},
-		"bad crate id":       {file(3, versionsHeader+"x,2026-12-22 00:00:00+00,1.0.0\n"), "crate_id"},
-		"bad time":           {file(3, versionsHeader+"1,yesterday,1.0.0\n"), "created_at"},
-		"after the dump":     {file(3, versionsHeader+"1,2026-12-24 00:00:00+00,1.0.0\n"), "after the dump was made"},
-		"bad version":        {file(3, versionsHeader+"1,2026-12-22 00:00:00+00,1 0\n"), "invalid version"},
-		"empty version":      {file(3, versionsHeader+"1,2026-12-22 00:00:00+00,\n"), "invalid version"},
+		"bad crate id":       {file(3, versionsHeader+"x,2026-12-22 00:00:00+00,1.0.0,f\n"), "crate_id"},
+		"bad time":           {file(3, versionsHeader+"1,yesterday,1.0.0,f\n"), "created_at"},
+		"after the dump":     {file(3, versionsHeader+"1,2026-12-24 00:00:00+00,1.0.0,f\n"), "after the dump was made"},
+		"bad version":        {file(3, versionsHeader+"1,2026-12-22 00:00:00+00,1 0,f\n"), "invalid version"},
+		"empty version":      {file(3, versionsHeader+"1,2026-12-22 00:00:00+00,,f\n"), "invalid version"},
 		"duplicate version":  {file(3, versionsHeader+okVersion+okVersion), "twice"},
-		"few columns":        {file(3, versionsHeader+"1,1.0.0\n"), "does not have 3 columns"},
-		"many columns":       {file(3, versionsHeader+"1,2026-12-22 00:00:00+00,1.0.0,x\n"), "does not have 3 columns"},
+		"few columns":        {file(3, versionsHeader+"1,1.0.0\n"), "does not have 4 columns"},
+		"many columns":       {file(3, versionsHeader+"1,2026-12-22 00:00:00+00,1.0.0,f,x\n"), "does not have 4 columns"},
 		"ends in a row":      {file(3, versionsHeader+okVersion+"1,2026"), "ends inside a row"},
-		"unknown crate":      {file(3, versionsHeader+"77,2026-12-22 00:00:00+00,1.0.0\n"), "crate 77"},
+		"unknown crate":      {file(3, versionsHeader+"77,2026-12-22 00:00:00+00,1.0.0,f\n"), "crate 77"},
 		"duplicate crate id": {file(2, okCrates+"1,other\n"), "ID 1 is used twice"},
 		"duplicate name":     {file(2, "id,name\n1,syn-the\n2,Syn_The\n"), "is used twice"},
 		"bad name":           {file(2, "id,name\n1,a b\n"), "invalid crate name"},
@@ -446,11 +453,11 @@ func FuzzCratesDump(f *testing.F) {
 			return
 		}
 		n := 0
-		for name, versions := range page.Listed {
-			if name == "" || len(versions) == 0 {
-				t.Fatalf("empty listing %q %v", name, versions)
+		for l := range page.Listed {
+			if l.Name == "" || len(l.Versions) == 0 || len(l.Yanked) > len(l.Versions) {
+				t.Fatalf("bad listing %+v", l)
 			}
-			n += len(versions)
+			n += len(l.Versions)
 		}
 		if n < len(page.Releases) {
 			t.Fatalf("%d releases but %d listed versions", len(page.Releases), n)

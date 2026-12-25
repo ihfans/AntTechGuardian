@@ -71,10 +71,18 @@ type Page struct {
 	// Done is set when the feed has no more events at this time.
 	Done bool
 	// Listed, when not nil, yields every package with all of its versions
-	// that existed at Reached, whatever their age, each package once and
-	// both in the form of [Release]. Only a source that reads complete
-	// snapshots can provide it.
-	Listed iter.Seq2[string, []string]
+	// that existed at Reached, whatever their age, each package once. Only a
+	// source that reads complete snapshots can provide it.
+	Listed iter.Seq[Listing]
+}
+
+// Listing names all versions of a package, with the name and the versions in
+// the form of [Release]. The slices are only valid until the next listing.
+type Listing struct {
+	Name     string
+	Versions []string
+	// Yanked are all of Versions that were yanked at Page.Reached.
+	Yanked []string
 }
 
 // Source is one ecosystem's release feed.

@@ -127,8 +127,9 @@ suggestion never changes the exit code. The reasons behind the rules are in
 **The version.** Only fixed versions that the advisories publish are
 considered; no other version is ever named. The minimum safe version is the
 lowest one above the installed version that no advisory in the database
-affects, including advisories that do not concern the installed version. The
-suggested version must also pass the [release cooldown](#release-cooldown):
+affects, including advisories that do not concern the installed version, and
+that the release index does not show as missing or yanked. The suggested
+version must also pass the [release cooldown](#release-cooldown):
 
 | `status` | Meaning |
 | --- | --- |
@@ -181,6 +182,10 @@ manager has an option for that:
 - The same package can be a direct dependency in one file and a transitive
   one in another. Every file gets its own suggestion, and the command follows
   the `relationship` in that file.
+- The files are also judged one by one when one takes the package from the
+  public registry and another from a private one. The release index describes
+  the public registry only, so for the second file the age and the existence
+  of the version are not checked (`other_registry`).
 
 **Whether the version exists** is checked with the release index in the
 database, never with the network (`checks.exists`):
@@ -193,9 +198,18 @@ database, never with the network (`checks.exists`):
 
 `exists_as_of` says how old that knowledge is.
 
-**Not checked:** whether the version was yanked, which the database does not
-record, its provenance, and whether it is compatible with the project. Test
-the upgrade and scan again.
+**Whether the version was yanked**, that is withdrawn by its publisher, is
+checked in the same way (`checks.yanked`):
+
+- crates.io: a version that was yanked when the index was made is not
+  suggested (`rejected_versions[].reason` is `yanked`). A version yanked
+  after `exists_as_of` is not noticed.
+- Other ecosystems: `not_checked`, with the reason in `yanked_reason`. The
+  same holds for a crates.io index that an older version of antguard wrote
+  (`not_recorded`), until `db update` reads the next dump.
+
+**Not checked:** the provenance of the version, and whether it is compatible
+with the project. Test the upgrade and scan again.
 
 ### Malicious packages
 
@@ -718,8 +732,8 @@ by:sumberdev · https://sumberdev.com
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
 | `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `compared` (`true` when the version was compared with advisories; `false` is not a pass), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
-| `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry, or with the type `publisher_rating` for a rating in words, and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `publisher_rating` (stated in words for a record without a CVSS vector, not a score), `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
-| `remediations[]` | [Suggested upgrades](#upgrade-suggestions), one per package version and file: `package`, `location`, `relationship` in that file, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` of the target (`advisories`, `release_age`, `release_age_reason`, `exists`, `exists_as_of`, `exists_reason`, `yanked`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` or `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]` and `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
+| `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `relationship` in the file at `location` (the one in `package` is for the whole project, where direct wins; absent when the file does not say), `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry, or with the type `publisher_rating` for a rating in words, and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `publisher_rating` (stated in words for a record without a CVSS vector, not a score), `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
+| `remediations[]` | [Suggested upgrades](#upgrade-suggestions), one per package version and file: `package`, `location`, `relationship` in that file, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` of the target (`advisories`, `release_age`, `release_age_reason`, `exists`, `exists_as_of`, `exists_reason`, `yanked`, `yanked_reason`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` or `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]` and `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
 | `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source` and `not_checked[]`. |
@@ -813,7 +827,9 @@ antguard why <package> [path] [--output text|json]
 
 Shows why a package is in a project: every version, the files it comes
 from, whether it is direct or transitive, its scope and depth, and up to 10
-dependency paths per version with the number left out. It needs no
+dependency paths per version with the number left out. When a package is
+direct in one file and transitive in another, every file is shown with its
+own relationship. It needs no
 database and says nothing about vulnerabilities.
 
 `<package>` is a name (`lodash`, `@babel/core`), a name with a version
@@ -826,7 +842,8 @@ the version asked for), `declared_only` (declared without a version that
 the files determine) or `not_found`. All of them exit with `0`; the exit
 code is `3` when a file was not read. `--output json` prints `tool`,
 `target`, `query`, `status`, `packages[]` (as in `scan`, plus `depth`,
-`unresolved`, `locations[]`, `paths`, `paths_total`, `paths_total_exact`),
+`unresolved`, `locations[]` (`path`, `line`, `relationship` in that file),
+`paths`, `paths_total`, `paths_total_exact`),
 `other_versions[]`, `declared[]`, `unnamed_dependencies`, `coverage`, `exit`
 and `attribution`. The format is described by a
 [JSON Schema](../api/why-report.v1.schema.json).
@@ -1227,7 +1244,7 @@ unchanged and exits with `3` (`DB_UPDATE_FAILED`).
   than a day ago; a window that starts later than that is an error. Names
   are compared without regard to case and to `-` or `_`, as crates.io does.
   Yanked versions are included, because yanking does not unpublish a
-  version.
+  version, and marked, so that they are not [suggested](#upgrade-suggestions).
 - No request names a package. Every response is validated and bounded; a
   feed that goes backwards in time, reports a release in the future or
   cannot advance rejects the update.

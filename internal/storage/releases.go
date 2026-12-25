@@ -43,6 +43,9 @@ type ReleaseCoverage struct {
 	// [Store.ReleaseListed]), so that a version published after To can be
 	// told from one published before From.
 	Listed bool
+	// YankedListed is set when the listing also says which versions were
+	// yanked at To. Without it nothing is known about that.
+	YankedListed bool
 	// Window is how far back the last completed update made the index
 	// reach, in whole seconds. Zero means that it is not known: the index
 	// was written before this was recorded, or an update is in progress.
@@ -57,6 +60,8 @@ func (c *ReleaseCoverage) validate() error {
 		return fmt.Errorf("release coverage %s: invalid window %s to %s", c.Ecosystem, c.From, c.To)
 	case c.Scope != ScopeAll && c.Scope != ScopeTagged:
 		return fmt.Errorf("release coverage %s: unknown scope %q", c.Ecosystem, c.Scope)
+	case c.YankedListed && !c.Listed:
+		return fmt.Errorf("release coverage %s: yanked versions without a list of versions", c.Ecosystem)
 	case c.Window < 0:
 		return fmt.Errorf("release coverage %s: negative window %s", c.Ecosystem, c.Window)
 	}
@@ -101,36 +106,61 @@ func (tx *Tx) ApplyReleases(ctx context.Context, cov ReleaseCoverage, releases [
 	if _, err := tx.q.DeleteReleasesBefore(ctx, queries.DeleteReleasesBeforeParams{Ecosystem: cov.Ecosystem, PublishedAt: from}); err != nil {
 		return fmt.Errorf("prune releases of %s: %w", cov.Ecosystem, err)
 	}
-	var listed int64
-	if cov.Listed {
-		listed = 1
-	}
 	window := int64(cov.Window / time.Second)
 	return tx.q.UpsertReleaseCoverage(ctx, queries.UpsertReleaseCoverageParams{
 		Ecosystem: cov.Ecosystem, Source: cov.Source,
 		CoveredFrom: from, CoveredTo: formatReleaseTime(cov.To),
-		Cursor: cov.Cursor, Scope: string(cov.Scope), Listed: listed,
+		Cursor: cov.Cursor, Scope: string(cov.Scope), Listed: flag(cov.Listed), YankedListed: flag(cov.YankedListed),
 		WindowSeconds: sql.NullInt64{Int64: window, Valid: window > 0},
 	})
 }
 
+func flag(b bool) int64 {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// ReleaseListing names all versions of a package.
+type ReleaseListing struct {
+	Name     string
+	Versions []string
+	// Yanked are those of Versions that were yanked. It is stored whether or
+	// not it is complete; see [ReleaseCoverage.YankedListed].
+	Yanked []string
+}
+
 // ReplaceReleaseListings replaces the listed versions of an ecosystem with
-// those that listed yields: each package once, with all of its versions.
-func (tx *Tx) ReplaceReleaseListings(ctx context.Context, ecosystem string, listed iter.Seq2[string, []string]) error {
+// those that listed yields: each package once, with all of its versions. The
+// slices are not kept.
+func (tx *Tx) ReplaceReleaseListings(ctx context.Context, ecosystem string, listed iter.Seq[ReleaseListing]) error {
 	if err := tx.q.DeleteReleaseListingsOf(ctx, ecosystem); err != nil {
 		return fmt.Errorf("clear release listings of %s: %w", ecosystem, err)
 	}
-	for name, versions := range listed {
-		if name == "" || len(versions) == 0 {
+	for l := range listed {
+		name := l.Name
+		if name == "" || len(l.Versions) == 0 {
 			return fmt.Errorf("release listing of %s without name or versions", ecosystem)
 		}
-		for _, v := range versions {
+		for _, v := range l.Versions {
 			if v == "" || strings.Contains(v, " ") {
 				return fmt.Errorf("release listing of %s %s: invalid version %q", ecosystem, name, v)
 			}
 		}
+		if len(l.Yanked) > 0 {
+			known := make(map[string]bool, len(l.Versions))
+			for _, v := range l.Versions {
+				known[v] = true
+			}
+			for _, v := range l.Yanked {
+				if !known[v] {
+					return fmt.Errorf("release listing of %s %s: yanked version %q is not listed", ecosystem, name, v)
+				}
+			}
+		}
 		if err := tx.q.InsertReleaseListing(ctx, queries.InsertReleaseListingParams{
-			Ecosystem: ecosystem, Name: name, Versions: strings.Join(versions, " "),
+			Ecosystem: ecosystem, Name: name, Versions: strings.Join(l.Versions, " "), Yanked: strings.Join(l.Yanked, " "),
 		}); err != nil {
 			return fmt.Errorf("store release listing %s %s: %w", ecosystem, name, err)
 		}
@@ -139,26 +169,31 @@ func (tx *Tx) ReplaceReleaseListings(ctx context.Context, ecosystem string, list
 }
 
 // ReleaseListed reports whether a version is among the listed versions of
-// its ecosystem. The answer means something only when the coverage of the
-// ecosystem has Listed set.
-func (s *Store) ReleaseListed(ctx context.Context, ecosystem, name, version string) (listed bool, err error) {
+// its ecosystem, and whether it was yanked. The answers mean something only
+// when the coverage of the ecosystem has Listed and YankedListed set.
+func (s *Store) ReleaseListed(ctx context.Context, ecosystem, name, version string) (listed, yanked bool, err error) {
 	err = s.view(ctx, func(q *queries.Queries) error {
-		versions, err := q.GetReleaseListing(ctx, queries.GetReleaseListingParams{Ecosystem: ecosystem, Name: name})
+		l, err := q.GetReleaseListing(ctx, queries.GetReleaseListingParams{Ecosystem: ecosystem, Name: name})
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
-		for v := range strings.SplitSeq(versions, " ") {
-			if v == version {
-				listed = true
-				break
-			}
-		}
+		listed, yanked = hasWord(l.Versions, version), hasWord(l.Yanked, version)
 		return nil
 	})
-	return listed, err
+	return listed, yanked, err
+}
+
+// hasWord reports whether w is in a list separated by spaces.
+func hasWord(list, w string) bool {
+	for v := range strings.SplitSeq(list, " ") {
+		if v == w && w != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // ClearReleases removes the releases, the listed versions and the coverage
@@ -225,7 +260,8 @@ func releaseCoverage(ctx context.Context, q *queries.Queries, ecosystem string) 
 func coverageFromRow(r *queries.ReleaseCoverage) (ReleaseCoverage, error) {
 	c := ReleaseCoverage{
 		Ecosystem: r.Ecosystem, Source: r.Source, Cursor: r.Cursor, Scope: ReleaseScope(r.Scope), Listed: r.Listed != 0,
-		Window: time.Duration(r.WindowSeconds.Int64) * time.Second,
+		YankedListed: r.YankedListed != 0,
+		Window:       time.Duration(r.WindowSeconds.Int64) * time.Second,
 	}
 	var err error
 	if c.From, err = parseTime(r.CoveredFrom); err != nil {

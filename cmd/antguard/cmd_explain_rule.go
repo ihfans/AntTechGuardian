@@ -70,7 +70,7 @@ func (a *app) runExplainRule(ctx context.Context, w io.Writer, cmdPath string, q
 			continue
 		}
 		rep.Status = explainRuleFindings
-		out := explainFinding{scanFinding: findingJSON(checkIntegrity, f, nil), PathsTotalExact: true}
+		out := explainFinding{scanFinding: findingJSON(checkIntegrity, f, res.Graph, nil), PathsTotalExact: true}
 		if f.Package != nil {
 			key := f.Package.Key()
 			lp := newLookupPaths(res.Graph, key, matching.MaxPaths)

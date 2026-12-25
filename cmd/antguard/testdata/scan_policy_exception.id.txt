@@ -11,7 +11,7 @@ Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama m
 Cooldown rilis: terlalu baru, tetapi diterima lewat pengecualian policy:
   [DIKECUALIKAN] AG-REL-001  semver 7.5.2 (npm)
       dipublikasikan 2026-12-23T12:00:00Z, 1d lalu
-      di package-lock.json:3
+      di package-lock.json:3 (direct)
       policy: diterima lewat pengecualian (release-cooldown)
 
 Integritas lockfile (entri diperiksa: 1, temuan: 0):

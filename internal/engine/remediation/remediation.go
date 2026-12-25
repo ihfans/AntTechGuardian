@@ -10,11 +10,16 @@
 // named: which versions exist is not known offline. Every candidate is
 // judged by all advisories of the package, not only by those that led to a
 // finding, with the same rules as the scan (see [matching.Judge]). The
-// lowest candidate that no advisory affects, and for which every advisory
-// could be evaluated, is the minimum safe version. The target is the lowest
+// lowest candidate that no advisory affects, for which every advisory could
+// be evaluated, and that the release index does not show as missing or
+// yanked, is the minimum safe version. The target is the lowest
 // of those that also passed the release cooldown. A version that a complete
-// list of the registry does not contain is never the target; without such a
-// list, whether it exists stays unknown.
+// list of the registry does not contain, or names as yanked, is never the
+// target; without such a list, whether it exists stays unknown.
+//
+// The same package can come from the public registry in one file and from
+// another one in the next. The release index describes the public registry
+// only, so what it says is applied to every file on its own.
 //
 // Whatever could not be established stays visible in the [Advice]: the
 // status, the outcome of the release age check, and the reason why each
@@ -98,6 +103,8 @@ const (
 	// RejectNotListed: the release index lists the versions of the registry
 	// and this one is not among them.
 	RejectNotListed Rejection = "not_listed"
+	// RejectYanked: the publisher withdrew the version.
+	RejectYanked Rejection = "yanked"
 	// RejectAgeUnknown: the age is unknown, and a higher version is known to
 	// have passed the cooldown.
 	RejectAgeUnknown Rejection = "age_unknown"
@@ -136,8 +143,9 @@ type Advice struct {
 	// Location is the file that contains the package.
 	Location domain.Location
 	Status   Status
-	// MinimumSafe is the lowest candidate that no advisory affects, in the
-	// form the package manager uses; empty when there is none.
+	// MinimumSafe is the lowest candidate that no advisory affects and that
+	// is not known to be missing or yanked, in the form the package manager
+	// uses; empty when there is none.
 	MinimumSafe string
 	// Target is the version to upgrade to, set for [Recommended] and
 	// [AgeUnknown]. It is above MinimumSafe when that one did not pass the
@@ -147,8 +155,8 @@ type Advice struct {
 	// Age is the release age check of the target. Its status is empty when
 	// there is no target or the cooldown is turned off.
 	Age cooldown.Check
-	// Existence says whether the registry has the target, as far as the
-	// release index knows. It is the zero value when there is no target.
+	// Existence says whether the registry has the target, and whether it was
+	// yanked, as far as the release index knows. It is the zero value when there is no target.
 	Existence releaseindex.Existence
 	// AvailableAfter is when the first safe version leaves the cooldown,
 	// set for [Waiting].
@@ -223,17 +231,19 @@ func Plan(ctx context.Context, src matching.Source, m *matching.Result, opts Opt
 		}
 		g := groups[k]
 		base := Advice{Package: *g.pkg, Status: Malicious}
+		// chosen has the advice for the files that use the public registry,
+		// and for those that use another one.
+		chosen := map[bool]Advice{}
+		var advs []*domain.Advisory
 		switch {
 		case slices.ContainsFunc(g.findings, func(f *domain.Finding) bool { return f.Kind == domain.FindingMalicious }):
 		case opts.Incomplete != nil && opts.Incomplete(g.pkg.Ecosystem):
 			base.Status = DataIncomplete
 		default:
-			advs, err := src.AdvisoriesByPackage(ctx, g.pkg.Ecosystem, g.pkg.Name)
-			if err != nil {
+			base.Status = ""
+			var err error
+			if advs, err = src.AdvisoriesByPackage(ctx, g.pkg.Ecosystem, g.pkg.Name); err != nil {
 				return nil, fmt.Errorf("look up %s: %w", k, err)
-			}
-			if err := base.choose(ctx, advs, opts); err != nil {
-				return nil, err
 			}
 		}
 		for _, f := range g.findings {
@@ -242,14 +252,24 @@ func Plan(ctx context.Context, src matching.Source, m *matching.Result, opts Opt
 			})
 			if i < 0 {
 				a := base
+				path := f.Location.Path
+				switch {
+				case a.Status != Malicious && ownCopy(opts.Sources, g.pkg, path):
+					a.Status = OtherSource
+				case a.Status == "":
+					other := foreign(opts.Sources, g.pkg, path)
+					c, ok := chosen[other]
+					if !ok {
+						c = base
+						if err := c.choose(ctx, advs, inFile(g.pkg, path), other, opts); err != nil {
+							return nil, err
+						}
+						chosen[other] = c
+					}
+					a = c
+					a.Rejected = slices.Clone(c.Rejected)
+				}
 				a.Location = f.Location
-				a.Rejected = slices.Clone(base.Rejected)
-				if a.Status != Malicious && ownCopy(opts.Sources, g.pkg, f.Location.Path) {
-					a = Advice{Package: *g.pkg, Location: f.Location, Status: OtherSource}
-				}
-				if a.Target != "" && foreign(opts.Sources, g.pkg, f.Location.Path) {
-					a.Existence = releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: OtherRegistry}
-				}
 				out = append(out, a)
 				i = len(out) - 1
 			}
@@ -273,15 +293,34 @@ func foreign(sources *lockintegrity.Sources, p *domain.Package, path string) boo
 	return slices.ContainsFunc(matching.ForeignSources(sources, p), func(s matching.ForeignSource) bool { return s.Location.Path == path })
 }
 
-// find looks a candidate up in the release index.
-func find(ctx context.Context, p *domain.Package, opts Options) (releaseindex.Existence, error) {
+// inFile returns p as the file at path alone has it, so that a check of its
+// source does not see those of the other files.
+func inFile(p *domain.Package, path string) domain.Package {
+	out := *p
+	out.Locations, out.Origins = nil, nil
+	for _, l := range p.Locations {
+		if l.Path == path {
+			out.Locations = append(out.Locations, l)
+		}
+	}
+	for _, o := range p.Origins {
+		if o.Location.Path == path {
+			out.Origins = append(out.Origins, o)
+		}
+	}
+	return out
+}
+
+// find looks a candidate up in the release index. other is set when it comes
+// from another registry than the public one.
+func find(ctx context.Context, p *domain.Package, other bool, opts Options) (releaseindex.Existence, error) {
 	switch {
-	case !slices.ContainsFunc(p.Locations, func(l domain.Location) bool { return !foreign(opts.Sources, p, l.Path) }) && len(p.Locations) > 0:
-		return releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: OtherRegistry}, nil
+	case other:
+		return releaseindex.NothingKnown(OtherRegistry), nil
 	case p.Ecosystem == domain.EcosystemGo && goRelease(p.Name):
-		return releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: releaseindex.OutOfScope}, nil
+		return releaseindex.NothingKnown(releaseindex.OutOfScope), nil
 	case opts.Find == nil:
-		return releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: releaseindex.NoIndex}, nil
+		return releaseindex.NothingKnown(releaseindex.NoIndex), nil
 	}
 	e, err := opts.Find(ctx, p.Ecosystem, p.Name, p.Version)
 	if err != nil {
@@ -299,8 +338,9 @@ func ownCopy(sources *lockintegrity.Sources, p *domain.Package, path string) boo
 	})
 }
 
-// choose sets the status, the target and what led to them.
-func (a *Advice) choose(ctx context.Context, advs []*domain.Advisory, opts Options) error {
+// choose sets the status, the target and what led to them. installed is the
+// package as the file of the advice has it, and other as for [find].
+func (a *Advice) choose(ctx context.Context, advs []*domain.Advisory, installed domain.Package, other bool, opts Options) error {
 	cands, commits, ok := candidates(advs, &a.Package)
 	switch {
 	case !ok:
@@ -321,21 +361,25 @@ func (a *Advice) choose(ctx context.Context, advs []*domain.Advisory, opts Optio
 	heldRejected := 0
 versions:
 	for _, v := range cands {
-		p := withVersion(&a.Package, v)
+		p := withVersion(&installed, v)
 		if r, ok := reject(advs, &a.Package, &p); ok {
 			a.Rejected = append(a.Rejected, r)
 			continue
 		}
-		if a.MinimumSafe == "" {
-			a.MinimumSafe = p.Version
-		}
-		ex, err := find(ctx, &p, opts)
+		ex, err := find(ctx, &p, other, opts)
 		if err != nil {
 			return err
 		}
 		if ex.Presence == releaseindex.Absent {
 			a.Rejected = append(a.Rejected, Rejected{Version: p.Version, Reason: RejectNotListed})
 			continue
+		}
+		if ex.Yanked == releaseindex.Yanked {
+			a.Rejected = append(a.Rejected, Rejected{Version: p.Version, Reason: RejectYanked})
+			continue
+		}
+		if a.MinimumSafe == "" {
+			a.MinimumSafe = p.Version
 		}
 		if opts.CheckAge == nil {
 			a.setTarget(AgeUnknown, cooldown.Check{Version: p.Version}, ex)

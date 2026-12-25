@@ -80,7 +80,7 @@ Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1
 
 Findings (1):
   [✖ CRITICAL] GHSA-xvch-5gv4-984h  minimist 1.2.5 (npm)
-      in package-lock.json:14
+      in package-lock.json:14 (direct)
       aliases: CVE-2021-44906
       fixed in: 1.2.6, 0.2.4
       CVSS rating: critical; risk rules (risk-model/v0): base-cvss

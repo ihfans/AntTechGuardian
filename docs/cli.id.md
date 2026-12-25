@@ -128,8 +128,9 @@ Saran ini tidak pernah mengubah exit code. Alasan di balik aturannya ada di
 **Versinya.** Hanya versi perbaikan yang dipublikasikan advisory yang
 dipertimbangkan; versi lain tidak pernah disebut. Versi aman minimum adalah
 yang terendah di atas versi terpasang dan tidak terdampak advisory mana pun
-di database, termasuk advisory yang tidak menyangkut versi terpasang. Versi
-yang disarankan juga harus lolos [cooldown rilis](#cooldown-rilis):
+di database, termasuk advisory yang tidak menyangkut versi terpasang, serta
+tidak tercatat hilang atau ditarik (yanked) di indeks rilis. Versi yang
+disarankan juga harus lolos [cooldown rilis](#cooldown-rilis):
 
 | `status` | Arti |
 | --- | --- |
@@ -181,6 +182,10 @@ install script paket berjalan bila package manager punya opsinya:
 - Paket yang sama bisa menjadi dependency langsung di satu file dan transitif
   di file lain. Setiap file mendapat sarannya sendiri, dan perintahnya
   mengikuti `relationship` di file itu.
+- Setiap file juga dinilai sendiri bila satu file mengambil paket itu dari
+  registry publik dan file lain dari registry privat. Indeks rilis hanya
+  menggambarkan registry publik, jadi untuk file kedua umur dan keberadaan
+  versinya tidak diperiksa (`other_registry`).
 
 **Apakah versinya ada** diperiksa dengan indeks rilis di database, tidak
 pernah lewat jaringan (`checks.exists`):
@@ -193,9 +198,18 @@ pernah lewat jaringan (`checks.exists`):
 
 `exists_as_of` menunjukkan seberapa lama pengetahuan itu.
 
-**Tidak diperiksa:** apakah versi itu sudah ditarik (yanked), karena database
-tidak mencatatnya, provenance-nya, dan kompatibilitasnya dengan project. Uji
-upgrade ini lalu scan ulang.
+**Apakah versinya sudah ditarik penerbitnya (yanked)** diperiksa dengan cara
+yang sama (`checks.yanked`):
+
+- crates.io: versi yang sudah ditarik saat indeks dibuat tidak disarankan
+  (`rejected_versions[].reason` berisi `yanked`). Versi yang ditarik setelah
+  `exists_as_of` tidak diketahui.
+- Ekosistem lain: `not_checked`, dengan alasannya di `yanked_reason`. Begitu
+  juga indeks crates.io yang ditulis antguard versi lama (`not_recorded`),
+  sampai `db update` membaca dump berikutnya.
+
+**Tidak diperiksa:** provenance versi itu dan kompatibilitasnya dengan
+project. Uji upgrade ini lalu scan ulang.
 
 ### Paket berbahaya
 
@@ -739,8 +753,8 @@ by:sumberdev · https://sumberdev.com
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
 | `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `compared` (`true` bila versinya dicocokkan dengan advisory; `false` bukan berarti lolos), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
-| `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS, atau dengan tipe `publisher_rating` untuk rating berupa kata, dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `publisher_rating` (dinyatakan dengan kata untuk record tanpa vector CVSS, bukan skor), `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
-| `remediations[]` | [Saran upgrade](#saran-upgrade), satu per versi paket dan file: `package`, `location`, `relationship` di file itu, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` untuk versi tujuan (`advisories`, `release_age`, `release_age_reason`, `exists`, `exists_as_of`, `exists_reason`, `yanked`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` atau `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]`, dan `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
+| `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `relationship` di file pada `location` (yang ada di `package` berlaku untuk seluruh project, dan direct menang; tidak ada bila file itu tidak menyebutnya), `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS, atau dengan tipe `publisher_rating` untuk rating berupa kata, dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `publisher_rating` (dinyatakan dengan kata untuk record tanpa vector CVSS, bukan skor), `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
+| `remediations[]` | [Saran upgrade](#saran-upgrade), satu per versi paket dan file: `package`, `location`, `relationship` di file itu, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` untuk versi tujuan (`advisories`, `release_age`, `release_age_reason`, `exists`, `exists_as_of`, `exists_reason`, `yanked`, `yanked_reason`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` atau `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]`, dan `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
 | `release_cooldown` | Yang diperiksa oleh [cooldown rilis](release-cooldown.id.md): setelannya, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source`, dan `not_checked[]`. |
@@ -834,8 +848,9 @@ antguard why <paket> [path] [--output text|json]
 
 Menampilkan kenapa suatu paket ada di project: setiap versinya, file
 asalnya, direct atau transitive, scope dan kedalamannya, serta sampai 10
-dependency path per versi beserta jumlah yang tidak ditampilkan. Perintah
-ini tidak butuh database dan tidak menyatakan apa pun soal kerentanan.
+dependency path per versi beserta jumlah yang tidak ditampilkan. Bila suatu
+paket direct di satu file dan transitive di file lain, setiap file
+ditampilkan dengan hubungannya sendiri. Perintah ini tidak butuh database dan tidak menyatakan apa pun soal kerentanan.
 
 `<paket>` adalah nama (`lodash`, `@babel/core`), nama dengan versi
 (`lodash@4.17.21`), atau Package URL (`pkg:pypi/requests`). Nama dicari di
@@ -847,7 +862,8 @@ versi yang ditanyakan), `declared_only` (dideklarasikan tanpa versi yang
 ditentukan file), atau `not_found`. Semuanya keluar dengan `0`; exit
 code-nya `3` bila ada file yang tidak dibaca. `--output json` mencetak
 `tool`, `target`, `query`, `status`, `packages[]` (seperti `scan`, ditambah
-`depth`, `unresolved`, `locations[]`, `paths`, `paths_total`,
+`depth`, `unresolved`, `locations[]` (`path`, `line`, `relationship` di file
+itu), `paths`, `paths_total`,
 `paths_total_exact`), `other_versions[]`, `declared[]`,
 `unnamed_dependencies`, `coverage`, `exit`, dan `attribution`. Formatnya dijelaskan oleh sebuah
 [JSON Schema](../api/why-report.v1.schema.json).
@@ -1265,7 +1281,8 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
   saat dump dibuat, yang bisa lebih dari sehari lalu; jendela yang dimulai
   setelah itu adalah error. Nama dibandingkan tanpa membedakan huruf
   besar/kecil serta `-` dan `_`, sama seperti crates.io. Versi yang di-yank
-  tetap dimasukkan, karena yank tidak membatalkan publikasi.
+  tetap dimasukkan, karena yank tidak membatalkan publikasi, dan ditandai
+  supaya tidak [disarankan](#saran-upgrade).
 - Tidak ada request yang menyebut nama paket. Setiap respons divalidasi dan
   dibatasi; feed yang mundur waktunya, melaporkan rilis di masa depan, atau
   tidak bisa maju membuat update ditolak.

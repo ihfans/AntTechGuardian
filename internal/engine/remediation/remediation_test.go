@@ -16,6 +16,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
 	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
+	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
 
 // The packages, advisories and dates in these tests are synthetic.
@@ -498,10 +499,118 @@ func TestPlanExistenceOtherRegistry(t *testing.T) {
 	for _, a := range out {
 		want := releaseindex.Existence{Presence: releaseindex.Present, AsOf: now}
 		if strings.HasPrefix(a.Location.Path, "b/") {
-			want = releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: OtherRegistry}
+			want = releaseindex.NothingKnown(OtherRegistry)
 		}
 		if a.Target != "1.0.1" || a.Existence != want {
 			t.Errorf("%s: %+v", a.Location.Path, a.Existence)
+		}
+	}
+}
+
+// TestPlanYanked: a version that its publisher withdrew is not suggested,
+// also without a cooldown, and an unknown state is not a reason against it.
+func TestPlanYanked(t *testing.T) {
+	g := build(t, spec{purl: "pkg:cargo/acme@1.0.0", name: "acme", rel: domain.RelationshipDirect, files: []string{"Cargo.lock"}})
+	advisory := adv("TEST-1", domain.EcosystemCratesIO, "acme", "0,1.0.1", "2.0.0,2.0.1")
+	for _, tt := range []struct {
+		name           string
+		known          bool
+		yanked         []string
+		young          map[string]time.Duration
+		status         Status
+		safe, target   string
+		rejected       string
+		yank           releaseindex.YankStatus
+		available, off bool
+	}{
+		{name: "none", known: true, status: Recommended, safe: "1.0.1", target: "1.0.1", yank: releaseindex.NotYanked},
+		{name: "lowest", known: true, yanked: []string{"1.0.1"}, status: Recommended, safe: "2.0.1", target: "2.0.1", rejected: "1.0.1 yanked", yank: releaseindex.NotYanked},
+		{name: "lowest, no cooldown", known: true, yanked: []string{"1.0.1"}, off: true, status: AgeUnknown, safe: "2.0.1", target: "2.0.1", rejected: "1.0.1 yanked", yank: releaseindex.NotYanked},
+		{name: "all", known: true, yanked: []string{"1.0.1", "2.0.1"}, status: NoneUsable, rejected: "1.0.1 yanked, 2.0.1 yanked"},
+		{
+			// The yanked version is not one to wait for.
+			name: "the other too new", known: true, yanked: []string{"1.0.1"}, young: map[string]time.Duration{"1.0.1": day, "2.0.1": day},
+			status: Waiting, safe: "2.0.1", rejected: "1.0.1 yanked, 2.0.1 release_cooldown", available: true,
+		},
+		{name: "unknown", yanked: []string{"1.0.1"}, status: Recommended, safe: "1.0.1", target: "1.0.1", yank: releaseindex.YankNotKnown},
+	} {
+		opts := ages(tt.young, nil)
+		if tt.off {
+			opts = Options{}
+		}
+		opts.Find = func(_ context.Context, _ domain.Ecosystem, _, v string) (releaseindex.Existence, error) {
+			e := releaseindex.Existence{Presence: releaseindex.Present, AsOf: now, Yanked: releaseindex.NotYanked}
+			if !tt.known {
+				e.Yanked, e.YankedReason = releaseindex.YankNotKnown, releaseindex.NotRecorded
+			} else if slices.Contains(tt.yanked, v) {
+				e.Yanked = releaseindex.Yanked
+			}
+			return e, nil
+		}
+		a := plan(t, g, opts, advisory)[0]
+		if a.Status != tt.status || a.MinimumSafe != tt.safe || a.Target != tt.target || rejections(&a) != tt.rejected || a.Existence.Yanked != tt.yank || a.AvailableAfter.IsZero() == tt.available {
+			t.Errorf("%s: %+v", tt.name, a)
+		}
+	}
+}
+
+// TestPlanCooldownPerFile: the age of the public release holds for the file
+// that uses the public registry, and not for the one that uses another.
+func TestPlanCooldownPerFile(t *testing.T) {
+	dg := domain.NewDependencyGraph()
+	for path, host := range map[string]string{"a/package-lock.json": "registry.npmjs.org", "b/package-lock.json": "npm.example.com"} {
+		p, err := domain.NewPackage("pkg:npm/acme@1.0.0", "acme", domain.ScopeProd, domain.RelationshipDirect, domain.Location{Path: path, Line: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		p.Resolved = "https://" + host + "/acme/-/acme-1.0.0.tgz"
+		if _, err := dg.AddPackage(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	g, err := graph.Build(&domain.ParseResult{Graph: dg})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sources := &lockintegrity.Sources{}
+	for name, tt := range map[string]struct {
+		published time.Duration // age of 1.0.1, 0 when it is not recent
+		status    Status
+		target    string
+		rejected  string
+	}{
+		"old":     {status: Recommended, target: "1.0.1"},
+		"too new": {published: day, status: Recommended, target: "2.0.1", rejected: "1.0.1 release_cooldown"},
+	} {
+		co := cooldown.Options{MinAge: 3 * day, Now: now, Sources: sources, Lookup: func(_ context.Context, _ domain.Ecosystem, _, v string, _ time.Time) (releaseindex.Result, error) {
+			cov := &storage.ReleaseCoverage{Listed: true}
+			if v == "1.0.1" && tt.published > 0 {
+				return releaseindex.Result{Status: releaseindex.Published, Published: now.Add(-tt.published), Coverage: cov}, nil
+			}
+			return releaseindex.Result{Status: releaseindex.Older, Coverage: cov}, nil
+		}}
+		out := plan(t, g, Options{
+			MinAge: co.MinAge, Sources: sources,
+			CheckAge: func(ctx context.Context, p domain.Package) (cooldown.Check, error) {
+				return cooldown.CheckVersion(ctx, p, co)
+			},
+			Find: func(_ context.Context, _ domain.Ecosystem, _, _ string) (releaseindex.Existence, error) {
+				return releaseindex.Existence{Presence: releaseindex.Present, AsOf: now, Yanked: releaseindex.NotYanked}, nil
+			},
+		}, adv("TEST-1", domain.EcosystemNPM, "acme", "0,1.0.1", "2.0.0,2.0.1"))
+		if len(out) != 2 {
+			t.Fatalf("%s: %+v", name, out)
+		}
+		slices.SortFunc(out, func(x, y Advice) int { return strings.Compare(x.Location.Path, y.Location.Path) })
+		a, b := out[0], out[1]
+		if a.Status != tt.status || a.Target != tt.target || rejections(&a) != tt.rejected || a.Age.Status != cooldown.Older || a.Existence.Yanked != releaseindex.NotYanked {
+			t.Errorf("%s, public registry: %+v", name, a)
+		}
+		if b.Status != AgeUnknown || b.Target != "1.0.1" || len(b.Rejected) != 0 || b.Age.Reason != cooldown.OtherRegistry || b.Existence != releaseindex.NothingKnown(OtherRegistry) {
+			t.Errorf("%s, other registry: %+v", name, b)
+		}
+		if len(a.Package.Locations) != 2 || len(b.Package.Locations) != 2 {
+			t.Errorf("%s: the package lost a file: %+v, %+v", name, a.Package.Locations, b.Package.Locations)
 		}
 	}
 }

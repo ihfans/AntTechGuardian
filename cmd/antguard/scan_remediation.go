@@ -42,7 +42,8 @@ type scanRemediation struct {
 	Relationship string `json:"relationship,omitempty"`
 	Status       string `json:"status"`
 	// MinimumSafe is the lowest published fixed version that no advisory in
-	// the database affects.
+	// the database affects and that the release index does not show as
+	// missing or yanked.
 	MinimumSafe string `json:"minimum_safe_version,omitempty"`
 	// Target is the version to upgrade to; absent when none is suggested.
 	Target string `json:"target_version,omitempty"`
@@ -79,8 +80,11 @@ type scanTargetChecks struct {
 	ExistsAsOf *time.Time `json:"exists_as_of,omitempty"`
 	// ExistsReason says why that was not checked.
 	ExistsReason string `json:"exists_reason,omitempty"`
-	// Yanked is never checked: the database does not record it.
-	Yanked        string `json:"yanked"`
+	// Yanked says whether the version was yanked, as of ExistsAsOf. A
+	// yanked version is never the target, so this is passed or not_checked.
+	Yanked string `json:"yanked"`
+	// YankedReason says why that was not checked.
+	YankedReason  string `json:"yanked_reason,omitempty"`
 	Provenance    string `json:"provenance"`
 	Compatibility string `json:"compatibility"`
 }
@@ -188,10 +192,13 @@ func remediationsJSON(mo *matchOutcome, findings []domain.Finding) []scanRemedia
 			c := &scanTargetChecks{
 				Advisories: checkPassed, ReleaseAge: checkNotChecked, ReleaseAgeReason: string(r.Age.Reason),
 				Exists: checkNotChecked, ExistsReason: string(r.Existence.Reason),
-				Yanked: checkNotChecked, Provenance: checkNotChecked, Compatibility: checkNotChecked,
+				Yanked: checkNotChecked, YankedReason: string(r.Existence.YankedReason), Provenance: checkNotChecked, Compatibility: checkNotChecked,
 			}
 			if r.Existence.Presence == releaseindex.Present {
 				c.Exists, c.ExistsAsOf = checkPassed, optTime(r.Existence.AsOf)
+			}
+			if r.Existence.Yanked == releaseindex.NotYanked {
+				c.Yanked = checkPassed
 			}
 			if slices.ContainsFunc(mo.db.Sources, func(s scanDBSource) bool { return s.Stale }) {
 				c.Advisories = checkPassedStale
@@ -242,14 +249,17 @@ func (a *app) writeRemediationText(b *strings.Builder, rs []scanRemediation, min
 
 	// What was not checked is the same for most packages, so the reasons are
 	// given once, also for the packages that the list leaves out.
-	suggested, stale := false, false
+	suggested, yankUnknown, stale := 0, 0, false
 	unknown, unseen := map[string]int{}, map[string]int{}
 	for i := range rs {
 		c := rs[i].Checks
 		if c == nil {
 			continue
 		}
-		suggested = true
+		suggested++
+		if c.Yanked != checkPassed {
+			yankUnknown++
+		}
 		stale = stale || c.Advisories == checkPassedStale
 		if c.Exists == checkNotChecked {
 			key, ok := cooldownReasonKeys[cooldown.Reason(c.ExistsReason)]
@@ -278,8 +288,15 @@ func (a *app) writeRemediationText(b *strings.Builder, rs []scanRemediation, min
 	if stale {
 		b.WriteString("  " + a.warn(a.loc.T("remediation_stale")) + "\n")
 	}
-	if suggested {
-		b.WriteString("  " + a.loc.T("remediation_limits") + "\n")
+	if suggested > 0 {
+		key := "remediation_limits_some_yanked"
+		switch yankUnknown {
+		case 0:
+			key = "remediation_limits"
+		case suggested:
+			key = "remediation_limits_yanked"
+		}
+		b.WriteString("  " + a.loc.T(key, map[string]any{"Count": yankUnknown}) + "\n")
 	}
 }
 
@@ -366,6 +383,7 @@ var (
 		remediation.RejectUndetermined: "remediation_reject_undetermined",
 		remediation.RejectCooldown:     "remediation_reject_cooldown",
 		remediation.RejectNotListed:    "remediation_reject_not_listed",
+		remediation.RejectYanked:       "remediation_reject_yanked",
 		remediation.RejectAgeUnknown:   "remediation_reject_age_unknown",
 		remediation.RejectPrerelease:   "remediation_reject_prerelease",
 		remediation.RejectOtherModule:  "remediation_reject_other_module",

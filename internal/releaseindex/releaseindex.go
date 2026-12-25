@@ -103,6 +103,9 @@ const (
 	// OnlyRecent: the index lists only the versions of its window, and this
 	// one is not among them. Only [Find] gives this reason.
 	OnlyRecent Reason = "only_recent_releases"
+	// NotRecorded: the index does not say which versions were yanked. Only
+	// Existence.YankedReason has this reason.
+	NotRecorded Reason = "not_recorded"
 )
 
 // Result is the answer for one version.
@@ -130,6 +133,20 @@ const (
 	NotKnown Presence = "unknown"
 )
 
+// YankStatus is what the index knows about whether a version was yanked:
+// withdrawn by its publisher, but still there for projects that use it.
+type YankStatus string
+
+// Yank statuses.
+const (
+	// Yanked: the version was yanked at Existence.AsOf.
+	Yanked YankStatus = "yanked"
+	// NotYanked: the version was not yanked at Existence.AsOf.
+	NotYanked YankStatus = "not_yanked"
+	// YankNotKnown: the index cannot tell; Existence.YankedReason says why.
+	YankNotKnown YankStatus = "unknown"
+)
+
 // Existence is the answer of [Find].
 type Existence struct {
 	Presence Presence
@@ -139,41 +156,63 @@ type Existence struct {
 	AsOf time.Time
 	// Reason is set for [NotKnown].
 	Reason Reason
+	// Yanked is empty for [Absent].
+	Yanked YankStatus
+	// YankedReason is set for [YankNotKnown].
+	YankedReason Reason
 }
 
-// Find tells whether the registry has a version, whatever its age. The index
-// does not record whether a version was yanked.
+// NothingKnown is the answer when the index says nothing about a version.
+func NothingKnown(r Reason) Existence {
+	return Existence{Presence: NotKnown, Reason: r, Yanked: YankNotKnown, YankedReason: r}
+}
+
+// Find tells whether the registry has a version, whatever its age, and
+// whether it was yanked. Only an index that lists all versions knows the
+// latter; one from before that was stored does not.
 func Find(ctx context.Context, st *storage.Store, eco domain.Ecosystem, name, version string) (Existence, error) {
 	cov, ok, err := st.ReleaseCoverage(ctx, string(eco))
 	if err != nil {
 		return Existence{}, err
 	}
 	if !ok {
-		return Existence{Presence: NotKnown, Reason: NoIndex}, nil
+		return NothingKnown(NoIndex), nil
 	}
 	n, v := Key(eco, name, version)
 	if cov.Listed {
 		// The listing replaces what earlier snapshots said, also for a
 		// version that was removed since.
-		listed, err := st.ReleaseListed(ctx, string(eco), n, v)
+		listed, yanked, err := st.ReleaseListed(ctx, string(eco), n, v)
 		if err != nil {
 			return Existence{}, err
 		}
 		if !listed {
 			return Existence{Presence: Absent, AsOf: cov.To}, nil
 		}
-		return Existence{Presence: Present, AsOf: cov.To}, nil
+		e := Existence{Presence: Present, AsOf: cov.To}
+		switch {
+		case !cov.YankedListed:
+			e.Yanked, e.YankedReason = YankNotKnown, NotRecorded
+		case yanked:
+			e.Yanked = Yanked
+		default:
+			e.Yanked = NotYanked
+		}
+		return e, nil
 	}
+	e := Existence{Presence: NotKnown, Yanked: YankNotKnown, YankedReason: NotRecorded}
 	published, found, err := st.Release(ctx, string(eco), n, v)
 	switch {
 	case err != nil:
 		return Existence{}, err
 	case found:
-		return Existence{Presence: Present, AsOf: published}, nil
+		e.Presence, e.AsOf = Present, published
 	case cov.Scope == storage.ScopeTagged && eco == domain.EcosystemGo && golang.IsPseudoVersion(version):
-		return Existence{Presence: NotKnown, Reason: OutOfScope}, nil
+		e.Reason = OutOfScope
+	default:
+		e.Reason = OnlyRecent
 	}
-	return Existence{Presence: NotKnown, Reason: OnlyRecent}, nil
+	return e, nil
 }
 
 // Lookup tells whether a version was published at or after since (for a
@@ -199,7 +238,7 @@ func Lookup(ctx context.Context, st *storage.Store, eco domain.Ecosystem, name, 
 	}
 	listed := true
 	if !found && cov.Listed {
-		if listed, err = st.ReleaseListed(ctx, string(eco), n, v); err != nil {
+		if listed, _, err = st.ReleaseListed(ctx, string(eco), n, v); err != nil {
 			return Result{}, err
 		}
 	}

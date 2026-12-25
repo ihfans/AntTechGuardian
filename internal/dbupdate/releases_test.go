@@ -291,7 +291,7 @@ func TestUpdateReleasesCrates(t *testing.T) {
 	made := relNow.Add(-22 * time.Hour)
 	versions := []releasestest.CrateVersion{
 		{Name: "Synthetic_One", Version: "1.0.0", Time: made.Add(-300 * day)},
-		{Name: "Synthetic_One", Version: "1.0.1", Time: made.Add(-2 * day)},
+		{Name: "Synthetic_One", Version: "1.0.1", Time: made.Add(-2 * day), Yanked: true},
 	}
 	d := releasestest.NewCratesDump(t, made, versions...)
 	src, err := releases.NewCrates(releases.CratesOptions{URL: d.URL, Client: relClient()})
@@ -310,6 +310,18 @@ func TestUpdateReleasesCrates(t *testing.T) {
 			t.Fatal(err)
 		}
 		return r
+	}
+
+	yanked := func(step, version string, want releaseindex.YankStatus) {
+		t.Helper()
+		st, err := storage.Open(ctx, path, storage.Options{ReadOnly: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer st.Close()
+		if e, err := releaseindex.Find(ctx, st, domain.EcosystemCratesIO, "Synthetic_One", version); err != nil || e.Presence != releaseindex.Present || e.Yanked != want {
+			t.Errorf("%s: %s = %+v, %v, want %s", step, version, e, err, want)
+		}
 	}
 
 	rep, err := updateRel(t, path, relNow, 0, src)
@@ -345,7 +357,27 @@ func TestUpdateReleasesCrates(t *testing.T) {
 		t.Errorf("old version after an unchanged dump = %+v", r)
 	}
 
-	// The next dump lists the new version.
+	yanked("unchanged dump", "1.0.0", releaseindex.NotYanked)
+	yanked("unchanged dump", "1.0.1", releaseindex.Yanked)
+
+	// A database from before yanked versions were stored does not know them,
+	// also after an update that finds the same dump.
+	st, err := storage.Open(ctx, path, storage.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(st.MigrateDownTo(ctx, 202612251200), st.Close()); err != nil {
+		t.Fatal(err)
+	}
+	if rep, err = updateRel(t, path, relNow.Add(time.Hour), 0, src); err != nil || !rep.Ecosystems[0].Resumed || rep.Ecosystems[0].Coverage.YankedListed {
+		t.Fatalf("old database = %+v, %v", rep, err)
+	}
+	for _, v := range []string{"1.0.0", "1.0.1"} {
+		yanked("old database", v, releaseindex.YankNotKnown)
+	}
+
+	// The next dump lists the new version, and the first one is yanked by now.
+	versions[0].Yanked, versions[1].Yanked = true, false
 	d.Set(t, releasestest.CratesDumpFiles(made.Add(day), append(versions,
 		releasestest.CrateVersion{Name: "Synthetic_One", Version: "1.0.2", Time: made.Add(time.Hour)})...)...)
 	rep, err = updateRel(t, path, relNow.Add(day), 0, src)
@@ -358,6 +390,8 @@ func TestUpdateReleasesCrates(t *testing.T) {
 	if r := lookup("Synthetic_One", "1.0.2"); r.Status != releaseindex.Published {
 		t.Errorf("version in the next dump = %+v", r)
 	}
+	yanked("next dump", "1.0.0", releaseindex.Yanked)
+	yanked("next dump", "1.0.1", releaseindex.NotYanked)
 
 	// A window that starts after the dump was made cannot be covered.
 	before, err := os.ReadFile(path)

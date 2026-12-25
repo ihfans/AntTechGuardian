@@ -107,12 +107,12 @@ func TestReleaseListings(t *testing.T) {
 	ctx := t.Context()
 	st, _ := openTemp(t)
 	t0 := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
-	cov := ReleaseCoverage{Ecosystem: "crates.io", Source: "release-index/crates.io", From: t0, To: t0, Listed: true}
+	cov := ReleaseCoverage{Ecosystem: "crates.io", Source: "release-index/crates.io", From: t0, To: t0, Listed: true, YankedListed: true}
 	replace := func(names ...string) error {
 		return st.Update(ctx, func(tx *Tx) error {
-			if err := tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(string, []string) bool) {
+			if err := tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(ReleaseListing) bool) {
 				for _, n := range names {
-					if !yield(n, []string{"1.0.0", "1.0.10"}) {
+					if !yield(ReleaseListing{Name: n, Versions: []string{"1.0.0", "1.0.10"}, Yanked: []string{"1.0.10"}}) {
 						return
 					}
 				}
@@ -124,16 +124,19 @@ func TestReleaseListings(t *testing.T) {
 	}
 	listed := func(name, version string) bool {
 		t.Helper()
-		ok, err := st.ReleaseListed(ctx, "crates.io", name, version)
+		ok, yanked, err := st.ReleaseListed(ctx, "crates.io", name, version)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if yanked != (ok && version == "1.0.10") {
+			t.Errorf("%s %s: yanked = %t", name, version, yanked)
 		}
 		return ok
 	}
 	if err := replace("a", "b"); err != nil {
 		t.Fatal(err)
 	}
-	if got, ok, err := st.ReleaseCoverage(ctx, "crates.io"); err != nil || !ok || !got.Listed {
+	if got, ok, err := st.ReleaseCoverage(ctx, "crates.io"); err != nil || !ok || !got.Listed || !got.YankedListed {
 		t.Fatalf("coverage = %+v, %v, %v", got, ok, err)
 	}
 	if !listed("a", "1.0.0") || !listed("b", "1.0.10") || listed("a", "1.0.1") || listed("c", "1.0.0") {
@@ -151,10 +154,22 @@ func TestReleaseListings(t *testing.T) {
 	}
 	for _, bad := range [][]string{nil, {""}, {"1 0"}} {
 		if err := st.Update(ctx, func(tx *Tx) error {
-			return tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(string, []string) bool) { yield("e", bad) })
+			return tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(ReleaseListing) bool) { yield(ReleaseListing{Name: "e", Versions: bad}) })
 		}); err == nil {
 			t.Errorf("versions %q accepted", bad)
 		}
+	}
+	if err := st.Update(ctx, func(tx *Tx) error {
+		return tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(ReleaseListing) bool) {
+			yield(ReleaseListing{Name: "e", Versions: []string{"1.0.0"}, Yanked: []string{"1.0"}})
+		})
+	}); err == nil {
+		t.Error("yanked version that is not listed accepted")
+	}
+	bad := cov
+	bad.Listed = false
+	if err := st.Update(ctx, func(tx *Tx) error { return tx.ApplyReleases(ctx, bad, nil) }); err == nil {
+		t.Error("yanked versions without a listing accepted")
 	}
 	if !listed("c", "1.0.0") {
 		t.Error("a failed replacement removed the listing")
@@ -203,6 +218,41 @@ func TestReleaseWindowMigration(t *testing.T) {
 	window(0)
 	if n, err := s.CountReleases(ctx, "Go"); err != nil || n != 1 {
 		t.Errorf("releases after the upgrade: %d, %v", n, err)
+	}
+	if err := s.Check(ctx); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestYankedMigration: a listing from before yanked versions were stored
+// keeps its versions and does not claim that none was yanked.
+func TestYankedMigration(t *testing.T) {
+	ctx := t.Context()
+	s, _ := openTemp(t)
+	t0 := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	if err := s.Update(ctx, func(tx *Tx) error {
+		if err := tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(ReleaseListing) bool) {
+			yield(ReleaseListing{Name: "a", Versions: []string{"1.0.0", "1.0.1"}, Yanked: []string{"1.0.1"}})
+		}); err != nil {
+			return err
+		}
+		return tx.ApplyReleases(ctx, ReleaseCoverage{
+			Ecosystem: "crates.io", Source: "release-index/crates.io", From: t0, To: t0, Listed: true, YankedListed: true,
+		}, nil)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.MigrateDownTo(ctx, 202612251200); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.MigrateUp(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got, ok, err := s.ReleaseCoverage(ctx, "crates.io"); err != nil || !ok || !got.Listed || got.YankedListed {
+		t.Errorf("coverage = %+v, %v, %v", got, ok, err)
+	}
+	if listed, _, err := s.ReleaseListed(ctx, "crates.io", "a", "1.0.1"); err != nil || !listed {
+		t.Errorf("listed = %t, %v", listed, err)
 	}
 	if err := s.Check(ctx); err != nil {
 		t.Fatal(err)

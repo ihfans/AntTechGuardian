@@ -170,10 +170,18 @@ type whyPackage struct {
 	Depth int `json:"depth"`
 	// Unresolved is true when Version is a declaration, not an installed
 	// version.
-	Unresolved bool           `json:"unresolved"`
-	Locations  []scanLocation `json:"locations"`
+	Unresolved bool          `json:"unresolved"`
+	Locations  []whyLocation `json:"locations"`
 	lookupPaths
 	key string
+}
+
+// whyLocation is a file that contains a package.
+type whyLocation struct {
+	scanLocation
+	// Relationship is that of the package in this file; the one of the
+	// package is for the whole project. Absent when the file does not say.
+	Relationship string `json:"relationship,omitempty"`
 }
 
 func (a *app) runWhy(ctx context.Context, w io.Writer, cmdPath string, q packageQuery, target, output string) error {
@@ -203,10 +211,12 @@ func (a *app) runWhy(ctx context.Context, w io.Writer, cmdPath string, q package
 		}
 		p := whyPackage{
 			scanPackage: packageJSON(&n.Package), Depth: n.Depth, Unresolved: n.Package.Unresolved,
-			Locations: []scanLocation{}, lookupPaths: newLookupPaths(res.Graph, n.Key, whyMaxPaths), key: n.Key,
+			Locations: []whyLocation{}, lookupPaths: newLookupPaths(res.Graph, n.Key, whyMaxPaths), key: n.Key,
 		}
 		for _, l := range n.Package.Locations {
-			p.Locations = append(p.Locations, scanLocation{Path: l.Path, Line: l.Line})
+			p.Locations = append(p.Locations, whyLocation{
+				scanLocation: scanLocation{Path: l.Path, Line: l.Line}, Relationship: string(res.Graph.FileRelationship(n.Key, l.Path)),
+			})
 		}
 		rep.Packages = append(rep.Packages, p)
 	}
@@ -260,8 +270,13 @@ func (a *app) writeWhyText(w io.Writer, rep *whyReport, res *scanner.Result) err
 			b.WriteString("  " + a.warn(a.loc.T("why_unresolved")) + "\n")
 		}
 		files := make([]string, 0, len(p.Locations))
+		perFile := slices.ContainsFunc(p.Locations, func(l whyLocation) bool { return l.Relationship != p.Relationship })
 		for _, l := range p.Locations {
-			files = append(files, location(l.Path, l.Line))
+			text := location(l.Path, l.Line)
+			if perFile {
+				text += " (" + a.loc.T(relationshipKeys[domain.Relationship(l.Relationship)]) + ")"
+			}
+			files = append(files, text)
 		}
 		shown := a.listLimit(len(files))
 		text := strings.Join(files[:shown], ", ")

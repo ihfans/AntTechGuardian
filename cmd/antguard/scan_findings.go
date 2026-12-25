@@ -12,6 +12,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 )
 
 // Checks that produce findings. The values of the last four are also the
@@ -37,9 +38,13 @@ type scanFinding struct {
 	Aliases    []string `json:"aliases"`
 	// Package is absent for a rule finding that is not about a package
 	// version, such as a registry declared by a file.
-	Package       *scanPackage `json:"package,omitempty"`
-	Location      scanLocation `json:"location"`
-	FixedVersions []string     `json:"fixed_versions"`
+	Package  *scanPackage `json:"package,omitempty"`
+	Location scanLocation `json:"location"`
+	// Relationship is that of the package in the file at Location; the one
+	// in Package is for the whole project. Absent without a package, and
+	// when the file does not say.
+	Relationship  string   `json:"relationship,omitempty"`
+	FixedVersions []string `json:"fixed_versions"`
 	// FixCommits are source code commits, not versions to install.
 	FixCommits []scanFixCommit `json:"fix_commits"`
 	Paths      [][]string      `json:"paths"`
@@ -103,9 +108,9 @@ type scanInventoryPackage struct {
 	Locations []scanLocation `json:"locations"`
 }
 
-// findingJSON returns the JSON form of a finding. pol is nil when no policy
-// was evaluated.
-func findingJSON(check string, f *domain.Finding, pol *policyOutcome) scanFinding {
+// findingJSON returns the JSON form of a finding in the project g. pol is nil
+// when no policy was evaluated.
+func findingJSON(check string, f *domain.Finding, g *graph.Graph, pol *policyOutcome) scanFinding {
 	out := scanFinding{
 		ID: string(f.ID), Kind: string(f.Kind), Check: check,
 		AdvisoryID: string(f.AdvisoryID), RuleID: f.RuleID, Aliases: ids(f.Aliases),
@@ -119,6 +124,7 @@ func findingJSON(check string, f *domain.Finding, pol *policyOutcome) scanFindin
 	if f.Package != nil {
 		p := packageJSON(f.Package)
 		out.Package = &p
+		out.Relationship = string(g.FileRelationship(f.Package.Key(), f.Location.Path))
 	}
 	if pol != nil {
 		out.Policy = pol.verdict(f.ID)
@@ -151,11 +157,11 @@ func findingJSON(check string, f *domain.Finding, pol *policyOutcome) scanFindin
 
 // addFindings adds the findings of every check and their counts. The other
 // parts of the report must be complete: they say which checks ran.
-func (rep *scanReport) addFindings(mo *matchOutcome, integrity, confusion, hardening []domain.Finding, pol *policyOutcome) {
+func (rep *scanReport) addFindings(g *graph.Graph, mo *matchOutcome, integrity, confusion, hardening []domain.Finding, pol *policyOutcome) {
 	rep.Findings = []scanFinding{}
 	add := func(check string, fs []domain.Finding) {
 		for i := range fs {
-			rep.Findings = append(rep.Findings, findingJSON(check, &fs[i], pol))
+			rep.Findings = append(rep.Findings, findingJSON(check, &fs[i], g, pol))
 		}
 	}
 	if mo.result != nil {

@@ -12,7 +12,7 @@ Belum pasti    : 2 dependency yang dideklarasikan tanpa versi yang di-pin (confi
 Cooldown rilis: versi yang dipublikasikan kurang dari 3d lalu (masing-masing menggagalkan scan):
   [TERLALU BARU] AG-REL-001  demo-new 1.0 (PyPI)
       dipublikasikan 2026-12-23T10:00:00Z, 1d2h lalu
-      di requirements.txt:1
+      di requirements.txt:1 (direct)
       policy: MENGGAGALKAN scan (release-cooldown)
 
 Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):

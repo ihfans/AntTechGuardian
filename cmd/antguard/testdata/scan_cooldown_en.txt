@@ -12,7 +12,7 @@ Unresolved       : 2 declared dependencies without a pinned version (low confide
 Release cooldown: versions published less than 3d ago (each one fails the scan):
   [TOO NEW] AG-REL-001  demo-new 1.0 (PyPI)
       published 2026-12-23T10:00:00Z, 1d2h ago
-      in requirements.txt:1
+      in requirements.txt:1 (direct)
       policy: FAILS the scan (release-cooldown)
 
 Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):

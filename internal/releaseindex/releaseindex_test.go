@@ -45,12 +45,12 @@ func TestLookup(t *testing.T) {
 			return err
 		}
 		// A snapshot made 30 hours ago.
-		if err := tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(string, []string) bool) {
-			yield("syn-crate", []string{"1.0.0", "1.10.0"})
+		if err := tx.ReplaceReleaseListings(ctx, "crates.io", func(yield func(storage.ReleaseListing) bool) {
+			yield(storage.ReleaseListing{Name: "syn-crate", Versions: []string{"1.0.0", "1.10.0"}, Yanked: []string{"1.0.0"}})
 		}); err != nil {
 			return err
 		}
-		if err := tx.ApplyReleases(ctx, storage.ReleaseCoverage{Ecosystem: "crates.io", Source: "release-index/crates.io", From: from, To: now.Add(-30 * time.Hour), Cursor: "x", Listed: true},
+		if err := tx.ApplyReleases(ctx, storage.ReleaseCoverage{Ecosystem: "crates.io", Source: "release-index/crates.io", From: from, To: now.Add(-30 * time.Hour), Cursor: "x", Listed: true, YankedListed: true},
 			[]storage.Release{{Name: "syn-crate", Version: "1.10.0", Published: now.Add(-40 * time.Hour)}}); err != nil {
 			return err
 		}
@@ -64,18 +64,18 @@ func TestLookup(t *testing.T) {
 		pkg, version string
 		want         Existence
 	}{
-		{domain.EcosystemGo, "example.com/a", "v1.2.0", Existence{Presence: Present, AsOf: now.Add(-24 * time.Hour)}},
-		{domain.EcosystemGo, "example.com/a", "v1.1.0", Existence{Presence: NotKnown, Reason: OnlyRecent}},
-		{domain.EcosystemGo, "example.com/a", "v0.0.0-20261230000000-abcdefabcdef", Existence{Presence: NotKnown, Reason: OutOfScope}},
-		{domain.EcosystemPyPI, "Zope_Interface", "7.0.0RC1", Existence{Presence: Present, AsOf: now.Add(-48 * time.Hour)}},
-		{domain.EcosystemPyPI, "requests", "2.0.0", Existence{Presence: NotKnown, Reason: OnlyRecent}},
-		{domain.EcosystemCratesIO, "syn_crate", "1.0.0", Existence{Presence: Present, AsOf: now.Add(-30 * time.Hour)}},
-		{domain.EcosystemCratesIO, "syn_crate", "1.10.0", Existence{Presence: Present, AsOf: now.Add(-30 * time.Hour)}},
+		{domain.EcosystemGo, "example.com/a", "v1.2.0", Existence{Presence: Present, AsOf: now.Add(-24 * time.Hour), Yanked: YankNotKnown, YankedReason: NotRecorded}},
+		{domain.EcosystemGo, "example.com/a", "v1.1.0", Existence{Presence: NotKnown, Reason: OnlyRecent, Yanked: YankNotKnown, YankedReason: NotRecorded}},
+		{domain.EcosystemGo, "example.com/a", "v0.0.0-20261230000000-abcdefabcdef", Existence{Presence: NotKnown, Reason: OutOfScope, Yanked: YankNotKnown, YankedReason: NotRecorded}},
+		{domain.EcosystemPyPI, "Zope_Interface", "7.0.0RC1", Existence{Presence: Present, AsOf: now.Add(-48 * time.Hour), Yanked: YankNotKnown, YankedReason: NotRecorded}},
+		{domain.EcosystemPyPI, "requests", "2.0.0", Existence{Presence: NotKnown, Reason: OnlyRecent, Yanked: YankNotKnown, YankedReason: NotRecorded}},
+		{domain.EcosystemCratesIO, "syn_crate", "1.0.0", Existence{Presence: Present, AsOf: now.Add(-30 * time.Hour), Yanked: Yanked}},
+		{domain.EcosystemCratesIO, "syn_crate", "1.10.0", Existence{Presence: Present, AsOf: now.Add(-30 * time.Hour), Yanked: NotYanked}},
 		{domain.EcosystemCratesIO, "syn_crate", "1.1", Existence{Presence: Absent, AsOf: now.Add(-30 * time.Hour)}},
-		{domain.EcosystemNPM, "left-pad", "1.0.0", Existence{Presence: NotKnown, Reason: NoIndex}},
+		{domain.EcosystemNPM, "left-pad", "1.0.0", NothingKnown(NoIndex)},
 	} {
 		got, err := Find(ctx, st, c.eco, c.pkg, c.version)
-		if err != nil || got.Presence != c.want.Presence || got.Reason != c.want.Reason || !got.AsOf.Equal(c.want.AsOf) {
+		if err != nil || got.Presence != c.want.Presence || got.Reason != c.want.Reason || got.Yanked != c.want.Yanked || got.YankedReason != c.want.YankedReason || !got.AsOf.Equal(c.want.AsOf) {
 			t.Errorf("Find(%s %s %s) = %+v, %v; want %+v", c.eco, c.pkg, c.version, got, err, c.want)
 		}
 	}

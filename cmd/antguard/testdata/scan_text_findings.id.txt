@@ -10,7 +10,7 @@ Cooldown rilis : umur minimum 3d: 1 terlalu baru, 0 dikecualikan, 1 lebih lama m
 
 Temuan (1):
   [✖ KRITIS] GHSA-c2qf-rxjj-qqgw  semver 7.5.1 (npm)  KEV, DIPAKAI RANSOMWARE (sejak 2026-01-02)
-      di package-lock.json:4
+      di package-lock.json:4 (direct)
       alias: CVE-2022-25883
       diperbaiki di: 7.5.2, 6.3.1, 5.7.2
       Rating CVSS: tinggi; aturan risiko (risk-model/v0): base-cvss, kev, kev-ransomware
@@ -26,7 +26,7 @@ Upgrade (paket dengan temuan: 1):
 Cooldown rilis: versi yang dipublikasikan kurang dari 3d lalu (masing-masing menggagalkan scan):
   [TERLALU BARU] AG-REL-001  acme-utils 1.0.0 (npm)
       dipublikasikan 2026-12-23T12:00:00Z, 1d lalu
-      di package-lock.json:6
+      di package-lock.json:6 (direct)
       policy: MENGGAGALKAN scan (release-cooldown)
 
 Integritas lockfile (entri diperiksa: 2, temuan: 1):

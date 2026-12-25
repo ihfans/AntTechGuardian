@@ -10,7 +10,7 @@ Release cooldown : minimum age 3d: 1 too new, 0 exempt, 1 older per the index, 0
 
 Findings (1):
   [✖ CRITICAL] GHSA-c2qf-rxjj-qqgw  semver 7.5.1 (npm)  KEV, USED BY RANSOMWARE (since 2026-01-02)
-      in package-lock.json:4
+      in package-lock.json:4 (direct)
       aliases: CVE-2022-25883
       fixed in: 7.5.2, 6.3.1, 5.7.2
       CVSS rating: high; risk rules (risk-model/v0): base-cvss, kev, kev-ransomware
@@ -26,7 +26,7 @@ Upgrades (packages with findings: 1):
 Release cooldown: versions published less than 3d ago (each one fails the scan):
   [TOO NEW] AG-REL-001  acme-utils 1.0.0 (npm)
       published 2026-12-23T12:00:00Z, 1d ago
-      in package-lock.json:6
+      in package-lock.json:6 (direct)
       policy: FAILS the scan (release-cooldown)
 
 Lockfile integrity (entries examined: 2, findings: 1):

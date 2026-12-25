@@ -331,6 +331,15 @@ func (a *app) relationshipText(rel domain.Relationship, scope domain.Scope, dept
 	return text
 }
 
+// inFileText says how the file of a finding uses its package, for the end of
+// the line that names the file; empty when the file does not say.
+func (a *app) inFileText(f *scanFinding) string {
+	if f.Relationship == "" {
+		return ""
+	}
+	return " (" + a.loc.T(relationshipKeys[domain.Relationship(f.Relationship)]) + ")"
+}
+
 // finishText appends the attribution and writes the report.
 func (a *app) finishText(w io.Writer, b *strings.Builder) error {
 	if a.cfg.LogLevel != config.LogError {

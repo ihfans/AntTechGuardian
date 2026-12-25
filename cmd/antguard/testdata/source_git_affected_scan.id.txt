@@ -10,7 +10,7 @@ Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama m
 
 Temuan (1):
   [✖ KRITIS] RUSTSEC-2021-0003  smallvec 1.6.0 (crates.io)
-      di Cargo.lock:10
+      di Cargo.lock:10 (direct)
       alias: CVE-2021-25900, GHSA-43w2-9j62-hq99
       diperbaiki di: 0.6.14, 1.6.1
       Rating CVSS: kritis; aturan risiko (risk-model/v0): base-cvss, kev-unavailable

@@ -14,6 +14,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/engine/remediation"
 	"github.com/ihfans/AntTechGuardian/internal/i18n"
+	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
 )
@@ -101,22 +102,24 @@ func TestScanRemediationPerFile(t *testing.T) {
 		}}},
 	}
 	snapshot := textNow.Add(-20 * time.Hour)
-	scan := func(versions ...string) (scanReport, string) {
+	var db string // of the last scan
+	scan := func(yanked []string, versions ...string) (scanReport, string) {
 		t.Helper()
-		db := newTestDB(t, textNow.Add(-time.Hour), []domain.Ecosystem{crates}, advisory)
+		db = newTestDB(t, textNow.Add(-time.Hour), []domain.Ecosystem{crates}, advisory)
 		st, err := storage.Open(t.Context(), db, storage.Options{})
 		if err != nil {
 			t.Fatal(err)
 		}
 		src := "release-index/crates.io"
 		err = st.Update(t.Context(), func(tx *storage.Tx) error {
-			if err := tx.ReplaceReleaseListings(t.Context(), string(crates), func(yield func(string, []string) bool) {
-				_ = yield("syn-leaf", versions) && yield("syn-top", []string{"1.0.0"})
+			if err := tx.ReplaceReleaseListings(t.Context(), string(crates), func(yield func(storage.ReleaseListing) bool) {
+				_ = yield(storage.ReleaseListing{Name: "syn-leaf", Versions: versions, Yanked: yanked}) &&
+					yield(storage.ReleaseListing{Name: "syn-top", Versions: []string{"1.0.0"}})
 			}); err != nil {
 				return err
 			}
 			if err := tx.ApplyReleases(t.Context(), storage.ReleaseCoverage{
-				Ecosystem: string(crates), Source: src, From: textNow.Add(-30 * 24 * time.Hour), To: snapshot, Cursor: "x", Listed: true,
+				Ecosystem: string(crates), Source: src, From: textNow.Add(-30 * 24 * time.Hour), To: snapshot, Cursor: "x", Listed: true, YankedListed: yanked != nil,
 			}, nil); err != nil {
 				return err
 			}
@@ -133,7 +136,7 @@ func TestScanRemediationPerFile(t *testing.T) {
 		return rep, scanIn(t, dir, "scan", "--db-path", db).stdout
 	}
 
-	rep, text := scan("1.0.0", "1.0.1", "2.0.1")
+	rep, text := scan([]string{}, "1.0.0", "1.0.1", "2.0.1")
 	a, b := rep.Remediations[0], rep.Remediations[1]
 	if a.Location.Path != "a/Cargo.lock" || a.Relationship != "direct" || a.Command != "cargo update syn-leaf@1.0.0 --precise 1.0.1" {
 		t.Errorf("a: %+v", a)
@@ -143,19 +146,101 @@ func TestScanRemediationPerFile(t *testing.T) {
 		t.Errorf("b: %+v", b)
 	}
 	for _, m := range rep.Remediations {
-		if c := m.Checks; c == nil || c.Exists != checkPassed || c.ExistsAsOf == nil || !c.ExistsAsOf.Equal(snapshot) || c.ExistsReason != "" || c.Yanked != checkNotChecked {
+		if c := m.Checks; c == nil || c.Exists != checkPassed || c.ExistsAsOf == nil || !c.ExistsAsOf.Equal(snapshot) || c.ExistsReason != "" || c.Yanked != checkPassed || c.YankedReason != "" {
 			t.Errorf("checks %+v", c)
 		}
 	}
-	if strings.Contains(text, "NOT CHECKED whether the registry") || !strings.Contains(text, "NOT CHECKED: whether they were yanked") {
+	if strings.Contains(text, "NOT CHECKED whether the registry") || !strings.Contains(text, "none was yanked when the release index was made. NOT CHECKED: their provenance") {
 		t.Errorf("text:\n%s", text)
 	}
 
-	rep, _ = scan("1.0.0", "2.0.1")
+	// The relationship in each file, next to the one in the project.
+	for _, f := range rep.Findings {
+		if want := map[string]string{"a/Cargo.lock": "direct", "b/Cargo.lock": "transitive"}[f.Location.Path]; f.Relationship != want || f.Package.Relationship != "direct" {
+			t.Errorf("%s: relationship %q, package %q", f.Location.Path, f.Relationship, f.Package.Relationship)
+		}
+	}
+	for _, want := range []string{"in a/Cargo.lock:8 (direct)\n", "in b/Cargo.lock:8 (transitive)\n"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("text lacks %q:\n%s", want, text)
+		}
+	}
+	_, explained := explainIn(t, dir, db, "RUSTSEC-0000-0002")
+	if len(explained.Findings) != 2 || explained.Findings[0].Relationship != "direct" || explained.Findings[1].Relationship != "transitive" {
+		t.Errorf("explain: %+v", explained.Findings)
+	}
+	text = scanIn(t, dir, "explain", "RUSTSEC-0000-0002", "--db-path", db).stdout
+	if !strings.Contains(text, "relationship in this file: direct\n") || !strings.Contains(text, "relationship in this file: transitive\n") {
+		t.Errorf("explain:\n%s", text)
+	}
+	_, why := whyIn(t, dir, "syn-leaf")
+	if l := why.Packages[0].Locations; len(l) != 2 || l[0].Relationship != "direct" || l[1].Relationship != "transitive" {
+		t.Errorf("why: %+v", l)
+	}
+	if text = scanIn(t, dir, "why", "syn-leaf").stdout; !strings.Contains(text, "a/Cargo.lock:8 (direct), b/Cargo.lock:8 (transitive)\n") {
+		t.Errorf("why:\n%s", text)
+	}
+	// Files that agree with the project are not annotated.
+	if text = scanIn(t, dir, "why", "syn-top").stdout; strings.Contains(text, " (direct)\n") {
+		t.Errorf("why:\n%s", text)
+	}
+
+	rep, text = scan([]string{"1.0.1"}, "1.0.0", "1.0.1", "2.0.1")
+	for _, m := range rep.Remediations {
+		if m.Target != "2.0.1" || m.MinimumSafe != "2.0.1" || len(m.Rejected) != 1 || m.Rejected[0].Reason != string(remediation.RejectYanked) || m.Checks.Yanked != checkPassed {
+			t.Errorf("yanked: %+v", m)
+		}
+	}
+	if !strings.Contains(text, "not used, yanked (withdrawn by the publisher): 1.0.1") {
+		t.Errorf("yanked:\n%s", text)
+	}
+
+	// An index from before yanked versions were stored.
+	rep, text = scan(nil, "1.0.0", "1.0.1", "2.0.1")
+	for _, m := range rep.Remediations {
+		if m.Target != "1.0.1" || m.Checks.Exists != checkPassed || m.Checks.Yanked != checkNotChecked || m.Checks.YankedReason != string(releaseindex.NotRecorded) {
+			t.Errorf("yanked unknown: %+v", m)
+		}
+	}
+	if !strings.Contains(text, "NOT CHECKED: whether they were yanked") {
+		t.Errorf("yanked unknown:\n%s", text)
+	}
+
+	rep, _ = scan([]string{}, "1.0.0", "2.0.1")
 	for _, m := range rep.Remediations {
 		if m.Target != "2.0.1" || len(m.Rejected) != 1 || m.Rejected[0].Reason != string(remediation.RejectNotListed) {
 			t.Errorf("not listed: %+v", m)
 		}
+	}
+}
+
+// TestScanRemediationRegistryPerFile: the fixed version is too new on the
+// public registry. That says nothing about the file with another registry.
+func TestScanRemediationRegistryPerFile(t *testing.T) {
+	setClock(t, textNow)
+	files := map[string]string{}
+	for name, content := range npmLock("7.5.1") {
+		files["a/"+name] = content
+		files["b/"+name] = strings.ReplaceAll(content, "registry.npmjs.org", "npm.example.com")
+	}
+	db := newTestDB(t, textNow.Add(-9*time.Hour), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
+	addTestReleases(t, db, domain.EcosystemNPM, textNow, textNow.Add(-time.Hour),
+		storage.Release{Name: "semver", Version: "7.5.2", Published: textNow.Add(-24 * time.Hour)})
+	rep := decodeScan(t, scanIn(t, temprepo.New(t, files, temprepo.Options{}), "scan", "--db-path", db, "--output", "json"))
+	if len(rep.Remediations) != 2 {
+		t.Fatalf("%+v", rep.Remediations)
+	}
+	a, b := rep.Remediations[0], rep.Remediations[1]
+	if a.Location.Path != "a/package-lock.json" {
+		a, b = b, a
+	}
+	if a.Status != string(remediation.Waiting) || a.Target != "" {
+		t.Errorf("public registry: %+v", a)
+	}
+	other := string(cooldown.OtherRegistry)
+	if b.Status != string(remediation.AgeUnknown) || b.Target != "7.5.2" || len(b.Rejected) != 0 ||
+		b.Checks.ReleaseAgeReason != other || b.Checks.ExistsReason != other || b.Checks.YankedReason != other {
+		t.Errorf("other registry: %+v %+v", b, b.Checks)
 	}
 }
 
@@ -225,6 +310,25 @@ func TestRemediationTexts(t *testing.T) {
 		r.Target, r.Command, r.Notes = evil, "npm install", []string{string(k)}
 		r.Checks = &scanTargetChecks{Advisories: checkPassed, ReleaseAge: checkNotChecked, ReleaseAgeReason: string(cooldown.NotARelease)}
 		rs = append(rs, r)
+	}
+	// One suggestion that was checked for being yanked, and one that was not.
+	mixed := []scanRemediation{base(), base()}
+	for i, yanked := range []string{checkPassed, checkNotChecked} {
+		mixed[i].Target = evil
+		mixed[i].Checks = &scanTargetChecks{Advisories: checkPassed, ReleaseAge: checkPassed, Exists: checkPassed, Yanked: yanked}
+	}
+	for lang, want := range map[string]string{"en": "whether 1 of them were yanked", "id": "apakah 1 di antaranya sudah ditarik"} {
+		a := testApp(t)
+		loc, err := i18n.New(lang)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a.loc = loc
+		var b strings.Builder
+		a.writeRemediationText(&b, mixed, "3d")
+		if !strings.Contains(b.String(), want) {
+			t.Errorf("%s: %q lacks %q", lang, b.String(), want)
+		}
 	}
 	for _, lang := range []string{"en", "id"} {
 		a := testApp(t)

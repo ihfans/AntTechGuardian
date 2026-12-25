@@ -364,7 +364,7 @@ func (a *app) writeCooldownText(b *strings.Builder, rep *scanReport) {
 			if f.Location.Line > 0 {
 				where += ":" + strconv.Itoa(f.Location.Line)
 			}
-			b.WriteString("      " + a.loc.T("scan_finding_file", map[string]any{"Path": quote(where)}) + "\n")
+			b.WriteString("      " + a.loc.T("scan_finding_file", map[string]any{"Path": quote(where)}) + a.inFileText(f) + "\n")
 			if len(f.Paths) > 0 && len(f.Paths[0]) > 1 {
 				b.WriteString("      " + a.loc.T("scan_finding_path", map[string]any{"Path": quote(strings.Join(f.Paths[0], " > "))}) + "\n")
 			}

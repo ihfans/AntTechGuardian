@@ -11,7 +11,7 @@ Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 0
 Release cooldown: too new, but accepted by a policy exception:
   [EXCEPTED] AG-REL-001  semver 7.5.2 (npm)
       published 2026-12-23T12:00:00Z, 1d ago
-      in package-lock.json:3
+      in package-lock.json:3 (direct)
       policy: accepted by an exception (release-cooldown)
 
 Lockfile integrity (entries examined: 1, findings: 0):

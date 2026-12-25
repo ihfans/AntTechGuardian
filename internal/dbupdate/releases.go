@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"log/slog"
 	"time"
 
@@ -194,7 +195,7 @@ func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions
 	cover := storage.ReleaseCoverage{Ecosystem: eco, Source: src.Name(), From: from, To: from, Scope: scope}
 	if er.Resumed {
 		cover.To = cov.To
-		cover.Listed = cov.Listed
+		cover.Listed, cover.YankedListed = cov.Listed, cov.YankedListed
 	} else {
 		if cursor, err = src.Start(ctx, from); err != nil {
 			return er, err
@@ -232,7 +233,7 @@ func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions
 		}
 		cover.Cursor = page.Next
 		if page.Listed != nil {
-			cover.Listed = true
+			cover.Listed, cover.YankedListed = true, true
 		}
 		if page.Done {
 			// Before the last page the index does not reach that far.
@@ -240,7 +241,7 @@ func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions
 		}
 		if err := st.Update(ctx, func(tx *storage.Tx) error {
 			if page.Listed != nil {
-				if err := tx.ReplaceReleaseListings(ctx, eco, page.Listed); err != nil {
+				if err := tx.ReplaceReleaseListings(ctx, eco, listings(page.Listed)); err != nil {
 					return err
 				}
 			}
@@ -275,4 +276,14 @@ func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions
 	}
 	er.Releases, err = st.CountReleases(ctx, eco)
 	return er, err
+}
+
+func listings(in iter.Seq[releases.Listing]) iter.Seq[storage.ReleaseListing] {
+	return func(yield func(storage.ReleaseListing) bool) {
+		for l := range in {
+			if !yield(storage.ReleaseListing(l)) {
+				return
+			}
+		}
+	}
 }

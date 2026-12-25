@@ -163,6 +163,7 @@
         "path": ".github/workflows/ci.yml",
         "line": 1
       },
+      "relationship": "direct",
       "fixed_versions": [],
       "fix_commits": [],
       "paths": [],

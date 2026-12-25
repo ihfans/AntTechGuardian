@@ -80,7 +80,7 @@ Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama m
 
 Temuan (1):
   [✖ KRITIS] GHSA-xvch-5gv4-984h  minimist 1.2.5 (npm)
-      di package-lock.json:14
+      di package-lock.json:14 (direct)
       alias: CVE-2021-44906
       diperbaiki di: 1.2.6, 0.2.4
       Rating CVSS: kritis; aturan risiko (risk-model/v0): base-cvss

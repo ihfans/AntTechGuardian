@@ -140,12 +140,14 @@ type ReleaseCoverage struct {
 	Scope         string
 	Listed        int64
 	WindowSeconds sql.NullInt64
+	YankedListed  int64
 }
 
 type ReleaseListing struct {
 	Ecosystem string
 	Name      string
 	Versions  string
+	Yanked    string
 }
 
 type ReleaseVersion struct {

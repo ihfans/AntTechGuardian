@@ -192,9 +192,9 @@
         "container-image"
       ]
     },
-    "location": {
+    "package_location": {
       "type": "object",
-      "description": "Where something was read.",
+      "description": "A file that contains the package.",
       "required": [
         "path"
       ],
@@ -206,6 +206,14 @@
           "type": "integer",
           "minimum": 1,
           "description": "Absent when it is not known."
+        },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship in this file. The one of the package is for all files of the project together, where direct wins. Absent when the file does not say.",
+          "enum": [
+            "direct",
+            "transitive"
+          ]
         }
       }
     },
@@ -568,7 +576,7 @@
         "locations": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/location"
+            "$ref": "#/$defs/package_location"
           }
         },
         "paths": {

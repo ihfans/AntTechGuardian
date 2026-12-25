@@ -590,7 +590,7 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 		}
 		depth, _ := res.Graph.Depth(key)
 		rep.Findings = append(rep.Findings, explainFinding{
-			scanFinding: findingJSON(checkAdvisory, &e.findings[i], nil), MinimumFixed: e.minimumFixed[e.findings[i].ID], Depth: depth,
+			scanFinding: findingJSON(checkAdvisory, &e.findings[i], res.Graph, nil), MinimumFixed: e.minimumFixed[e.findings[i].ID], Depth: depth,
 			PathsTotal: lp.PathsTotal, PathsTotalExact: lp.PathsTotalExact,
 		})
 	}
@@ -899,6 +899,7 @@ func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []
 		b.WriteString("    ✓ " + line + "\n")
 	}
 	n := a.listLimit(len(grp))
+	perFile := slices.ContainsFunc(grp, func(x *explainFinding) bool { return x.Relationship != f.Package.Relationship })
 	for _, x := range grp[:n] {
 		key := "explain_evidence_origin"
 		if f.Package.Ecosystem == string(domain.EcosystemGitHubActions) {
@@ -907,6 +908,11 @@ func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []
 		b.WriteString("    ✓ " + a.loc.T(key, map[string]any{
 			"File": location(x.Location.Path, x.Location.Line), "Finding": x.ID,
 		}) + "\n")
+		if perFile {
+			b.WriteString("      " + a.loc.T("lookup_rel_in_file", map[string]any{
+				"Relationship": a.loc.T(relationshipKeys[domain.Relationship(x.Relationship)]),
+			}) + "\n")
+		}
 		for _, e := range x.Evidence {
 			if kind := e.Facts["source_kind"]; domain.EvidenceKind(e.Kind) == domain.EvidenceVersionOrigin && kind != "" {
 				b.WriteString("      " + a.warn(a.loc.T("explain_other_source", map[string]any{"Source": a.sourceText(kind, e.Facts["source"])})) + "\n")

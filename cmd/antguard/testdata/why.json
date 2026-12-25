@@ -25,7 +25,8 @@
       "locations": [
         {
           "path": "package-lock.json",
-          "line": 4
+          "line": 4,
+          "relationship": "transitive"
         }
       ],
       "paths": [

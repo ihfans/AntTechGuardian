@@ -147,7 +147,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	rep.Confusion = newConfusionReport(confusion)
 	rep.Hardening = newHardeningReport(hardening)
 	rep.Policy = a.newPolicyReport(pol, exit.Code())
-	rep.addFindings(mo, integrity.Findings, confusion.Findings, hardening.Findings, pol)
+	rep.addFindings(res.Graph, mo, integrity.Findings, confusion.Findings, hardening.Findings, pol)
 	rep.Packages = inventoryJSON(res, mo)
 	if err := a.setCommands(target, res, mo.remediation); err != nil {
 		return err

@@ -86,7 +86,7 @@ func (q *Queries) GetRelease(ctx context.Context, arg GetReleaseParams) (string,
 }
 
 const getReleaseCoverage = `-- name: GetReleaseCoverage :one
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds, yanked_listed
 FROM release_coverage WHERE ecosystem = ?
 `
 
@@ -102,12 +102,13 @@ func (q *Queries) GetReleaseCoverage(ctx context.Context, ecosystem string) (Rel
 		&i.Scope,
 		&i.Listed,
 		&i.WindowSeconds,
+		&i.YankedListed,
 	)
 	return i, err
 }
 
 const getReleaseListing = `-- name: GetReleaseListing :one
-SELECT versions FROM release_listings WHERE ecosystem = ? AND name = ?
+SELECT versions, yanked FROM release_listings WHERE ecosystem = ? AND name = ?
 `
 
 type GetReleaseListingParams struct {
@@ -115,30 +116,41 @@ type GetReleaseListingParams struct {
 	Name      string
 }
 
-func (q *Queries) GetReleaseListing(ctx context.Context, arg GetReleaseListingParams) (string, error) {
+type GetReleaseListingRow struct {
+	Versions string
+	Yanked   string
+}
+
+func (q *Queries) GetReleaseListing(ctx context.Context, arg GetReleaseListingParams) (GetReleaseListingRow, error) {
 	row := q.queryRow(ctx, q.getReleaseListingStmt, getReleaseListing, arg.Ecosystem, arg.Name)
-	var versions string
-	err := row.Scan(&versions)
-	return versions, err
+	var i GetReleaseListingRow
+	err := row.Scan(&i.Versions, &i.Yanked)
+	return i, err
 }
 
 const insertReleaseListing = `-- name: InsertReleaseListing :exec
-INSERT INTO release_listings (ecosystem, name, versions) VALUES (?, ?, ?)
+INSERT INTO release_listings (ecosystem, name, versions, yanked) VALUES (?, ?, ?, ?)
 `
 
 type InsertReleaseListingParams struct {
 	Ecosystem string
 	Name      string
 	Versions  string
+	Yanked    string
 }
 
 func (q *Queries) InsertReleaseListing(ctx context.Context, arg InsertReleaseListingParams) error {
-	_, err := q.exec(ctx, q.insertReleaseListingStmt, insertReleaseListing, arg.Ecosystem, arg.Name, arg.Versions)
+	_, err := q.exec(ctx, q.insertReleaseListingStmt, insertReleaseListing,
+		arg.Ecosystem,
+		arg.Name,
+		arg.Versions,
+		arg.Yanked,
+	)
 	return err
 }
 
 const listReleaseCoverage = `-- name: ListReleaseCoverage :many
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds, yanked_listed
 FROM release_coverage ORDER BY ecosystem
 `
 
@@ -160,6 +172,7 @@ func (q *Queries) ListReleaseCoverage(ctx context.Context) ([]ReleaseCoverage, e
 			&i.Scope,
 			&i.Listed,
 			&i.WindowSeconds,
+			&i.YankedListed,
 		); err != nil {
 			return nil, err
 		}
@@ -204,8 +217,8 @@ func (q *Queries) UpsertRelease(ctx context.Context, arg UpsertReleaseParams) er
 }
 
 const upsertReleaseCoverage = `-- name: UpsertReleaseCoverage :exec
-INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds, yanked_listed)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (ecosystem) DO UPDATE SET
     source = excluded.source,
     covered_from = excluded.covered_from,
@@ -213,7 +226,8 @@ ON CONFLICT (ecosystem) DO UPDATE SET
     cursor = excluded.cursor,
     scope = excluded.scope,
     listed = excluded.listed,
-    window_seconds = excluded.window_seconds
+    window_seconds = excluded.window_seconds,
+    yanked_listed = excluded.yanked_listed
 `
 
 type UpsertReleaseCoverageParams struct {
@@ -225,6 +239,7 @@ type UpsertReleaseCoverageParams struct {
 	Scope         string
 	Listed        int64
 	WindowSeconds sql.NullInt64
+	YankedListed  int64
 }
 
 func (q *Queries) UpsertReleaseCoverage(ctx context.Context, arg UpsertReleaseCoverageParams) error {
@@ -237,6 +252,7 @@ func (q *Queries) UpsertReleaseCoverage(ctx context.Context, arg UpsertReleaseCo
 		arg.Scope,
 		arg.Listed,
 		arg.WindowSeconds,
+		arg.YankedListed,
 	)
 	return err
 }

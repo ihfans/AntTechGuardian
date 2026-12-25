@@ -737,7 +737,7 @@
         },
         "minimum_safe_version": {
           "type": "string",
-          "description": "The lowest published fixed version above the installed one that no advisory in the database affects. It may have failed the release cooldown."
+          "description": "The lowest published fixed version above the installed one that no advisory in the database affects and that the release index does not show as missing or yanked. It may have failed the release cooldown."
         },
         "target_version": {
           "type": "string",
@@ -907,9 +907,20 @@
         },
         "yanked": {
           "type": "string",
-          "description": "Always not_checked for now: the database does not record whether a version was yanked.",
+          "description": "Whether the publisher withdrew (yanked) the version, as far as the release index in the database shows. passed: it was not yanked at exists_as_of; a later change is not known. A yanked version is never the target_version.",
           "enum": [
+            "passed",
             "not_checked"
+          ]
+        },
+        "yanked_reason": {
+          "type": "string",
+          "description": "Why yanked is not_checked. no_index: the database has no release index for the ecosystem. not_recorded: the index does not say which versions were yanked, which is so for ecosystems other than crates.io and for an index that an older version wrote. out_of_scope: the index leaves out this kind of package. other_registry: the file takes the package from another registry.",
+          "enum": [
+            "no_index",
+            "not_recorded",
+            "out_of_scope",
+            "other_registry"
           ]
         },
         "provenance": {
@@ -942,13 +953,14 @@
         },
         "reason": {
           "type": "string",
-          "description": "affected, malicious, undetermined: because of advisory_ids. release_cooldown: published too recently. not_listed: missing from the release index. age_unknown: a higher version is known to be old enough. prerelease: a pre-release. other_module: a Go major version with another module path.",
+          "description": "affected, malicious, undetermined: because of advisory_ids. release_cooldown: published too recently. not_listed: missing from the release index. yanked: withdrawn by the publisher. age_unknown: a higher version is known to be old enough. prerelease: a pre-release. other_module: a Go major version with another module path.",
           "enum": [
             "affected",
             "malicious",
             "undetermined",
             "release_cooldown",
             "not_listed",
+            "yanked",
             "age_unknown",
             "prerelease",
             "other_module"
@@ -1908,6 +1920,14 @@
         },
         "location": {
           "$ref": "#/$defs/location"
+        },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship of the package in the file at location. The one in package is for all files of the project together, where direct wins. Absent without a package, and when the file does not say.",
+          "enum": [
+            "direct",
+            "transitive"
+          ]
         },
         "fixed_versions": {
           "type": "array",
