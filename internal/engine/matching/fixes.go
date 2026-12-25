@@ -55,7 +55,9 @@ func Fixes(ctx context.Context, src Source, kev KEVSource, p domain.Package) ([]
 		if a.IsWithdrawn() {
 			continue
 		}
-		if rec, ok := evaluate(a, &p); ok {
+		// An upper bound outside of the ranges is weaker than a published
+		// fix, so it does not help to establish one.
+		if rec, ok := evaluate(a, &p, false); ok {
 			recs = append(recs, rec)
 		}
 	}

@@ -103,3 +103,45 @@ func checkInvariants(t *testing.T, r Result) {
 		t.Fatalf("unknown status %d", r.Status)
 	}
 }
+
+// FuzzApplyUpperBound: a bound can only turn "affected" into "not affected",
+// and only for a version that is not below it.
+func FuzzApplyUpperBound(f *testing.F) {
+	for _, s := range []struct{ events, bound, v string }{
+		{"i:0", "< 3.0.0", "3.0.0"},
+		{"i:2.26.11", "< 3.0.0", "v4.39.7"},
+		{"i:0", "<= 1.2.3", "1.2.4"},
+		{"i:0", "< 41", "v41"},
+		{"i:0", "< 0.0.0-20260407035653-2f416e5253f1", "v0.0.0-20260508035653-2f416e5253f1"},
+		{"i:1.0", "< 0.54.0a1", "0.54.0"},
+		{"i:3", "<2", "2.5"},
+		{"i:0,f:2", "< 1", "1.5"},
+		{"i:0", "< 1, < 2", "3"},
+	} {
+		f.Add(s.events, s.bound, s.v)
+	}
+	ecosystems := []domain.Ecosystem{domain.EcosystemNPM, domain.EcosystemGo, domain.EcosystemPyPI, domain.EcosystemCratesIO, domain.EcosystemGitHubActions, "Debian:12"}
+	f.Fuzz(func(t *testing.T, spec, bound, v string) {
+		for _, eco := range ecosystems {
+			for _, typ := range []domain.RangeType{domain.RangeSemver, domain.RangeEcosystem} {
+				af := entry(eco, domain.Range{Type: typ, Events: parseEvents(spec)})
+				af.LastKnownAffected = bound
+				before := Evaluate(af, v)
+				closed, i, ok := ApplyUpperBound(af)
+				after := Evaluate(closed, v)
+				checkInvariants(t, after)
+				if ok != (i >= 0) {
+					t.Fatalf("index %d with ok=%v", i, ok)
+				}
+				if after.Status == before.Status {
+					continue
+				}
+				upper := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(bound), "<"))
+				below := Evaluate(entry(eco, domain.Range{Type: typ, Events: []domain.RangeEvent{{Introduced: "0"}, {Fixed: upper}}}), v)
+				if !ok || before.Status != Affected || after.Status != NotAffected || below.Status != NotAffected {
+					t.Fatalf("%s %s %q bound %q on %q: %s became %s", eco, typ, spec, bound, v, before.Status, after.Status)
+				}
+			}
+		}
+	})
+}

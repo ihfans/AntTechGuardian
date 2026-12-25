@@ -41,6 +41,8 @@ func TestFixes(t *testing.T) {
 		{"withdrawn", "pkg:npm/demo@2.0.0", "demo", []*domain.Advisory{withdrawn}, ""},
 		{"malicious", "pkg:npm/demo@2.0.0", "demo", []*domain.Advisory{
 			synthetic("MAL-2026-1", npm, "demo", domain.RangeSemver, ev{Introduced: "0"}, ev{Fixed: "1.0.0"})}, ""},
+		{"upper bound outside of the range", "pkg:npm/demo@2.0.4", "demo", []*domain.Advisory{
+			alias, boundedAdvisory("TEST-8", "< 2.0.4", "TEST-3")}, ""},
 		{"go versions", "pkg:golang/example.com/demo@v1.2.3", "example.com/demo", []*domain.Advisory{
 			synthetic("GO-2026-0001", golang, "example.com/demo", domain.RangeSemver, ev{Introduced: "0"}, ev{Fixed: "1.2.3"})}, "1.2.3"},
 	} {

@@ -218,3 +218,48 @@ func TestScanBrokenWorkflow(t *testing.T) {
 		}
 	}
 }
+
+// TestUpperBoundOutsideOfRange: GHSA-vqf5-2xx6-9wfm affects
+// github/codeql-action from 2.26.11 without an end, and says "< 3.0.0" next to
+// the range. "scan" applies that bound and "explain" says so.
+func TestUpperBoundOutsideOfRange(t *testing.T) {
+	setClock(t, textNow)
+	adv := osvRecord(t, "GHSA-vqf5-2xx6-9wfm")
+	adv.Provenance.FetchedAt = textNow.Add(-time.Hour)
+	db := newTestDB(t, textNow.Add(-time.Hour), testEcosystems, adv)
+	project := func(version string) string {
+		return temprepo.New(t, map[string]string{
+			".github/workflows/ci.yml": "jobs:\n  a:\n    steps:\n      - uses: github/codeql-action/init@" + version + "\n",
+		}, temprepo.Options{})
+	}
+	fixed, affected := project("v4.39.7"), project("v2.28.1")
+	for _, tt := range []struct {
+		dir      string
+		code     domain.ExitCode
+		findings int
+	}{{fixed, domain.ExitOK, 0}, {affected, domain.ExitPolicyFail, 1}} {
+		r := scanIn(t, tt.dir, "scan", "--db-path", db, "--output", "json")
+		rep := decodeScan(t, r)
+		if r.code != tt.code || len(rep.findingsOf(checkAdvisory)) != tt.findings {
+			t.Errorf("want %d findings, got exit %d\n%s", tt.findings, r.code, r.stdout)
+		}
+	}
+
+	r, rep := explainIn(t, fixed, db, "CVE-2025-24362")
+	if r.code != domain.ExitOK || rep.Status != explainNotAffected || len(rep.NotAffected) != 1 {
+		t.Fatalf("exit %d status %s", r.code, rep.Status)
+	}
+	if d := cmp.Diff([]explainUpperBound{{
+		AdvisoryID: "GHSA-vqf5-2xx6-9wfm", Source: "osv-direct/test", Range: "introduced 2.26.11", UpperBound: "< 3.0.0",
+		Field: "database_specific.last_known_affected_version_range",
+	}}, rep.NotAffected[0].UpperBounds); d != "" {
+		t.Errorf("upper bounds (-want +got):\n%s", d)
+	}
+	if _, rep := explainIn(t, affected, db, "CVE-2025-24362"); rep.Status != explainAffected || rep.Findings[0].MinimumFixed != "3.28.3" {
+		t.Errorf("v2.28.1: status %s", rep.Status)
+	}
+	for _, lang := range []string{"en", "id"} {
+		golden.AssertString(t, "explain_bound_not_affected."+lang+".txt", explainText(t, fixed, db, "--lang", lang, "CVE-2025-24362").stdout)
+		golden.AssertString(t, "explain_bound_affected."+lang+".txt", explainText(t, affected, db, "--lang", lang, "CVE-2025-24362").stdout)
+	}
+}

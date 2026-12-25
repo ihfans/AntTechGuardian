@@ -55,7 +55,10 @@ selects another database file. The scan never uses the network.
   other ecosystems compare names exactly. Withdrawn advisories are
   ignored.
 - **Versions.** The installed version is evaluated against the published
-  ranges and version lists with the ecosystem's own version rules.
+  ranges and version lists with the ecosystem's own version rules. When a
+  range has no end and GitHub states one next to it (`< 3.0.0`), that bound
+  is used, except for malicious packages; `antguard explain` shows where
+  ([ADR-0039](adr/0039-upper-bound-outside-the-range.md)).
 - **Aliases.** Records that describe the same vulnerability (for example
   `PYSEC-...`, `GHSA-...` and `CVE-...`) are merged into one finding per
   package and file, named after the canonical record, with the other
@@ -578,7 +581,7 @@ are accepted as in `scan`.
 `status`, `advisories[]` (the database records), `kev[]`, `kev_available`,
 `findings[]` (as in `scan`, plus `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
-`not_affected[]`, `unnamed_dependencies`, `not_available[]`, `compromise`
+`not_affected[]` (with `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
 (malicious packages only, as in `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`
 and `attribution`.

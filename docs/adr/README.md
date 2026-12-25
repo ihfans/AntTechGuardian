@@ -43,6 +43,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0035](0035-ci-hardening-rules.md) | Hardening rules for GitHub Actions | Accepted |
 | [0036](0036-scope-exclusions.md) | Paths excluded from a scan | Accepted |
 | [0038](0038-github-actions-advisories.md) | Matching GitHub Actions with advisories | Accepted |
+| [0039](0039-upper-bound-outside-the-range.md) | Upper bounds that GitHub states outside of the range | Accepted |
 
 ## Adding an ADR
 

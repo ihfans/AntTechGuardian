@@ -275,6 +275,28 @@ func ecosystemOrdering(c domain.VersionComparator) ordering {
 	}
 }
 
+// orderingFor returns the ordering of a range type, or the issue that
+// prevents its evaluation.
+func orderingFor(eco domain.Ecosystem, t domain.RangeType, cmp domain.VersionComparator, cmpErr error) (ordering, *Issue) {
+	switch t {
+	case domain.RangeGit:
+		return ordering{}, &Issue{Reason: ReasonGitRange, Err: errors.New("GIT ranges need the repository commit graph")}
+	case domain.RangeSemver:
+		if eco == domain.EcosystemGitHubActions {
+			// Tags and advisory versions are not strict semantic versions.
+			return ecosystemOrdering(cmp), nil
+		}
+		return semverOrdering(eco), nil
+	case domain.RangeEcosystem:
+		if cmp == nil {
+			return ordering{}, &Issue{Reason: ReasonNoComparator, Err: cmpErr}
+		}
+		return ecosystemOrdering(cmp), nil
+	default:
+		return ordering{}, &Issue{Reason: ReasonInvalidRange, Err: fmt.Errorf("unknown range type %q", t)}
+	}
+}
+
 // Event kinds, in the order used to break ties between events of equal
 // version: closing events first, so that an "introduced" at the same
 // version wins and the range errs towards "affected". This also keeps the
@@ -294,23 +316,9 @@ type event struct {
 }
 
 func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.VersionComparator, cmpErr error) (bool, *Issue) {
-	var ord ordering
-	switch r.Type {
-	case domain.RangeGit:
-		return false, &Issue{Reason: ReasonGitRange, Err: errors.New("GIT ranges need the repository commit graph")}
-	case domain.RangeSemver:
-		ord = semverOrdering(eco)
-		if eco == domain.EcosystemGitHubActions {
-			// Tags and advisory versions are not strict semantic versions.
-			ord = ecosystemOrdering(cmp)
-		}
-	case domain.RangeEcosystem:
-		if cmp == nil {
-			return false, &Issue{Reason: ReasonNoComparator, Err: cmpErr}
-		}
-		ord = ecosystemOrdering(cmp)
-	default:
-		return false, &Issue{Reason: ReasonInvalidRange, Err: fmt.Errorf("unknown range type %q", r.Type)}
+	ord, issue := orderingFor(eco, r.Type, cmp, cmpErr)
+	if issue != nil {
+		return false, issue
 	}
 	if err := r.Validate(); err != nil {
 		return false, &Issue{Reason: ReasonInvalidRange, Err: err}

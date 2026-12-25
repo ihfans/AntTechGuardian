@@ -55,7 +55,11 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   ekosistem lain membandingkan nama persis. Advisory yang ditarik
   (withdrawn) diabaikan.
 - **Versi.** Versi terpasang dievaluasi terhadap range dan daftar versi
-  yang dipublikasikan dengan aturan versi ekosistemnya sendiri.
+  yang dipublikasikan dengan aturan versi ekosistemnya sendiri. Bila range
+  tidak punya akhir dan GitHub menyebutkannya di samping range (`< 3.0.0`),
+  batas itu dipakai, kecuali untuk paket berbahaya; `antguard explain`
+  menunjukkan di mana
+  ([ADR-0039](adr/0039-upper-bound-outside-the-range.md)).
 - **Alias.** Record yang menjelaskan kerentanan yang sama (misalnya
   `PYSEC-...`, `GHSA-...`, dan `CVE-...`) digabung menjadi satu temuan per
   paket dan file, dinamai dengan record kanonik, dengan ID lain sebagai
@@ -596,7 +600,7 @@ konfigurasi diterima seperti pada `scan`.
 `status`, `advisories[]` (record di database), `kev[]`, `kev_available`,
 `findings[]` (seperti `scan`, ditambah `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
-`not_affected[]`, `unnamed_dependencies`, `not_available[]`, `compromise`
+`not_affected[]` (dengan `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
 (hanya paket berbahaya, seperti pada `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`,
 dan `attribution`.

@@ -1,0 +1,44 @@
+AntTechGuardian: explain CVE-2025-24362
+
+Target   : .
+Coverage : complete
+Database : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
+
+Advisory GHSA-vqf5-2xx6-9wfm (aliases: CVE-2025-24362)
+  Summary : GitHub PAT written to debug artifacts
+  Source  : osv-direct/test (fetched 2026-12-24 11:00 UTC)
+
+[▲ HIGH] github/codeql-action v2.28.1 (GitHub Actions)
+  Vulnerability  : GHSA-vqf5-2xx6-9wfm (aliases: CVE-2025-24362)
+  Package URL    : pkg:github/github/codeql-action@v2.28.1
+  Relationship   : direct, scope prod, depth 1
+  Fixed versions : 3.28.3 (minimum); all published: 3.28.3
+
+  Why it was detected:
+    ✓ Installed version v2.28.1 is in the affected range ">=2.26.11" (GHSA-vqf5-2xx6-9wfm); the range has no end, but the advisory limits it to "< 3.0.0" in database_specific.last_known_affected_version_range
+    ✓ The package matches the name github/codeql-action and ecosystem GitHub Actions of the advisory (GHSA-vqf5-2xx6-9wfm)
+    ✓ Advisory source: osv-direct/test, GHSA-vqf5-2xx6-9wfm (fetched 2026-12-24 11:00 UTC)
+    ✓ The version is the tag used in .github/workflows/ci.yml:4 (a tag can be moved to other code), finding agf1-7486fb0abc0fc5a201809c18c2ac8dfd
+
+  Dependency paths (1 of 1):
+    . (scanned project)
+    └─ github/codeql-action@v2.28.1 (direct, prod)
+
+  Risk context:
+    Risk level   : high (risk-model/v0, rules: base-cvss, kev-unavailable)
+    CVSS         : 7.1 (v4.0, GHSA-vqf5-2xx6-9wfm; computed by antguard from CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N)
+    EPSS         : not available (antguard has no EPSS data yet)
+    CISA KEV     : could not be checked (no catalog in the database; run antguard db update --source cisa-kev)
+    Reachability : not available (no reachability analysis yet)
+    Provenance   : not available (provenance is not checked yet)
+
+  Confidence:
+    Package identification : high
+    Vulnerability match    : high
+    Affected version       : medium
+    Reachability evidence  : not available
+    Remediation            : not available
+
+CVE-2025-24362 affects this project (affected package versions: 1). This does not mean that it was shown to be exploitable here.
+
+by:sumberdev · https://sumberdev.com

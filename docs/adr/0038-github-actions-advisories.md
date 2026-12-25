@@ -51,7 +51,7 @@ Pinning to a commit is the recommended practice, so failing on it would punish t
 
 - Every project with a workflow that uses an action needs one more import, about 0.1 MiB. Until then its scans fail with exit code 3, also where they passed before. The database must be migrated once by any `antguard db update`.
 - Some fixed versions stay undecided: `pypa/gh-action-pypi-publish@v1.14.3` is the fixed release, but the advisory also has a git range. The same holds for `reviewdog/action-setup@v1.5.0` because of the listed version `1`.
-- Ranges are applied as published. GHSA-vqf5-2xx6-9wfm has an entry for `github/codeql-action` from 2.26.11 without an upper bound; GitHub's own field says "before 3.0.0" but is not part of the range. Every newer complete version, such as `v4.39.7`, is therefore reported as affected.
+- GHSA-vqf5-2xx6-9wfm has an entry for `github/codeql-action` from 2.26.11 without an upper bound in the range; GitHub states "< 3.0.0" next to it. [ADR-0039](0039-upper-bound-outside-the-range.md) applies that bound, so newer versions such as `v4.39.7` are not reported.
 - An attack that moves a release tag is not visible: `v46.0.1` is judged by its name.
 - On 18,702 tags of the 50 repositories with advisories, the verdicts were the same as those of a separate evaluator written in Python for this check: 25,615 pairs of advisory and version, no difference.
 

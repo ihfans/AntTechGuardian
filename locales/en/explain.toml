@@ -41,6 +41,7 @@ explain_fixed_unordered = "{{.Versions}} (as published; none is known to be a fi
 
 explain_why_heading = "Why it was detected:"
 explain_evidence_range = "Installed version {{.Version}} is in the affected range \"{{.Range}}\" ({{.Advisory}})"
+explain_evidence_bound = "the range has no end, but the advisory limits it to \"{{.Bound}}\" in {{.Field}}"
 explain_evidence_listed = "Installed version {{.Version}} is listed as affected ({{.Advisory}})"
 explain_evidence_identity = "The package matches the name {{.Name}} and ecosystem {{.Ecosystem}} of the advisory ({{.Advisory}})"
 explain_evidence_source = "Advisory source: {{.Source}}, {{.Advisory}}"
@@ -77,6 +78,7 @@ explain_confidence_medium = "medium"
 explain_confidence_high = "high"
 
 explain_not_checked_heading = "Named by the advisory, but not compared (the installed version is not known):"
+explain_upper_bound = "Only because of an upper bound outside of the range: {{.Advisory}} ({{.Source}}) publishes {{.Range}} without an end and states \"{{.Bound}}\" in {{.Field}}."
 explain_not_affected_heading = "Installed versions outside the affected ranges:"
 
 explain_result_affected = "{{.ID}} affects this project (affected package versions: {{.Count}}). This does not mean that it was shown to be exploitable here."

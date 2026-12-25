@@ -25,7 +25,6 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 	"github.com/ihfans/AntTechGuardian/internal/version"
-	"github.com/ihfans/AntTechGuardian/internal/version/osvrange"
 )
 
 // Answers of "antguard explain", from the most to the least important:
@@ -190,6 +189,20 @@ type explainFinding struct {
 type explainNotAffectedPkg struct {
 	Package   scanPackage    `json:"package"`
 	Locations []scanLocation `json:"locations"`
+	// UpperBounds are the ranges that contain the version as published, and
+	// the bound outside of the range that excludes it.
+	UpperBounds []explainUpperBound `json:"upper_bounds"`
+}
+
+// explainUpperBound is an upper bound that an advisory states outside of its
+// range.
+type explainUpperBound struct {
+	AdvisoryID string `json:"advisory_id"`
+	Source     string `json:"source"`
+	Range      string `json:"range"`
+	UpperBound string `json:"upper_bound"`
+	// Field is where the advisory states the bound.
+	Field string `json:"field"`
 }
 
 // advisoryStore finds advisory records by any of their identifiers.
@@ -422,13 +435,9 @@ func minimumFixed(p *domain.Package, fixed []string, records []*domain.Advisory)
 				continue
 			}
 		}
-		affected := slices.ContainsFunc(records, func(r *domain.Advisory) bool {
-			return !r.IsWithdrawn() && slices.ContainsFunc(r.Affected, func(af domain.Affected) bool {
-				return matching.Applies(&af, p) &&
-					osvrange.Evaluate(af, v).Status == osvrange.Affected
-			})
-		})
-		if !affected {
+		candidate := *p
+		candidate.Version = v
+		if !matching.AnyAffects(records, &candidate) {
 			best = v
 		}
 	}
@@ -550,7 +559,13 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 		})
 	}
 	for _, n := range e.notAffected {
-		p := explainNotAffectedPkg{Package: packageJSON(&n.Package), Locations: []scanLocation{}}
+		p := explainNotAffectedPkg{Package: packageJSON(&n.Package), Locations: []scanLocation{}, UpperBounds: []explainUpperBound{}}
+		for _, u := range matching.BoundedOut(e.records, &n.Package) {
+			p.UpperBounds = append(p.UpperBounds, explainUpperBound{
+				AdvisoryID: string(u.AdvisoryID), Source: u.Source, Range: u.Range, UpperBound: u.UpperBound,
+				Field: matching.UpperBoundSource,
+			})
+		}
 		for _, l := range n.Package.Locations {
 			p.Locations = append(p.Locations, scanLocation{Path: l.Path, Line: l.Line})
 		}
@@ -792,6 +807,12 @@ func (a *app) writeOtherPackages(b *strings.Builder, rep *explainReport) {
 			m := a.listLimit(len(files))
 			fmt.Fprintf(b, "  %s %s (%s) %s\n", quote(p.Package.Name), quote(p.Package.Version), p.Package.Ecosystem, strings.Join(files[:m], ", "))
 			a.writeMore(b, "    ", len(files)-m)
+			for _, u := range p.UpperBounds {
+				b.WriteString("    " + a.warn(a.loc.T("explain_upper_bound", map[string]any{
+					"Advisory": quote(u.AdvisoryID), "Source": quote(u.Source), "Range": prose(rangeText(u.Range)),
+					"Bound": quote(u.UpperBound), "Field": u.Field,
+				})) + "\n")
+			}
 		}
 		a.writeMore(b, "  ", len(rep.NotAffected)-n)
 	}
@@ -878,7 +899,11 @@ func (a *app) evidenceText(f *explainFinding) []string {
 				continue
 			}
 			data["Range"] = prose(rangeText(e.Facts["range"]))
-			add(&ranges, a.loc.T("explain_evidence_range", data))
+			line := a.loc.T("explain_evidence_range", data)
+			if bound := e.Facts["upper_bound"]; bound != "" {
+				line += "; " + a.loc.T("explain_evidence_bound", map[string]any{"Bound": quote(bound), "Field": quote(e.Facts["upper_bound_source"])})
+			}
+			add(&ranges, line)
 		case domain.EvidencePackageIdentity:
 			data["Name"], data["Ecosystem"] = quote(e.Facts["name"]), quote(e.Facts["ecosystem"])
 			add(&identity, a.loc.T("explain_evidence_identity", data))

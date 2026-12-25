@@ -1,0 +1,19 @@
+AntTechGuardian: explain CVE-2025-24362
+
+Target   : .
+Cakupan  : lengkap
+Database : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+
+Advisory GHSA-vqf5-2xx6-9wfm (alias: CVE-2025-24362)
+  Ringkasan : GitHub PAT written to debug artifacts
+  Sumber    : osv-direct/test (diambil 2026-12-24 11:00 UTC)
+  Paket yang disebut advisory:
+    github/codeql-action (GitHub Actions), diperbaiki di: 3.28.3
+
+Versi terpasang di luar range terdampak:
+  github/codeql-action v4.39.7 (GitHub Actions) .github/workflows/ci.yml:4
+    Hanya karena batas atas di luar range: GHSA-vqf5-2xx6-9wfm (osv-direct/test) menerbitkan >=2.26.11 tanpa akhir dan menyebut "< 3.0.0" di database_specific.last_known_affected_version_range.
+
+Tidak terdampak sejauh yang diketahui: versi terpasang di luar range yang dipublikasikan CVE-2025-24362. Ini bukan bukti bahwa paketnya aman.
+
+by:sumberdev · https://sumberdev.com

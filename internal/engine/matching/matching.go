@@ -42,6 +42,14 @@
 // overrides one that is not: an undetermined record keeps its group
 // undetermined unless another record finds the version affected.
 //
+// # Upper bounds outside of the range
+//
+// Some entries of the GitHub Advisory Database have a range without an end
+// and state the end next to it. That bound is applied as described at
+// [osvrange.ApplyUpperBound], except in groups about a malicious package,
+// where a wrong bound would hide malware. [BoundedOut] tells which entries no
+// longer match a version because of it.
+//
 // # Unresolved versions
 //
 // Packages whose version is not determined by the scanned files (a range
@@ -329,13 +337,17 @@ type record struct {
 }
 
 type hit struct {
-	af  domain.Affected
+	af  domain.Affected // as published
 	res osvrange.Result
+	// bounded is set when the range that contains the version was closed by
+	// the bound af.LastKnownAffected.
+	bounded bool
 }
 
 // evaluate decides one advisory record for the package. ok is false when no
-// affected entry names the package.
-func evaluate(adv *domain.Advisory, p *domain.Package) (record, bool) {
+// affected entry names the package. With bounds, upper bounds published
+// outside of the ranges are applied.
+func evaluate(adv *domain.Advisory, p *domain.Package, bounds bool) (record, bool) {
 	rec := record{adv: adv, status: osvrange.NotAffected}
 	matched := false
 	undetermined := false
@@ -346,10 +358,14 @@ func evaluate(adv *domain.Advisory, p *domain.Package) (record, bool) {
 		matched = true
 		rec.fixed = append(rec.fixed, af.FixedVersions()...)
 		rec.commits = append(rec.commits, af.FixCommits()...)
-		r := osvrange.Evaluate(af, p.Version)
+		ranges, closed := af, -1
+		if bounds {
+			ranges, closed, _ = osvrange.ApplyUpperBound(af)
+		}
+		r := osvrange.Evaluate(ranges, p.Version)
 		switch r.Status {
 		case osvrange.Affected:
-			rec.hits = append(rec.hits, hit{af: af, res: r})
+			rec.hits = append(rec.hits, hit{af: af, res: r, bounded: closed >= 0 && r.Range == closed})
 		case osvrange.NotEvaluable:
 			undetermined = true
 			if err := r.Err(); err != nil {
@@ -366,21 +382,37 @@ func evaluate(adv *domain.Advisory, p *domain.Package) (record, bool) {
 	return rec, matched
 }
 
-// matchPackage evaluates the advisories of one resolved package.
-func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, kev KEVSource, now time.Time) ([]domain.Finding, []Undetermined, error) {
-	p := n.Package
+// evaluateGroups evaluates the active advisories that name the package and
+// returns their records by alias group. Upper bounds published outside of
+// the ranges are not used in a group about a malicious package.
+func evaluateGroups(advs []*domain.Advisory, p *domain.Package) [][]record {
 	var recs []record
 	for _, a := range advs {
 		if a.IsWithdrawn() {
 			continue
 		}
-		if rec, ok := evaluate(a, &p); ok {
+		if rec, ok := evaluate(a, p, true); ok {
 			recs = append(recs, rec)
 		}
 	}
+	groups := groupByAlias(recs)
+	for _, grp := range groups {
+		if !slices.ContainsFunc(grp, func(r record) bool { return r.adv.IsMalicious() }) {
+			continue
+		}
+		for i := range grp {
+			grp[i], _ = evaluate(grp[i].adv, p, false)
+		}
+	}
+	return groups
+}
+
+// matchPackage evaluates the advisories of one resolved package.
+func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, kev KEVSource, now time.Time) ([]domain.Finding, []Undetermined, error) {
+	p := n.Package
 	var findings []domain.Finding
 	var undetermined []Undetermined
-	for _, grp := range groupByAlias(recs) {
+	for _, grp := range evaluateGroups(advs, &p) {
 		ids := groupIDs(grp)
 		var affected, open []record
 		for _, r := range grp {
@@ -646,6 +678,10 @@ func recordEvidence(r record, p *domain.Package) []domain.Evidence {
 			rg := h.af.Ranges[h.res.Range]
 			facts["range_type"] = string(rg.Type)
 			facts["range"] = describeRange(rg)
+			if h.bounded {
+				facts["upper_bound"] = h.af.LastKnownAffected
+				facts["upper_bound_source"] = UpperBoundSource
+			}
 		}
 		out = append(out, domain.Evidence{Kind: domain.EvidenceVersionInRange, Source: src, Facts: facts})
 	}

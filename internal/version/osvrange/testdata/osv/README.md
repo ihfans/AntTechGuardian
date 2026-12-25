@@ -23,6 +23,7 @@ fixed versions), not from this package.
 | `GHSA-hw6r-g8gj-2987.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2023-08-30T20:47:13Z | CC-BY-4.0 (GitHub Advisory Database) |
 | `GHSA-qmg3-hpqr-gqvc.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2025-10-22T19:29:23Z | CC-BY-4.0 (GitHub Advisory Database) |
 | `GHSA-5xjx-3w67-w9x9.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2026-10-30T20:30:05Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-vqf5-2xx6-9wfm.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2026-04-01T17:41:21Z | CC-BY-4.0 (GitHub Advisory Database) |
 
 Licenses as stated by the upstream databases:
 
@@ -51,5 +52,6 @@ The records of GitHub Actions were taken on 2026-12-25 from
 `https://osv-vulnerabilities.storage.googleapis.com/GitHub%20Actions/all.zip`.
 They cover: versions without the `v` of the tags, short versions (`41`,
 `3`), a name in mixed case, a name with a path, a name that is a URL, a
-listed version that is a moving tag (`1`), and a GIT range next to an
-ECOSYSTEM range.
+listed version that is a moving tag (`1`), a GIT range next to an
+ECOSYSTEM range, and a range without an end whose upper bound is only in
+`last_known_affected_version_range`.

@@ -41,6 +41,7 @@ explain_fixed_unordered = "{{.Versions}} (seperti dipublikasikan; tidak ada yang
 
 explain_why_heading = "Kenapa terdeteksi:"
 explain_evidence_range = "Versi terpasang {{.Version}} berada di range terdampak \"{{.Range}}\" ({{.Advisory}})"
+explain_evidence_bound = "range ini tanpa akhir, tetapi advisory membatasinya ke \"{{.Bound}}\" di {{.Field}}"
 explain_evidence_listed = "Versi terpasang {{.Version}} tercantum sebagai terdampak ({{.Advisory}})"
 explain_evidence_identity = "Paket cocok dengan nama {{.Name}} dan ekosistem {{.Ecosystem}} di advisory ({{.Advisory}})"
 explain_evidence_source = "Sumber advisory: {{.Source}}, {{.Advisory}}"
@@ -77,6 +78,7 @@ explain_confidence_medium = "sedang"
 explain_confidence_high = "tinggi"
 
 explain_not_checked_heading = "Disebut advisory, tetapi tidak dicocokkan (versi terpasangnya tidak diketahui):"
+explain_upper_bound = "Hanya karena batas atas di luar range: {{.Advisory}} ({{.Source}}) menerbitkan {{.Range}} tanpa akhir dan menyebut \"{{.Bound}}\" di {{.Field}}."
 explain_not_affected_heading = "Versi terpasang di luar range terdampak:"
 
 explain_result_affected = "{{.ID}} berdampak pada project ini (versi paket terdampak: {{.Count}}). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini."
