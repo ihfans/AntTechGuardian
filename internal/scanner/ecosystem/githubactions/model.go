@@ -156,6 +156,10 @@ func Read(ctx context.Context, fsys fs.FS, p string) (*File, error) {
 		return nil, err
 	}
 	f.Path, f.Workflow = p, isWorkflow(p)
+	// Some references, such as image names, are only checked here.
+	if _, err := buildResult(fsys, p, f); err != nil {
+		return nil, err
+	}
 	return f, nil
 }
 
