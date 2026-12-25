@@ -55,7 +55,11 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	return buildResult(fsys, p, f)
+	res, err := buildResult(fsys, p, f)
+	if err != nil {
+		return nil, err
+	}
+	return res, addInstalls(ctx, fsys, f, res)
 }
 
 // buildResult turns the references and images of the file p into packages.

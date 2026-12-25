@@ -69,6 +69,8 @@ type instruction struct {
 	cmd   string // instruction name in lower case
 	flags []string
 	args  string // the rest after the flags, trimmed
+	// heredocs are the here-documents of a RUN instruction.
+	heredocs []string
 }
 
 // dockerfile is the result of reading the lines of a Dockerfile.
@@ -169,6 +171,7 @@ func lexDockerfile(ctx context.Context, data []byte) (*dockerfile, error) {
 		if canContainHeredoc(ins, df.escape) {
 			for _, h := range heredocs(buf.String(), df.escape) {
 				terminated := false
+				var body strings.Builder
 				for i < len(lines) {
 					r := trimNewline(lines[i])
 					i++
@@ -179,9 +182,15 @@ func lexDockerfile(ctx context.Context, data []byte) (*dockerfile, error) {
 						terminated = true
 						break
 					}
+					if ins.cmd == "run" {
+						body.WriteString(r + "\n")
+					}
 				}
 				if !terminated {
 					return nil, fmt.Errorf("line %d: unterminated here-document %q", lineNo, h.name)
+				}
+				if ins.cmd == "run" {
+					ins.heredocs = append(ins.heredocs, body.String())
 				}
 			}
 		}

@@ -505,7 +505,28 @@ isinya hampir tidak meragukan:
 
 File seperti itu yang memuat baris yang tidak bisa dibaca gagal di-parse. Teks
 lain diabaikan dan tidak dicantumkan. Karena itu daftar nama tanpa versi di file
-seperti `install/names.txt` tidak ditemukan.
+seperti `install/names.txt` hanya ditemukan lewat perintah.
+
+**File yang disebut sebuah perintah** dibaca apa pun namanya: file yang
+diberikan ke `pip install -r` (juga `pip download`, `pip wheel`, dan
+`uv pip install`) oleh instruksi `RUN` di Dockerfile, atau oleh langkah `run`
+di workflow atau composite action. Perintahnya dibaca sebagai teks dan tidak
+pernah dijalankan.
+
+- Di Dockerfile, `COPY`, `ADD`, bind mount, dan `WORKDIR` menentukan file proyek
+  mana yang dimaksud. Direktori Dockerfile dianggap sebagai build context, atau
+  jika filenya tidak ada di sana, direktori terdekat di atasnya yang memuatnya.
+- Di workflow, nama file dimulai dari root repositori, atau dari
+  `working-directory`.
+- File yang tidak bisa dibaca gagal di-parse, exit code `3`. Symbolic link juga,
+  sebagai file yang tidak didukung.
+- Jika sebuah nama tidak mengarah ke file mana pun, laporan mencantumkannya
+  sebagai tidak ditentukan, dan exit code tidak berubah:
+  `-r /tmp/all.txt (not among the scanned files)`. File itu bisa saja dibuat
+  oleh perintah sebelumnya. Hal yang sama berlaku untuk nama yang bergantung
+  pada variabel, URL (tidak pernah diunduh), dan file yang dikecualikan.
+- Constraints (`-c`), `uv pip sync`, skrip yang dipanggil perintah, file
+  Compose, dan sistem CI lain tidak diikuti.
 
 Jika sebuah teks dianggap requirements, kecualikan dengan
 [`scope.exclude`](#konfigurasi).

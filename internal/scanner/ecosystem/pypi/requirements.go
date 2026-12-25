@@ -105,6 +105,17 @@ func parseRequirements(ctx context.Context, fsys fs.FS, p string) (*domain.Parse
 	return rp.build()
 }
 
+// ParseNamed implements [scanner.NamedParser]: it reads a requirements file
+// that a command names with "-r". Neither its name nor its content is asked
+// whether it is one, and nothing is left out for a compiled file next to it.
+func (Adapter) ParseNamed(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
+	rp := &reqParser{ctx: ctx, fsys: fsys, visited: map[string]bool{}}
+	if err := rp.file(p, false, 0); err != nil {
+		return nil, err
+	}
+	return rp.build()
+}
+
 // file parses one file. constraint is set for files included with -c.
 func (rp *reqParser) file(p string, constraint bool, depth int) error {
 	if err := rp.ctx.Err(); err != nil {

@@ -96,7 +96,8 @@ unresolved entry `session.install (set by code)`.
 - A list of single words in a directory named `deps` is read as requirements.
   It adds unresolved entries, not findings about versions.
 - A list of bare names in a file without a telling name, such as
-  `install/names.txt`, is still not recognised.
+  `install/names.txt`, is still not recognised by its content. ADR-0061 finds
+  it when a command names it.
 - An excluded directory with only such texts is reported as excluded with an
   incomplete list, because nobody looked at them.
 - A file that `setup.cfg` or `pyproject.toml` names for an extra is read on its
@@ -108,7 +109,8 @@ unresolved entry `session.install (set by code)`.
 ## Not covered
 
 - `pixi.lock` before version 4, `mojoproject.toml`, the script metadata of a
-  `noxfile.py`, and requirements files with other extensions.
+  `noxfile.py`, and requirements files with other extensions that no command
+  names (ADR-0061).
 
 ## Alternatives considered
 
@@ -116,6 +118,6 @@ unresolved entry `session.install (set by code)`.
 - **Report every `.txt` file that is not a dependency file.** The list would
   hide what matters.
 - **Follow the names in `Dockerfile` and CI commands.** This finds files of any
-  name, but needs a reader for shell commands.
+  name, but needs a reader for shell commands. ADR-0061 adds it.
 - **Report `tox.ini` and `noxfile.py` as unsupported.** Most Python projects
   have one, so most scans would fail for the tools of their tests.

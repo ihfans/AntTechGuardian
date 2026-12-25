@@ -71,6 +71,7 @@ func FuzzDockerfile(f *testing.F) {
 		"# syntax=docker/dockerfile:1\nARG V=1\nFROM node:${V:-2} AS a\nRUN --mount=from=busybox,target=/b <<EOF\nFROM x\nEOF\nFROM a\nCOPY --from=0 / /\n",
 		"# escape=`\nFROM `\n  alpine\n",
 		"ARG R\nFROM ${R}/x:1\nFROM scratch\nCOPY --from=gcr.io/a/b@sha256:" + hex64 + " / /\n",
+		"FROM a AS b\nARG F=x\nCOPY [\"$F\", \"/r/\"]\nFROM b\nCOPY --from=b /r /q\nRUN --mount=type=bind,source=.,target=/m <<E\npip install -r /q/x -r /m/y\nE\n",
 	} {
 		f.Add([]byte(s))
 	}

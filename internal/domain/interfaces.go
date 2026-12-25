@@ -45,6 +45,22 @@ type ParseResult struct {
 	// Registries lists the registries the file declares for all of its
 	// packages, for formats that do not record a registry per package.
 	Registries []RegistryRef
+	// Includes lists other files that the file says are dependency files,
+	// whatever they are called. The scanner reads those that it has not read
+	// already.
+	Includes []FileReference
+}
+
+// FileReference is a file that another one names as a dependency file.
+type FileReference struct {
+	// Ecosystem is the ecosystem of the packages in the file.
+	Ecosystem Ecosystem
+	// Path is the slash-separated path relative to the scan root.
+	Path string
+	// Name is how the file is named there, for reports, without credentials.
+	Name string
+	// Location is where the file is named.
+	Location Location
 }
 
 // VersionComparator orders versions of one ecosystem according to that

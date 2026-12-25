@@ -82,7 +82,11 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	return buildResult(p, uses)
+	res, err := buildResult(p, uses)
+	if err != nil || isCompose(path.Base(p)) {
+		return res, err
+	}
+	return res, addInstalls(ctx, fsys, p, data, res)
 }
 
 func containsUnknown(s string) bool { return strings.Contains(s, unknownMark) }

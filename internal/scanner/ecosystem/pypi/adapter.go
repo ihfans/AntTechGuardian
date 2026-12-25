@@ -49,7 +49,10 @@ const (
 // zero value is ready to use.
 type Adapter struct{}
 
-var _ domain.EcosystemAdapter = Adapter{}
+var (
+	_ domain.EcosystemAdapter = Adapter{}
+	_ scanner.NamedParser     = Adapter{}
+)
 
 // Name implements the scanner's Namer interface.
 func (Adapter) Name() string { return "pypi" }

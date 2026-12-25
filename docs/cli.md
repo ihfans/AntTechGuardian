@@ -493,7 +493,26 @@ when its content leaves little doubt:
 
 A file like that with a line that cannot be read is a parse error. All other
 texts are ignored and not listed. A list of names without versions in a file
-such as `install/names.txt` is therefore not found.
+such as `install/names.txt` is therefore only found through a command.
+
+**Files named by a command** are read whatever they are called: those that a
+`RUN` instruction of a Dockerfile, or a `run` step of a workflow or composite
+action, hands to `pip install -r` (also `pip download`, `pip wheel` and
+`uv pip install`). The commands are read as text and never run.
+
+- In a Dockerfile, `COPY`, `ADD`, bind mounts and `WORKDIR` say which file of
+  the project is meant. The directory of the Dockerfile counts as the build
+  context, or else the nearest one above it in which the file exists.
+- In a workflow, names start at the root of the repository, or at the
+  `working-directory`.
+- A file that cannot be read is a parse error, exit code `3`. So is a symbolic
+  link, as an unsupported file.
+- When a name leads to no file, the report lists it as unresolved, and the exit
+  code does not change: `-r /tmp/all.txt (not among the scanned files)`. The
+  file can be made by an earlier command. The same goes for a name that depends
+  on a variable, a URL (never fetched), and a file that is excluded.
+- Constraints (`-c`), `uv pip sync`, scripts that the command calls, Compose
+  files and other CI systems are not followed.
 
 If a text is taken for requirements, exclude it with
 [`scope.exclude`](#configuration).
@@ -511,8 +530,9 @@ If a text is taken for requirements, exclude it with
   reported, and so is an exact pin when the other file was not compiled from
   this input.
 
-See [ADR-0051](adr/0051-names-of-requirements-files.md) and
-[ADR-0052](adr/0052-more-python-dependency-files.md).
+See [ADR-0051](adr/0051-names-of-requirements-files.md),
+[ADR-0052](adr/0052-more-python-dependency-files.md) and
+[ADR-0061](adr/0061-requirements-files-named-by-commands.md).
 
 ### GitHub Actions
 

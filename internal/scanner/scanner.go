@@ -30,6 +30,10 @@
 // are not walked (see [DefaultIgnoreDirs]): lockfiles, not installed
 // copies, are the source of truth.
 //
+// A file can also name others as dependency files, such as a Dockerfile that
+// runs "pip install -r deps/base.lst"; see [domain.ParseResult.Includes].
+// Those are read after the rest, whatever they are called.
+//
 // # Exclusions
 //
 // A path in [Options.Exclusions] is not parsed, and the parsers of other
@@ -281,6 +285,18 @@ type candidate struct {
 	known    bool
 	// symlink is set for a symbolic link that looks like a candidate.
 	symlink bool
+	// parser is set for a file that another file names as a dependency file,
+	// see [NamedParser]. Its own name does not matter then.
+	parser NamedParser
+}
+
+// outcome is what became of a candidate.
+type outcome struct {
+	candidate
+	file   domain.FileCoverage
+	parsed *domain.ParseResult
+	// uses are the exclusions that the parser met.
+	uses []int
 }
 
 // ErrNotDirectory is returned when the scan target is not a directory.
@@ -323,54 +339,39 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 	}
 	opts.Progress.found(named)
 	fsys := &safeFS{root: root, maxSize: opts.MaxFileSize}
-	files := make([]domain.FileCoverage, len(cands))
-	parsed := make([]*domain.ParseResult, len(cands))
-	uses := make([][]int, len(cands))
-	jobs := make(chan int)
-	var wg sync.WaitGroup
-	for range min(opts.Concurrency, max(len(cands), 1)) {
-		wg.Go(func() {
-			for i := range jobs {
-				if len(excl.matched) == 0 {
-					files[i], parsed[i] = process(ctx, fsys, cands[i], opts)
-				} else {
-					hidden := newExcludeFS(fsys, excl)
-					files[i], parsed[i] = process(ctx, hidden, cands[i], opts)
-					uses[i] = hidden.uses()
-					if files[i].Status == domain.FileParseError {
-						files[i].Detail = sanitize(files[i].Detail + hidden.note())
-					}
-				}
-				if ack, ok := opts.Acknowledgements[files[i].Path]; ok && files[i].Status == domain.FileUnsupported {
-					files[i].Acknowledgement = &ack
-				}
-				if !cands[i].format.AnyText {
-					opts.Progress.done.Add(1)
-				}
-			}
-		})
-	}
-feed:
-	for i := range cands {
-		select {
-		case jobs <- i:
-		case <-ctx.Done():
-			break feed
-		}
-	}
-	close(jobs)
-	wg.Wait()
-	if err := ctx.Err(); err != nil {
+	outs, err := processAll(ctx, fsys, cands, excl, opts)
+	if err != nil {
 		return nil, err
+	}
+	more, unread, err := included(ctx, fsys, outs, opts)
+	if err != nil {
+		return nil, err
+	}
+	if len(more) > 0 {
+		opts.Progress.total.Add(int64(len(more)))
+		read, err := processAll(ctx, fsys, more, excl, opts)
+		if err != nil {
+			return nil, err
+		}
+		outs = replaceOutcomes(outs, read)
+	}
+	files := make([]domain.FileCoverage, len(outs))
+	parsed := make([]*domain.ParseResult, len(outs), len(outs)+1)
+	uses := make([][]int, len(outs))
+	for i, o := range outs {
+		files[i], parsed[i], uses[i] = o.file, o.parsed, o.uses
 	}
 
 	g, err := graph.Build(parsed...)
 	if err != nil {
 		return nil, fmt.Errorf("merge dependency graphs: %w", err)
 	}
-	paths := make([]string, len(cands))
-	for i := range cands {
-		paths[i] = cands[i].path
+	paths := make([]string, len(outs))
+	for i := range outs {
+		paths[i] = outs[i].path
+	}
+	if len(unread) > 0 {
+		parsed = append(parsed, &domain.ParseResult{Requirements: unread})
 	}
 	files = slices.DeleteFunc(files, func(f domain.FileCoverage) bool {
 		switch f.Status {
@@ -395,6 +396,49 @@ feed:
 		return nil, fmt.Errorf("invalid coverage: %w", err)
 	}
 	return res, nil
+}
+
+// processAll parses the candidates in parallel and returns their outcomes in
+// the same order.
+func processAll(ctx context.Context, fsys fs.StatFS, cands []candidate, excl *exclusions, opts Options) ([]outcome, error) {
+	outs := make([]outcome, len(cands))
+	jobs := make(chan int)
+	var wg sync.WaitGroup
+	for range min(opts.Concurrency, max(len(cands), 1)) {
+		wg.Go(func() {
+			for i := range jobs {
+				o := &outs[i]
+				o.candidate = cands[i]
+				if len(excl.matched) == 0 {
+					o.file, o.parsed = process(ctx, fsys, cands[i], opts)
+				} else {
+					hidden := newExcludeFS(fsys, excl)
+					o.file, o.parsed = process(ctx, hidden, cands[i], opts)
+					o.uses = hidden.uses()
+					if o.file.Status == domain.FileParseError {
+						o.file.Detail = sanitize(o.file.Detail + hidden.note())
+					}
+				}
+				if ack, ok := opts.Acknowledgements[o.file.Path]; ok && o.file.Status == domain.FileUnsupported {
+					o.file.Acknowledgement = &ack
+				}
+				if !cands[i].format.AnyText {
+					opts.Progress.done.Add(1)
+				}
+			}
+		})
+	}
+feed:
+	for i := range cands {
+		select {
+		case jobs <- i:
+		case <-ctx.Done():
+			break feed
+		}
+	}
+	close(jobs)
+	wg.Wait()
+	return outs, ctx.Err()
 }
 
 // notDependencyFile is the status of a candidate that is left out of the
@@ -542,7 +586,11 @@ func parse(ctx context.Context, fsys fs.FS, c candidate, timeout time.Duration) 
 				done <- outcome{err: fmt.Errorf("adapter %s panicked: %v", adapterName(c.adapter), v)}
 			}
 		}()
-		res, err := c.adapter.Parse(pctx, fsys, c.path)
+		read := c.adapter.Parse
+		if c.parser != nil {
+			read = c.parser.ParseNamed
+		}
+		res, err := read(pctx, fsys, c.path)
 		done <- outcome{res: res, err: err}
 	}()
 	select {

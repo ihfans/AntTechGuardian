@@ -64,6 +64,7 @@ func FuzzWorkflow(f *testing.F) {
 		"jobs:\n  a: &a\n    uses: a/b/.github/workflows/c.yml@v1 # v1\n  b: *a\n",
 		"jobs: {a: {steps: [{uses: docker://a:1}, {uses: ./x}, {uses: $/y}]}}",
 		"jobs: {a: {container: 'docker://a:1', services: {b: &b {image: 'x/${{ '}}' }}:1', credentials: {username: u, password: p}}, c: *b}}}",
+		"env: {D: x}\njobs: {a: {steps: [{uses: actions/checkout@v4, with: {path: s}}, {run: 'cd s; pip install -r $D/${{ env.D }}/a', env: {D: '${{ env.D }}'}}]}}",
 	} {
 		f.Add([]byte(s))
 	}
