@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic package with an ordinary module named setup.py, which no build runs: it declares nothing and is no gap.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pyproject.toml",
+    "src/app/setup.py"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-pinned",
+      "version": "1.2",
+      "direct": true,
+      "source": "pyproject.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pyproject.toml",
+      "src/app/setup.py"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "setuptools"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

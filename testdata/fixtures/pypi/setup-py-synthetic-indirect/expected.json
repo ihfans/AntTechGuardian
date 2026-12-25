@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic setup.py files that call setup indirectly, each in a directory that is also a package: every one stays a visible gap.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "alias/setup.py",
+    "distutils/setup.py",
+    "function/setup.py",
+    "helper/setup.py"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [],
+    "failed": [
+      "alias/setup.py",
+      "distutils/setup.py",
+      "function/setup.py",
+      "helper/setup.py"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "setuptools",
+    "fail-closed"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

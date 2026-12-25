@@ -57,6 +57,26 @@ lockfile, `setup.cfg` or a `pyproject.toml` next to it probably has the list,
 and a gap (`PARSE_ERROR`) when nothing does. Literal lists are not read,
 since the code around them can change them.
 
+**A module named `setup.py`** in a package is not a setuptools script, and
+often enough it is a module *about* setup files that names every option. It
+declares nothing when all of this is certain from its text:
+
+- it is in a package: an `__init__.py` is next to it, or its top level has a
+  relative import, which Python refuses in a script;
+- `setup`, `setuptools` and `distutils` are not names in its code (texts and
+  comments may mention them);
+- what runs on import, which is everything outside the bodies of functions,
+  calls only a short list of functions such as `dataclass` and `re.compile`,
+  and imports no `*`;
+- what runs on import does not mention the options, except as attributes of a
+  class without bases.
+
+A setuptools script has to call something when it is run, so one that uses an
+alias, a function, `if __name__ == "__main__"` or a helper from another file
+fails the third condition. Code that cannot be split into tokens with
+certainty fails too. All of these stay what they were, a gap or an unresolved
+entry, and so does a module that does more on import than the list allows.
+
 **`hatch-requirements-txt`.** The files this plugin names are read like
 those of setuptools, but only when hatchling is the build backend. A custom
 metadata hook can add to them, so then the list counts as unknown.
@@ -71,5 +91,7 @@ metadata hook can add to them, so then the list counts as unknown.
   dependency file was reported without any dependencies. It is a gap now.
 - The search of `setup.py` can be deceived by code that hides the names. It
   finds ordinary code, not an attack on the scanner.
+- An ordinary module named `setup.py` can still be a gap, for example outside
+  of a package or when it registers something on import.
 - `hatch.toml`, `pixi.toml`, `pixi.lock` and the lockfiles of Rye are not
   recognised. ADR-0052 adds them.

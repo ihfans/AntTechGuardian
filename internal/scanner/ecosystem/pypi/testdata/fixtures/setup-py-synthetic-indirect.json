@@ -1,0 +1,27 @@
+{
+  "coverage": [
+    {
+      "path": "alias/setup.py",
+      "status": "parse_error",
+      "detail": "alias/setup.py:4: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+    },
+    {
+      "path": "distutils/setup.py",
+      "status": "parse_error",
+      "detail": "distutils/setup.py:4: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+    },
+    {
+      "path": "function/setup.py",
+      "status": "parse_error",
+      "detail": "function/setup.py:6: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+    },
+    {
+      "path": "helper/setup.py",
+      "status": "parse_error",
+      "detail": "helper/setup.py:6: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

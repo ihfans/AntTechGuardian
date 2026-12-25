@@ -302,10 +302,11 @@ func setupPyDeclares(data []byte) (int, string) {
 }
 
 // parseSetupPy looks at a setup.py, which is code and never run. One that
-// does not deal with dependencies declares nothing. For any other, what it
-// declares is not known: an unresolved entry says so when another file next
-// to it probably lists the dependencies, and otherwise it is an error,
-// because the project would look as if it had none.
+// does not deal with dependencies, or is a module that only has this name (see
+// [ordinaryModule]), declares nothing. For any other, what it declares is not
+// known: an unresolved entry says so when another file next to it probably
+// lists the dependencies, and otherwise it is an error, because the project
+// would look as if it had none.
 func parseSetupPy(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
 	data, err := readFile(fsys, p)
 	if err != nil {
@@ -313,7 +314,7 @@ func parseSetupPy(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResul
 	}
 	b := newBuilder(ctx)
 	line, what := setupPyDeclares(data)
-	if line == 0 {
+	if line == 0 || ordinaryModule(fsys, p, data) {
 		return b.result()
 	}
 	m := &manifestParser{reqParser: reqParser{ctx: ctx, fsys: fsys}, path: p}
