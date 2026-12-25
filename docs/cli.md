@@ -1243,7 +1243,7 @@ unchanged and exits with `3` (`DB_UPDATE_FAILED`).
 
   | `code` | Meaning |
   | --- | --- |
-  | `window_cuts_index` | The stored index reaches back further than the window, and the rest is removed. `previous_window_seconds` says how far it reached. A difference of less than 12 hours is not reported, and neither is a rebuild with `--fresh`. |
+  | `window_cuts_index` | The window of the previous update was longer, and the rest of the index is removed. `previous_window_seconds` is that window. Not reported for a rebuild with `--fresh`, nor for the first update of an index that an older version of antguard wrote, because such an index does not say which window it was built with. |
   | `window_below_cooldown` | The window is shorter than `minimum_release_age` (`minimum_release_age_seconds`) of the configuration in use, so the cooldown will report older versions as not checked. |
 - The sources are recorded as `release-index/go`, `release-index/pypi` and
   `release-index/crates.io`
@@ -1272,7 +1272,7 @@ of advisories, file size, the freshness of every source (`osv-direct/<ecosystem>
 `ghsa`, `ghsa-malware`, `cisa-kev`, `release-index/<ecosystem>`), the stored KEV catalog (version,
 release time, entries, entries with known ransomware use, mapping
 coverage), the release index per ecosystem (covered period, number of
-releases, scope) and the data license
+releases, scope, window of the last update) and the data license
 of every source with its attribution. For every source it
 shows its age, the limit that applies and whether it is stale, plus the
 overall freshness and the policy in force (see [freshness](#freshness)).
@@ -1282,7 +1282,8 @@ overall freshness and the policy in force (see [freshness](#freshness)).
 `max_age_seconds`, `limit_feed`, `feeds`, `stale` and `clock_skew`, a
 `kev` object (`catalog`, `coverage`; absent when no catalog is stored), a
 `release_index` array (per ecosystem `covered_from`, `covered_to`, `scope`
-`all` or `tagged`, `releases`; empty when none is stored), an
+`all` or `tagged`, `releases`, and `window_seconds`, the window of the last
+update, absent when it was not recorded; empty when none is stored), an
 `exit` object with `code` and `reasons[]`, and an `attribution` object. The
 format is described by a [JSON Schema](../api/db-status.v1.schema.json).
 Without a readable database there is no JSON object, only the error on

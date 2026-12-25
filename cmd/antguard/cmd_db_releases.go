@@ -211,6 +211,15 @@ type releaseCoverageJSON struct {
 	Releases          int64 `json:"releases"`
 }
 
+// releaseStatusJSON is the index of an ecosystem in "db status".
+type releaseStatusJSON struct {
+	releaseCoverageJSON
+	// WindowSeconds is the window of the last update. Absent when the
+	// database does not have it, which is so for an index of an older
+	// antguard.
+	WindowSeconds int64 `json:"window_seconds,omitempty"`
+}
+
 type releaseEcosystemJSON struct {
 	releaseCoverageJSON
 	// WindowSeconds is the window of this run: the --window value, or the
@@ -236,8 +245,8 @@ const (
 
 type releaseWarningJSON struct {
 	Code string `json:"code"`
-	// PreviousWindowSeconds is set for window_cuts_index: how far back the
-	// index reached at the end of the previous update.
+	// PreviousWindowSeconds is set for window_cuts_index: the window of the
+	// previous update.
 	PreviousWindowSeconds int64 `json:"previous_window_seconds,omitempty"`
 	// MinimumReleaseAgeSeconds is set for window_below_cooldown.
 	MinimumReleaseAgeSeconds int64 `json:"minimum_release_age_seconds,omitempty"`
@@ -317,25 +326,25 @@ func releaseUpdateReport(rep *dbupdate.ReleasesReport, minAge time.Duration) rel
 
 // releaseStatus reads the release index part of "db status"; empty when no
 // release index is stored.
-func releaseStatus(ctx context.Context, st *storage.Store) ([]releaseCoverageJSON, error) {
+func releaseStatus(ctx context.Context, st *storage.Store) ([]releaseStatusJSON, error) {
 	covs, err := st.ReleaseCoverages(ctx)
 	if err != nil {
 		return nil, err
 	}
-	out := []releaseCoverageJSON{}
+	out := []releaseStatusJSON{}
 	for _, c := range covs {
 		n, err := st.CountReleases(ctx, c.Ecosystem)
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, releaseCoverageReport(c, n))
+		out = append(out, releaseStatusJSON{releaseCoverageJSON: releaseCoverageReport(c, n), WindowSeconds: int64(c.Window / time.Second)})
 	}
 	return out, nil
 }
 
 // writeReleaseStatus writes the release index section of the text status;
 // nothing when none is stored.
-func (a *app) writeReleaseStatus(b *strings.Builder, rs []releaseCoverageJSON) {
+func (a *app) writeReleaseStatus(b *strings.Builder, rs []releaseStatusJSON) {
 	if len(rs) == 0 {
 		return
 	}
@@ -345,6 +354,11 @@ func (a *app) writeReleaseStatus(b *strings.Builder, rs []releaseCoverageJSON) {
 			"Ecosystem": r.Ecosystem, "Releases": r.Releases,
 			"From": r.From.Format(time.RFC3339), "To": r.To.Format(time.RFC3339),
 		}) + "\n")
+		if r.WindowSeconds > 0 {
+			b.WriteString("    " + a.loc.T("db_status_release_window", map[string]any{"Window": formatAge(time.Duration(r.WindowSeconds) * time.Second)}) + "\n")
+		} else {
+			b.WriteString("    " + a.loc.T("db_status_release_window_unknown") + "\n")
+		}
 		if r.Scope == string(storage.ScopeTagged) {
 			b.WriteString("    " + a.loc.T("db_status_release_tagged") + "\n")
 		}

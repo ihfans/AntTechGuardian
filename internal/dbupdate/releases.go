@@ -37,19 +37,6 @@ func ReleaseWindow(ecosystem string) time.Duration {
 	return DefaultReleaseWindow
 }
 
-// cutTolerance is how much longer than the window of this run the stored
-// index may reach without a report that it is cut. How far it reached is
-// measured at the end of the update that wrote it, so it includes the time
-// that update took: hours for a long Go window.
-const cutTolerance = 12 * time.Hour
-
-// cutsIndex reports whether an update with the given window removes a part of
-// an index that reached back stored. The same window moves on with every
-// update; that is not a cut.
-func cutsIndex(stored, window time.Duration) bool {
-	return stored-window >= min(cutTolerance, window/2)
-}
-
 // maxFutureSkew is how far ahead of the local clock a publication time
 // may lie before the feed is rejected: coverage must never reach into the
 // future.
@@ -90,11 +77,12 @@ type ReleaseEcosystemReport struct {
 	Source    string
 	// Window is how far back this run made the index reach.
 	Window time.Duration
-	// StoredWindow is how far back the index reached at the end of the
-	// previous update; zero when there was none.
+	// StoredWindow is the window of the previous update; zero when there was
+	// none, or when it was not recorded.
 	StoredWindow time.Duration
-	// Cut is set when the previous index reached back further than Window,
-	// so that this run removes the rest.
+	// Cut is set when StoredWindow is longer than Window, so that this run
+	// removes the rest. The same window moves on with every update; that is
+	// not a cut. It is not set when StoredWindow is not known.
 	Cut bool
 	// Coverage is the stored coverage afterwards.
 	Coverage storage.ReleaseCoverage
@@ -170,33 +158,18 @@ func UpdateReleases(ctx context.Context, opts ReleasesOptions) (*ReleasesReport,
 
 // planReleases compares the window of every source with the stored index.
 func planReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions) ([]ReleaseEcosystemReport, error) {
-	meta, err := st.Metadata(ctx)
-	if err != nil {
-		return nil, err
-	}
-	updated := map[string]time.Time{}
-	for _, s := range meta.Sources {
-		updated[s.Source] = s.FetchedAt
-	}
 	plan := make([]ReleaseEcosystemReport, len(opts.Sources))
 	for i, src := range opts.Sources {
 		er := ReleaseEcosystemReport{Ecosystem: src.Ecosystem(), Source: src.Name(), Window: opts.Window}
 		if er.Window <= 0 {
 			er.Window = ReleaseWindow(er.Ecosystem)
 		}
-		cov, have, err := st.ReleaseCoverage(ctx, er.Ecosystem)
+		cov, _, err := st.ReleaseCoverage(ctx, er.Ecosystem)
 		if err != nil {
 			return nil, err
 		}
-		if have {
-			// A snapshot can end long before the update that read it.
-			end := cov.To
-			if at := updated[cov.Source]; at.After(end) {
-				end = at
-			}
-			er.StoredWindow = end.Sub(cov.From)
-			er.Cut = cutsIndex(er.StoredWindow, er.Window)
-		}
+		er.StoredWindow = cov.Window
+		er.Cut = cov.Window > er.Window
 		plan[i] = er
 	}
 	return plan, nil
@@ -260,6 +233,10 @@ func importReleases(ctx context.Context, st *storage.Store, opts ReleasesOptions
 		cover.Cursor = page.Next
 		if page.Listed != nil {
 			cover.Listed = true
+		}
+		if page.Done {
+			// Before the last page the index does not reach that far.
+			cover.Window = er.Window
 		}
 		if err := st.Update(ctx, func(tx *storage.Tx) error {
 			if page.Listed != nil {

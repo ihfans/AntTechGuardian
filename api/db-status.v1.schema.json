@@ -269,6 +269,11 @@
           "releases": {
             "type": "integer",
             "minimum": 0
+          },
+          "window_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How far back the last update made the index reach: --window, or the default of the ecosystem. db status leaves it out when the database does not have it, which is so for an index that an older version wrote."
           }
         }
       },

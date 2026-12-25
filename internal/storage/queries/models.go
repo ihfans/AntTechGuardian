@@ -132,13 +132,14 @@ type RangeEvent struct {
 }
 
 type ReleaseCoverage struct {
-	Ecosystem   string
-	Source      string
-	CoveredFrom string
-	CoveredTo   string
-	Cursor      string
-	Scope       string
-	Listed      int64
+	Ecosystem     string
+	Source        string
+	CoveredFrom   string
+	CoveredTo     string
+	Cursor        string
+	Scope         string
+	Listed        int64
+	WindowSeconds sql.NullInt64
 }
 
 type ReleaseListing struct {

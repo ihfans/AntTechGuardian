@@ -140,6 +140,8 @@ db_note_release_https = "Catatan: feed rilis hanya dilindungi HTTPS; tidak ditan
 db_feed_releases = "indeks rilis"
 db_status_releases = "Indeks rilis:"
 db_status_release = "{{.Ecosystem}}: {{.Releases}} rilis terbit {{.From}} sampai {{.To}}"
+db_status_release_window = "jendela update terakhir: {{.Window}}"
+db_status_release_window_unknown = "jendela update terakhir: tidak tercatat (update indeks berikutnya akan mencatatnya)"
 db_status_release_listed = "semua versi sampai akhir periode ini terdaftar; umur versi yang lebih baru tidak diketahui"
 db_status_release_tagged = "hanya rilis bertag (tanpa pseudo-version)"
 

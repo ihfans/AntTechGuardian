@@ -43,6 +43,10 @@ type ReleaseCoverage struct {
 	// [Store.ReleaseListed]), so that a version published after To can be
 	// told from one published before From.
 	Listed bool
+	// Window is how far back the last completed update made the index
+	// reach, in whole seconds. Zero means that it is not known: the index
+	// was written before this was recorded, or an update is in progress.
+	Window time.Duration
 }
 
 func (c *ReleaseCoverage) validate() error {
@@ -53,6 +57,8 @@ func (c *ReleaseCoverage) validate() error {
 		return fmt.Errorf("release coverage %s: invalid window %s to %s", c.Ecosystem, c.From, c.To)
 	case c.Scope != ScopeAll && c.Scope != ScopeTagged:
 		return fmt.Errorf("release coverage %s: unknown scope %q", c.Ecosystem, c.Scope)
+	case c.Window < 0:
+		return fmt.Errorf("release coverage %s: negative window %s", c.Ecosystem, c.Window)
 	}
 	return nil
 }
@@ -99,10 +105,12 @@ func (tx *Tx) ApplyReleases(ctx context.Context, cov ReleaseCoverage, releases [
 	if cov.Listed {
 		listed = 1
 	}
+	window := int64(cov.Window / time.Second)
 	return tx.q.UpsertReleaseCoverage(ctx, queries.UpsertReleaseCoverageParams{
 		Ecosystem: cov.Ecosystem, Source: cov.Source,
 		CoveredFrom: from, CoveredTo: formatReleaseTime(cov.To),
 		Cursor: cov.Cursor, Scope: string(cov.Scope), Listed: listed,
+		WindowSeconds: sql.NullInt64{Int64: window, Valid: window > 0},
 	})
 }
 
@@ -191,7 +199,7 @@ func (s *Store) ReleaseCoverages(ctx context.Context) ([]ReleaseCoverage, error)
 			return err
 		}
 		for _, r := range rows {
-			c, err := coverageFromRow(r.Ecosystem, r.Source, r.CoveredFrom, r.CoveredTo, r.Cursor, r.Scope, r.Listed)
+			c, err := coverageFromRow(&r)
 			if err != nil {
 				return err
 			}
@@ -210,18 +218,21 @@ func releaseCoverage(ctx context.Context, q *queries.Queries, ecosystem string) 
 	if err != nil {
 		return ReleaseCoverage{}, false, err
 	}
-	c, err := coverageFromRow(r.Ecosystem, r.Source, r.CoveredFrom, r.CoveredTo, r.Cursor, r.Scope, r.Listed)
+	c, err := coverageFromRow(&r)
 	return c, err == nil, err
 }
 
-func coverageFromRow(ecosystem, source, from, to, cursor, scope string, listed int64) (ReleaseCoverage, error) {
-	c := ReleaseCoverage{Ecosystem: ecosystem, Source: source, Cursor: cursor, Scope: ReleaseScope(scope), Listed: listed != 0}
-	var err error
-	if c.From, err = parseTime(from); err != nil {
-		return ReleaseCoverage{}, corruptf("release coverage %s covered_from: %w", ecosystem, err)
+func coverageFromRow(r *queries.ReleaseCoverage) (ReleaseCoverage, error) {
+	c := ReleaseCoverage{
+		Ecosystem: r.Ecosystem, Source: r.Source, Cursor: r.Cursor, Scope: ReleaseScope(r.Scope), Listed: r.Listed != 0,
+		Window: time.Duration(r.WindowSeconds.Int64) * time.Second,
 	}
-	if c.To, err = parseTime(to); err != nil {
-		return ReleaseCoverage{}, corruptf("release coverage %s covered_to: %w", ecosystem, err)
+	var err error
+	if c.From, err = parseTime(r.CoveredFrom); err != nil {
+		return ReleaseCoverage{}, corruptf("release coverage %s covered_from: %w", r.Ecosystem, err)
+	}
+	if c.To, err = parseTime(r.CoveredTo); err != nil {
+		return ReleaseCoverage{}, corruptf("release coverage %s covered_to: %w", r.Ecosystem, err)
 	}
 	return c, nil
 }

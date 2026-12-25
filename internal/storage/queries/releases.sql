@@ -19,22 +19,23 @@ DELETE FROM release_versions WHERE ecosystem = ?;
 DELETE FROM release_coverage WHERE ecosystem = ?;
 
 -- name: UpsertReleaseCoverage :exec
-INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (ecosystem) DO UPDATE SET
     source = excluded.source,
     covered_from = excluded.covered_from,
     covered_to = excluded.covered_to,
     cursor = excluded.cursor,
     scope = excluded.scope,
-    listed = excluded.listed;
+    listed = excluded.listed,
+    window_seconds = excluded.window_seconds;
 
 -- name: GetReleaseCoverage :one
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds
 FROM release_coverage WHERE ecosystem = ?;
 
 -- name: ListReleaseCoverage :many
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds
 FROM release_coverage ORDER BY ecosystem;
 
 -- name: GetRelease :one

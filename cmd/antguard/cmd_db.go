@@ -448,10 +448,10 @@ type statusJSON struct {
 	KEV *kevStatusJSON `json:"kev,omitempty"`
 	// ReleaseIndex is the coverage of the release index per ecosystem;
 	// empty when none is stored.
-	ReleaseIndex []releaseCoverageJSON `json:"release_index"`
-	DataLicenses []licenseJSON         `json:"data_licenses"`
-	Exit         exitcode.Summary      `json:"exit"`
-	Attribution  attribution.Metadata  `json:"attribution"`
+	ReleaseIndex []releaseStatusJSON  `json:"release_index"`
+	DataLicenses []licenseJSON        `json:"data_licenses"`
+	Exit         exitcode.Summary     `json:"exit"`
+	Attribution  attribution.Metadata `json:"attribution"`
 }
 
 // freshnessPolicy returns the freshness policy of this run.

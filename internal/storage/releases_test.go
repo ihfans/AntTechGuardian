@@ -166,3 +166,45 @@ func TestReleaseListings(t *testing.T) {
 		t.Error("listing left after ClearReleases")
 	}
 }
+
+// TestReleaseWindowMigration: an index from before the window was stored has
+// none after the upgrade.
+func TestReleaseWindowMigration(t *testing.T) {
+	ctx := t.Context()
+	s, _ := openTemp(t)
+	t0 := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	cov := ReleaseCoverage{Ecosystem: "Go", Source: "release-index/go", From: t0, To: t0.Add(48 * time.Hour), Cursor: "c1", Window: 72 * time.Hour}
+	apply := func() error {
+		return s.Update(ctx, func(tx *Tx) error {
+			return tx.ApplyReleases(ctx, cov, []Release{{Name: "example.com/a", Version: "v1.0.0", Published: t0}})
+		})
+	}
+	window := func(want time.Duration) {
+		t.Helper()
+		got, ok, err := s.ReleaseCoverage(ctx, "Go")
+		if err != nil || !ok || got.Window != want || !got.From.Equal(t0) {
+			t.Fatalf("coverage = %+v, %v, %v, want window %s", got, ok, err, want)
+		}
+	}
+	if err := apply(); err != nil {
+		t.Fatal(err)
+	}
+	window(cov.Window)
+	cov.Window = -time.Second
+	if err := apply(); err == nil {
+		t.Error("negative window accepted")
+	}
+	if err := s.MigrateDownTo(ctx, 202612251200); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.MigrateUp(ctx); err != nil {
+		t.Fatal(err)
+	}
+	window(0)
+	if n, err := s.CountReleases(ctx, "Go"); err != nil || n != 1 {
+		t.Errorf("releases after the upgrade: %d, %v", n, err)
+	}
+	if err := s.Check(ctx); err != nil {
+		t.Fatal(err)
+	}
+}

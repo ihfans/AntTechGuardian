@@ -9,6 +9,7 @@ package queries
 
 import (
 	"context"
+	"database/sql"
 )
 
 const countReleases = `-- name: CountReleases :one
@@ -85,7 +86,7 @@ func (q *Queries) GetRelease(ctx context.Context, arg GetReleaseParams) (string,
 }
 
 const getReleaseCoverage = `-- name: GetReleaseCoverage :one
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds
 FROM release_coverage WHERE ecosystem = ?
 `
 
@@ -100,6 +101,7 @@ func (q *Queries) GetReleaseCoverage(ctx context.Context, ecosystem string) (Rel
 		&i.Cursor,
 		&i.Scope,
 		&i.Listed,
+		&i.WindowSeconds,
 	)
 	return i, err
 }
@@ -136,7 +138,7 @@ func (q *Queries) InsertReleaseListing(ctx context.Context, arg InsertReleaseLis
 }
 
 const listReleaseCoverage = `-- name: ListReleaseCoverage :many
-SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed
+SELECT ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds
 FROM release_coverage ORDER BY ecosystem
 `
 
@@ -157,6 +159,7 @@ func (q *Queries) ListReleaseCoverage(ctx context.Context) ([]ReleaseCoverage, e
 			&i.Cursor,
 			&i.Scope,
 			&i.Listed,
+			&i.WindowSeconds,
 		); err != nil {
 			return nil, err
 		}
@@ -201,25 +204,27 @@ func (q *Queries) UpsertRelease(ctx context.Context, arg UpsertReleaseParams) er
 }
 
 const upsertReleaseCoverage = `-- name: UpsertReleaseCoverage :exec
-INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO release_coverage (ecosystem, source, covered_from, covered_to, cursor, scope, listed, window_seconds)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (ecosystem) DO UPDATE SET
     source = excluded.source,
     covered_from = excluded.covered_from,
     covered_to = excluded.covered_to,
     cursor = excluded.cursor,
     scope = excluded.scope,
-    listed = excluded.listed
+    listed = excluded.listed,
+    window_seconds = excluded.window_seconds
 `
 
 type UpsertReleaseCoverageParams struct {
-	Ecosystem   string
-	Source      string
-	CoveredFrom string
-	CoveredTo   string
-	Cursor      string
-	Scope       string
-	Listed      int64
+	Ecosystem     string
+	Source        string
+	CoveredFrom   string
+	CoveredTo     string
+	Cursor        string
+	Scope         string
+	Listed        int64
+	WindowSeconds sql.NullInt64
 }
 
 func (q *Queries) UpsertReleaseCoverage(ctx context.Context, arg UpsertReleaseCoverageParams) error {
@@ -231,6 +236,7 @@ func (q *Queries) UpsertReleaseCoverage(ctx context.Context, arg UpsertReleaseCo
 		arg.Cursor,
 		arg.Scope,
 		arg.Listed,
+		arg.WindowSeconds,
 	)
 	return err
 }

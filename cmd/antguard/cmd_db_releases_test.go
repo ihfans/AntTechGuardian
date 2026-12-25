@@ -170,6 +170,12 @@ func TestDBUpdateReleaseIndexWarnings(t *testing.T) {
 		{name: "first", window: "30d"},
 		{name: "same", window: "30d"},
 		{
+			name: "an hour shorter", window: "29d23h",
+			want:   map[string][]releaseWarningJSON{"Go": {cut(30)}, "PyPI": {cut(30)}},
+			stderr: []string{"Warning: Go: the stored release index reaches back 30d, but this update keeps only 29d23h"},
+		},
+		{name: "longer", window: "30d"},
+		{
 			name: "default window", want: map[string][]releaseWarningJSON{"Go": {cut(30)}},
 			stderr: []string{"Warning: Go: the stored release index reaches back 30d, but this update keeps only 7d"},
 		},
@@ -203,11 +209,6 @@ func TestDBUpdateReleaseIndexWarnings(t *testing.T) {
 		total := 0
 		for _, e := range rep.Ecosystems {
 			total += len(e.Warnings)
-			for i := range e.Warnings {
-				// The previous update took a moment.
-				w := &e.Warnings[i]
-				w.PreviousWindowSeconds -= w.PreviousWindowSeconds % day
-			}
 			if want := step.want[e.Ecosystem]; e.Warnings == nil || !slices.Equal(e.Warnings, want) {
 				t.Errorf("%s: %s warnings = %+v, want %+v", step.name, e.Ecosystem, e.Warnings, want)
 			}
@@ -248,12 +249,12 @@ func TestDBUpdateReleaseIndexCrates(t *testing.T) {
 		{
 			"en",
 			[]string{"crates.io: release index built: 1 releases read, 1 in the index", " to " + to, "Versions published after it are reported as unknown"},
-			[]string{"crates.io: 1 releases published", to, "a later version has an unknown age", "NOASSERTION"},
+			[]string{"crates.io: 1 releases published", to, "a later version has an unknown age", "window of the last update: 30d", "NOASSERTION"},
 		},
 		{
 			"id",
 			[]string{"crates.io: indeks rilis dilanjutkan: 0 rilis baru, 1 ada di indeks", "Versi yang terbit sesudahnya dilaporkan tidak diketahui"},
-			[]string{"umur versi yang lebih baru tidak diketahui"},
+			[]string{"umur versi yang lebih baru tidak diketahui", "jendela update terakhir: 30d"},
 		},
 	} {
 		r := exec(t, nil, "db", "update", "--source", "release-index", "--ecosystem", "crates.io", "--db-path", db, "--lang", c.lang)
@@ -277,7 +278,8 @@ func TestDBUpdateReleaseIndexCrates(t *testing.T) {
 	if err := json.Unmarshal([]byte(r.stdout), &st); err != nil {
 		t.Fatal(err)
 	}
-	if len(st.ReleaseIndex) != 1 || !st.ReleaseIndex[0].AllVersionsListed || st.ReleaseIndex[0].Source != "release-index/crates.io" {
+	if len(st.ReleaseIndex) != 1 || !st.ReleaseIndex[0].AllVersionsListed || st.ReleaseIndex[0].Source != "release-index/crates.io" ||
+		st.ReleaseIndex[0].WindowSeconds != 30*24*3600 {
 		t.Errorf("status release_index = %+v", st.ReleaseIndex)
 	}
 }

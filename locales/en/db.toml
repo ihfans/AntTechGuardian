@@ -139,6 +139,8 @@ db_note_release_https = "Note: the release feeds are protected by HTTPS only; th
 db_feed_releases = "release index"
 db_status_releases = "Release index:"
 db_status_release = "{{.Ecosystem}}: {{.Releases}} releases published {{.From}} to {{.To}}"
+db_status_release_window = "window of the last update: {{.Window}}"
+db_status_release_window_unknown = "window of the last update: not recorded (the next update of this index records it)"
 db_status_release_listed = "all versions up to the end of this period are listed; a later version has an unknown age"
 db_status_release_tagged = "tagged releases only (no pseudo-versions)"
 

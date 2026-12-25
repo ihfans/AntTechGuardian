@@ -414,12 +414,14 @@ func TestUpdateReleasesReportsCut(t *testing.T) {
 		cut          bool
 	}{
 		{name: "first", window: 30 * day, took: 3 * time.Hour},
-		{name: "same window a day later", later: day, window: 30 * day, stored: 30*day + 3*time.Hour},
+		{name: "same window a day later", later: day, window: 30 * day, took: 40 * time.Hour, stored: 30 * day},
+		{name: "same window after a slow update", later: 2 * day, window: 30 * day, stored: 30 * day},
 		{name: "same window after a gap", later: 40 * day, window: 30 * day, stored: 30 * day},
 		{name: "longer window", later: day, window: 45 * day, stored: 30 * day},
 		{name: "default window", later: day, stored: 45 * day, cut: true},
 		{name: "default window again", later: day, stored: 7 * day},
-		{name: "a day shorter", later: day, window: 6 * day, stored: 7 * day, cut: true},
+		{name: "an hour shorter", later: day, window: 7*day - time.Hour, stored: 7 * day, cut: true},
+		{name: "a day shorter", later: day, window: 6 * day, stored: 7*day - time.Hour, cut: true},
 		{name: "shorter after a gap", later: 40 * day, window: day, stored: 6 * day, cut: true},
 		{name: "hours", later: time.Hour, window: 12 * time.Hour, stored: day, cut: true},
 		{name: "fewer hours", later: time.Hour, window: 6 * time.Hour, stored: 12 * time.Hour, cut: true},
@@ -428,6 +430,88 @@ func TestUpdateReleasesReportsCut(t *testing.T) {
 		now = now.Add(step.later)
 		if e := update(step.window, step.took, step.fresh); e.Cut != step.cut || e.StoredWindow != step.stored {
 			t.Errorf("%s: cut %t, stored window %s, want %t, %s", step.name, e.Cut, e.StoredWindow, step.cut, step.stored)
+		}
+	}
+}
+
+// TestUpdateReleasesWindowUnknown: an index from before the window was stored
+// gives no warning, whatever the new window is, and the update records it.
+func TestUpdateReleasesWindowUnknown(t *testing.T) {
+	const day = 24 * time.Hour
+	path := filepath.Join(t.TempDir(), storage.FileName)
+	idx := releasestest.NewGoIndex(t, releasestest.GoEntry{Path: "example.com/a", Version: "v1.0.0", Time: relNow.Add(-2 * day)})
+	src := goSource(t, idx.URL)
+	if _, err := updateRel(t, path, relNow, 30*day, src); err != nil {
+		t.Fatal(err)
+	}
+	st, err := storage.Open(t.Context(), path, storage.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(st.MigrateDownTo(t.Context(), 202612251200), st.Close()); err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []struct {
+		window, stored time.Duration
+		cut            bool
+	}{{window: 7 * day}, {window: 7 * day, stored: 7 * day}, {window: 7*day - time.Minute, stored: 7 * day, cut: true}} {
+		rep, err := updateRel(t, path, relNow.Add(day), step.window, src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if e := rep.Ecosystems[0]; !e.Resumed || e.StoredWindow != step.stored || e.Cut != step.cut || e.Coverage.Window != step.window {
+			t.Errorf("window %s: %+v, want stored %s, cut %t", step.window, e, step.stored, step.cut)
+		}
+	}
+}
+
+// failingSource fails after a number of pages.
+type failingSource struct {
+	releases.Source
+	pages int
+	err   error
+}
+
+func (s *failingSource) Next(ctx context.Context, cursor string) (releases.Page, error) {
+	if s.pages == 0 {
+		return releases.Page{}, s.err
+	}
+	s.pages--
+	return s.Source.Next(ctx, cursor)
+}
+
+// TestUpdateReleasesUnfinishedWindow: an update that stops after some pages
+// leaves the window of the last completed one.
+func TestUpdateReleasesUnfinishedWindow(t *testing.T) {
+	const day = 24 * time.Hour
+	path := filepath.Join(t.TempDir(), storage.FileName)
+	idx := releasestest.NewGoIndex(t)
+	for i := range 9 {
+		idx.Add(releasestest.GoEntry{Path: "example.com/a", Version: "v1.0." + string(rune('0'+i)), Time: relNow.Add(time.Duration(i-20) * day)})
+	}
+	if _, err := updateRel(t, path, relNow, 10*day, goSource(t, idx.URL)); err != nil {
+		t.Fatal(err)
+	}
+	for _, stop := range []error{releases.ErrNetwork, context.Canceled} {
+		for _, window := range []time.Duration{30 * day, 5 * day} {
+			src := &failingSource{Source: goSource(t, idx.URL), pages: 1, err: stop}
+			if window < 10*day {
+				src.pages = 0 // Continued, with a single page.
+			}
+			if _, err := updateRel(t, path, relNow.Add(time.Hour), window, src); !errors.Is(err, stop) {
+				t.Fatalf("err = %v, want %v", err, stop)
+			}
+			st, err := storage.Open(t.Context(), path, storage.Options{ReadOnly: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			cov, _, err := st.ReleaseCoverage(t.Context(), "Go")
+			if err := errors.Join(err, st.Close()); err != nil {
+				t.Fatal(err)
+			}
+			if cov.Window != 10*day || !cov.From.Equal(relNow.Add(-10*day)) {
+				t.Errorf("after %v with window %s: %+v", stop, window, cov)
+			}
 		}
 	}
 }

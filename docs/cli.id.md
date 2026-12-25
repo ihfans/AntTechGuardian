@@ -1281,7 +1281,7 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
 
   | `code` | Arti |
   | --- | --- |
-  | `window_cuts_index` | Indeks yang tersimpan menjangkau lebih jauh dari jendela, dan sisanya dihapus. `previous_window_seconds` menyebut jangkauan sebelumnya. Selisih di bawah 12 jam tidak dilaporkan, begitu juga pembangunan ulang dengan `--fresh`. |
+  | `window_cuts_index` | Jendela update sebelumnya lebih panjang, dan sisa indeksnya dihapus. `previous_window_seconds` adalah jendela itu. Tidak dilaporkan untuk pembangunan ulang dengan `--fresh`, dan untuk update pertama atas indeks yang ditulis antguard versi lama, karena indeks itu tidak menyebut jendela yang dipakai saat dibangun. |
   | `window_below_cooldown` | Jendela lebih pendek dari `minimum_release_age` (`minimum_release_age_seconds`) pada konfigurasi yang dipakai, jadi cooldown akan melaporkan versi yang lebih lama sebagai tidak diperiksa. |
 - Sumbernya dicatat sebagai `release-index/go`, `release-index/pypi`, dan
   `release-index/crates.io`
@@ -1311,7 +1311,7 @@ advisory, ukuran file, kesegaran setiap sumber (`osv-direct/<ekosistem>`,
 `ghsa`, `ghsa-malware`, `cisa-kev`, `release-index/<ekosistem>`), katalog KEV yang tersimpan
 (versi, waktu rilis, jumlah entri, entri yang diketahui dipakai ransomware,
 cakupan pemetaan), indeks rilis per ekosistem (periode yang tercakup,
-jumlah rilis, cakupan), dan lisensi data
+jumlah rilis, cakupan, jendela update terakhir), dan lisensi data
 setiap sumber beserta atribusinya. Untuk setiap sumber
 ditampilkan umurnya, batas yang berlaku, dan apakah sumber itu basi, serta
 kesegaran keseluruhan dan kebijakan yang berlaku (lihat
@@ -1322,7 +1322,8 @@ JSON stabil dengan objek `freshness` (`state`: `fresh`, `stale`, atau
 `feeds`, `stale`, dan `clock_skew`, objek `kev` (`catalog`, `coverage`;
 tidak ada bila belum ada katalog yang tersimpan), array `release_index` (per
 ekosistem `covered_from`, `covered_to`, `scope` `all` atau `tagged`,
-`releases`; kosong bila belum ada), objek `exit` dengan `code` dan
+`releases`, dan `window_seconds`, yaitu jendela update terakhir, tidak ada
+bila tidak tercatat; kosong bila belum ada), objek `exit` dengan `code` dan
 `reasons[]`, serta objek `attribution`. Formatnya dijelaskan oleh sebuah
 [JSON Schema](../api/db-status.v1.schema.json). Tanpa database yang bisa
 dibaca tidak ada objek JSON, hanya pesan error di stderr dan exit code.

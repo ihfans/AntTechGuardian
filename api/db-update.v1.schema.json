@@ -588,8 +588,8 @@
         },
         "window_seconds": {
           "type": "integer",
-          "minimum": 0,
-          "description": "How far back this run made the index reach: --window, or the default of the ecosystem."
+          "minimum": 1,
+          "description": "How far back the last update made the index reach: --window, or the default of the ecosystem. db status leaves it out when the database does not have it, which is so for an index that an older version wrote."
         },
         "added": {
           "type": "integer",
@@ -623,7 +623,7 @@
       "properties": {
         "code": {
           "type": "string",
-          "description": "window_cuts_index: the stored index reached back further, and the rest was removed. window_below_cooldown: the window is shorter than minimum_release_age, so the cooldown cannot judge older versions. More can be added.",
+          "description": "window_cuts_index: the window of the previous update was longer, and the releases outside of the new one were removed. Not reported when the database does not have the previous window, which is so for an index that an older version wrote. window_below_cooldown: the window is shorter than minimum_release_age, so the cooldown cannot judge older versions. More can be added.",
           "minLength": 1,
           "examples": [
             "window_cuts_index",
@@ -633,7 +633,7 @@
         "previous_window_seconds": {
           "type": "integer",
           "minimum": 1,
-          "description": "How far back the index reached at the end of the previous update. Only with window_cuts_index."
+          "description": "The window of the previous update. Only with window_cuts_index."
         },
         "minimum_release_age_seconds": {
           "type": "integer",
