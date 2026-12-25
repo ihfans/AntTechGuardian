@@ -36,6 +36,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 - `antguard scan` parses Go modules (`go.mod`, `go.sum`).
 - Lockfile integrity: `antguard scan` reports packages that a lockfile takes from an unknown host, from git, over plain HTTP, without a hash or from the URL of another package, and lists what a format does not record.
 - Dependency confusion: `antguard scan` reports packages declared as internal in `.antguard.yaml` that a file takes from, or also looks up in, a public registry (npm, PyPI, crates.io).
+- CI hardening: `antguard scan` checks GitHub Actions workflows for unpinned actions, pull request code run with access to secrets, missing token permissions and script injection (rules `AG-CI-001` to `AG-CI-005`), and lists what the files alone cannot show.
 - Vulnerability matching: `antguard scan` compares every package with a known version against the OSV advisories in the local database (fill it with `antguard db update --source osv-direct --ecosystem <name>`, optionally also `--source ghsa` for GitHub's own copy), merges records of the same vulnerability through their aliases and explains each finding with its evidence. A missing or stale database and advisories that cannot be evaluated fail closed (exit code 3).
 - `antguard explain <id>` explains how an advisory (CVE, GHSA, PYSEC, GO, RUSTSEC or MAL) or a finding concerns the project: evidence, dependency paths, fixed versions, risk context and confidence, and why there is no match when there is none. `antguard why <package>` shows how a package enters the project.
 - [Release cooldown](docs/release-cooldown.md): `antguard scan` fails on package versions published less than `minimum_release_age` ago (default 3 days), using a local release index (Go, PyPI and crates.io so far); versions whose age is unknown are listed as not checked.
@@ -50,7 +51,7 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 - A transparent, rule-based risk model using CVSS, CISA KEV and EPSS ([draft](docs/risk-model.md)).
 - A signed, TUF-verified offline vulnerability database distributed as an OCI artifact.
 - Malicious package detection and software supply chain defences.
-- GitHub Actions and CI/CD hardening checks.
+- More CI/CD hardening rules (credential persistence, caches, artifacts, self-hosted runners).
 - SBOM (CycloneDX, SPDX) and VEX input and output; SARIF and JSON reports.
 - Policy expressions, presets and organisation policies.
 - English and Bahasa Indonesia user interface.

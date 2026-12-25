@@ -214,6 +214,37 @@ registries:
 
 See [ADR-0027](adr/0027-dependency-confusion.md) for the details and limits.
 
+### CI hardening
+
+`scan` checks the workflows in `.github/workflows` and composite actions for
+settings that make an attack on the pipeline easier. The findings are
+weaknesses of the configuration, not known vulnerabilities.
+
+| Rule | Finding | Level |
+| --- | --- | --- |
+| `AG-CI-001` | an action or reusable workflow is not pinned to a full commit SHA | medium; low for actions of GitHub itself |
+| `AG-CI-002` | an action has an advisory, but its ref does not say which version it is | listed as not checked; an affected version is a vulnerability finding |
+| `AG-CI-003` | `pull_request_target` or `workflow_run` checks out and runs the code of a pull request with access to secrets or a writable token | high; medium when the file does not settle it; low when `actions/checkout` refuses forks |
+| `AG-CI-004` | `permissions` is not set, or is `write-all` | low or medium |
+| `AG-CI-005` | text that an outsider can choose, such as the title of an issue, is pasted into a script | high; medium when the file does not settle it |
+
+- **Certain or possible.** When a condition, an environment or an earlier
+  check may keep outsiders out, or the file does not show enough, the finding
+  has a lower level and says why (`certainty` and `reason` in the evidence).
+- **Lockfile.** Actions recorded in `.github/workflows/actions.lock` count as
+  pinned. Calls of reusable workflows are not covered by that file.
+- **Not checked.** The report lists what the rules could not decide, for
+  example whether a pinned commit really belongs to the named repository and
+  not to a fork of it. This is not a pass and does not change the exit code.
+- **Not covered.** Checkouts started by `issue_comment`, caches, artifacts and
+  self-hosted runners.
+- **Report.** In JSON the findings are in `findings` with `check`
+  `ci_hardening`; the object of that name says what was examined. Whether a
+  finding fails the scan is decided by the [policy](policy.md): by default
+  high fails, lower levels are warnings.
+
+See [ADR-0035](adr/0035-ci-hardening-rules.md) for the details and limits.
+
 ### Supported formats
 
 - Go modules: `go.mod` and `go.sum`, see [Go modules](#go-modules).
@@ -476,10 +507,11 @@ by:sumberdev · https://sumberdev.com
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
 | `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `compared` (`true` when the version was compared with advisories; `false` is not a pass), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
-| `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
+| `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
 | `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source` and `not_checked[]`. |
+| `ci_hardening` | What the [CI hardening](#ci-hardening) rules examined: `workflows`, `actions` and `not_checked[]` (`rule_id`, `reason`, `locations[]`). |
 | `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems that are not matched with advisories: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |

@@ -36,6 +36,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 - `antguard scan` mem-parse Go modules (`go.mod`, `go.sum`).
 - Integritas lockfile: `antguard scan` melaporkan paket yang oleh lockfile diambil dari host tidak dikenal, dari git, lewat HTTP biasa, tanpa hash, atau dari URL milik paket lain, dan mencantumkan apa yang tidak dicatat oleh suatu format.
 - Dependency confusion: `antguard scan` melaporkan paket yang dideklarasikan internal di `.antguard.yaml` tetapi diambil dari, atau ikut dicari di, registry publik (npm, PyPI, crates.io).
+- Hardening CI: `antguard scan` memeriksa workflow GitHub Actions untuk action yang tidak di-pin, kode pull request yang dijalankan dengan akses ke secret, permission token yang tidak diatur, dan injeksi skrip (aturan `AG-CI-001` sampai `AG-CI-005`), serta mencantumkan apa yang tidak bisa dilihat dari file saja.
 - Pencocokan kerentanan: `antguard scan` mencocokkan setiap paket yang versinya diketahui dengan advisory OSV di database lokal (isi dengan `antguard db update --source osv-direct --ecosystem <nama>`, opsional juga `--source ghsa` untuk salinan milik GitHub sendiri), menggabungkan record untuk kerentanan yang sama lewat aliasnya, dan menjelaskan setiap temuan beserta buktinya. Database yang tidak ada atau basi dan advisory yang tidak bisa dievaluasi bersifat fail-closed (kode exit 3).
 - `antguard explain <id>` menjelaskan kaitan suatu advisory (CVE, GHSA, PYSEC, GO, RUSTSEC, atau MAL) atau temuan dengan project: bukti, dependency path, versi perbaikan, konteks risiko, dan confidence, serta alasannya bila tidak ada yang cocok. `antguard why <paket>` menampilkan bagaimana suatu paket masuk ke project.
 - [Cooldown rilis](docs/release-cooldown.id.md): `antguard scan` gagal untuk versi paket yang dipublikasikan kurang dari `minimum_release_age` lalu (default 3 hari), memakai indeks rilis lokal (sejauh ini Go, PyPI, dan crates.io); versi yang umurnya tidak diketahui ditampilkan sebagai tidak diperiksa.
@@ -50,7 +51,7 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 - Model risiko berbasis aturan yang transparan, memakai CVSS, CISA KEV, dan EPSS ([draf](docs/risk-model.md), dalam bahasa Inggris).
 - Database kerentanan offline yang ditandatangani dan diverifikasi dengan TUF, didistribusikan sebagai OCI artifact.
 - Deteksi paket berbahaya dan pertahanan supply chain software.
-- Pemeriksaan hardening GitHub Actions dan CI/CD.
+- Aturan hardening CI/CD lainnya (kredensial yang tersimpan, cache, artefak, self-hosted runner).
 - Input dan output SBOM (CycloneDX, SPDX) dan VEX; laporan SARIF dan JSON.
 - Ekspresi policy, preset, dan policy organisasi.
 - Antarmuka dalam bahasa Inggris dan Bahasa Indonesia.

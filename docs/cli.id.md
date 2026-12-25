@@ -221,6 +221,40 @@ registries:
 Lihat [ADR-0027](adr/0027-dependency-confusion.md) untuk rincian dan
 batasannya.
 
+### Hardening CI
+
+`scan` memeriksa workflow di `.github/workflows` dan composite action untuk
+pengaturan yang mempermudah serangan terhadap pipeline. Temuannya adalah
+kelemahan konfigurasi, bukan kerentanan yang sudah diketahui.
+
+| Aturan | Temuan | Level |
+| --- | --- | --- |
+| `AG-CI-001` | action atau reusable workflow tidak di-pin ke SHA commit penuh | sedang; rendah untuk action milik GitHub sendiri |
+| `AG-CI-002` | action punya advisory, tetapi ref-nya tidak menyebut versinya | dicantumkan sebagai tidak diperiksa; versi yang terdampak menjadi temuan kerentanan |
+| `AG-CI-003` | `pull_request_target` atau `workflow_run` men-checkout dan menjalankan kode pull request dengan akses ke secret atau token yang bisa menulis | tinggi; sedang bila file tidak memastikannya; rendah bila `actions/checkout` menolak fork |
+| `AG-CI-004` | `permissions` tidak diatur, atau `write-all` | rendah atau sedang |
+| `AG-CI-005` | teks yang bisa dipilih orang luar, misalnya judul issue, ditempelkan ke dalam skrip | tinggi; sedang bila file tidak memastikannya |
+
+- **Pasti atau mungkin.** Bila sebuah kondisi, environment, atau pemeriksaan
+  sebelumnya mungkin menahan orang luar, atau file tidak cukup menunjukkannya,
+  level temuan lebih rendah dan alasannya disebutkan (`certainty` dan `reason`
+  di bukti).
+- **Lockfile.** Action yang tercatat di `.github/workflows/actions.lock`
+  dianggap sudah di-pin. Pemanggilan reusable workflow tidak dicakup file itu.
+- **Tidak diperiksa.** Laporan mencantumkan apa yang tidak bisa diputuskan,
+  misalnya apakah commit yang di-pin memang milik repository yang disebut dan
+  bukan milik fork-nya. Itu bukan berarti lolos, dan tidak mengubah exit code.
+- **Tidak dicakup.** Checkout yang dipicu `issue_comment`, cache, artefak, dan
+  self-hosted runner.
+- **Laporan.** Di JSON, temuannya ada di `findings` dengan `check`
+  `ci_hardening`; objek dengan nama itu memuat apa yang diperiksa. Apakah
+  sebuah temuan menggagalkan scan ditentukan oleh [policy](policy.id.md):
+  secara bawaan level tinggi menggagalkannya, level di bawahnya menjadi
+  peringatan.
+
+Lihat [ADR-0035](adr/0035-ci-hardening-rules.md) untuk rincian dan
+batasannya.
+
 ### Format yang didukung
 
 - Go modules: `go.mod` dan `go.sum`, lihat [Go modules](#go-modules).
@@ -492,10 +526,11 @@ by:sumberdev · https://sumberdev.com
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
 | `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `compared` (`true` bila versinya dicocokkan dengan advisory; `false` bukan berarti lolos), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
-| `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
+| `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
 | `release_cooldown` | Yang diperiksa oleh [cooldown rilis](release-cooldown.id.md): setelannya, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source`, dan `not_checked[]`. |
+| `ci_hardening` | Yang diperiksa oleh aturan [hardening CI](#hardening-ci): `workflows`, `actions`, dan `not_checked[]` (`rule_id`, `reason`, `locations[]`). |
 | `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem yang tidak dicocokkan dengan advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
