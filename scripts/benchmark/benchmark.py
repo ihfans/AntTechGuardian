@@ -7,7 +7,7 @@
 Runs every step and rewrites the generated part of docs/benchmarks/phase1.md
 and docs/benchmarks/phase1.json. The method and the analysis are described
 in docs/benchmarks/phase1.md. DIR must be outside of the repository; it gets
-the clones, the advisory data (about 5 GB) and the raw reports.
+the clones, the advisory data and the raw reports (about 6 GB).
 
 Nothing of the cloned repositories is executed, built or installed. Network
 access: github.com (clones, the osv-scanner release), storage.googleapis.com
@@ -187,6 +187,8 @@ class Benchmark:
                     log("download", eco)
                     path.write_bytes(fetch(BUCKET + urllib.parse.quote(eco) + "/all.zip").read())
             log("antguard db update")
+            for old in self.work.glob("*.sqlite*"):  # a new version may store more
+                old.unlink()
             args = [a for eco in ECOSYSTEMS for a in ("--ecosystem", eco)]
             self.run(self.antguard, "db", "update", "--db-path", self.db["osv"], "--source", "osv-direct", *args)
             hashes = {eco: base64.b64encode(hashlib.md5((self.work / "exports/osv-scalibr" / eco / "all.zip")
@@ -236,6 +238,10 @@ class Benchmark:
                 info["seconds_" + name] = round(time.monotonic() - start, 1)
                 (self.out / f"{slug}.antguard-{name}.json").write_bytes(r.stdout)
                 info["exit_" + name] = r.returncode
+                broken = [x["code"] for x in json.loads(r.stdout)["exit"]["reasons"]
+                          if x["code"].startswith("DB_") or x["code"] in ("INTERNAL_ERROR", "INTERRUPTED")]
+                if broken:
+                    sys.exit(f"{repo['name']}: {', '.join(broken)}: run the step data, and look at the report in {self.out}")
             start = time.monotonic()
             r = self.run(self.reference, "scan", "source", "-r", "--offline", "--no-resolve", "--no-ignore",
                          "--all-packages", "--all-vulns", "--config", empty, "--format", "json", path,
