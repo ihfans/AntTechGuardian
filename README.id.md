@@ -19,7 +19,20 @@
 
 AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply chain software**: **pemindai kerentanan** (vulnerability scanner) dan software composition analysis (SCA) untuk dependency open source, dengan temuan yang bisa dijelaskan. Tujuannya mencocokkan dependency dengan advisory **CVE** dan OSV, memprioritaskan temuan memakai konteks **CISA KEV** dan EPSS, **deteksi paket berbahaya** (malicious package), hardening keamanan GitHub Actions dan pipeline CI/CD, serta membuat dan membaca **SBOM** dan VEX. Semuanya berjalan lokal (local-first): satu binary Go (`antguard`), tanpa telemetri dan tanpa akun.
 
-> **Status: pre-alpha.** Belum ada rilis yang bisa dipakai. Repositori ini saat ini hanya berisi kerangka proyek, dokumen desain, dan tooling build/test. Kemampuan yang dijelaskan di bawah adalah tujuan, bukan fitur yang sudah bisa dipakai. Jangan jadikan apa pun di sini dasar keputusan keamanan.
+> **Status: pre-alpha.** Belum ada rilis, jadi `antguard` di-build dari source. Fitur di bagian "Yang sudah berfungsi" bisa dipakai, tetapi perintah dan output masih bisa berubah, dan kebanyakan scan project nyata belum berakhir dengan jawaban yang lengkap ([benchmark](docs/benchmarks/phase1.md)). Jangan jadikan satu-satunya dasar keputusan keamanan.
+
+## Mulai cepat
+
+Butuh [Go](https://go.dev/dl/) 1.26 atau lebih baru. Untuk project npm di GitHub:
+
+```bash
+go install github.com/ihfans/AntTechGuardian/cmd/antguard@b66c37a28beaf635943f59a81ca96e10164aae20
+antguard db update --source osv-direct --ecosystem npm --ecosystem "GitHub Actions"   # 215 MiB
+cd path/ke/project
+antguard scan
+```
+
+Kode exit `0` berarti lolos, `1` policy gagal, `2` perintah salah, dan `3` tidak ada jawaban yang lengkap, yang umum terjadi dan bukan berarti "rentan". [Mulai memakai antguard](docs/getting-started.id.md) menjelaskan langkahnya, ekosistem lain, dan cara membaca hasilnya.
 
 ## Yang sudah berfungsi
 
@@ -47,15 +60,14 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 
 ## Roadmap (direncanakan, belum tersedia)
 
-- Scan project untuk Go, npm, dan PyPI lebih dulu, lalu ekosistem lain.
-- Sumber advisory tambahan (misalnya EPSS) dan rating severity.
-- Model risiko berbasis aturan yang transparan, memakai CVSS, CISA KEV, dan EPSS ([draf](docs/risk-model.md), dalam bahasa Inggris).
+- Lebih banyak ekosistem.
+- Sumber advisory tambahan (misalnya EPSS), juga di [model risiko](docs/risk-model.md) (dalam bahasa Inggris), yang saat ini memakai CVSS dan CISA KEV.
+- Rilis dengan unduhan bertanda tangan, package manager, image container, dan GitHub Action.
 - Database kerentanan offline yang ditandatangani dan diverifikasi dengan TUF, didistribusikan sebagai OCI artifact.
-- Deteksi paket berbahaya dan pertahanan supply chain software.
+- Deteksi paket berbahaya yang belum dilaporkan advisory mana pun.
 - Aturan hardening CI/CD lainnya (kredensial yang tersimpan, cache, artefak, self-hosted runner).
-- Input dan output SBOM (CycloneDX, SPDX) dan VEX; laporan SARIF dan JSON.
+- Input dan output SBOM (CycloneDX, SPDX) dan VEX; laporan SARIF.
 - Ekspresi policy, preset, dan policy organisasi.
-- Antarmuka dalam bahasa Inggris dan Bahasa Indonesia.
 
 Prioritas dan cakupan bisa berubah. Keputusan desain dicatat di [docs/adr](docs/adr/README.md).
 
@@ -71,14 +83,18 @@ make test lint      # test (dengan -race) dan golangci-lint
 
 ## Dokumentasi
 
-- [Referensi command line](docs/cli.id.md): flag global, konfigurasi, exit code, dan shell completion.
+- [Mulai memakai antguard](docs/getting-started.id.md): memasang, scan pertama, membaca hasil
+- [Pemakaian di CI](docs/ci.id.md)
+- [Kode exit](docs/exit-codes.id.md): apa yang harus dilakukan
+- [Konfigurasi](docs/configuration.id.md)
+- [Referensi command line](docs/cli.id.md): semua perintah, flag, pengaturan, format file, dan field JSON.
+- [Perilaku jaringan](docs/network.id.md): hanya `antguard db update` yang terhubung, dan tidak mengirim apa pun tentang project Anda.
 - [Pemberitahuan atribusi](docs/attribution.id.md): tempat `by:sumberdev` muncul dan cara output baru wajib menyertakannya.
 
 Dokumen teknis lainnya saat ini tersedia dalam bahasa Inggris:
 
 - [Format laporan JSON](api/README.md) beserta JSON Schema-nya
 - [Threat model](docs/threat-model.md)
-- [Perilaku network](docs/network.md): binary saat ini tidak membuat koneksi network apa pun.
 - [Model risiko (draf)](docs/risk-model.md)
 - [Benchmark akurasi](docs/benchmarks/phase1.md) (dalam bahasa Inggris): apa yang ditemukan, terlewat, dan tidak diputuskan `antguard` pada korpus berlabel dan 25 repository publik.
 - [Architecture decision records](docs/adr/README.md)

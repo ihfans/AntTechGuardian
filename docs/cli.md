@@ -7,6 +7,10 @@ English | [Bahasa Indonesia](cli.id.md)
 > colors, shell completion, project discovery with `antguard scan` and the
 > local vulnerability database (`antguard db`). Only the ecosystems listed
 > under [supported formats](#supported-formats) are parsed.
+>
+> New here? Read [getting started](getting-started.md),
+> [use in CI](ci.md), [exit codes](exit-codes.md) and
+> [configuration](configuration.md) first. This page is the reference.
 
 ## Commands
 
@@ -405,7 +409,7 @@ leaves the target makes the file fail to parse.
 | Status | Meaning | Exit reason |
 | --- | --- | --- |
 | `scanned` | An adapter parsed the file. | none |
-| `unsupported` | The file is a well-known manifest or lockfile (for example `yarn.lock`, `go.work`, `Gemfile.lock`, `.gitlab-ci.yml`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | The file is a well-known manifest or lockfile (for example `bun.lockb`, `go.work`, `Gemfile.lock`, `.gitlab-ci.yml`) that no adapter supports yet, or a symbolic link with such a name. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | An adapter failed on the file, timed out, panicked, or the file is larger than 64 MiB. | `PARSE_ERROR` |
 
 A walk limit that was hit (more than 64 directory levels, more than one
@@ -829,7 +833,7 @@ escaped.
 
 | Flag | Meaning |
 | --- | --- |
-| `--config <file>` | Configuration file. Default: `.antguard.yaml` in the current directory, if it exists. |
+| `--config <file>` | Configuration file. Default: `.antguard.yaml` in the current directory, if it exists. A file in the scanned directory is not read. |
 | `--lang en\|id` | Interface language. |
 | `--ci` | CI mode: non-interactive output without colors; a stale vulnerability database fails the run (see [freshness](#freshness)). |
 | `--airgapped` | Air-gapped mode: never use the network for the vulnerability database and enforce `db.max_age` (see [air-gapped mode](#air-gapped-mode)). |
@@ -837,6 +841,8 @@ escaped.
 | `-q, --quiet` | Log errors only. |
 | `-v, --verbose` | Log informational messages. |
 | `--debug` | Log debug messages. |
+| `-h, --help` | Show help for a command. |
+| `--version` | Print the version; only without a command. |
 
 `--quiet`, `--verbose` and `--debug` are mutually exclusive. Logs are written
 to stderr in `key=value` form and are meant for diagnostics; they are not
@@ -937,12 +943,14 @@ Packages from these URLs are then compared with advisories and with the
 See [ADR-0045](adr/0045-declared-public-mirrors.md).
 
 Keys that are not listed above are ignored for now, so a file can already
-hold settings for features that are still being built. An invalid file or
+hold settings for features that are still being built; check the spelling.
+Under `policy` they are an error (exit `3`, `POLICY_INVALID`). An invalid file or
 value exits with code `2` and reason `CONFIG_INVALID`.
 
 ## Exit codes
 
-Exit codes are stable and safe to use in scripts and CI:
+What to do for each code is described in [exit codes](exit-codes.md). The
+codes are stable and safe to use in scripts and CI:
 
 | Code | Meaning |
 | --- | --- |
@@ -988,7 +996,7 @@ Unix shells usually status `130`).
 
 ## Vulnerability database
 
-Scans will be matched against a local SQLite database, by default
+Scans are matched against a local SQLite database, by default
 `vulndb.sqlite` in the antguard cache directory (`~/.cache/antguard` on
 Linux, `~/Library/Caches/antguard` on macOS, `%LocalAppData%\antguard` on
 Windows). `--db-path <file>` selects another file.
@@ -1190,7 +1198,7 @@ unchanged and exits with `3` (`DB_UPDATE_FAILED`).
   starting point with about 25 small requests.
 - **crates.io** is read from the daily
   [database dump](https://crates.io/data-access). Only the needed files of
-  the archive are downloaded, but these are large: about 1.7 GiB for every
+  the archive are downloaded, but these are large: about 1.8 GiB for every
   new dump (roughly three minutes at 10 MB/s, 400 MB of memory), whatever
   the window. When the dump is still the stored one, an update takes a
   second. The covered period ends when the dump was made, which can be more

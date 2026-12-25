@@ -1,97 +1,105 @@
 # Network behaviour
 
-AntTechGuardian is local-first. This document lists every outbound network connection the `antguard` binary makes. Any change to network behaviour must update this file in the same pull request.
+English | [Bahasa Indonesia](network.id.md)
 
-## Current state
+AntTechGuardian is local-first. This page lists every outbound network connection of the `antguard` binary, what it sends, and how to work without a network. Any change to network behaviour must update this page in the same pull request.
 
-`antguard` makes outbound connections in exactly one situation: when you run `antguard db update` (with `--source osv-direct`, `ghsa`, `ghsa-malware`, `cisa-kev` or `release-index`) outside air-gapped mode. Every other command (`scan`, `version`, `db status`, `completion`, `help`) works entirely offline; checking the freshness of the database reads only the local file. There is no telemetry, no update check, no analytics and no crash reporting, and none is planned.
+## In short
 
-### `antguard db update --source osv-direct`
+- **Only `antguard db update` uses the network,** and only while it runs. `scan`, `explain`, `why`, `db status`, `version`, `completion` and `help` work offline.
+- **Nothing about your project is sent:** no code, package names, file names or identifiers. No account, token or cookie is used.
+- **No telemetry,** no update check, no analytics, no crash reports. None is planned.
 
-| | |
-| --- | --- |
-| When | Only while `antguard db update --source osv-direct` runs. Nothing runs in the background and nothing is scheduled. |
-| Host | `storage.googleapis.com` (HTTPS, port 443): the public OSV.dev export bucket `osv-vulnerabilities`, documented at <https://google.github.io/osv.dev/data/#data-dumps>. Standard proxy environment variables (`HTTPS_PROXY`, `NO_PROXY`) are honoured. |
-| Requests | `GET https://storage.googleapis.com/osv-vulnerabilities/ecosystems.txt` once per run, to check the ecosystem names you gave; then `GET https://storage.googleapis.com/osv-vulnerabilities/<ECOSYSTEM>/all.zip` once for every `--ecosystem`. Failed requests and truncated responses are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s, or the server's `Retry-After`, at most 1 minute). |
-| Data sent | Only what any HTTP client sends: the URL above (which names the ecosystem, never a package), a `User-Agent: antguard/<version>` header, and `If-None-Match` with the ETag of the previous download of that export so an unchanged export is not downloaded again. No project data, package names, file paths, identifiers, cookies or credentials. |
-| Data received | `ecosystems.txt` (at most 1 MiB) and one zip archive per ecosystem (at most 2 GiB; each record at most 16 MiB, at most 2,000,000 records and 16 GiB uncompressed per archive, compression ratio of large records at most 200). Archives are written to a temporary file next to the database and deleted afterwards. |
-| Integrity | HTTPS with certificate verification (TLS 1.2 or later), plus the `x-goog-hash` CRC32C and MD5 checksums the storage service reports for the file. Redirects are only followed to HTTPS URLs. This mode has **no signature, rollback or freeze protection**; the output says so. The signed database distribution ([ADR-0002](adr/0002-tuf-and-db-distribution.md)) is not available yet. |
-| Timeouts | 15 s TLS handshake, 1 minute until response headers, 30 minutes for one complete download. Ctrl+C stops the download immediately. |
-| Failure | If a source cannot be reached, answers with an error or serves invalid data, the command exits with code `3` and reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
-| Concurrency | The update takes a lock on `<database>.lock` before its first request. A second update of the same database fails at once, before contacting the network. |
+What the servers can see is what every web server sees: your IP address, the time, the version of `antguard` (header `User-Agent: antguard/<version>`), and the file that was requested. With `osv-direct` the file names show which ecosystems you use, for example `npm`.
 
-### `antguard db update --source ghsa`
+## Connections
 
-| | |
-| --- | --- |
-| When | Only while `antguard db update --source ghsa` runs. Nothing runs in the background and nothing is scheduled. |
-| Host | `codeload.github.com` (HTTPS, port 443): the public repository [github/advisory-database](https://github.com/github/advisory-database). Standard proxy environment variables are honoured. |
-| Requests | One `GET https://codeload.github.com/github/advisory-database/tar.gz/refs/heads/main` per run. Failed requests and truncated responses are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s, or the server's `Retry-After`, at most 1 minute). |
-| Data sent | Only what any HTTP client sends: the URL above, `User-Agent: antguard/<version>`, and `If-None-Match` with the ETag of the previous download. No project data, package names, file paths, cookies or credentials. A GitHub token in the environment or of the `gh` tool is never read or sent. |
-| Data received | One archive, about 152 MiB (December 2026), at most 1 GiB; at most 16 GiB uncompressed, 10,000,000 entries and 16 MiB per advisory. It is written to a temporary file next to the database and deleted afterwards. Its content is read as a stream and never unpacked to disk; an unsafe path in it rejects the archive. |
-| Integrity | HTTPS with certificate verification (TLS 1.2 or later); redirects are only followed on the same host. GitHub publishes no checksum or signature for the archive; the output says so. The length and CRC-32 of the archive are checked, which finds damage, not a compromised source. An archive whose commit is older than the stored one, or dated in the future, is refused. |
-| Timeouts | 15 s TLS handshake, 1 minute until response headers, 30 minutes for one complete download. Ctrl+C stops it immediately. |
-| Failure | Unreachable host, HTTP error or invalid archive: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
-| Concurrency | The same update lock as `osv-direct`, taken before the request. |
+All connections use HTTPS on port 443. Allow these hosts in a firewall, depending on the sources you use:
 
-### `antguard db update --source ghsa-malware`
+| `--source` | Host | Request |
+| --- | --- | --- |
+| `osv-direct` | `storage.googleapis.com` | `GET /osv-vulnerabilities/ecosystems.txt` once, to check the names you gave; then `GET /osv-vulnerabilities/<ECOSYSTEM>/all.zip` for every `--ecosystem` |
+| `ghsa` | `codeload.github.com` | `GET /github/advisory-database/tar.gz/refs/heads/main` once |
+| `ghsa-malware` | `api.github.com` | `GET /advisories?type=malware&...` with a change time and page position, 100 advisories per request, at most 50 requests |
+| `cisa-kev` | `www.cisa.gov` | `GET /sites/default/files/feeds/known_exploited_vulnerabilities.json` once |
+| `release-index`, `Go` | `index.golang.org` | `GET /index?since=<time>&limit=2000`, repeated until the present |
+| `release-index`, `PyPI` | `pypi.org` | `POST /pypi`, the XML-RPC calls `changelog_last_serial` and `changelog_since_serial(<serial>)` |
+| `release-index`, `crates.io` | `static.crates.io`, which redirects to a CDN host such as `cloudfront-static.crates.io` | `GET /db-dump.zip` with a `Range` header: 7 requests for a new dump, 3 for a known one |
 
-| | |
-| --- | --- |
-| When | Only while `antguard db update --source ghsa-malware` runs. Nothing runs in the background and nothing is scheduled. |
-| Host | `api.github.com` (HTTPS, port 443): the public [global security advisories API](https://docs.github.com/en/rest/security-advisories/global-advisories). Standard proxy environment variables are honoured. |
-| Requests | `GET https://api.github.com/advisories?type=malware&...` with a change time, 100 advisories per request, at most 50 requests per run. The first run reads the last 14 days (9 requests in December 2026), later runs the changes since the last one. GitHub allows 60 requests per hour and address without an account; when they are used up the update stops early and says so. Other failed requests are retried as above. |
-| Data sent | Only what any HTTP client sends: the URL above (which carries a time and a page position, never a package name), `Accept`, `X-GitHub-Api-Version` and `User-Agent: antguard/<version>`. No project data, package names, file paths, cookies or credentials. A GitHub token in the environment or of the `gh` tool is never read or sent. |
-| Data received | JSON lists, at most 64 MiB per response, validated before anything is stored. |
-| Integrity | HTTPS with certificate verification (TLS 1.2 or later); redirects and links to the next page are only followed on the same host. There is no checksum or signature; the output says so. |
-| Timeouts | 15 s TLS handshake, 1 minute until response headers. Ctrl+C stops it immediately. |
-| Failure | Unreachable host, HTTP error, invalid response or no request left at the start: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. When the quota ends a run halfway, what was read is stored and the source counts as current only up to that point. |
-| Concurrency | The same update lock as `osv-direct`, taken before the first request. |
+Besides the URL and the `User-Agent`, a request carries only the headers that the protocol needs: `If-None-Match` or `If-Modified-Since` with the values of the previous download, so that unchanged data is not sent again, `Accept`, `Range`, and for the GitHub API its version. A GitHub token in the environment or of the `gh` tool is never read.
 
-### `antguard db update --source cisa-kev`
+### Amount of data
+
+| Source | Typical, December 2026 | Limits |
+| --- | --- | --- |
+| `osv-direct` | npm 215 MiB, PyPI 37 MiB, Go 13 MiB, crates.io 4 MiB, GitHub Actions 0.1 MiB; nothing when unchanged | 2 GiB per archive, 16 GiB uncompressed, 2,000,000 records of at most 16 MiB, compression ratio of large records 200 |
+| `ghsa` | 152 MiB; nothing when unchanged | 1 GiB, 16 GiB uncompressed, 10,000,000 entries, 16 MiB per advisory |
+| `ghsa-malware` | about 10 requests the first time (the last 14 days), then only changes. GitHub allows 60 requests per hour and address without an account | 64 MiB per response |
+| `cisa-kev` | 2 MiB; nothing when unchanged | 64 MiB |
+| `release-index`, `Go` | about 7,000 requests for 30 days, a quarter of that for the default 7 days; then only new entries | 16 MiB per response, 64 KiB per line |
+| `release-index`, `PyPI` | about 25 small requests to find the start, then one per 50,000 events | 256 MiB and 1,000,000 events per response |
+| `release-index`, `crates.io` | about 1.8 GiB for every new daily dump, 64 KiB when unchanged | 16 GiB archive, 32 GiB per uncompressed file, 30,000,000 versions, 5,000,000 crates |
+
+The archives of `osv-direct` and `ghsa` are written to a temporary file next to the database and deleted afterwards. Everything else is processed in memory or as a stream.
+
+### Rules for every connection
 
 | | |
 | --- | --- |
-| When | Only while `antguard db update --source cisa-kev` runs. Nothing runs in the background and nothing is scheduled. |
-| Host | `www.cisa.gov` (HTTPS, port 443): the official JSON feed of the CISA Known Exploited Vulnerabilities catalog, linked from <https://www.cisa.gov/known-exploited-vulnerabilities-catalog>. Standard proxy environment variables are honoured. |
-| Requests | One `GET https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json` per run. Failed requests and truncated responses are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s, or the server's `Retry-After`, at most 1 minute). |
-| Data sent | Only what any HTTP client sends: the URL above, `User-Agent: antguard/<version>`, `Accept: application/json`, and `If-None-Match` / `If-Modified-Since` with the validators of the previous download when a catalog is already stored. No project data, package names, file paths, cookies or credentials. |
-| Data received | One JSON document, at most 64 MiB (the catalog is about 2 MiB), read into memory and validated against the published schema before anything is stored. |
-| Integrity | HTTPS with certificate verification (TLS 1.2 or later); redirects are only followed to HTTPS URLs. CISA publishes no checksum or signature for the feed, so there is nothing else to verify; the output says so. A catalog older than the stored one (by its `dateReleased`) is refused. |
-| Timeouts | 15 s TLS handshake, 1 minute until response headers, 5 minutes for the whole request. Ctrl+C stops it immediately. |
-| Failure | Unreachable host, HTTP error, oversized or invalid catalog: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
-| Concurrency | The same update lock as `osv-direct`, taken before the request. |
+| Encryption | TLS 1.2 or later with certificate verification. Other URLs, also in redirects, are refused. At most 5 redirects; `ghsa` and `ghsa-malware` follow them only on the same host |
+| Retries | Network errors, incomplete responses and the statuses 408, 429 and 5xx: up to 3 times, after 1, 2 and 4 seconds or the server's `Retry-After` (at most 1 minute). An exhausted GitHub quota is not retried. A crates.io download continues where it stopped, at most 20 times per file |
+| Timeouts | 15 seconds for the TLS handshake, 1 minute until the response starts. For one download, 30 minutes (`osv-direct`, `ghsa`) or 5 minutes (`cisa-kev`). Ctrl+C stops at once |
+| Failure | Exit code `3` with `DB_UPDATE_FAILED`. The existing database stays as it was. Exception: when the GitHub quota ends a `ghsa-malware` run halfway, what was read is stored and counts as current only up to that point |
+| Concurrency | The update locks `<database>.lock` before its first request. A second update of the same database fails before it contacts the network |
 
-### `antguard db update --source release-index`
+### Integrity
 
-| | |
-| --- | --- |
-| When | Only while `antguard db update --source release-index` runs. Nothing runs in the background and nothing is scheduled. |
-| Hosts | `index.golang.org` for `--ecosystem Go` (the Go module index), `pypi.org` for `--ecosystem PyPI` (the PyPI XML-RPC interface), and `static.crates.io` for `--ecosystem crates.io` (the daily database dump, documented at <https://crates.io/data-access>; it redirects to a CDN host such as `cloudfront-static.crates.io`), HTTPS on port 443. Standard proxy environment variables are honoured. |
-| Requests | Go: `GET https://index.golang.org/index?since=<time>&limit=2000`, repeated from the start of the window (or the last stored position) until the present; a first run over 30 days makes about 7,000 requests, over the default 7 days about a quarter of that. PyPI: `POST https://pypi.org/pypi` with the XML-RPC calls `changelog_last_serial` once and `changelog_since_serial(<serial>)` per page of about 50,000 events; a first run adds about 25 `changelog_since_serial` probes, each closed after the first event, to find the starting serial. crates.io: `GET https://static.crates.io/db-dump.zip` with a `Range` header, 7 requests for a new dump (the directory of the archive, then `metadata.json`, `data/versions.csv` and `data/crates.csv`, each preceded by its small header) and 3 when the dump is the one already stored, each redirected to the CDN. A download that breaks off or receives nothing for 1 minute is continued where it stopped, at most 20 times per file; if the dump is replaced meanwhile it is started over, at most twice. The crates.io API is not used. Failed requests and truncated responses are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s, or the server's `Retry-After`, at most 1 minute). |
-| Data sent | Only what any HTTP client sends: the URLs above (which carry a time, a serial number or nothing specific, never a package name), the XML-RPC call body with the same, and `User-Agent: antguard/<version>`. No project data, package names, file paths, cookies or credentials. |
-| Data received | Go: JSON lines of module path, version and time, at most 16 MiB per response and 64 KiB per line. PyPI: XML-RPC responses read with a streaming decoder, at most 256 MiB and 1,000,000 events per response, 4 KiB per value. crates.io: about 1.7 GiB per new dump (December 2026) and about 64 KiB when it is unchanged; at most 16 GiB for the archive, 32 GiB per decompressed file, 30,000,000 versions, 5,000,000 crates, 256 bytes per value that is used and 64 MiB per value that is read over. It is processed as a stream and not written to disk. Everything is validated before it is stored. |
-| Integrity | HTTPS with certificate verification (TLS 1.2 or later); redirects are only followed to HTTPS URLs. The feeds carry no signature; the output says so. The files of the crates.io dump are checked against the sizes and CRC-32 values in the archive, and all parts must carry the same ETag; that finds damage, not a compromised source. Times that go backwards, serials that do not grow and releases dated in the future reject the update. |
-| Timeouts | 15 s TLS handshake, 1 minute until response headers; bodies are streamed. Ctrl+C stops the update immediately. |
-| Failure | Unreachable host, HTTP error or invalid feed: exit code `3`, reason `DB_UPDATE_FAILED`, and the existing database is left exactly as it was. |
-| Concurrency | The same update lock as `osv-direct`, taken before the first request. |
+**None of these sources is signed.** You rely on HTTPS and on the operator of the source, and there is no protection against an old copy being served, except where noted. `db update` says so in its output. A signed distribution is planned ([ADR-0002](adr/0002-tuf-and-db-distribution.md)). What is checked in addition:
 
-### Air-gapped mode
+- `osv-direct`: the CRC32C and MD5 checksums that the storage service reports.
+- `ghsa`: length and CRC-32 of the archive. An archive that is older than the stored one, or dated in the future, is refused.
+- `cisa-kev`: the published schema. A catalog that is older than the stored one is refused.
+- `release-index`: times that go backwards, serial numbers that do not grow and releases in the future are refused; for crates.io also the sizes and CRC-32 values in the archive.
 
-With `--airgapped`, `db.mode: airgapped` in the configuration or `ANTGUARD_DB_MODE=airgapped`, antguard makes **no** network connection for the vulnerability database: `antguard db update` is refused (exit code `2`) before the provider is even created, and there is no online freshness or delta check. The database is copied in as a file, and its age is enforced against the explicit `db.max_age` limit (see [cli.md](cli.md#air-gapped-mode)). An automated test runs `db update` in this mode against a local server and asserts that the server received no request.
+These checks find damage and mistakes, not a compromised source.
 
-You can verify this yourself: `net/http` is only used by `internal/intelligence/osv`, `internal/intelligence/ghsa`, `internal/intelligence/kev`, `internal/intelligence/inet` and `internal/intelligence/releases`, and every other command can be run with networking disabled (for example inside `unshare -n` on Linux or a sandbox with no network).
+### Proxies and certificates
+
+`db update` uses the proxy in `HTTPS_PROXY`, except for hosts in `NO_PROXY`. If the proxy replaces certificates, its certificate authority must be trusted by the operating system; on Linux, `SSL_CERT_FILE` or `SSL_CERT_DIR` can name it. Certificate verification cannot be turned off.
+
+## Working without a network
+
+A scan needs no network, only a database. To make sure that nothing connects, turn on **air-gapped mode**: `--airgapped`, `db.mode: airgapped` or `ANTGUARD_DB_MODE=airgapped`, together with a `db.max_age`. Then `db update` is refused with exit code `2` before any request. An automated test checks that no request arrives. You bring in the database as a file: update it on a connected machine and copy it. See [air-gapped mode](cli.md#air-gapped-mode) for the steps.
+
+## Check it yourself
+
+Run a scan while the operating system blocks the network. The result is the same:
+
+```bash
+# macOS
+sandbox-exec -p '(version 1)(allow default)(deny network*)' antguard scan
+# Linux
+unshare --map-root-user --net antguard scan
+```
+
+In the source code, `net/http` is used only below `internal/intelligence` and by test helpers, and no other program is started.
+
+## Not made by antguard
+
+- **Building from source** lets the `go` command download modules, by default from `proxy.golang.org` and `sum.golang.org`, and possibly a Go toolchain.
+- **Suggested upgrade commands** such as `npm install` are printed, never run. When you run them, the package manager contacts its registry.
+- **Links** in a report are text.
 
 ## Principles
 
-These apply to all future network features:
+These apply to every network feature, also future ones:
 
 - No telemetry, no background tracking, no account required.
 - No source code is ever uploaded by default.
 - HTTPS only for remote intelligence sources; responses are size-limited, time-limited and validated.
 - Database downloads never include the user's project identity or package list.
 - Any feature that sends package names to a third party is **off by default** and must be enabled explicitly.
-- Air-gapped mode (`--airgapped`) guarantees that no database network access happens (implemented, see above). A `doctor --network` check will let users confirm what the tool would contact. (Planned.)
+- Air-gapped mode guarantees that no database network access happens. A `doctor --network` check that shows what the tool would contact is planned.
 - Local processing, advisory database synchronisation, and optional external integrations are kept clearly separate.
 
 ## Planned connections

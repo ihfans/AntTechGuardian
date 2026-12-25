@@ -7,6 +7,10 @@
 > warna, auto-complete shell, penemuan file project dengan `antguard scan`,
 > dan database kerentanan lokal (`antguard db`). Hanya ekosistem di
 > [format yang didukung](#format-yang-didukung) yang di-parse.
+>
+> Baru mulai? Baca dulu [mulai memakai antguard](getting-started.id.md),
+> [pemakaian di CI](ci.id.md), [kode exit](exit-codes.id.md), dan
+> [konfigurasi](configuration.id.md). Halaman ini adalah referensinya.
 
 ## Perintah
 
@@ -416,7 +420,7 @@ target membuat file gagal di-parse.
 | Status | Arti | Alasan exit |
 | --- | --- | --- |
 | `scanned` | Adapter berhasil mem-parse file. | tidak ada |
-| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `yarn.lock`, `go.work`, `Gemfile.lock`, `.gitlab-ci.yml`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
+| `unsupported` | File adalah manifest atau lockfile yang dikenal (mis. `bun.lockb`, `go.work`, `Gemfile.lock`, `.gitlab-ci.yml`) yang belum didukung adapter mana pun, atau symbolic link dengan nama seperti itu. | `COVERAGE_UNSUPPORTED` |
 | `parse_error` | Adapter gagal, melewati batas waktu, panic, atau file lebih besar dari 64 MiB. | `PARSE_ERROR` |
 
 Batas penjelajahan yang tercapai (lebih dari 64 tingkat direktori, lebih
@@ -850,7 +854,7 @@ di-escape.
 
 | Flag | Arti |
 | --- | --- |
-| `--config <file>` | File konfigurasi. Bawaan: `.antguard.yaml` di direktori saat ini, jika ada. |
+| `--config <file>` | File konfigurasi. Bawaan: `.antguard.yaml` di direktori saat ini, jika ada. File di direktori yang di-scan tidak dibaca. |
 | `--lang en\|id` | Bahasa antarmuka. |
 | `--ci` | Mode CI: output non-interaktif tanpa warna; database kerentanan yang basi menggagalkan proses (lihat [kesegaran](#kesegaran)). |
 | `--airgapped` | Mode air-gapped: jangan pernah memakai jaringan untuk database kerentanan dan terapkan `db.max_age` (lihat [mode air-gapped](#mode-air-gapped)). |
@@ -858,6 +862,8 @@ di-escape.
 | `-q, --quiet` | Log hanya error. |
 | `-v, --verbose` | Log pesan informasi. |
 | `--debug` | Log pesan debug. |
+| `-h, --help` | Tampilkan bantuan perintah. |
+| `--version` | Cetak versi; hanya tanpa perintah. |
 
 `--quiet`, `--verbose`, dan `--debug` tidak bisa dipakai bersamaan. Log
 ditulis ke stderr dalam bentuk `key=value` untuk diagnosa dan tidak
@@ -963,12 +969,14 @@ Paket dari URL ini lalu dicocokkan dengan advisory dan
 Lihat [ADR-0045](adr/0045-declared-public-mirrors.md).
 
 Key yang tidak tercantum di atas saat ini diabaikan, sehingga file bisa
-sudah memuat pengaturan untuk fitur yang masih dibangun. File atau nilai
+sudah memuat pengaturan untuk fitur yang masih dibangun; periksa ejaannya.
+Di bawah `policy` key seperti itu adalah error (exit `3`, `POLICY_INVALID`). File atau nilai
 yang tidak valid menghasilkan exit code `2` dengan alasan `CONFIG_INVALID`.
 
 ## Exit code
 
-Exit code stabil dan aman dipakai di skrip maupun CI:
+Tindakan untuk setiap kode dijelaskan di [kode exit](exit-codes.id.md).
+Kodenya stabil dan aman dipakai di skrip maupun CI:
 
 | Kode | Arti |
 | --- | --- |
@@ -1014,7 +1022,7 @@ perilaku bawaan sistem operasi (di shell Unix biasanya status `130`).
 
 ## Database kerentanan
 
-Scan akan dicocokkan dengan database SQLite lokal, secara default
+Scan dicocokkan dengan database SQLite lokal, secara default
 `vulndb.sqlite` di direktori cache antguard (`~/.cache/antguard` di Linux,
 `~/Library/Caches/antguard` di macOS, `%LocalAppData%\antguard` di
 Windows). `--db-path <file>` memilih file lain.
@@ -1036,7 +1044,7 @@ antguard db update --source osv-direct --ecosystem Go --ecosystem crates.io
 Yang dilakukan:
 
 - Mengunduh `<ekosistem>/all.zip` untuk setiap ekosistem (host, data yang
-  dikirim, dan batasnya ada di [network.md](network.md)). Ekspor yang tidak
+  dikirim, dan batasnya ada di [perilaku jaringan](network.id.md)). Ekspor yang tidak
   berubah sejak pembaruan terakhir (ETag sama) tidak diunduh ulang.
 - Mengubah setiap record ke model advisory kanonik: alias, paket terdampak
   beserta range, event, dan versi, vektor severity per sumber, rating yang
@@ -1229,7 +1237,7 @@ berubah serta keluar dengan `3` (`DB_UPDATE_FAILED`).
 - **crates.io** dibaca dari
   [dump database](https://crates.io/data-access) harian. Hanya file yang
   diperlukan dari arsip itu yang diunduh, tetapi ukurannya besar: sekitar
-  1,7 GiB untuk setiap dump baru (kira-kira tiga menit pada 10 MB/detik,
+  1,8 GiB untuk setiap dump baru (kira-kira tiga menit pada 10 MB/detik,
   memori 400 MB), berapa pun jendelanya. Jika dump masih sama dengan yang
   tersimpan, update hanya butuh satu detik. Periode yang tercakup berakhir
   saat dump dibuat, yang bisa lebih dari sehari lalu; jendela yang dimulai

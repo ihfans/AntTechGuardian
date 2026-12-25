@@ -19,7 +19,20 @@ English | [Bahasa Indonesia](README.id.md)
 
 AntTechGuardian is an open-source **software supply chain security** tool: a **software composition analysis (SCA)** and **vulnerability scanner** for open-source dependencies, designed around explainable findings. It aims to match dependencies against **CVE** and OSV advisories, prioritise them with **CISA KEV** and EPSS context, detect **malicious packages**, harden **GitHub Actions security** and CI/CD pipelines, and produce and consume **SBOM** and VEX documents. It is **local-first**: a single Go binary (`antguard`) with no telemetry and no account.
 
-> **Status: pre-alpha.** There is no usable release yet. The repository currently contains the project skeleton, design documents and the build/test tooling only. The capabilities described below are goals, not features you can use today. Nothing here should be relied on for security decisions.
+> **Status: pre-alpha.** There is no release yet, so you build `antguard` from source. The features under "What works today" can be used, but commands and output can still change, and most scans of real projects do not end with a complete answer yet ([benchmark](docs/benchmarks/phase1.md)). Do not make it your only basis for security decisions.
+
+## Quick start
+
+Requires [Go](https://go.dev/dl/) 1.26 or newer. For an npm project on GitHub:
+
+```bash
+go install github.com/ihfans/AntTechGuardian/cmd/antguard@b66c37a28beaf635943f59a81ca96e10164aae20
+antguard db update --source osv-direct --ecosystem npm --ecosystem "GitHub Actions"   # 215 MiB
+cd path/to/your/project
+antguard scan
+```
+
+Exit code `0` means passed, `1` that the policy failed, `2` a wrong command, and `3` that there is no complete answer, which is common and does not mean "vulnerable". [Getting started](docs/getting-started.md) explains the steps, the other ecosystems and how to read the result.
 
 ## What works today
 
@@ -47,15 +60,14 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 
 ## Roadmap (planned, not implemented)
 
-- Project scanning for Go, npm and PyPI first, then more ecosystems.
-- More advisory sources (for example EPSS) and severity ratings.
-- A transparent, rule-based risk model using CVSS, CISA KEV and EPSS ([draft](docs/risk-model.md)).
+- More ecosystems.
+- More advisory sources (for example EPSS), also in the [risk model](docs/risk-model.md), which uses CVSS and CISA KEV today.
+- Releases with signed downloads, package managers, a container image and a GitHub Action.
 - A signed, TUF-verified offline vulnerability database distributed as an OCI artifact.
-- Malicious package detection and software supply chain defences.
+- Detection of malicious packages that no advisory reports yet.
 - More CI/CD hardening rules (credential persistence, caches, artifacts, self-hosted runners).
-- SBOM (CycloneDX, SPDX) and VEX input and output; SARIF and JSON reports.
+- SBOM (CycloneDX, SPDX) and VEX input and output; SARIF reports.
 - Policy expressions, presets and organisation policies.
-- English and Bahasa Indonesia user interface.
 
 Priorities and scope may change. Design decisions are recorded in [docs/adr](docs/adr/README.md).
 
@@ -71,11 +83,15 @@ make test lint      # tests (with -race) and golangci-lint
 
 ## Documentation
 
-- [Command-line reference](docs/cli.md) ([Bahasa Indonesia](docs/cli.id.md)): global flags, configuration, exit codes and shell completion.
+- [Getting started](docs/getting-started.md) ([Bahasa Indonesia](docs/getting-started.id.md)): install, first scan, reading the result
+- [Use in CI](docs/ci.md) ([Bahasa Indonesia](docs/ci.id.md))
+- [Exit codes](docs/exit-codes.md) ([Bahasa Indonesia](docs/exit-codes.id.md)): what to do next
+- [Configuration](docs/configuration.md) ([Bahasa Indonesia](docs/configuration.id.md))
+- [Command-line reference](docs/cli.md) ([Bahasa Indonesia](docs/cli.id.md)): every command, flag, setting, file format and JSON field.
 - [Attribution notice](docs/attribution.md) ([Bahasa Indonesia](docs/attribution.id.md)): where `by:sumberdev` appears and how new outputs must include it.
 - [JSON report format](api/README.md) with its JSON Schema
 - [Threat model](docs/threat-model.md)
-- [Network behaviour](docs/network.md): the current binary makes no network connections.
+- [Network behaviour](docs/network.md) ([Bahasa Indonesia](docs/network.id.md)): only `antguard db update` connects, and it sends nothing about your project.
 - [Risk model (draft)](docs/risk-model.md)
 - [Accuracy benchmark](docs/benchmarks/phase1.md): what `antguard` finds, misses and leaves open on a labelled corpus and on 25 public repositories.
 - [Architecture decision records](docs/adr/README.md)

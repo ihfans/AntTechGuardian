@@ -69,7 +69,7 @@ This document describes what AntTechGuardian defends against, the assumptions it
 
 | Threat | Required control | State |
 | --- | --- | --- |
-| Hidden or unexpected network traffic | No telemetry; every outbound connection documented in [network.md](network.md); offline mode | Implemented for the current binary: the only connections are those of `antguard db update`, documented in [network.md](network.md). Offline mode is planned |
+| Hidden or unexpected network traffic | No telemetry; every outbound connection documented in [network.md](network.md); offline mode | Implemented for the current binary: the only connections are those of `antguard db update`, documented in [network.md](network.md). Air-gapped mode refuses them |
 | Leaking project identity or package lists to third parties | Database downloads carry no project data; features that send package names are off by default | Implemented for `db update`: requests name an ecosystem (OSV), a time or serial number (release index) or nothing at all (KEV) and carry a generic `antguard/<version>` User-Agent |
 | Oversized or malicious responses from remote services | Response size limits, timeouts, schema validation | Implemented for the OSV exports and the CISA KEV feed (see [network.md](network.md) for the limits) |
 | SSRF through webhooks (planned server) | Block internal and cloud metadata addresses by default; HMAC-signed payloads | Planned |
