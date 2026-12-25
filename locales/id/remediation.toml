@@ -21,6 +21,7 @@ remediation_status_commits_only = "tidak ada upgrade: advisory menyebut commit p
 remediation_status_none_usable = "tidak ada upgrade: tidak ada versi perbaikan terbit yang bisa dipakai"
 remediation_status_data_incomplete = "tidak ada saran upgrade: database tidak punya advisory ekosistem ini, jadi versi lain bisa saja berbahaya atau rentan juga"
 remediation_status_undecided = "tidak ada saran upgrade: versi paket ini tidak bisa diurutkan"
+remediation_status_other_source = "tidak ada saran upgrade: paket berasal dari git, path lokal, atau sumber yang tidak bisa dibaca, dan nomor versi di sana tidak menunjukkan apakah perbaikannya sudah ada; periksa sumber itu"
 remediation_status_malicious = "versi terpasang berbahaya: hapus dan ikuti panduan paket berbahaya; upgrade saja tidak cukup"
 
 remediation_reject_affected = "tidak dipakai, terdampak advisory lain: {{.Versions}}"

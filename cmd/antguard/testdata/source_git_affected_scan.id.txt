@@ -16,6 +16,10 @@ Temuan (1):
       Rating CVSS: kritis; aturan risiko (risk-model/v0): base-cvss, kev-unavailable
       policy: MENGGAGALKAN scan (severity-threshold)
 
+Upgrade (paket dengan temuan: 1):
+  smallvec 1.6.0 (crates.io) Cargo.lock:10
+      tidak ada saran upgrade: paket berasal dari git, path lokal, atau sumber yang tidak bisa dibaca, dan nomor versi di sana tidak menunjukkan apakah perbaikannya sudah ada; periksa sumber itu
+
 Cooldown rilis tidak berlaku untuk 1 dependency git, URL, atau path: itu bukan rilis registry.
 
 Integritas lockfile (entri diperiksa: 1, temuan: 1):

@@ -21,6 +21,7 @@ remediation_status_commits_only = "no upgrade: the advisories name commits with 
 remediation_status_none_usable = "no upgrade: no published fixed version is usable"
 remediation_status_data_incomplete = "no upgrade suggested: the database lacks advisories of this ecosystem, so another version could be malicious or vulnerable too"
 remediation_status_undecided = "no upgrade suggested: the versions of this package cannot be put in order"
+remediation_status_other_source = "no upgrade suggested: the package comes from git, a local path or an unreadable source, where the version number does not tell whether the fix is included; check that source"
 remediation_status_malicious = "the installed version is malicious: remove it and follow the guidance for malicious packages; an upgrade alone is not enough"
 
 remediation_reject_affected = "not used, other advisories affect them: {{.Versions}}"

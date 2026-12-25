@@ -329,6 +329,7 @@ var (
 		remediation.NoneUsable:     "remediation_status_none_usable",
 		remediation.DataIncomplete: "remediation_status_data_incomplete",
 		remediation.Undecided:      "remediation_status_undecided",
+		remediation.OtherSource:    "remediation_status_other_source",
 		remediation.Malicious:      "remediation_status_malicious",
 	}
 	remediationRejectKeys = map[remediation.Rejection]string{

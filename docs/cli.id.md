@@ -134,6 +134,7 @@ yang disarankan juga harus lolos [cooldown rilis](#cooldown-rilis):
 | `commits_only` | Hanya commit perbaikan yang dipublikasikan, bukan versi. |
 | `none_usable` | Semua versi perbaikan ditolak; alasannya dicantumkan. |
 | `advisory_data_incomplete` | Database tidak punya advisory ekosistem itu, jadi versi apa pun tidak bisa dinilai. |
+| `other_source` | File itu mengambil paket dari git, path lokal, atau sumber yang tidak bisa dibaca. Nomor versinya tidak menunjukkan apakah perbaikannya sudah ada. |
 | `undecided` | Versi paket ini tidak bisa diurutkan. |
 | `malicious` | Versi terpasang berbahaya. Ikuti [panduannya](#paket-berbahaya); upgrade tidak membatalkan yang sudah dilakukannya. |
 

@@ -40,6 +40,10 @@ Advisory RUSTSEC-2021-0003 (aliases: CVE-2021-25900, GHSA-43w2-9j62-hq99)
     Reachability evidence  : not available
     Remediation            : not available
 
+Upgrades (packages with findings: 1):
+  smallvec 1.6.0 (crates.io) Cargo.lock:10
+      no upgrade suggested: the package comes from git, a local path or an unreadable source, where the version number does not tell whether the fix is included; check that source
+
 RUSTSEC-2021-0003 affects this project (affected package versions: 1). This does not mean that it was shown to be exploitable here.
 
 by:sumberdev · https://sumberdev.com

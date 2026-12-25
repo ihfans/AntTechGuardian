@@ -39,6 +39,14 @@ Advisory GHSA-vqf5-2xx6-9wfm (aliases: CVE-2025-24362)
     Reachability evidence  : not available
     Remediation            : not available
 
+Upgrades (packages with findings: 1):
+  github/codeql-action v2.28.1 -> 3.28.3 (GitHub Actions) .github/workflows/ci.yml:4 [release age NOT CHECKED]
+      settles advisories (1): GHSA-vqf5-2xx6-9wfm
+      no command: change the ref in .github/workflows/ci.yml, preferably to the full commit SHA of this release
+      this changes the major version: expect incompatible changes
+  Release age NOT CHECKED for 1 of the suggested versions: no release index for this ecosystem in the database
+  Suggested versions were compared with every advisory in the database for the package. NOT CHECKED: whether the registry still offers them, their provenance and their compatibility. Test the upgrade and scan again.
+
 CVE-2025-24362 affects this project (affected package versions: 1). This does not mean that it was shown to be exploitable here.
 
 by:sumberdev · https://sumberdev.com

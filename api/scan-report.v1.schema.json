@@ -1239,7 +1239,7 @@
         },
         "status": {
           "type": "string",
-          "description": "recommended: the target passed the advisory and release age checks. age_unknown: no advisory affects the target, but its release age was not checked. waiting: the only safe versions are inside the release cooldown. no_fix: no fixed version above the installed one is published. commits_only: only commits with the fix are published. none_usable: every fixed version was rejected. advisory_data_incomplete: the database lacks advisories of the ecosystem. undecided: the versions cannot be ordered. malicious: the installed version is malicious, and an upgrade does not repair that.",
+          "description": "recommended: the target passed the advisory and release age checks. age_unknown: no advisory affects the target, but its release age was not checked. waiting: the only safe versions are inside the release cooldown. no_fix: no fixed version above the installed one is published. commits_only: only commits with the fix are published. none_usable: every fixed version was rejected. advisory_data_incomplete: the database lacks advisories of the ecosystem. other_source: the package comes from git, a local path or an unreadable source, so its version number does not tell whether it is fixed. undecided: the versions cannot be ordered. malicious: the installed version is malicious, and an upgrade does not repair that.",
           "enum": [
             "recommended",
             "age_unknown",
@@ -1248,6 +1248,7 @@
             "commits_only",
             "none_usable",
             "advisory_data_incomplete",
+            "other_source",
             "undecided",
             "malicious"
           ]

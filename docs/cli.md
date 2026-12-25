@@ -133,6 +133,7 @@ suggested version must also pass the [release cooldown](#release-cooldown):
 | `commits_only` | Only commits with the fix are published, no version. |
 | `none_usable` | Every fixed version was rejected; the reasons are listed. |
 | `advisory_data_incomplete` | The database lacks advisories of the ecosystem, so no version can be judged. |
+| `other_source` | The file takes the package from git, a local path or an unreadable source. Its version number does not tell whether the fix is included. |
 | `undecided` | The versions of the package cannot be ordered. |
 | `malicious` | The installed version is malicious. Follow the [guidance](#malicious-packages); an upgrade does not undo what it did. |
 

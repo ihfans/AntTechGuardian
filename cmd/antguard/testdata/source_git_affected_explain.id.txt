@@ -40,6 +40,10 @@ Advisory RUSTSEC-2021-0003 (alias: CVE-2021-25900, GHSA-43w2-9j62-hq99)
     Bukti reachability : tidak tersedia
     Remediation        : tidak tersedia
 
+Upgrade (paket dengan temuan: 1):
+  smallvec 1.6.0 (crates.io) Cargo.lock:10
+      tidak ada saran upgrade: paket berasal dari git, path lokal, atau sumber yang tidak bisa dibaca, dan nomor versi di sana tidak menunjukkan apakah perbaikannya sudah ada; periksa sumber itu
+
 RUSTSEC-2021-0003 berdampak pada project ini (versi paket terdampak: 1). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini.
 
 by:sumberdev · https://sumberdev.com

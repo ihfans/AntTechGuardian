@@ -35,6 +35,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 	"github.com/ihfans/AntTechGuardian/internal/version"
@@ -69,6 +70,10 @@ const (
 	DataIncomplete Status = "advisory_data_incomplete"
 	// Undecided: the versions of the package cannot be ordered.
 	Undecided Status = "undecided"
+	// OtherSource: the file takes the package from git, a local path or a
+	// source that cannot be read. The version number of such a copy does not
+	// tell whether it contains a fix, so none is suggested.
+	OtherSource Status = "other_source"
 	// Malicious: the installed version is malicious. An upgrade does not
 	// repair that; the guidance for malicious packages applies.
 	Malicious Status = "malicious"
@@ -223,6 +228,9 @@ func Plan(ctx context.Context, src matching.Source, m *matching.Result, opts Opt
 				a := base
 				a.Location = f.Location
 				a.Rejected = slices.Clone(base.Rejected)
+				if a.Status != Malicious && ownCopy(g.pkg, f.Location.Path) {
+					a = Advice{Package: *g.pkg, Location: f.Location, Status: OtherSource}
+				}
 				out = append(out, a)
 				i = len(out) - 1
 			}
@@ -234,6 +242,15 @@ func Plan(ctx context.Context, src matching.Source, m *matching.Result, opts Opt
 		out[i].Advisories = domain.SortAdvisoryIDs(out[i].Advisories)
 	}
 	return out, nil
+}
+
+// ownCopy reports whether the file at path takes p from a source whose
+// version numbers are not those of the registry. Another registry is often a
+// proxy that keeps them.
+func ownCopy(p *domain.Package, path string) bool {
+	return slices.ContainsFunc(matching.ForeignSources(p), func(s matching.ForeignSource) bool {
+		return s.Location.Path == path && s.Kind != lockintegrity.SourceOtherHost
+	})
 }
 
 // choose sets the status, the target and what led to them.

@@ -48,6 +48,12 @@ func TestScanForeignSources(t *testing.T) {
 			if tt.findings > 0 && (found[0].Confidence.PackageIdentification != tt.identity || r.code != domain.ExitPolicyFail) {
 				t.Errorf("exit %d, confidence %+v", r.code, found[0].Confidence)
 			}
+			// A fork with a higher number is no proof of a fix.
+			if tt.findings > 0 {
+				if u := rep.Remediations; len(u) != 1 || (u[0].Target == "") != (tt.kind == "vcs") || (u[0].Status == "other_source") != (tt.kind == "vcs") {
+					t.Errorf("remediations %+v", u)
+				}
+			}
 			if tt.open > 0 && rep.NotChecked[0].SourceKind != tt.kind {
 				t.Errorf("not checked %+v", rep.NotChecked[0])
 			}

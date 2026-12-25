@@ -21,7 +21,7 @@ Everything in a suggestion comes from sources that others write: package names f
 
 **The target** is the lowest of these that passed the cooldown. When the age of none is known to be sufficient, it is the lowest one of unknown age, with the status `age_unknown` and a visible warning. A version known to be too new is never a target. The emergency exemption of the cooldown does not apply: it is an assessment of versions in use, not a reason to recommend one.
 
-**No target** is a normal answer, with its reason. A malicious installed version gets no target, because an upgrade does not repair what it did ([ADR-0028](0028-compromise-guidance.md)).
+**No target** is a normal answer, with its reason. A malicious installed version gets no target, because an upgrade does not repair what it did ([ADR-0028](0028-compromise-guidance.md)). A package from git, a local path or an unreadable source gets none either: its version number does not tell whether it contains the fix ([ADR-0040](0040-packages-from-other-sources.md)). A package from another registry does, because that is often a proxy.
 
 **Commands** exist for npm, pnpm, Yarn, Bun, pip, Poetry, uv, Pipenv, Go and Cargo. The options were read in the documentation of each tool, and each command was run on a small project on 2026-12-25.
 

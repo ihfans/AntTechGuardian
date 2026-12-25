@@ -16,6 +16,10 @@ Findings (1):
       CVSS rating: critical; risk rules (risk-model/v0): base-cvss, kev-unavailable
       policy: FAILS the scan (severity-threshold)
 
+Upgrades (packages with findings: 1):
+  smallvec 1.6.0 (crates.io) Cargo.lock:10
+      no upgrade suggested: the package comes from git, a local path or an unreadable source, where the version number does not tell whether the fix is included; check that source
+
 Release cooldown does not apply to 1 git, URL or path dependencies: they are not registry releases.
 
 Lockfile integrity (entries examined: 1, findings: 1):
