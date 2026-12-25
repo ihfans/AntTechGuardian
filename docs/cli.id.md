@@ -13,7 +13,7 @@
 | Perintah | Fungsi |
 | --- | --- |
 | `antguard scan [path]` | Menemukan manifest dan lockfile project lalu melaporkan cakupannya, fail-closed. Lihat [antguard scan](#antguard-scan). |
-| `antguard explain <id> [path]` | Menjelaskan kaitan suatu advisory atau temuan dengan project. Lihat [antguard explain](#antguard-explain). |
+| `antguard explain <id> [path]` | Menjelaskan kaitan suatu advisory, temuan, atau aturan lockfile dengan project. Lihat [antguard explain](#antguard-explain). |
 | `antguard why <paket> [path]` | Menampilkan kenapa suatu paket ada di project. Lihat [antguard why](#antguard-why). |
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`) ([skema](../api/version.v1.schema.json)). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
@@ -228,17 +228,36 @@ file.
 | `AG-LOCK-001` | diunduh dari host yang bukan registry terkonfigurasi, atau dari sumber yang tidak bisa dibaca dengan pasti | tinggi |
 | `AG-LOCK-002` | dipasang dari repositori version control | sedang jika ada commit, selain itu tinggi |
 | `AG-LOCK-003` | diambil tanpa enkripsi (`http://`, `git://`) atau tanpa memverifikasi server (`--trusted-host`, `verify_ssl: false`) | tinggi |
-| `AG-LOCK-004` | tidak ada hash yang bisa dipakai, padahal formatnya mencatat hash | sedang |
-| `AG-LOCK-005` | file menyebut registry yang tidak dikonfigurasi | sedang; tinggi jika registry sudah dikonfigurasi |
-| `AG-LOCK-006` | URL atau nama file milik paket atau versi lain | kritis |
+| `AG-LOCK-004` | tidak ada hash yang bisa dipakai, padahal formatnya mencatat hash; satu temuan untuk satu file jika sebagian besar entrinya begitu | sedang |
+| `AG-LOCK-005` | file itu, atau `.npmrc` atau `.yarnrc.yml` di sebelah lockfile, menyebut registry yang tidak dikonfigurasi | sedang; tinggi jika registry sudah dikonfigurasi |
+| `AG-LOCK-006` | URL atau nama file milik paket atau versi lain, atau sebuah paket dipasang dengan nama yang menurut deklarasi merujuk ke paket lain | kritis |
 
 - **File.** `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
   `pnpm-lock.yaml`, `bun.lock`, `poetry.lock`, `uv.lock`, `pdm.lock`,
   `Pipfile.lock`, file requirements, dan `Cargo.lock`.
 - **Registry.** Registry publik diizinkan secara bawaan. Cantumkan registry
   milikmu di `registries` (lihat [konfigurasi](#konfigurasi)). Daftar itu
-  menggantikan nilai bawaan ekosistem tersebut. `.npmrc` tidak dibaca:
-  siapa pun yang bisa mengubah lockfile juga bisa mengubah file itu.
+  menggantikan nilai bawaan ekosistem tersebut. `https://pypi.python.org`,
+  alamat lama PyPI, dianggap sama dengan `https://pypi.org`.
+- **`.npmrc` dan `.yarnrc.yml`.** Kedua file ini tidak pernah membuat sebuah
+  registry dipercaya: siapa pun yang bisa mengubah lockfile juga bisa
+  mengubahnya. File di sebelah lockfile hanya dibaca untuk melaporkan
+  registry yang disebutnya (`registry`, `@scope:registry`,
+  `npmRegistryServer`) yang tidak dikonfigurasi di antguard. Laporannya
+  hanya menampilkan skema dan host dari URL dan tidak ada isi lain dari file
+  itu, karena bisa memuat kredensial. File yang tidak bisa dibaca dicantumkan
+  sebagai tidak bisa diperiksa.
+- **Alias.** npm, pnpm, Yarn, dan Bun bisa memasang paket dengan nama lain.
+  File `package.json` milik project menentukan apakah itu disengaja:
+  specifier `npm:`, `overrides`, `resolutions`, dan catalog. Lockfile yang
+  mengatakan hal lain adalah temuan. Alias yang hanya terlihat di lockfile,
+  biasanya karena dideklarasikan paket yang sudah terbit
+  (`string-width-cjs`), dicantumkan sebagai tidak bisa diperiksa.
+- **Hash yang hilang.** Satu entri tanpa hash adalah ciri lockfile yang
+  dimanipulasi, jadi menjadi temuan tersendiri. Jika lebih dari separuh
+  entri sebuah file tidak punya hash, file itu memang ditulis begitu:
+  hasilnya satu temuan dengan jumlah paket dan paling banyak lima contoh.
+  Buat ulang lockfile untuk memperbaikinya.
 - **Tidak bisa diperiksa.** Sebagian format tidak mencatat sumber (pnpm,
   Yarn 2 ke atas, Bun dan poetry untuk registry bawaan) atau hash. Entri
   seperti itu dihitung di bagian "Tidak bisa diperiksa" (`not_checked` di
@@ -253,8 +272,13 @@ file.
   `not_checked`. Kredensial, query string, dan fragment
   dari URL tidak pernah ditampilkan.
 
+`antguard explain AG-LOCK-006` menampilkan satu aturan beserta temuannya.
+
 Lihat [ADR-0023](adr/0023-lockfile-integrity.md) untuk apa yang dicatat
-setiap format dan apa yang tidak bisa dideteksi aturan ini.
+setiap format dan apa yang tidak bisa dideteksi aturan ini,
+[ADR-0053](adr/0053-packages-under-another-name.md) untuk alias, dan
+[ADR-0054](adr/0054-package-manager-registries-and-missing-hashes.md) untuk
+file konfigurasi dan hash yang hilang.
 
 ### Dependency confusion
 
@@ -723,7 +747,11 @@ antguard explain <id> [path] [--output text|json] [--db-path <file>]
 Menjelaskan kaitan satu advisory atau temuan dengan project (default:
 direktori saat ini). `<id>` adalah ID advisory atau salah satu aliasnya
 (`CVE-...`, `GHSA-...`, `PYSEC-...`, `GO-...`, `RUSTSEC-...`, `MAL-...`),
-atau `id` temuan advisory (`agf1-...`) dari laporan JSON `scan`.
+atau `id` temuan advisory (`agf1-...`) dari laporan JSON `scan`. Bisa juga
+aturan [integritas lockfile](#integritas-lockfile) (`AG-LOCK-001` sampai
+`AG-LOCK-006`): jawabannya adalah apa yang dilaporkan aturan itu, temuannya
+di project, dan apa yang tidak bisa diperiksanya. Untuk itu database
+kerentanan tidak diperlukan. Aturan dari pemeriksaan lain tidak didukung.
 
 Untuk setiap versi paket yang terdampak ditampilkan aliasnya, versi
 perbaikan yang dipublikasikan beserta yang terendah di atas versi
@@ -747,6 +775,8 @@ Field JSON `status` menyebut jawabannya:
 | `withdrawn` | Advisory ditarik oleh penerbitnya. | `0` |
 | `not_affected` | Versi terpasang di luar range terdampak. Ini bukan bukti bahwa paketnya aman. | `0` |
 | `package_absent` | Tidak ada file yang di-scan yang menyebut paket advisory itu. | `0` |
+| `rule_findings` | Aturan lockfile itu punya temuan. | `0` |
+| `rule_no_findings` | Aturan lockfile itu tidak punya temuan. Yang tidak bisa diperiksanya ada di `lockfile_integrity.not_checked`. | `0` |
 
 Penjelasan bukan putusan policy: exit code-nya `0` juga ketika project
 terdampak. Pakai `antguard scan` untuk menggagalkan build. Apa pun
@@ -760,7 +790,7 @@ konfigurasi diterima seperti pada `scan`.
 `findings[]` (seperti `scan`, ditambah `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `remediations[]`, `undetermined[]`, `not_checked[]`,
 `not_affected[]` (dengan `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
-(hanya paket berbahaya, seperti pada `scan`), `database`,
+(hanya paket berbahaya, seperti pada `scan`), `lockfile_integrity` (hanya untuk aturan, seperti pada `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`,
 dan `attribution`. Formatnya dijelaskan oleh sebuah
 [JSON Schema](../api/explain-report.v1.schema.json).

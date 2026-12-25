@@ -13,7 +13,7 @@ English | [Bahasa Indonesia](cli.id.md)
 | Command | Purpose |
 | --- | --- |
 | `antguard scan [path]` | Find the manifests and lockfiles of a project and report coverage, fail-closed. See [antguard scan](#antguard-scan). |
-| `antguard explain <id> [path]` | Explain how an advisory or finding concerns a project. See [antguard explain](#antguard-explain). |
+| `antguard explain <id> [path]` | Explain how an advisory, finding or lockfile rule concerns a project. See [antguard explain](#antguard-explain). |
 | `antguard why <package> [path]` | Show why a package is in a project. See [antguard why](#antguard-why). |
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`) ([schema](../api/version.v1.schema.json)). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
@@ -226,17 +226,35 @@ else under a familiar name. The checks read files only.
 | `AG-LOCK-001` | downloaded from a host that is not a configured registry, or from a source that cannot be read with certainty | high |
 | `AG-LOCK-002` | installed from a version control repository | medium with a commit, otherwise high |
 | `AG-LOCK-003` | fetched without encryption (`http://`, `git://`) or without verifying the server (`--trusted-host`, `verify_ssl: false`) | high |
-| `AG-LOCK-004` | no usable hash although the format records one | medium |
-| `AG-LOCK-005` | the file names a registry that is not configured | medium; high when registries are configured |
-| `AG-LOCK-006` | the URL or file name belongs to another package or version | critical |
+| `AG-LOCK-004` | no usable hash although the format records one; one finding for the file when most of its entries have none | medium |
+| `AG-LOCK-005` | the file, or a `.npmrc` or `.yarnrc.yml` next to a lockfile, names a registry that is not configured | medium; high when registries are configured |
+| `AG-LOCK-006` | the URL or file name belongs to another package or version, or a package is installed under a name for which a declaration asks for another package | critical |
 
 - **Files.** `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
   `pnpm-lock.yaml`, `bun.lock`, `poetry.lock`, `uv.lock`, `pdm.lock`,
   `Pipfile.lock`, requirements files and `Cargo.lock`.
 - **Registries.** The public registries are allowed by default. List your
   own under `registries` (see [configuration](#configuration)). The list
-  replaces the default of that ecosystem. `.npmrc` is not read: whoever can
-  change the lockfile can change it too.
+  replaces the default of that ecosystem. `https://pypi.python.org`, the
+  former address of PyPI, counts as `https://pypi.org`.
+- **`.npmrc` and `.yarnrc.yml`.** They never make a registry trusted:
+  whoever can change the lockfile can change them too. The files next to a
+  lockfile are read only to report the registries they name (`registry`,
+  `@scope:registry`, `npmRegistryServer`) that are not configured in
+  antguard. Such a report shows the scheme and the host of the URL and
+  nothing else of the file, since it can hold credentials. A file that
+  cannot be read is listed as not checkable.
+- **Aliases.** npm, pnpm, Yarn and Bun can install a package under another
+  name. The `package.json` files of the project decide whether that is
+  intended: `npm:` specifiers, `overrides`, `resolutions` and catalogs. A
+  lockfile that says something else is a finding. An alias that only the
+  lockfile shows, usually because a published package declares it
+  (`string-width-cjs`), is listed as not checkable.
+- **Missing hashes.** A single entry without a hash is what a manipulated
+  lockfile looks like, so it is a finding of its own. When more than half
+  of the entries of a file have none, the file was written that way: it is
+  one finding with the number of packages and up to five examples.
+  Regenerate the lockfile to fix it.
 - **Not checkable.** Some formats do not record a source (pnpm, Yarn 2 and
   later, Bun and poetry for the default registry) or a hash. Such entries
   are counted under "Not checkable" (`not_checked` in JSON) with the
@@ -249,8 +267,13 @@ else under a familiar name. The checks read files only.
   `not_checked`. Credentials, query strings and fragments of
   URLs are never shown.
 
+`antguard explain AG-LOCK-006` shows one rule with its findings.
+
 See [ADR-0023](adr/0023-lockfile-integrity.md) for what each format records
-and what the rules cannot detect.
+and what the rules cannot detect,
+[ADR-0053](adr/0053-packages-under-another-name.md) for aliases, and
+[ADR-0054](adr/0054-package-manager-registries-and-missing-hashes.md) for the
+configuration files and missing hashes.
 
 ### Dependency confusion
 
@@ -704,6 +727,10 @@ Explains how one advisory or finding concerns a project (default: the
 current directory). `<id>` is an advisory identifier or any of its aliases
 (`CVE-...`, `GHSA-...`, `PYSEC-...`, `GO-...`, `RUSTSEC-...`, `MAL-...`), or
 the `id` of an advisory finding (`agf1-...`) from the JSON report of `scan`.
+It can also be a [lockfile integrity](#lockfile-integrity) rule
+(`AG-LOCK-001` to `AG-LOCK-006`): the answer is what the rule reports, its
+findings in the project and what it could not check. That needs no
+vulnerability database. The rules of other checks are not supported.
 
 For every affected package version it shows the aliases, the published
 fixed versions with the lowest one above the installed version, the
@@ -727,6 +754,8 @@ The JSON field `status` names the answer:
 | `withdrawn` | The advisory was withdrawn by its publisher. | `0` |
 | `not_affected` | The installed versions are outside the affected ranges. This does not prove that they are safe. | `0` |
 | `package_absent` | No scanned file names a package of the advisory. | `0` |
+| `rule_findings` | The lockfile rule has findings. | `0` |
+| `rule_no_findings` | The lockfile rule has none. What it could not check is in `lockfile_integrity.not_checked`. | `0` |
 
 An explanation is not a policy verdict: the exit code is `0` also when the
 project is affected. Use `antguard scan` to fail a build. Whatever the
@@ -740,7 +769,7 @@ are accepted as in `scan`.
 `findings[]` (as in `scan`, plus `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `remediations[]`, `undetermined[]`, `not_checked[]`,
 `not_affected[]` (with `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
-(malicious packages only, as in `scan`), `database`,
+(malicious packages only, as in `scan`), `lockfile_integrity` (rules only, as in `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`
 and `attribution`. The format is described by a
 [JSON Schema](../api/explain-report.v1.schema.json).
