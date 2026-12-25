@@ -1,0 +1,46 @@
+AntTechGuardian: explain AG-LOCK-004
+
+Target  : .
+Cakupan : lengkap
+Aturan  : tidak ada hash integritas yang bisa dipakai, padahal format ini mencatatnya
+
+Integritas lockfile (entri diperiksa: 5, temuan: 1):
+  [● SEDANG] AG-LOCK-004
+      sebagian besar entri file ini tidak punya hash integritas yang bisa dipakai, padahal format ini mencatatnya
+      di web/package-lock.json: paket: 2, entri tanpa hash yang bisa dipakai: 2 dari 2
+      di web/package-lock.json:1: misalnya a 1.0.0
+      di web/package-lock.json:1: misalnya b 1.0.0
+
+AG-LOCK-004 punya temuan di project ini: 1. Policy "antguard scan" yang menentukan apakah temuan itu menggagalkan build.
+
+by:sumberdev · https://sumberdev.com
+AntTechGuardian: explain AG-LOCK-006
+
+Target  : .
+Cakupan : lengkap
+Aturan  : file milik paket atau versi lain, bukan milik entri lockfile ini
+
+Integritas lockfile (entri diperiksa: 5, temuan: 1):
+  [✖ KRITIS] AG-LOCK-006  evil 1.0.0 (npm)
+      dipasang dengan nama yang, menurut project atau sebuah paket, seharusnya merujuk ke paket lain
+      di pnpm-lock.yaml:5
+      dipasang sebagai foo; package.json:1 meminta paket lain dengan nama itu
+  Tidak bisa diperiksa (ini bukan berarti lolos):
+    pnpm-lock.yaml: paket yang disebut URL: dipasang dengan nama lain, yang hanya dideklarasikan oleh lockfile (entri: 1)
+
+AG-LOCK-006 punya temuan di project ini: 1. Policy "antguard scan" yang menentukan apakah temuan itu menggagalkan build.
+
+by:sumberdev · https://sumberdev.com
+AntTechGuardian: explain AG-LOCK-002
+
+Target  : .
+Cakupan : lengkap
+Aturan  : dipasang dari repositori version control, bukan dari registry
+
+Integritas lockfile (entri diperiksa: 5, temuan: 0):
+  Tidak bisa diperiksa (ini bukan berarti lolos):
+    pnpm-lock.yaml: host registry: tidak dicatat di file (entri: 3)
+
+AG-LOCK-002 tidak punya temuan di project ini. Yang tidak bisa diperiksanya, jika ada, tercantum di atas dan bukan berarti lulus.
+
+by:sumberdev · https://sumberdev.com

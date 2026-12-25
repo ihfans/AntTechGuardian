@@ -5,13 +5,16 @@
 explain_short = "Jelaskan kaitan suatu kerentanan atau temuan dengan project ini"
 explain_long = '''
 Explain men-scan direktori project (default: direktori saat ini) lalu
-menjelaskan satu advisory atau temuan: paket mana yang terdampak, buktinya,
+menjelaskan satu advisory, temuan, atau aturan lockfile: paket mana yang terdampak, buktinya,
 bagaimana paket itu masuk ke project, versi perbaikan yang dipublikasikan
 advisory, konteks risiko, dan confidence setiap kesimpulan.
 
 <id> adalah ID advisory atau salah satu aliasnya (CVE-..., GHSA-...,
 PYSEC-..., GO-..., RUSTSEC-..., MAL-...) atau ID temuan (agf1-...)
-seperti yang dicetak "antguard scan --output json".
+seperti yang dicetak "antguard scan --output json". Bisa juga aturan
+integritas lockfile (AG-LOCK-001 sampai AG-LOCK-006): jawabannya adalah apa
+yang dilaporkan aturan itu, temuannya di project, dan apa yang tidak bisa
+diperiksanya.
 
 Jika project tidak terdampak, jawabannya menyebut alasannya: versi
 terpasang di luar range terdampak, versinya tidak bisa dievaluasi atau
@@ -25,7 +28,8 @@ menggagalkan build. Exit code-nya 3 bila jawabannya tidak bisa dianggap
 lengkap: ada file yang tidak dibaca, database tidak ada atau basi, versi
 yang tidak bisa diputuskan, atau ID yang tidak dikenal.'''
 explain_title = "AntTechGuardian: explain {{.ID}}"
-explain_err_id = "{{.Value}} bukan ID advisory (seperti CVE-2025-29927 atau GHSA-f82v-jwr5-mffw) atau ID temuan (agf1- dan 32 digit heksadesimal)"
+explain_err_id = "{{.Value}} bukan ID advisory (seperti CVE-2025-29927 atau GHSA-f82v-jwr5-mffw), ID temuan (agf1- dan 32 digit heksadesimal), atau aturan lockfile (AG-LOCK-001 sampai AG-LOCK-006)"
+explain_label_rule = "Aturan"
 
 explain_advisory = "Advisory {{.ID}}"
 explain_label_summary = "Ringkasan"
@@ -96,6 +100,8 @@ explain_result_unknown_finding = "Tidak ada temuan project ini saat ini dengan I
 explain_result_withdrawn = "{{.ID}} sudah ditarik oleh penerbitnya, jadi tidak dicocokkan."
 explain_result_not_affected = "Tidak terdampak sejauh yang diketahui: versi terpasang di luar range yang dipublikasikan {{.ID}}. Ini bukan bukti bahwa paketnya aman."
 explain_result_package_absent = "Tidak ada paket yang disebut {{.ID}} di file yang di-scan."
+explain_result_rule_findings = "{{.ID}} punya temuan di project ini: {{.Count}}. Policy \"antguard scan\" yang menentukan apakah temuan itu menggagalkan build."
+explain_result_rule_clear = "{{.ID}} tidak punya temuan di project ini. Yang tidak bisa diperiksanya, jika ada, tercantum di atas dan bukan berarti lulus."
 explain_incomplete_database = "Database kerentanan tidak lengkap atau basi, jadi jawaban ini juga bisa tidak lengkap. Jalankan antguard db update."
 
 lookup_err_missing_arg = "argumen kurang; penggunaan: {{.Command}}"

@@ -1,0 +1,46 @@
+AntTechGuardian: explain AG-LOCK-004
+
+Target   : .
+Coverage : complete
+Rule     : no usable integrity hash, although this format records one
+
+Lockfile integrity (entries examined: 5, findings: 1):
+  [● MEDIUM] AG-LOCK-004
+      most entries of the file have no usable integrity hash, although this format records one
+      in web/package-lock.json: packages: 2, entries without a usable hash: 2 of 2
+      in web/package-lock.json:1: for example a 1.0.0
+      in web/package-lock.json:1: for example b 1.0.0
+
+AG-LOCK-004 has findings in this project: 1. The policy of "antguard scan" decides whether they fail a build.
+
+by:sumberdev · https://sumberdev.com
+AntTechGuardian: explain AG-LOCK-006
+
+Target   : .
+Coverage : complete
+Rule     : the file belongs to another package or version than the lockfile entry
+
+Lockfile integrity (entries examined: 5, findings: 1):
+  [✖ CRITICAL] AG-LOCK-006  evil 1.0.0 (npm)
+      installed under a name for which the project or a package asks for another package
+      in pnpm-lock.yaml:5
+      installed as foo; package.json:1 asks for another package under that name
+  Not checkable (this is not a pass):
+    pnpm-lock.yaml: package named by the URL: installed under another name, which only the lockfile declares (entries: 1)
+
+AG-LOCK-006 has findings in this project: 1. The policy of "antguard scan" decides whether they fail a build.
+
+by:sumberdev · https://sumberdev.com
+AntTechGuardian: explain AG-LOCK-002
+
+Target   : .
+Coverage : complete
+Rule     : installed from a version control repository, not from a registry
+
+Lockfile integrity (entries examined: 5, findings: 0):
+  Not checkable (this is not a pass):
+    pnpm-lock.yaml: registry host: not recorded in the file (entries: 3)
+
+AG-LOCK-002 has no findings in this project. What it could not check is listed above, if anything, and is not a pass.
+
+by:sumberdev · https://sumberdev.com

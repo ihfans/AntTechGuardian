@@ -5,13 +5,15 @@
 explain_short = "Explain how a vulnerability or finding concerns this project"
 explain_long = '''
 Explain scans a project directory (default: the current directory) and
-explains one advisory or finding: which packages are affected, the evidence
+explains one advisory, finding or lockfile rule: which packages are affected, the evidence
 for it, how the packages enter the project, the fixed versions that the
 advisory publishes, the risk context and the confidence of each conclusion.
 
 <id> is an advisory identifier or any of its aliases (CVE-..., GHSA-...,
 PYSEC-..., GO-..., RUSTSEC-..., MAL-...) or the ID of a finding
-(agf1-...) as printed by "antguard scan --output json".
+(agf1-...) as printed by "antguard scan --output json". It can also be a
+lockfile integrity rule (AG-LOCK-001 to AG-LOCK-006): the answer is then what
+the rule reports, its findings in the project and what it could not check.
 
 When the project is not affected, the answer says why: the installed
 version is outside the affected ranges, the version cannot be evaluated or
@@ -25,7 +27,8 @@ scan" to fail a build. It is 3 when the answer cannot be trusted as
 complete: files that were not read, a missing or stale database, a version
 that cannot be decided, or an unknown identifier.'''
 explain_title = "AntTechGuardian: explain {{.ID}}"
-explain_err_id = "{{.Value}} is not an advisory identifier (such as CVE-2025-29927 or GHSA-f82v-jwr5-mffw) or a finding ID (agf1- and 32 hexadecimal digits)"
+explain_err_id = "{{.Value}} is not an advisory identifier (such as CVE-2025-29927 or GHSA-f82v-jwr5-mffw), a finding ID (agf1- and 32 hexadecimal digits) or a lockfile rule (AG-LOCK-001 to AG-LOCK-006)"
+explain_label_rule = "Rule"
 
 explain_advisory = "Advisory {{.ID}}"
 explain_label_summary = "Summary"
@@ -96,6 +99,8 @@ explain_result_unknown_finding = "No current finding of this project has the ID 
 explain_result_withdrawn = "{{.ID}} was withdrawn by its publisher, so it is not matched."
 explain_result_not_affected = "Not affected as far as known: the installed versions are outside the ranges that {{.ID}} publishes. This does not prove that they are safe."
 explain_result_package_absent = "No package named by {{.ID}} was found in the scanned files."
+explain_result_rule_findings = "{{.ID}} has findings in this project: {{.Count}}. The policy of \"antguard scan\" decides whether they fail a build."
+explain_result_rule_clear = "{{.ID}} has no findings in this project. What it could not check is listed above, if anything, and is not a pass."
 explain_incomplete_database = "The vulnerability database is incomplete or stale, so this answer may be too. Run antguard db update."
 
 lookup_err_missing_arg = "missing argument; usage: {{.Command}}"

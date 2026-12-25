@@ -53,10 +53,11 @@
         },
         "kind": {
           "type": "string",
-          "description": "finding for an agf1- identifier.",
+          "description": "finding for an agf1- identifier, rule for an AG-LOCK- identifier.",
           "enum": [
             "advisory",
-            "finding"
+            "finding",
+            "rule"
           ]
         },
         "id": {
@@ -64,14 +65,15 @@
           "description": "The normalized identifier.",
           "examples": [
             "CVE-2025-29927",
-            "agf1-0123456789abcdef0123456789abcdef"
+            "agf1-0123456789abcdef0123456789abcdef",
+            "AG-LOCK-006"
           ]
         }
       }
     },
     "status": {
       "type": "string",
-      "description": "The answer. With several packages it is the first that applies, in this order. unknown: neither the database nor the project knows the identifier, which can still exist. not_affected does not prove that the version is safe.",
+      "description": "The answer. With several packages it is the first that applies, in this order. unknown: neither the database nor the project knows the identifier, which can still exist. not_affected does not prove that the version is safe. For a rule: rule_findings or rule_no_findings. The second is not a pass for what lockfile_integrity.not_checked lists.",
       "enum": [
         "affected",
         "undetermined",
@@ -80,7 +82,9 @@
         "unknown",
         "withdrawn",
         "not_affected",
-        "package_absent"
+        "package_absent",
+        "rule_findings",
+        "rule_no_findings"
       ]
     },
     "advisories": {
@@ -106,7 +110,7 @@
       "items": {
         "$ref": "#/$defs/explained_finding"
       },
-      "description": "One per affected package version."
+      "description": "One per affected package version, or the findings of the rule."
     },
     "remediations": {
       "type": "array",
@@ -143,6 +147,10 @@
     "compromise": {
       "$ref": "#/$defs/compromise",
       "description": "Guidance about a malicious package. Absent for other advisories."
+    },
+    "lockfile_integrity": {
+      "$ref": "#/$defs/lockfile_integrity",
+      "description": "Only when the query is a rule: what the rules examined, and what this rule could not check."
     },
     "not_available": {
       "type": "array",
@@ -1348,6 +1356,62 @@
         }
       }
     },
+    "lockfile_integrity": {
+      "type": "object",
+      "description": "What the lockfile integrity rules examined. Their findings are in findings.",
+      "required": [
+        "records",
+        "not_checked"
+      ],
+      "properties": {
+        "records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Lockfile entries that were examined."
+        },
+        "not_checked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "check",
+              "reason",
+              "packages"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "check": {
+                "type": "string",
+                "examples": [
+                  "host",
+                  "integrity",
+                  "identity",
+                  "all"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "examples": [
+                  "not_recorded",
+                  "alias_not_confirmed",
+                  "source_unreadable",
+                  "environment_variable"
+                ],
+                "description": "alias_not_confirmed: only the lockfile says that a package is installed under another name. source_unreadable: a configuration file of a package manager could not be read. More reasons can be added."
+              },
+              "packages": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "description": "What the files do not record. This is not a pass."
+        }
+      }
+    },
     "database": {
       "type": "object",
       "description": "The vulnerability database.",
@@ -1698,7 +1762,7 @@
     },
     "explained_finding": {
       "type": "object",
-      "description": "A finding of the advisory check as in the scan report, without the verdict of the policy, which explain does not evaluate.",
+      "description": "A finding as in the scan report, without the verdict of the policy, which explain does not evaluate.",
       "required": [
         "id",
         "kind",
@@ -1721,20 +1785,31 @@
         },
         "kind": {
           "type": "string",
-          "description": "malicious when the advisory reports malware.",
+          "description": "malicious when the advisory reports malware, rule for a finding of a rule.",
           "enum": [
             "vulnerability",
-            "malicious"
+            "malicious",
+            "rule"
           ]
         },
         "check": {
-          "const": "advisory",
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "advisory",
+            "lockfile_integrity"
+          ]
         },
         "advisory_id": {
           "type": "string",
           "examples": [
             "GHSA-c2qf-rxjj-qqgw"
+          ]
+        },
+        "rule_id": {
+          "type": "string",
+          "examples": [
+            "AG-LOCK-001",
+            "AG-CI-001"
           ]
         },
         "aliases": {
@@ -1827,10 +1902,24 @@
       },
       "allOf": [
         {
-          "required": [
-            "advisory_id",
-            "package"
-          ]
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "rule"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rule_id"
+            ]
+          },
+          "else": {
+            "required": [
+              "advisory_id",
+              "package"
+            ]
+          }
         }
       ]
     },

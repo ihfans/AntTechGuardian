@@ -50,7 +50,7 @@ var outputSchemas = []outputSchema{
 	{file: explainSchemaFile, command: []string{"explain"}, typ: reflect.TypeFor[explainReport](), notWritten: []string{
 		// Only findings of the other checks have these, and explain does
 		// not evaluate the policy.
-		"report.findings[].rule_id", "report.findings[].release", "report.findings[].policy",
+		"report.findings[].release", "report.findings[].policy",
 	}},
 	{file: whySchemaFile, command: []string{"why"}, typ: reflect.TypeFor[whyReport]()},
 	{file: versionSchemaFile, command: []string{"version"}, typ: reflect.TypeFor[versionJSON]()},
@@ -232,10 +232,11 @@ func TestSchemaIDs(t *testing.T) {
 // TestOutputSchemaEnums: closed value lists equal the constants.
 func TestOutputSchemaEnums(t *testing.T) {
 	checkEnums(t, explainSchemaFile, map[string][]string{
-		"properties/query/properties/kind/enum": {queryAdvisory, queryFinding},
+		"properties/query/properties/kind/enum": {queryAdvisory, queryFinding, queryRule},
 		"properties/status/enum": {
 			explainAffected, explainUndetermined, explainNotChecked, explainNoDatabase,
 			explainUnknown, explainWithdrawn, explainNotAffected, explainAbsent,
+			explainRuleFindings, explainRuleClear,
 		},
 		"properties/not_available/items/examples": slices.Clone(unavailableData),
 	})

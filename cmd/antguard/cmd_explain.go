@@ -56,6 +56,7 @@ const (
 const (
 	queryAdvisory = "advisory"
 	queryFinding  = "finding"
+	queryRule     = "rule"
 )
 
 // unavailableData names the parts of an explanation for which antguard has
@@ -69,7 +70,8 @@ func registerExplainCmd(a *app, root *cobra.Command) {
 		Short: a.loc.T("explain_short"),
 		Long:  a.loc.T("explain_long"),
 		Example: "  antguard explain CVE-2025-29927\n  antguard explain GHSA-f82v-jwr5-mffw ./project\n" +
-			"  antguard explain agf1-0123456789abcdef0123456789abcdef --output json",
+			"  antguard explain agf1-0123456789abcdef0123456789abcdef --output json\n" +
+			"  antguard explain AG-LOCK-006",
 		Args: a.lookupArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := a.checkOutput(cmd.CommandPath(), output); err != nil {
@@ -78,6 +80,9 @@ func registerExplainCmd(a *app, root *cobra.Command) {
 			q, err := parseExplainQuery(args[0])
 			if err != nil {
 				return newUsageError(cmd.CommandPath(), a.loc.T("explain_err_id", map[string]any{"Value": prose(args[0])}))
+			}
+			if q.Kind == queryRule {
+				return a.runExplainRule(cmd.Context(), cmd.OutOrStdout(), cmd.CommandPath(), q, lookupTarget(args), output)
 			}
 			return a.runExplain(cmd.Context(), cmd.OutOrStdout(), cmd.CommandPath(), q, lookupTarget(args), dbFile, output)
 		},
@@ -90,7 +95,7 @@ func registerExplainCmd(a *app, root *cobra.Command) {
 // explainQuery is the identifier argument of "antguard explain".
 type explainQuery struct {
 	Input string `json:"input"`
-	// Kind is advisory or finding.
+	// Kind is advisory, finding or rule.
 	Kind string `json:"kind"`
 	// ID is the normalized identifier.
 	ID string `json:"id"`
@@ -103,6 +108,13 @@ func parseExplainQuery(s string) (explainQuery, error) {
 		id, err := domain.ParseFindingID(lower)
 		q.Kind, q.ID = queryFinding, string(id)
 		return q, err
+	}
+	if upper := strings.ToUpper(s); strings.HasPrefix(upper, lockRulePrefix) {
+		if !slices.Contains(lockintegrity.Rules, upper) {
+			return q, fmt.Errorf("unknown rule %q", s)
+		}
+		q.Kind, q.ID = queryRule, upper
+		return q, nil
 	}
 	id, err := domain.ParseAdvisoryID(s)
 	q.ID = string(id)
@@ -144,7 +156,10 @@ type explainReport struct {
 	Unnamed int `json:"unnamed_dependencies"`
 	// Compromise is what to do about a malicious package; absent for other
 	// advisories.
-	Compromise   *scanCompromise      `json:"compromise,omitempty"`
+	Compromise *scanCompromise `json:"compromise,omitempty"`
+	// Integrity says what a lockfile integrity rule examined; absent unless
+	// the query is a rule.
+	Integrity    *scanIntegrity       `json:"lockfile_integrity,omitempty"`
 	NotAvailable []string             `json:"not_available"`
 	Database     scanDatabase         `json:"database"`
 	Coverage     lookupCoverage       `json:"coverage"`
