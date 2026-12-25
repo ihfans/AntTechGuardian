@@ -132,6 +132,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	}
 
 	a.writeMatchText(&b, rep)
+	a.writeRemediationText(&b, rep.Remediations, rep.Cooldown.MinimumReleaseAge)
 	a.writeCompromiseText(&b, rep.Compromise, false)
 	a.writeCooldownText(&b, &rep)
 	a.writeIntegrityText(&b, &rep)

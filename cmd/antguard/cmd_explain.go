@@ -59,7 +59,7 @@ const (
 
 // unavailableData names the parts of an explanation for which antguard has
 // no data yet, so a consumer does not read their absence as "none".
-var unavailableData = []string{"epss", "reachability", "provenance", "upgrade_command"}
+var unavailableData = []string{"epss", "reachability", "provenance"}
 
 func registerExplainCmd(a *app, root *cobra.Command) {
 	var output, dbFile string
@@ -128,6 +128,9 @@ type explainReport struct {
 	KEVAvailable bool `json:"kev_available"`
 	// Findings explain every affected package.
 	Findings []explainFinding `json:"findings"`
+	// Remediations suggest an upgrade for the packages of the findings. An
+	// upgrade is judged by all advisories, not only the queried one.
+	Remediations []scanRemediation `json:"remediations"`
 	// Undetermined, NotChecked and NotAffected list the packages the
 	// advisory names that are in the project but are not findings.
 	Undetermined []scanUndetermined      `json:"undetermined"`
@@ -507,6 +510,9 @@ func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q exp
 	reasons := e.reasons(res, mo, q, file, now)
 	var exit exitcode.Result
 	exit.AddExitReasons(reasons)
+	if err := a.setCommands(target, res, mo.remediation); err != nil {
+		return err
+	}
 	rep := newExplainReport(q, target, e, res, mo, &exit, now)
 	if rep.Compromise, err = a.explainCompromise(ctx, target, res, st, e); err != nil {
 		return err
@@ -562,6 +568,7 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 			PathsTotal: lp.PathsTotal, PathsTotalExact: lp.PathsTotalExact,
 		})
 	}
+	rep.Remediations = remediationsJSON(mo, e.findings)
 	for _, n := range e.notAffected {
 		p := explainNotAffectedPkg{Package: packageJSON(&n.Package), Locations: []scanLocation{}, UpperBounds: []explainUpperBound{}}
 		for _, u := range matching.BoundedOut(e.records, &n.Package) {
@@ -678,6 +685,7 @@ func (a *app) writeExplainText(w io.Writer, rep *explainReport, g *graph.Graph) 
 		a.writeExplainFinding(&b, rep, grp, g)
 	}
 	a.writeMore(&b, "", len(groups)-n)
+	a.writeRemediationText(&b, rep.Remediations, a.cfg.MinimumReleaseAge.Text)
 	a.writeOtherPackages(&b, rep)
 	a.writeCompromiseText(&b, rep.Compromise, true)
 	a.writeGaps(&b, rep.Coverage)

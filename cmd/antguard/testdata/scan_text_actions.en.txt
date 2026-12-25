@@ -40,6 +40,21 @@ Advisories exist for these dependencies, but their version is not known, so they
 
 2 more GitHub Actions are pinned to a commit or use a name that can move, so no version was compared. No advisory in the database names them.
 
+Upgrades (packages with findings: 3):
+  super-linter/super-linter v8.0.0 -> 8.3.1 (GitHub Actions) .github/workflows/affected.yml:8 [release age NOT CHECKED]
+      settles advisories (1): GHSA-r79c-pqj3-577x
+      no command: change the ref in .github/workflows/affected.yml, preferably to the full commit SHA of this release
+  TJ-Actions/changed-files v45.0.7 -> 46.0.1 (GitHub Actions) .github/workflows/affected.yml:6 [release age NOT CHECKED]
+      settles advisories (1): GHSA-mrrh-fwg8-r2c3
+      no command: change the ref in .github/workflows/affected.yml, preferably to the full commit SHA of this release
+      this changes the major version: expect incompatible changes
+  azure/setup-kubectl refs/tags/v2.0.0 -> 3 (GitHub Actions) .github/workflows/affected.yml:7 [release age NOT CHECKED]
+      settles advisories (1): GHSA-p756-rfxh-x63h
+      no command: change the ref in .github/workflows/affected.yml, preferably to the full commit SHA of this release
+      this changes the major version: expect incompatible changes
+  Release age NOT CHECKED for 3 of the suggested versions: no release index for this ecosystem in the database
+  Suggested versions were compared with every advisory in the database for the package. NOT CHECKED: whether the registry still offers them, their provenance and their compatibility. Test the upgrade and scan again.
+
 Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
   GitHub Actions: 8, no release index for this ecosystem in the database
   GitHub Actions: 4, the version is not determined by the scanned files

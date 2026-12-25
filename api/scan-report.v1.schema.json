@@ -19,6 +19,7 @@
     "database",
     "packages",
     "findings",
+    "remediations",
     "undetermined",
     "not_checked",
     "not_matched",
@@ -285,6 +286,13 @@
         "$ref": "#/$defs/finding"
       },
       "description": "Findings of every check, most urgent first. Those without a risk assessment come last."
+    },
+    "remediations": {
+      "type": "array",
+      "description": "Suggested upgrades for packages with a vulnerability or malware finding, one per package version and file. A suggestion never changes the verdict or the exit code.",
+      "items": {
+        "$ref": "#/$defs/remediation"
+      }
     },
     "undetermined": {
       "type": "array",
@@ -1207,6 +1215,243 @@
           }
         }
       ]
+    },
+    "remediation": {
+      "type": "object",
+      "description": "The suggested upgrade of one package version in one file, or why there is none.",
+      "required": [
+        "package",
+        "location",
+        "status",
+        "directory",
+        "notes",
+        "introduced_by",
+        "advisory_ids",
+        "finding_ids",
+        "rejected_versions"
+      ],
+      "properties": {
+        "package": {
+          "$ref": "#/$defs/package"
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "status": {
+          "type": "string",
+          "description": "recommended: the target passed the advisory and release age checks. age_unknown: no advisory affects the target, but its release age was not checked. waiting: the only safe versions are inside the release cooldown. no_fix: no fixed version above the installed one is published. commits_only: only commits with the fix are published. none_usable: every fixed version was rejected. advisory_data_incomplete: the database lacks advisories of the ecosystem. undecided: the versions cannot be ordered. malicious: the installed version is malicious, and an upgrade does not repair that.",
+          "enum": [
+            "recommended",
+            "age_unknown",
+            "waiting",
+            "no_fix",
+            "commits_only",
+            "none_usable",
+            "advisory_data_incomplete",
+            "undecided",
+            "malicious"
+          ]
+        },
+        "minimum_safe_version": {
+          "type": "string",
+          "description": "The lowest published fixed version above the installed one that no advisory in the database affects. It may have failed the release cooldown."
+        },
+        "target_version": {
+          "type": "string",
+          "description": "The version to upgrade to. Present only with the status recommended or age_unknown."
+        },
+        "change": {
+          "type": "string",
+          "description": "The most significant part of the version that changes. Compatibility is not checked.",
+          "enum": [
+            "major",
+            "minor",
+            "patch"
+          ]
+        },
+        "available_after": {
+          "type": "string",
+          "description": "When the first safe version leaves the release cooldown. Only with the status waiting.",
+          "format": "date-time"
+        },
+        "checks": {
+          "$ref": "#/$defs/target_checks",
+          "description": "Present when there is a target_version."
+        },
+        "package_manager": {
+          "type": "string",
+          "description": "The package manager of the file. Absent when it is not known.",
+          "enum": [
+            "npm",
+            "pnpm",
+            "yarn-classic",
+            "yarn",
+            "bun",
+            "pip",
+            "poetry",
+            "uv",
+            "pipenv",
+            "go",
+            "cargo"
+          ]
+        },
+        "directory": {
+          "type": "string",
+          "description": "Where to run the command, relative to the target."
+        },
+        "command": {
+          "type": "string",
+          "description": "A command for the shell that upgrades the package to target_version. Read the notes first."
+        },
+        "no_command_reason": {
+          "type": "string",
+          "description": "Why a target_version has no command.",
+          "enum": [
+            "transitive",
+            "relationship_unknown",
+            "not_declared",
+            "special_declaration",
+            "several_versions",
+            "replaced",
+            "manifest_unreadable",
+            "edit_manifest",
+            "edit_reference",
+            "upgrade_go",
+            "not_a_registry_release",
+            "unsafe_text",
+            "unsupported_manager"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "lock_only",
+              "constraint",
+              "edit_pin",
+              "may_build",
+              "workspaces"
+            ]
+          },
+          "description": "lock_only: nothing is installed. constraint: the command fails when the manifest does not allow the version. edit_pin: the pin in the file must be changed by hand. may_build: the package manager can run build code of a package without a wheel. workspaces: workspace members are not changed."
+        },
+        "introduced_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Direct dependencies of the file that bring the package in, as name@version."
+        },
+        "advisory_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The advisories of the findings that the upgrade settles, or that stay open without a target_version."
+        },
+        "finding_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding_id"
+          },
+          "description": "The findings that belong to advisory_ids."
+        },
+        "rejected_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rejected_version"
+          },
+          "description": "Fixed versions that were passed over, lowest first."
+        }
+      }
+    },
+    "target_checks": {
+      "type": "object",
+      "description": "What is known about the target_version. A check that did not run is never reported as passed.",
+      "required": [
+        "advisories",
+        "release_age",
+        "provenance",
+        "compatibility"
+      ],
+      "properties": {
+        "advisories": {
+          "type": "string",
+          "description": "Vulnerability and malware advisories of the package. passed_stale: passed, with a source older than allowed.",
+          "enum": [
+            "passed",
+            "passed_stale"
+          ]
+        },
+        "release_age": {
+          "type": "string",
+          "description": "disabled: the release cooldown is turned off.",
+          "enum": [
+            "passed",
+            "not_checked",
+            "disabled"
+          ]
+        },
+        "release_age_reason": {
+          "type": "string",
+          "description": "Why release_age is not_checked, with the values of release_cooldown.not_checked."
+        },
+        "provenance": {
+          "type": "string",
+          "description": "Always not_checked for now.",
+          "enum": [
+            "not_checked"
+          ]
+        },
+        "compatibility": {
+          "type": "string",
+          "description": "Always not_checked for now.",
+          "enum": [
+            "not_checked"
+          ]
+        }
+      }
+    },
+    "rejected_version": {
+      "type": "object",
+      "description": "A fixed version that is not suggested.",
+      "required": [
+        "version",
+        "reason",
+        "advisory_ids"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "description": "affected, malicious, undetermined: because of advisory_ids. release_cooldown: published too recently. not_listed: missing from the release index. age_unknown: a higher version is known to be old enough. prerelease: a pre-release. other_module: a Go major version with another module path.",
+          "enum": [
+            "affected",
+            "malicious",
+            "undetermined",
+            "release_cooldown",
+            "not_listed",
+            "age_unknown",
+            "prerelease",
+            "other_module"
+          ]
+        },
+        "advisory_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Empty for the other reasons."
+        },
+        "published": {
+          "type": "string",
+          "description": "Only for release_cooldown.",
+          "format": "date-time"
+        }
+      }
     },
     "undetermined": {
       "type": "object",

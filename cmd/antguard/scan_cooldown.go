@@ -35,7 +35,10 @@ type cooldownOutcome struct {
 	// enforced is set when a stale index fails the run.
 	enforced bool
 	// result is nil when the cooldown is turned off.
-	result  *cooldown.Result
+	result *cooldown.Result
+	// check applies the cooldown to a version that is not in the project;
+	// nil when it is turned off. It reads the open database.
+	check   func(context.Context, domain.Package) (cooldown.Check, error)
 	indexes []cooldownIndex
 	// reasons make a scan incomplete. They are kept apart from the matching reasons
 	// because commands that only look up advisories ignore the cooldown.
@@ -125,6 +128,9 @@ func (a *app) scanCooldown(ctx context.Context, res *scanner.Result, mo *matchOu
 	var err error
 	if out.result, err = cooldown.Evaluate(ctx, res.Graph, res.Requirements, opts); err != nil {
 		return err
+	}
+	out.check = func(ctx context.Context, p domain.Package) (cooldown.Check, error) {
+		return cooldown.CheckVersion(ctx, p, opts)
 	}
 	mo.cooldown = out
 	a.logger.Info("release cooldown finished", "minimum_release_age", out.setting.Text,

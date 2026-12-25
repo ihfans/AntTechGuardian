@@ -17,6 +17,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
+	"github.com/ihfans/AntTechGuardian/internal/engine/remediation"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
 	"github.com/ihfans/AntTechGuardian/internal/freshness"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
@@ -87,6 +88,8 @@ type matchOutcome struct {
 	reasons []domain.ExitReason
 	// cooldown is the release cooldown, nil until it was evaluated.
 	cooldown *cooldownOutcome
+	// remediation is the advice for the packages with findings.
+	remediation []remediation.Advice
 }
 
 // advisoryEcosystems are the ecosystems whose packages are matched with the
@@ -252,7 +255,10 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 	out.result = m
 	out.notMatched = m.NotMatched
 	out.reasons = append(out.reasons, m.ExitReasons()...)
-	return out, a.scanCooldown(ctx, res, out, st)
+	if err := a.scanCooldown(ctx, res, out, st); err != nil {
+		return nil, err
+	}
+	return out, planRemediation(ctx, out, st)
 }
 
 // scanFixCommit is a commit that fixes a vulnerability in the source code.

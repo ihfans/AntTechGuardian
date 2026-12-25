@@ -140,6 +140,13 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	rep.Policy = a.newPolicyReport(pol, exit.Code())
 	rep.addFindings(mo, integrity.Findings, confusion.Findings, hardening.Findings, pol)
 	rep.Packages = inventoryJSON(res, mo)
+	if err := a.setCommands(target, res, mo.remediation); err != nil {
+		return err
+	}
+	rep.Remediations = []scanRemediation{}
+	if mo.result != nil {
+		rep.Remediations = remediationsJSON(mo, mo.result.Findings)
+	}
 	if rep.Compromise, err = a.scanCompromise(ctx, target, res, mo); err != nil {
 		return err
 	}
@@ -309,6 +316,9 @@ type scanReport struct {
 	// Findings are the findings of every check, most urgent first. Those
 	// without a risk assessment come last.
 	Findings []scanFinding `json:"findings"`
+	// Remediations suggest an upgrade for every package with an advisory
+	// finding, or say why there is none.
+	Remediations []scanRemediation `json:"remediations"`
 	// Undetermined lists advisories for which the scan could not decide
 	// whether the installed version is affected (exit code 3).
 	Undetermined []scanUndetermined `json:"undetermined"`

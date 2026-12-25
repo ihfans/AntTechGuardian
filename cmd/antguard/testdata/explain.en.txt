@@ -75,6 +75,20 @@ Advisory GHSA-c2qf-rxjj-qqgw (aliases: CVE-2022-25883)
     Reachability evidence  : not available
     Remediation            : not available
 
+Upgrades (packages with findings: 3):
+  semver 7.5.1 -> 7.5.2 (npm) web/package-lock.json:3 [release age NOT CHECKED]
+      settles advisories (1): GHSA-c2qf-rxjj-qqgw
+      run in web: npm install semver@7.5.2 --ignore-scripts
+  semver 7.5.1 -> 7.5.2 (npm) package-lock.json:6 [release age NOT CHECKED]
+      settles advisories (1): GHSA-c2qf-rxjj-qqgw
+      run: npm install semver@7.5.2 --ignore-scripts
+  semver 6.3.0 -> 6.3.1 (npm) package-lock.json:4 [release age NOT CHECKED]
+      settles advisories (1): GHSA-c2qf-rxjj-qqgw
+      no command: this is not a dependency of the project itself; upgrade the package that brings it in
+      brought in by: make-dir@3.1.0, tool@1.0.0
+  Release age NOT CHECKED for 3 of the suggested versions: no release index for this ecosystem in the database
+  Suggested versions were compared with every advisory in the database for the package. NOT CHECKED: whether the registry still offers them, their provenance and their compatibility. Test the upgrade and scan again.
+
 CVE-2022-25883 affects this project (affected package versions: 2). This does not mean that it was shown to be exploitable here.
 
 by:sumberdev · https://sumberdev.com

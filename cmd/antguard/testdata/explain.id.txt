@@ -75,6 +75,20 @@ Advisory GHSA-c2qf-rxjj-qqgw (alias: CVE-2022-25883)
     Bukti reachability : tidak tersedia
     Remediation        : tidak tersedia
 
+Upgrade (paket dengan temuan: 3):
+  semver 7.5.1 -> 7.5.2 (npm) web/package-lock.json:3 [umur rilis TIDAK DIPERIKSA]
+      menyelesaikan advisory (1): GHSA-c2qf-rxjj-qqgw
+      jalankan di web: npm install semver@7.5.2 --ignore-scripts
+  semver 7.5.1 -> 7.5.2 (npm) package-lock.json:6 [umur rilis TIDAK DIPERIKSA]
+      menyelesaikan advisory (1): GHSA-c2qf-rxjj-qqgw
+      jalankan: npm install semver@7.5.2 --ignore-scripts
+  semver 6.3.0 -> 6.3.1 (npm) package-lock.json:4 [umur rilis TIDAK DIPERIKSA]
+      menyelesaikan advisory (1): GHSA-c2qf-rxjj-qqgw
+      tanpa perintah: ini bukan dependency milik project sendiri; upgrade paket yang membawanya
+      dibawa oleh: make-dir@3.1.0, tool@1.0.0
+  Umur rilis TIDAK DIPERIKSA untuk 3 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
+  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah registry masih menyediakannya, provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
+
 CVE-2022-25883 berdampak pada project ini (versi paket terdampak: 2). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini.
 
 by:sumberdev · https://sumberdev.com

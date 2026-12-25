@@ -19,6 +19,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/remediation"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
 )
@@ -221,6 +222,14 @@ func TestSchemaDescribesReport(t *testing.T) {
 	}
 }
 
+func texts[T ~string](in []T) []string {
+	out := make([]string, len(in))
+	for i, x := range in {
+		out[i] = string(x)
+	}
+	return out
+}
+
 // TestSchemaEnums: closed value lists of the schema equal the constants.
 func TestSchemaEnums(t *testing.T) {
 	root := readSchema(t)
@@ -271,6 +280,21 @@ func TestSchemaEnums(t *testing.T) {
 		"$defs/summary/properties/by_risk/properties":   levels,
 		"$defs/summary/properties/by_action/properties": actions,
 		"$defs/summary/properties/by_check/properties":  checks,
+
+		"$defs/remediation/properties/status/enum": append(texts(slices.Collect(maps.Keys(remediationStatusKeys))),
+			string(remediation.Recommended), string(remediation.AgeUnknown)),
+		"$defs/remediation/properties/change/enum": texts([]remediation.Change{
+			remediation.ChangeMajor, remediation.ChangeMinor, remediation.ChangePatch,
+		}),
+		"$defs/remediation/properties/package_manager/enum": texts([]remediation.Manager{
+			remediation.NPM, remediation.PNPM, remediation.YarnClassic, remediation.YarnBerry, remediation.Bun, remediation.Pip,
+			remediation.Poetry, remediation.UV, remediation.Pipenv, remediation.Go, remediation.Cargo,
+		}),
+		"$defs/remediation/properties/no_command_reason/enum": texts(slices.Collect(maps.Keys(remediationNoCommandKeys))),
+		"$defs/remediation/properties/notes/items/enum":       texts(slices.Collect(maps.Keys(remediationNoteKeys))),
+		"$defs/rejected_version/properties/reason/enum":       texts(slices.Collect(maps.Keys(remediationRejectKeys))),
+		"$defs/target_checks/properties/advisories/enum":      {checkPassed, checkPassedStale},
+		"$defs/target_checks/properties/release_age/enum":     {checkPassed, checkNotChecked, checkDisabled},
 
 		"$defs/policy/properties/exceptions/items/properties/rule/enum": config.ExceptionRules(),
 	} {
