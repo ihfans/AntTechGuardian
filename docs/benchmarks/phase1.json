@@ -1,6 +1,6 @@
 {
  "generated_by": "scripts/benchmark/benchmark.py",
- "antguard_commit": "34b2c39fbf684a9162432e6d3db9ba6debb9af54",
+ "antguard_commit": "1c33560ee38bf3f81a5a46924e240e57b8fa90d5",
  "data": {
   "exports": {
    "Go": {
@@ -33,38 +33,38 @@
   "changed_exports": [],
   "sources": {
    "cisa-kev": {
-    "fetched_at": "2026-12-25T08:29:01.002416Z",
+    "fetched_at": "2026-12-25T08:58:08.506877Z",
     "modified": "2026-12-23T17:48:01.4745Z"
    },
    "ghsa": {
-    "fetched_at": "2026-12-25T08:29:13.099572Z",
+    "fetched_at": "2026-12-25T08:58:21.332972Z",
     "modified": "2026-12-25T06:38:20Z"
    },
    "osv-direct/GitHub Actions": {
-    "fetched_at": "2026-12-25T08:28:44.39679Z",
+    "fetched_at": "2026-12-25T08:57:49.687291Z",
     "modified": "2026-12-18T18:18:33Z"
    },
    "osv-direct/Go": {
-    "fetched_at": "2026-12-25T08:27:30.889149Z",
+    "fetched_at": "2026-12-25T08:56:30.774196Z",
     "modified": "2026-12-24T01:18:38Z"
    },
    "osv-direct/PyPI": {
-    "fetched_at": "2026-12-25T08:28:24.670415Z",
+    "fetched_at": "2026-12-25T08:57:29.400789Z",
     "modified": "2026-12-25T04:33:51Z"
    },
    "osv-direct/crates.io": {
-    "fetched_at": "2026-12-25T08:28:41.672022Z",
+    "fetched_at": "2026-12-25T08:57:48.360056Z",
     "modified": "2026-12-24T12:33:35Z"
    },
    "osv-direct/npm": {
-    "fetched_at": "2026-12-25T08:27:35.586604Z",
+    "fetched_at": "2026-12-25T08:56:35.464987Z",
     "modified": "2026-12-25T07:49:04Z"
    }
   },
   "kev_catalog": "2026.12.23",
   "kev_entries": 1867
  },
- "api_asked_at": "2026-12-25T08:33:52Z",
+ "api_asked_at": "2026-12-25T09:02:22Z",
  "corpus": {
   "cases": 79,
   "records": 108,
@@ -114,7 +114,7 @@
      "true_negative": 4,
      "undecided": 0
     },
-    "wrong_exit": 1,
+    "wrong_exit": 0,
     "not_checked": 1
    },
    "go": {
@@ -162,7 +162,7 @@
      "true_negative": 24,
      "undecided": 5
     },
-    "wrong_exit": 4,
+    "wrong_exit": 3,
     "not_checked": 0
    },
    "yarn": {
@@ -194,9 +194,9 @@
     "undecided": 0
    },
    "AG-CI-003": {
-    "true_positive": 3,
+    "true_positive": 4,
     "false_positive": 0,
-    "false_negative": 1,
+    "false_negative": 0,
     "true_negative": 1,
     "undecided": 0
    },
@@ -559,23 +559,31 @@
    "pypi/warehouse: cryptography 50.0.2 CVE-2024-26130 GHSA-6vqw-3v5j-54x4 PYSEC-2024-225 [requirements.txt, requirements/lint.txt, requirements/main.txt]",
    "pypi/warehouse: grpcio 1.85.1 CVE-2017-8359 PYSEC-2017-101 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: idna 3.20 CVE-2024-3651 GHSA-jjg7-2v4v-x38h PYSEC-2024-60 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
+   "pypi/warehouse: ipython 9.19.1 CVE-2015-6938 GHSA-4vwq-x64q-j4cj PYSEC-2015-24 PYSEC-2015-26 [requirements/ipython.txt]",
+   "pypi/warehouse: ipython 9.19.1 CVE-2015-7337 GHSA-92mr-v722-f48m PYSEC-2015-25 PYSEC-2015-27 [requirements/ipython.txt]",
+   "pypi/warehouse: ipython 9.19.1 CVE-2015-4706 GHSA-q326-jhw3-699g PYSEC-2017-45 [requirements/ipython.txt]",
+   "pypi/warehouse: ipython 9.19.1 CVE-2015-4707 GHSA-66gw-5xpf-gfp5 PYSEC-2017-46 [requirements/ipython.txt]",
+   "pypi/warehouse: ipython 9.19.1 CVE-2015-5607 GHSA-7fc2-rm35-2pp7 PYSEC-2017-47 [requirements/ipython.txt]",
+   "pypi/warehouse: ipython 9.19.1 CVE-2022-21699 GHSA-pq7m-3gw7-gq5x PYSEC-2022-12 [requirements/ipython.txt]",
+   "pypi/warehouse: ipython 9.19.1 CVE-2023-24816 GHSA-29gw-9793-fvw7 PYSEC-2023-17 [requirements/ipython.txt]",
    "pypi/warehouse: jinja2 3.1.6 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [requirements.txt, requirements/docs-blog.txt, requirements/docs-dev.txt, requirements/docs-user.txt, requirements/main.txt]",
    "pypi/warehouse: jinja2 3.1.6 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [requirements.txt, requirements/docs-blog.txt, requirements/docs-dev.txt, requirements/docs-user.txt, requirements/main.txt]",
    "pypi/warehouse: lxml 6.2.1 CVE-2018-19787 GHSA-xp26-p53h-6h2p PYSEC-2018-12 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: lxml 6.2.1 CVE-2021-28957 GHSA-jq4v-f5q6-mjqq PYSEC-2021-19 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: lxml 6.2.1 CVE-2021-43818 GHSA-55x5-fj6c-h6m8 PYSEC-2021-852 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: lxml 6.2.1 CVE-2022-2309 GHSA-wrxv-2j5q-m38w PYSEC-2022-230 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: mako 1.4.3 CVE-2022-40023 GHSA-v973-fxgf-6xhp PYSEC-2022-260 [requirements.txt, requirements/main.txt]",
+   "pypi/warehouse: mako 1.4.3 CVE-2022-40023 GHSA-v973-fxgf-6xhp PYSEC-2022-260 [requirements.txt, requirements/dev.txt, requirements/main.txt]",
    "pypi/warehouse: markdown-it-py 4.2.0 CVE-2023-26302 GHSA-jrwr-5x3p-hvc3 PYSEC-2023-23 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
    "pypi/warehouse: markdown-it-py 4.2.0 CVE-2023-26303 GHSA-vrjv-mxr7-vjf8 PYSEC-2023-24 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
+   "pypi/warehouse: pip 26.3 CVE-2019-20916 GHSA-gpvv-69j7-gwj8 PYSEC-2020-173 [requirements/dev.txt]",
    "pypi/warehouse: pydantic 2.14.4 CVE-2021-29510 GHSA-5jqp-qgf6-3pvh PYSEC-2021-47 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: pygments 2.21.0 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [requirements.txt, requirements/docs-blog.txt, requirements/docs-dev.txt, requirements/docs-user.txt, requirements/main.txt, requirements/tests.txt]",
+   "pypi/warehouse: pygments 2.21.0 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [requirements.txt, requirements/dev.txt, requirements/docs-blog.txt, requirements/docs-dev.txt, requirements/docs-user.txt, requirements/main.txt, requirements/tests.txt]",
    "pypi/warehouse: pyjwt 2.15.1 CVE-2022-29217 GHSA-ffqj-6fqr-9h24 PYSEC-2022-202 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: requests 2.34.2 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
    "pypi/warehouse: requests 2.34.2 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
    "pypi/warehouse: requests 2.34.2 CVE-2023-32681 GHSA-j8r2-6x86-q33q PYSEC-2023-74 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: setuptools 81.0.0 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: setuptools 81.0.0 BIT-setuptools-2025-47273 CVE-2025-47273 GHSA-5rjg-fvgr-3xxf PYSEC-2025-49 [requirements.txt, requirements/main.txt]",
+   "pypi/warehouse: setuptools 81.0.0 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [requirements.txt, requirements/dev.txt, requirements/main.txt]",
+   "pypi/warehouse: setuptools 81.0.0 BIT-setuptools-2025-47273 CVE-2025-47273 GHSA-5rjg-fvgr-3xxf PYSEC-2025-49 [requirements.txt, requirements/dev.txt, requirements/main.txt]",
    "pypi/warehouse: tuf 7.0.1 CVE-2020-15163 GHSA-f8mr-jv2c-v8mg PYSEC-2020-145 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: tuf 7.0.1 CVE-2021-41131 GHSA-wjw6-2cqr-j4qr PYSEC-2021-376 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: urllib3 2.8.0 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
@@ -594,12 +602,108 @@
    "pypi/warehouse: waitress 3.0.2 CVE-2022-31015 GHSA-f5x9-8jwc-25rw PYSEC-2022-205 [requirements.txt, requirements/tests.txt]",
    "pypi/warehouse: waitress 3.0.2 CVE-2024-49768 GHSA-9298-4cf8-g4wj PYSEC-2024-210 [requirements.txt, requirements/tests.txt]",
    "pypi/warehouse: waitress 3.0.2 CVE-2024-49769 GHSA-3f84-rpwh-47g6 PYSEC-2024-211 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: webob 1.8.11 CVE-2024-42353 GHSA-mg3v-6m49-jhp3 PYSEC-2024-188 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
+   "pypi/warehouse: webob 1.8.11 CVE-2024-42353 GHSA-mg3v-6m49-jhp3 PYSEC-2024-188 [requirements.txt, requirements/dev.txt, requirements/main.txt, requirements/tests.txt]",
    "pypi/warehouse: werkzeug 3.1.9 CVE-2019-14806 GHSA-gq9m-qvpx-68hc PYSEC-2019-140 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: werkzeug 3.1.9 CVE-2022-29361 PYSEC-2022-203 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: werkzeug 3.1.9 CVE-2023-46136 GHSA-hrfv-mqp8-q5rw PYSEC-2023-221 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: werkzeug 3.1.9 CVE-2023-23934 GHSA-px8h-6qxv-m22q PYSEC-2023-57 [requirements.txt, requirements/main.txt]",
    "pypi/warehouse: werkzeug 3.1.9 CVE-2023-25577 GHSA-xg9f-g7g7-2323 PYSEC-2023-58 [requirements.txt, requirements/main.txt]",
+   "zulip/zulip: aiohttp 3.9.3 CVE-2021-21330 GHSA-v6wp-4m6f-gcjg PYSEC-2021-76 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: aiohttp 3.9.3 CVE-2023-47627 GHSA-gfw2-4jvh-wgfg PYSEC-2023-246 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: aiohttp 3.9.3 CVE-2023-47641 GHSA-xx9p-xxvh-7g8j PYSEC-2023-247 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: aiohttp 3.9.3 CVE-2023-49081 GHSA-q3qx-c6g2-7pw2 PYSEC-2023-250 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: aiohttp 3.9.3 CVE-2023-49082 GHSA-qvrw-v9rv-5rjx PYSEC-2023-251 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: aiohttp 3.9.3 CVE-2024-23334 GHSA-5h86-8mv2-jq9f PYSEC-2024-24 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: aiohttp 3.9.3 CVE-2024-23829 GHSA-8qpw-xqxj-h4r2 PYSEC-2024-26 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: cairosvg 2.7.1 CVE-2021-21236 GHSA-hq37-853p-g5cf PYSEC-2021-5 [requirements/dev.txt]",
+   "zulip/zulip: cairosvg 2.7.1 CVE-2023-27586 GHSA-rwmf-w63j-p7gv PYSEC-2023-9 [requirements/dev.txt]",
+   "zulip/zulip: cryptography 42.0.5 CVE-2016-9243 GHSA-q3cj-2r34-2cwc PYSEC-2017-8 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: cryptography 42.0.5 CVE-2023-23931 GHSA-w7pp-m8wf-vj6r PYSEC-2023-11 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: cryptography 42.0.5 CVE-2023-49083 GHSA-jfhm-5ghh-2f97 PYSEC-2023-254 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: cryptography 42.0.5 CVE-2024-26130 GHSA-6vqw-3v5j-54x4 PYSEC-2024-225 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 CVE-2012-4520 GHSA-2655-q453-22f9 PYSEC-2012-7 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 CVE-2013-4249 GHSA-4894-5vqc-6r2r PYSEC-2013-19 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 CVE-2013-6044 GHSA-9cwg-mhxf-hh59 PYSEC-2013-21 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 CVE-2014-0483 GHSA-rw75-m7gp-92m3 PYSEC-2014-7 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 CVE-2015-8213 GHSA-6wcr-wcqm-3mfh PYSEC-2015-11 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 CVE-2016-2512 GHSA-pw27-w7w4-9qc7 PYSEC-2016-15 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 CVE-2016-2513 GHSA-fp6p-5xvw-m74f PYSEC-2016-16 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 CVE-2016-6186 GHSA-c8c8-9472-w52h PYSEC-2016-2 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 BIT-django-2020-7471 CVE-2020-7471 GHSA-hmr4-m2h5-33qx PYSEC-2020-35 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django 4.2.10 BIT-django-2022-41323 CVE-2022-41323 GHSA-qrw5-5h28-6cmg PYSEC-2022-304 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: django-two-factor-auth 1.16.0 CVE-2020-15105 GHSA-vhr6-pvjm-9qwf PYSEC-2020-39 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: html5lib 1.1 CVE-2016-9909 GHSA-v9v9-xffq-rwr4 PYSEC-2017-14 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: html5lib 1.1 CVE-2016-9910 GHSA-8f6m-gfq9-g33v PYSEC-2017-15 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: ipython 8.12.3 CVE-2015-6938 GHSA-4vwq-x64q-j4cj PYSEC-2015-24 PYSEC-2015-26 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: ipython 8.12.3 CVE-2015-7337 GHSA-92mr-v722-f48m PYSEC-2015-25 PYSEC-2015-27 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: ipython 8.12.3 CVE-2015-4706 GHSA-q326-jhw3-699g PYSEC-2017-45 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: ipython 8.12.3 CVE-2015-4707 GHSA-66gw-5xpf-gfp5 PYSEC-2017-46 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: ipython 8.12.3 CVE-2015-5607 GHSA-7fc2-rm35-2pp7 PYSEC-2017-47 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: ipython 8.12.3 CVE-2022-21699 GHSA-pq7m-3gw7-gq5x PYSEC-2022-12 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: ipython 8.12.3 CVE-2023-24816 GHSA-29gw-9793-fvw7 PYSEC-2023-17 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: jinja2 3.1.3 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: jinja2 3.1.3 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: joblib 1.3.2 CVE-2022-21797 GHSA-6hrg-qmvc-2xh8 PYSEC-2022-288 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: lxml 5.1.0 CVE-2018-19787 GHSA-xp26-p53h-6h2p PYSEC-2018-12 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: lxml 5.1.0 CVE-2021-28957 GHSA-jq4v-f5q6-mjqq PYSEC-2021-19 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: lxml 5.1.0 CVE-2021-43818 GHSA-55x5-fj6c-h6m8 PYSEC-2021-852 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: lxml 5.1.0 CVE-2022-2309 GHSA-wrxv-2j5q-m38w PYSEC-2022-230 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: markdown-it-py 3.0.0 CVE-2023-26302 GHSA-jrwr-5x3p-hvc3 PYSEC-2023-23 [requirements/dev.txt, requirements/docs.txt]",
+   "zulip/zulip: markdown-it-py 3.0.0 CVE-2023-26303 GHSA-vrjv-mxr7-vjf8 PYSEC-2023-24 [requirements/dev.txt, requirements/docs.txt]",
+   "zulip/zulip: oauthlib 3.2.2 CVE-2022-36087 GHSA-3pgj-pg6c-r5p7 PYSEC-2022-269 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: orjson 3.9.15 CVE-2024-27454 GHSA-pwr2-4v36-6qpr PYSEC-2024-40 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: orjson 3.9.15 CVE-2026-111186 GHSA-gxwc-9pfr-x84p PYSEC-2026-4404 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: orjson 3.9.15 CVE-2026-120506 GHSA-x24x-6cph-g679 PYSEC-2026-4406 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 OSV-2022-1074 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 OSV-2022-715 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 CVE-2014-3589 GHSA-cfmr-38g9-f2h7 PYSEC-2014-10 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 CVE-2014-1932 GHSA-x895-2wrm-hvp7 PYSEC-2014-22 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 CVE-2014-1933 GHSA-r854-96gq-rfg3 PYSEC-2014-23 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 CVE-2016-2533 GHSA-3c5c-7235-994j PYSEC-2016-19 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 CVE-2016-0740 GHSA-hggx-3h72-49ww PYSEC-2016-5 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 CVE-2016-0775 GHSA-8xjv-v9xq-m5h9 PYSEC-2016-6 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 CVE-2016-4009 GHSA-hvr8-466p-75rh PYSEC-2016-7 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-10378 CVE-2020-10378 GHSA-3xv8-3j54-hgrp PYSEC-2020-77 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-10379 CVE-2020-10379 GHSA-8843-m7mw-mxqm PYSEC-2020-78 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-5310 CVE-2020-5310 GHSA-vcqg-3p29-xw73 PYSEC-2020-81 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-5311 CVE-2020-5311 GHSA-r7rm-8j6h-r933 PYSEC-2020-82 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-5312 CVE-2020-5312 GHSA-p49h-hjvm-jg3h PYSEC-2020-83 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-5313 CVE-2020-5313 GHSA-hj69-c76v-86wr PYSEC-2020-84 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2021-23437 CVE-2021-23437 GHSA-98vv-pw6r-q6q4 PYSEC-2021-317 SNYK-PYTHON-PILLOW-1319443 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2022-45198 CVE-2022-45198 GHSA-m2vv-5vj5-2hm7 PYSEC-2022-42979 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2022-45199 CVE-2022-45199 GHSA-q4mp-jvh2-76fj PYSEC-2022-42980 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2023-44271 CVE-2023-44271 GHSA-8ghj-p4vj-mr35 PYSEC-2023-227 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 BIT-pillow-2025-48379 CVE-2025-48379 GHSA-xg8h-j46f-w952 PYSEC-2025-61 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pydantic 2.6.3 CVE-2021-29510 GHSA-5jqp-qgf6-3pvh PYSEC-2021-47 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pygments 2.17.2 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: pyjwt 2.8.0 CVE-2022-29217 GHSA-ffqj-6fqr-9h24 PYSEC-2022-202 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pymongo 4.6.2 CVE-2013-2132 GHSA-x33v-f3gp-gw2c PYSEC-2013-30 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: requests 2.31.0 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: requests 2.31.0 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: requests 2.31.0 CVE-2023-32681 GHSA-j8r2-6x86-q33q PYSEC-2023-74 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: scrapy 2.11.1 CVE-2021-41125 GHSA-jwqp-28gf-p498 PYSEC-2021-363 [requirements/dev.txt]",
+   "zulip/zulip: scrapy 2.11.1 CVE-2022-0577 GHSA-cjvr-mfj7-j4j8 PYSEC-2022-159 [requirements/dev.txt]",
+   "zulip/zulip: scrapy 2.11.1 CVE-2024-1892 GHSA-cc65-xxvf-f7r9 PYSEC-2024-162 [requirements/dev.txt]",
+   "zulip/zulip: setuptools 69.1.1 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [requirements/dev.txt, requirements/pip.txt, requirements/prod.txt]",
+   "zulip/zulip: sqlparse 0.4.4 CVE-2021-32839 GHSA-p5w8-wqhj-9hhf PYSEC-2021-333 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: sqlparse 0.4.4 CVE-2023-30608 GHSA-rrm6-wvj7-cwh2 PYSEC-2023-87 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: tornado 6.4 CVE-2014-9720 GHSA-8vpw-mgpf-mpvv PYSEC-2020-213 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: twisted 23.10.0 CVE-2019-12387 GHSA-6cc5-2vg4-cc7m PYSEC-2019-128 [requirements/dev.txt]",
+   "zulip/zulip: twisted 23.10.0 CVE-2022-21716 GHSA-rv6r-3f5q-9rgx PYSEC-2022-160 [requirements/dev.txt]",
+   "zulip/zulip: twisted 23.10.0 CVE-2022-24801 GHSA-c2jg-hw38-jrqq PYSEC-2022-195 [requirements/dev.txt]",
+   "zulip/zulip: twisted 23.10.0 CVE-2022-21712 GHSA-92x2-jw7w-xvvx PYSEC-2022-27 [requirements/dev.txt]",
+   "zulip/zulip: urllib3 1.26.18 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: urllib3 1.26.18 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: urllib3 1.26.18 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: urllib3 1.26.18 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: urllib3 1.26.18 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: urllib3 1.26.18 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: urllib3 1.26.18 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
+   "zulip/zulip: werkzeug 3.0.1 CVE-2019-14806 GHSA-gq9m-qvpx-68hc PYSEC-2019-140 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: werkzeug 3.0.1 CVE-2022-29361 PYSEC-2022-203 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: werkzeug 3.0.1 CVE-2023-46136 GHSA-hrfv-mqp8-q5rw PYSEC-2023-221 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: werkzeug 3.0.1 CVE-2023-23934 GHSA-px8h-6qxv-m22q PYSEC-2023-57 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: werkzeug 3.0.1 CVE-2023-25577 GHSA-xg9f-g7g7-2323 PYSEC-2023-58 [requirements/dev.txt, requirements/prod.txt]",
    "docker/awesome-compose: django 5.2.19 CVE-2012-4520 GHSA-2655-q453-22f9 PYSEC-2012-7 [django/app/requirements.txt]",
    "docker/awesome-compose: django 5.2.19 CVE-2013-4249 GHSA-4894-5vqc-6r2r PYSEC-2013-19 [django/app/requirements.txt]",
    "docker/awesome-compose: django 5.2.19 CVE-2013-6044 GHSA-9cwg-mhxf-hh59 PYSEC-2013-21 [django/app/requirements.txt]",
@@ -655,41 +759,6 @@
   ],
   "own-workspace-member": [
    "jupyterlab/jupyterlab: @jupyterlab/help-extension 0.0.0-use.local BIT-jupyter-base-notebook-2026-40171 BIT-jupyter-notebook-2026-40171 BIT-jupyterlab-2026-40171 CVE-2026-40171 GHSA-rch3-82jr-f9w9 PYSEC-2026-2538 PYSEC-2026-2682 [yarn.lock]"
-  ],
-  "yarn-resolution-mismatch": [
-   "jupyterlab/jupyterlab: css-what 6.1.0 CVE-2026-141400 GHSA-2xp8-p559-r942 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: css-what 6.1.0 CVE-2026-141401 GHSA-4x64-245j-54h4 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: css-what 6.1.0 CVE-2026-141399 GHSA-9j36-46c5-8qff [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 3.2.2 CVE-2026-145165 GHSA-42h4-gpjh-8xhf [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 3.2.2 CVE-2026-145166 GHSA-5pwf-qwq7-cwxj [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 3.2.2 CVE-2026-145164 GHSA-67qx-9g9r-35qr [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 3.2.2 CVE-2026-145167 GHSA-f3vc-4w2g-4762 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 3.2.2 CVE-2026-145158 GHSA-pvqx-4ghw-x6gp [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 3.2.2 CVE-2026-145168 GHSA-qx47-vpjg-465w [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 4.0.2 CVE-2026-145165 GHSA-42h4-gpjh-8xhf [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 4.0.2 CVE-2026-145166 GHSA-5pwf-qwq7-cwxj [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 4.0.2 CVE-2026-145164 GHSA-67qx-9g9r-35qr [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 4.0.2 CVE-2026-145167 GHSA-f3vc-4w2g-4762 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 4.0.2 CVE-2026-145158 GHSA-pvqx-4ghw-x6gp [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: domutils 4.0.2 CVE-2026-145168 GHSA-qx47-vpjg-465w [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: glob 10.3.10 CVE-2026-118773 GHSA-3g3m-2fjr-6pw4 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: glob 10.3.10 CVE-2025-64756 GHSA-5j98-mcp5-4vw2 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: glob 11.1.0 CVE-2026-118773 GHSA-3g3m-2fjr-6pw4 [yarn.lock]",
-   "jupyterlab/jupyterlab: katex 0.16.47 CVE-2026-103923 GHSA-238p-pmpm-9mq7 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: minimatch 9.0.5 CVE-2026-27904 GHSA-23c5-xmqv-rm74 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: minimatch 9.0.5 CVE-2026-26996 GHSA-3ppc-4f35-3m26 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: minimatch 9.0.5 CVE-2026-27903 GHSA-7r86-cg39-jmmj [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: minimatch 9.0.5 CVE-2026-140006 GHSA-c859-jr93-m5j4 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: minimatch 9.0.5 CVE-2026-118764 GHSA-g3hv-75wg-m249 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: parse5 7.1.2 CVE-2026-133245 GHSA-wp8c-jm64-5g84 [yarn.lock]",
-   "jupyterlab/jupyterlab: sanitize-html 2.18.1 CVE-2026-145156 GHSA-8g6g-w2rq-xcmc [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: semver 6.3.1 CVE-2026-137201 GHSA-rfgr-cjwv-66j6 [yarn.lock]",
-   "jupyterlab/jupyterlab: semver 7.8.5 CVE-2026-137201 GHSA-rfgr-cjwv-66j6 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: terser 5.44.1 CVE-2026-140012 GHSA-6jpm-p5cq-9q44 [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: vega 5.33.0 CVE-2025-59840 GHSA-7f2v-3qq3-vvjf [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: vega-expression 5.0.1 CVE-2025-59840 GHSA-7f2v-3qq3-vvjf [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: vega-functions 5.18.0 CVE-2025-66648 GHSA-m9rg-mr6g-75gm [jupyterlab/staging/yarn.lock, yarn.lock]",
-   "jupyterlab/jupyterlab: yaml 2.6.1 CVE-2026-33532 GHSA-48c2-rrv3-qjmp [yarn.lock]"
   ],
   "pyproject-pin": [
    "pdm-project/pdm: babel 2.9.0 CVE-2021-42771 GHSA-h4m5-qpfp-3mpv PYSEC-2021-421 [tests/fixtures/pyproject.toml]"
@@ -1117,6 +1186,12 @@
   "certifi 2020.6.20 CVE-2024-39689 GHSA-248v-346w-9cwc PYSEC-2024-230: not in GHSA-248v-346w-9cwc",
   "cryptography 42.0.3 CVE-2026-69248 GHSA-m2h6-j472-rp4c PYSEC-2026-3554: not in GHSA-m2h6-j472-rp4c",
   "cryptography 42.0.5 CVE-2026-69248 GHSA-m2h6-j472-rp4c PYSEC-2026-3554: not in GHSA-m2h6-j472-rp4c",
+  "django 4.2.10 BIT-django-2026-48587 CVE-2026-48587 GHSA-923m-gv2p-w5qp PYSEC-2026-198: not in PYSEC-2026-198",
+  "django 4.2.10 BIT-django-2026-48588 CVE-2026-48588 GHSA-3h9f-r86x-qvjx PYSEC-2026-2090: not in PYSEC-2026-2090",
+  "django 4.2.10 BIT-django-2026-53877 CVE-2026-53877 GHSA-crhf-3pfg-w68w PYSEC-2026-2091: not in PYSEC-2026-2091",
+  "django 4.2.10 BIT-django-2026-53878 CVE-2026-53878 GHSA-8qcx-xf44-272x PYSEC-2026-2092: not in PYSEC-2026-2092",
+  "django 4.2.10 BIT-django-2026-6873 CVE-2026-6873 GHSA-h7pc-vwp9-298g PYSEC-2026-199: not in PYSEC-2026-199",
+  "django 4.2.10 BIT-django-2026-8404 CVE-2026-8404 GHSA-8cjm-8mp7-r2xf PYSEC-2026-201: not in PYSEC-2026-201",
   "django 4.2.11 BIT-django-2026-48587 CVE-2026-48587 GHSA-923m-gv2p-w5qp PYSEC-2026-198: not in PYSEC-2026-198",
   "django 4.2.11 BIT-django-2026-48588 CVE-2026-48588 GHSA-3h9f-r86x-qvjx PYSEC-2026-2090: not in PYSEC-2026-2090",
   "django 4.2.11 BIT-django-2026-53877 CVE-2026-53877 GHSA-crhf-3pfg-w68w PYSEC-2026-2091: not in PYSEC-2026-2091",
@@ -1403,11 +1478,143 @@
    "zulip/zulip: http-proxy-middleware 2.0.6 only antguard [pnpm-lock.yaml]",
    "zulip/zulip: ts-node 10.9.1 only antguard [pnpm-lock.yaml]"
   ],
-  "yarn-alias-name": [
-   "mastodon/mastodon: string-width 4.2.3 only reference [yarn.lock]",
-   "mastodon/mastodon: string-width-cjs 4.2.3 only antguard [yarn.lock]",
-   "mastodon/mastodon: wrap-ansi 7.0.0 only reference [yarn.lock]",
-   "mastodon/mastodon: wrap-ansi-cjs 7.0.0 only antguard [yarn.lock]"
+  "workspace-member-placeholder": [
+   "jupyterlab/jupyterlab: @jupyterlab/application 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/application-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/application-top 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/apputils 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/apputils-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/attachments 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/audio-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/buildutils 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/cell-toolbar 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/cell-toolbar-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/cells 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/celltags-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/codeeditor 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/codemirror 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/codemirror-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/completer 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/completer-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/console 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/console-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/core-meta 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/coreutils 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/csvviewer 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/csvviewer-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/debugger 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/debugger-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/docmanager 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/docmanager-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/docregistry 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/documentsearch 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/documentsearch-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-app 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-cell 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-console 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-federated 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-federated-core 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-federated-md 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-federated-middle 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-filebrowser 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-localization 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-notebook 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-services-browser 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-services-outputarea 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-simple-list 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/example-terminal 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/extensionmanager 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/extensionmanager-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/filebrowser 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/filebrowser-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/fileeditor 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/fileeditor-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/galata 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/galata-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/help-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/htmlviewer 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/htmlviewer-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/hub-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/imageviewer 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/imageviewer-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/inspector 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/inspector-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/javascript-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/json-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/launcher 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/launcher-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/logconsole 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/logconsole-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/lsp 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/lsp-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mainmenu 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mainmenu-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/markdownviewer 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/markdownviewer-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/markedparser-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mathjax-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mermaid 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mermaid-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/metadataform 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/metadataform-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/metapackage 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mock-consumer 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mock-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mock-provider 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mock-service-manager-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/mock-token 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/nbconvert-css 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/nbformat 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/notebook 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/notebook-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/observables 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/outputarea 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/pdf-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/pluginmanager 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/pluginmanager-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/property-inspector 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/rendermime 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/rendermime-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/rendermime-interfaces 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/running 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/running-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/services 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/services-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/settingeditor 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/settingeditor-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/settingregistry 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/shortcuts-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/statedb 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/statusbar 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/statusbar-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/template 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/terminal 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/terminal-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/testing 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/testutils 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/theme-dark-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/theme-dark-high-contrast-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/theme-light-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/toc 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/toc-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/tooltip 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/tooltip-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/translation 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/translation-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/ui-components 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/ui-components-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/vega5-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/video-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/workspaces 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @jupyterlab/workspaces-extension 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: node-example 0.0.0-use.local only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: node-gyp 0.0.0-use.local only reference [yarn.lock]"
+  ],
+  "yarn-resolution-mismatch": [
+   "jupyterlab/jupyterlab: @lezer/highlight 1.2.0 only reference [jupyterlab/staging/yarn.lock]",
+   "jupyterlab/jupyterlab: @lezer/highlight 1.2.0 only reference [yarn.lock]",
+   "jupyterlab/jupyterlab: @lezer/highlight 1.2.1 only antguard [jupyterlab/staging/yarn.lock]",
+   "jupyterlab/jupyterlab: @lezer/highlight 1.2.1 only antguard [yarn.lock]"
   ]
  },
  "coverage_gaps": {
@@ -1555,11 +1762,6 @@
     "detail": "IDE extension recommendations: no adapter supports this format yet"
    },
    {
-    "path": "jupyterlab/staging/yarn.lock",
-    "status": "parse_error",
-    "detail": "line 2584: resolution \"@lezer/highlight@npm:1.2.1\" does not match version \"1.2.0\""
-   },
-   {
     "path": "jupyterlab/tests/mock_packages/extension/yarn.lock",
     "status": "parse_error",
     "detail": "lockfile is empty"
@@ -1573,11 +1775,6 @@
     "path": "jupyterlab/tests/mock_packages/test-hyphens/yarn.lock",
     "status": "parse_error",
     "detail": "lockfile is empty"
-   },
-   {
-    "path": "yarn.lock",
-    "status": "parse_error",
-    "detail": "line 4485: resolution \"@lezer/highlight@npm:1.2.1\" does not match version \"1.2.0\""
    }
   ],
   "honojs/hono": [
@@ -1593,11 +1790,6 @@
    }
   ],
   "anomalyco/opencode": [
-   {
-    "path": "packages/ai-rs/fuzz/Cargo.lock",
-    "status": "parse_error",
-    "detail": "packages/ai-rs/crates/opencode-ai/Cargo.toml: dependency base64 is inherited from the workspace, but packages/ai-rs/fuzz/Cargo.toml does not declare it"
-   },
    {
     "path": "packages/cli-rs/parity/fixtures/E.13b/child-permission/composer.json",
     "status": "unsupported",
@@ -1616,6 +1808,26 @@
     "detail": "pre-commit configuration: no adapter supports this format yet"
    },
    {
+    "path": "tests/fixtures/git/github.com/demo/demo/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/git/github.com/demo/demo/setup.py:15: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/git/github.com/demo/no-dependencies/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/git/github.com/demo/no-dependencies/setup.py:18: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/git/github.com/demo/no-version/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/git/github.com/demo/no-version/setup.py:25: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/git/github.com/demo/non-canonical-name/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/git/github.com/demo/non-canonical-name/setup.py:15: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
     "path": "tests/fixtures/incompatible_lock/poetry.lock",
     "status": "parse_error",
     "detail": "tests/fixtures/incompatible_lock/poetry.lock: unsupported lock-version \"999.0\" (supported: 1.x, 2.x)"
@@ -1624,6 +1836,46 @@
     "path": "tests/fixtures/invalid_lock/poetry.lock",
     "status": "parse_error",
     "detail": "tests/fixtures/invalid_lock/poetry.lock: toml: line 1: expected '.' or '=', but got 'l' instead"
+   },
+   {
+    "path": "tests/fixtures/project_with_setup/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/project_with_setup/setup.py:15: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/project_with_setup_calls_script/pyproject.toml",
+    "status": "parse_error",
+    "detail": "tests/fixtures/project_with_setup_calls_script/pyproject.toml: build-system.requires: invalid distribution name in \"<scripts>\""
+   },
+   {
+    "path": "tests/fixtures/project_with_setup_calls_script/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/project_with_setup_calls_script/setup.py:19: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/utils/fixtures/setups/extras_require_with_vars/setup.py",
+    "status": "parse_error",
+    "detail": "tests/utils/fixtures/setups/extras_require_with_vars/setup.py:6: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/utils/fixtures/setups/flask/setup.py",
+    "status": "parse_error",
+    "detail": "tests/utils/fixtures/setups/flask/setup.py:40: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/utils/fixtures/setups/pendulum/setup.py",
+    "status": "parse_error",
+    "detail": "tests/utils/fixtures/setups/pendulum/setup.py:35: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/utils/fixtures/setups/requests/setup.py",
+    "status": "parse_error",
+    "detail": "tests/utils/fixtures/setups/requests/setup.py:87: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/utils/fixtures/setups/sqlalchemy/setup.py",
+    "status": "parse_error",
+    "detail": "tests/utils/fixtures/setups/sqlalchemy/setup.py:146: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
    }
   ],
   "fastapi/full-stack-fastapi-template": [
@@ -1643,6 +1895,36 @@
     "path": ".pre-commit-config.yaml",
     "status": "unsupported",
     "detail": "pre-commit configuration: no adapter supports this format yet"
+   },
+   {
+    "path": "src/pdm/models/setup.py",
+    "status": "parse_error",
+    "detail": "src/pdm/models/setup.py:26: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/projects/demo-#-with-hash/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/projects/demo-#-with-hash/setup.py:10: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/projects/demo-failure/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/projects/demo-failure/setup.py:11: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/projects/demo-parent-package/package-a/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/projects/demo-parent-package/package-a/setup.py:4: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/projects/demo-prerelease/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/projects/demo-prerelease/setup.py:10: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+   },
+   {
+    "path": "tests/fixtures/projects/demo_extras/setup.py",
+    "status": "parse_error",
+    "detail": "tests/fixtures/projects/demo_extras/setup.py:10: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
    }
   ],
   "litestar-org/litestar": [
@@ -1720,70 +2002,26 @@
  },
  "files_not_mentioned": [
   "gohugoio/hugo: .gitmodules",
-  "mozilla/pdf.js: .github/fluent_linter_requirements.txt",
-  "mozilla/pdf.js: .github/font_tests_requirements.txt",
   "jupyterlab/jupyterlab: binder/environment.yml",
   "honojs/hono: benchmarks/routers-deno/deno.lock",
   "honojs/hono: runtime-tests/deno/deno.lock",
   "anomalyco/opencode: flake.lock",
   "anomalyco/opencode: packages/desktop/vendor/libmimalloc-sys/c_src/mimalloc/v2/contrib/vcpkg/vcpkg.json",
   "anomalyco/opencode: packages/desktop/vendor/libmimalloc-sys/c_src/mimalloc/v3/contrib/vcpkg/vcpkg.json",
-  "python-poetry/poetry: tests/fixtures/directory/project_with_transitive_directory_dependencies/setup.py",
-  "python-poetry/poetry: tests/fixtures/git/github.com/demo/demo/setup.py",
-  "python-poetry/poetry: tests/fixtures/git/github.com/demo/namespace-package-one/setup.py",
-  "python-poetry/poetry: tests/fixtures/git/github.com/demo/no-dependencies/setup.py",
-  "python-poetry/poetry: tests/fixtures/git/github.com/demo/no-version/setup.py",
-  "python-poetry/poetry: tests/fixtures/git/github.com/demo/non-canonical-name/setup.py",
-  "python-poetry/poetry: tests/fixtures/project_with_setup/setup.py",
-  "python-poetry/poetry: tests/fixtures/project_with_setup_calls_script/setup.py",
-  "python-poetry/poetry: tests/fixtures/with_path_dependency/bazz/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/ansible/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/extras_require_with_vars/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/flask/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/minimal/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/pendulum/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/pyyaml/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/requests/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/setuptools_setup/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/sqlalchemy/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/with-setup-cfg-attr/setup.cfg",
-  "python-poetry/poetry: tests/utils/fixtures/setups/with-setup-cfg-attr/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/with-setup-cfg-minimal/setup.cfg",
-  "python-poetry/poetry: tests/utils/fixtures/setups/with-setup-cfg-minimal/setup.py",
-  "python-poetry/poetry: tests/utils/fixtures/setups/with-setup-cfg/setup.cfg",
-  "python-poetry/poetry: tests/utils/fixtures/setups/with-setup-cfg/setup.py",
-  "pdm-project/pdm: src/pdm/models/setup.py",
-  "pdm-project/pdm: tests/fixtures/projects/demo-#-with-hash/setup.py",
-  "pdm-project/pdm: tests/fixtures/projects/demo-failure-no-dep/setup.py",
-  "pdm-project/pdm: tests/fixtures/projects/demo-failure/setup.py",
-  "pdm-project/pdm: tests/fixtures/projects/demo-parent-package/package-a/setup.py",
-  "pdm-project/pdm: tests/fixtures/projects/demo-prerelease/setup.py",
-  "pdm-project/pdm: tests/fixtures/projects/demo/pylock.toml",
-  "pdm-project/pdm: tests/fixtures/projects/demo_extras/setup.py",
-  "pdm-project/pdm: tests/fixtures/projects/test-plugin/setup.py",
-  "pdm-project/pdm: tests/fixtures/projects/test-setuptools/setup.cfg",
-  "pdm-project/pdm: tests/fixtures/projects/test-setuptools/setup.py",
-  "paperless-ngx/paperless-ngx: src/setup.cfg",
   "pypi/warehouse: requirements/deploy.in",
   "pypi/warehouse: requirements/dev.in",
-  "pypi/warehouse: requirements/dev.txt",
   "pypi/warehouse: requirements/docs-blog.in",
   "pypi/warehouse: requirements/docs-dev.in",
   "pypi/warehouse: requirements/docs-user.in",
-  "pypi/warehouse: requirements/ipython.txt",
   "pypi/warehouse: requirements/lint.in",
   "pypi/warehouse: requirements/main.in",
   "pypi/warehouse: requirements/tests.in",
   "zulip/zulip: requirements/common.in",
   "zulip/zulip: requirements/dev.in",
-  "zulip/zulip: requirements/dev.txt",
   "zulip/zulip: requirements/docs.in",
-  "zulip/zulip: requirements/docs.txt",
   "zulip/zulip: requirements/mypy.in",
   "zulip/zulip: requirements/pip.in",
-  "zulip/zulip: requirements/pip.txt",
   "zulip/zulip: requirements/prod.in",
-  "zulip/zulip: requirements/prod.txt",
   "denoland/deno: .gitmodules",
   "denoland/deno: tests/testdata/info/with_import_map/deno.lock",
   "denoland/deno: tests/testdata/jsx/deno.lock",
@@ -1822,15 +2060,15 @@
      "critical": 28,
      "high": 128,
      "informational": 0,
-     "low": 27,
+     "low": 28,
      "medium": 1470,
-     "unknown": 64
+     "unknown": 63
     },
     "unrated": 0,
     "by_action": {
-     "fail": 220,
+     "fail": 219,
      "ignore": 0,
-     "warn": 1497
+     "warn": 1498
     },
     "by_check": {
      "advisory": 368,
@@ -1971,17 +2209,17 @@
     "findings": 360,
     "by_risk": {
      "critical": 17,
-     "high": 124,
+     "high": 125,
      "informational": 0,
-     "low": 51,
+     "low": 52,
      "medium": 129,
-     "unknown": 39
+     "unknown": 37
     },
     "unrated": 0,
     "by_action": {
-     "fail": 180,
+     "fail": 179,
      "ignore": 0,
-     "warn": 180
+     "warn": 181
     },
     "by_check": {
      "advisory": 328,
@@ -2004,18 +2242,18 @@
     "POLICY_FAIL": 1
    },
    "summary": {
-    "files": 26,
-    "scanned": 25,
+    "files": 28,
+    "scanned": 27,
     "unsupported": 1,
     "parse_errors": 0,
     "gaps": 1,
-    "packages": 835,
-    "direct": 67,
+    "packages": 841,
+    "direct": 73,
     "transitive": 768,
     "unresolved": 0,
     "acknowledged": 0,
-    "compared": 820,
-    "advisories": 428,
+    "compared": 826,
+    "advisories": 441,
     "undetermined": 0,
     "not_checked": 5,
     "not_matched": 0,
@@ -2072,17 +2310,17 @@
     "findings": 524,
     "by_risk": {
      "critical": 16,
-     "high": 228,
+     "high": 229,
      "informational": 0,
-     "low": 67,
+     "low": 70,
      "medium": 204,
-     "unknown": 9
+     "unknown": 5
     },
     "unrated": 0,
     "by_action": {
-     "fail": 253,
+     "fail": 250,
      "ignore": 0,
-     "warn": 271
+     "warn": 274
     },
     "by_check": {
      "advisory": 482,
@@ -2153,7 +2391,7 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 18,
-    "POLICY_FAIL": 3
+    "POLICY_FAIL": 2
    },
    "summary": {
     "files": 475,
@@ -2171,24 +2409,24 @@
     "undetermined": 0,
     "not_checked": 1,
     "not_matched": 2,
-    "findings": 522,
+    "findings": 523,
     "by_risk": {
      "critical": 22,
-     "high": 209,
+     "high": 210,
      "informational": 0,
-     "low": 79,
+     "low": 82,
      "medium": 209,
-     "unknown": 3
+     "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 234,
+     "fail": 232,
      "ignore": 0,
-     "warn": 288
+     "warn": 291
     },
     "by_check": {
      "advisory": 465,
-     "ci_hardening": 57,
+     "ci_hardening": 58,
      "dependency_confusion": null,
      "lockfile_integrity": 0,
      "release_cooldown": null
@@ -2203,7 +2441,7 @@
   "excalidraw/excalidraw": {
    "exit": 1,
    "reasons": {
-    "POLICY_FAIL": 3
+    "POLICY_FAIL": 2
    },
    "summary": {
     "files": 23,
@@ -2221,24 +2459,24 @@
     "undetermined": 0,
     "not_checked": 0,
     "not_matched": 3,
-    "findings": 714,
+    "findings": 715,
     "by_risk": {
      "critical": 31,
      "high": 301,
      "informational": 0,
-     "low": 93,
-     "medium": 284,
-     "unknown": 5
+     "low": 98,
+     "medium": 285,
+     "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 337,
+     "fail": 332,
      "ignore": 0,
-     "warn": 377
+     "warn": 383
     },
     "by_check": {
      "advisory": 676,
-     "ci_hardening": 38,
+     "ci_hardening": 39,
      "dependency_confusion": null,
      "lockfile_integrity": 0,
      "release_cooldown": null
@@ -2254,7 +2492,7 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 2,
-    "POLICY_FAIL": 2
+    "POLICY_FAIL": 1
    },
    "summary": {
     "files": 30,
@@ -2262,36 +2500,36 @@
     "unsupported": 2,
     "parse_errors": 0,
     "gaps": 2,
-    "packages": 1769,
-    "direct": 204,
+    "packages": 1770,
+    "direct": 205,
     "transitive": 1565,
-    "unresolved": 2,
+    "unresolved": 0,
     "acknowledged": 0,
     "compared": 1744,
     "advisories": 552,
     "undetermined": 0,
     "not_checked": 2,
-    "not_matched": 9,
-    "findings": 372,
+    "not_matched": 10,
+    "findings": 370,
     "by_risk": {
-     "critical": 17,
-     "high": 150,
+     "critical": 15,
+     "high": 151,
      "informational": 0,
-     "low": 60,
+     "low": 64,
      "medium": 140,
-     "unknown": 5
+     "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 172,
+     "fail": 166,
      "ignore": 0,
-     "warn": 200
+     "warn": 204
     },
     "by_check": {
      "advisory": 307,
      "ci_hardening": 63,
      "dependency_confusion": null,
-     "lockfile_integrity": 2,
+     "lockfile_integrity": 0,
      "release_cooldown": null
     },
     "malicious": 0,
@@ -2306,50 +2544,50 @@
    "reasons": {
     "COVERAGE_UNSUPPORTED": 2,
     "MATCH_INCOMPLETE": 8,
-    "PARSE_ERROR": 5,
+    "PARSE_ERROR": 3,
     "POLICY_FAIL": 1
    },
    "summary": {
     "files": 188,
-    "scanned": 181,
+    "scanned": 183,
     "unsupported": 2,
-    "parse_errors": 5,
-    "gaps": 7,
-    "packages": 262,
-    "direct": 69,
-    "transitive": 193,
-    "unresolved": 47,
+    "parse_errors": 3,
+    "gaps": 5,
+    "packages": 1579,
+    "direct": 292,
+    "transitive": 1287,
+    "unresolved": 63,
     "acknowledged": 0,
-    "compared": 206,
-    "advisories": 166,
+    "compared": 1523,
+    "advisories": 542,
     "undetermined": 8,
     "not_checked": 19,
     "not_matched": 1,
-    "findings": 32,
+    "findings": 112,
     "by_risk": {
      "critical": 0,
-     "high": 4,
+     "high": 31,
      "informational": 0,
-     "low": 0,
-     "medium": 28,
+     "low": 2,
+     "medium": 79,
      "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 4,
+     "fail": 31,
      "ignore": 0,
-     "warn": 28
+     "warn": 81
     },
     "by_check": {
-     "advisory": 32,
+     "advisory": 112,
      "ci_hardening": 0,
      "dependency_confusion": null,
      "lockfile_integrity": 0,
      "release_cooldown": null
     },
     "malicious": 0,
-    "vulnerabilities": 32,
-    "fix_available": 32,
+    "vulnerabilities": 112,
+    "fix_available": 112,
     "exploited": 0,
     "exploited_ransomware": 0
    }
@@ -2409,21 +2647,20 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 2,
-    "PARSE_ERROR": 1,
     "POLICY_FAIL": 3
    },
    "summary": {
     "files": 215,
-    "scanned": 212,
+    "scanned": 213,
     "unsupported": 2,
-    "parse_errors": 1,
-    "gaps": 3,
-    "packages": 2408,
-    "direct": 425,
-    "transitive": 1983,
-    "unresolved": 25,
+    "parse_errors": 0,
+    "gaps": 2,
+    "packages": 2414,
+    "direct": 426,
+    "transitive": 1988,
+    "unresolved": 26,
     "acknowledged": 0,
-    "compared": 2380,
+    "compared": 2386,
     "advisories": 945,
     "undetermined": 0,
     "not_checked": 7,
@@ -2462,39 +2699,39 @@
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
     "MATCH_INCOMPLETE": 30,
-    "PARSE_ERROR": 2,
-    "POLICY_FAIL": 2
+    "PARSE_ERROR": 14,
+    "POLICY_FAIL": 1
    },
    "summary": {
-    "files": 104,
-    "scanned": 101,
+    "files": 128,
+    "scanned": 113,
     "unsupported": 1,
-    "parse_errors": 2,
-    "gaps": 3,
-    "packages": 97,
-    "direct": 50,
+    "parse_errors": 14,
+    "gaps": 15,
+    "packages": 98,
+    "direct": 51,
     "transitive": 47,
-    "unresolved": 140,
+    "unresolved": 182,
     "acknowledged": 0,
-    "compared": 88,
+    "compared": 89,
     "advisories": 281,
     "undetermined": 30,
-    "not_checked": 43,
+    "not_checked": 50,
     "not_matched": 0,
     "findings": 170,
     "by_risk": {
      "critical": 6,
      "high": 63,
      "informational": 0,
-     "low": 37,
-     "medium": 62,
-     "unknown": 2
+     "low": 38,
+     "medium": 63,
+     "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 71,
+     "fail": 69,
      "ignore": 0,
-     "warn": 99
+     "warn": 101
     },
     "by_check": {
      "advisory": 152,
@@ -2526,7 +2763,7 @@
     "packages": 667,
     "direct": 96,
     "transitive": 571,
-    "unresolved": 0,
+    "unresolved": 1,
     "acknowledged": 0,
     "compared": 658,
     "advisories": 677,
@@ -2567,49 +2804,50 @@
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
     "MATCH_INCOMPLETE": 46,
+    "PARSE_ERROR": 6,
     "POLICY_FAIL": 2
    },
    "summary": {
-    "files": 34,
-    "scanned": 33,
+    "files": 45,
+    "scanned": 38,
     "unsupported": 1,
-    "parse_errors": 0,
-    "gaps": 1,
+    "parse_errors": 6,
+    "gaps": 7,
     "packages": 132,
     "direct": 69,
     "transitive": 63,
-    "unresolved": 29,
+    "unresolved": 52,
     "acknowledged": 0,
     "compared": 128,
     "advisories": 371,
     "undetermined": 46,
-    "not_checked": 13,
+    "not_checked": 14,
     "not_matched": 0,
-    "findings": 200,
+    "findings": 221,
     "by_risk": {
-     "critical": 4,
-     "high": 60,
+     "critical": 5,
+     "high": 71,
      "informational": 0,
-     "low": 42,
-     "medium": 90,
+     "low": 43,
+     "medium": 98,
      "unknown": 4
     },
     "unrated": 0,
     "by_action": {
-     "fail": 68,
+     "fail": 80,
      "ignore": 0,
-     "warn": 132
+     "warn": 141
     },
     "by_check": {
-     "advisory": 176,
+     "advisory": 197,
      "ci_hardening": 16,
      "dependency_confusion": null,
      "lockfile_integrity": 8,
      "release_cooldown": null
     },
     "malicious": 0,
-    "vulnerabilities": 176,
-    "fix_available": 176,
+    "vulnerabilities": 197,
+    "fix_available": 197,
     "exploited": 0,
     "exploited_ransomware": 0
    }
@@ -2619,7 +2857,7 @@
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
     "MATCH_INCOMPLETE": 34,
-    "POLICY_FAIL": 3
+    "POLICY_FAIL": 2
    },
    "summary": {
     "files": 15,
@@ -2630,7 +2868,7 @@
     "packages": 231,
     "direct": 102,
     "transitive": 129,
-    "unresolved": 0,
+    "unresolved": 1,
     "acknowledged": 0,
     "compared": 213,
     "advisories": 575,
@@ -2642,15 +2880,15 @@
      "critical": 8,
      "high": 75,
      "informational": 0,
-     "low": 55,
-     "medium": 81,
-     "unknown": 2
+     "low": 56,
+     "medium": 82,
+     "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 85,
+     "fail": 83,
      "ignore": 0,
-     "warn": 136
+     "warn": 138
     },
     "by_check": {
      "advisory": 183,
@@ -2671,11 +2909,11 @@
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
     "MATCH_INCOMPLETE": 97,
-    "POLICY_FAIL": 3
+    "POLICY_FAIL": 2
    },
    "summary": {
-    "files": 22,
-    "scanned": 21,
+    "files": 23,
+    "scanned": 22,
     "unsupported": 1,
     "parse_errors": 0,
     "gaps": 1,
@@ -2692,17 +2930,17 @@
     "findings": 816,
     "by_risk": {
      "critical": 40,
-     "high": 376,
+     "high": 377,
      "informational": 1,
-     "low": 91,
-     "medium": 302,
-     "unknown": 6
+     "low": 93,
+     "medium": 305,
+     "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 422,
+     "fail": 417,
      "ignore": 0,
-     "warn": 394
+     "warn": 399
     },
     "by_check": {
      "advisory": 787,
@@ -2722,50 +2960,50 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 2,
-    "MATCH_INCOMPLETE": 50,
-    "POLICY_FAIL": 2
+    "MATCH_INCOMPLETE": 58,
+    "POLICY_FAIL": 1
    },
    "summary": {
-    "files": 19,
-    "scanned": 17,
+    "files": 28,
+    "scanned": 26,
     "unsupported": 2,
     "parse_errors": 0,
     "gaps": 2,
-    "packages": 1258,
-    "direct": 196,
-    "transitive": 1062,
-    "unresolved": 11,
+    "packages": 1269,
+    "direct": 203,
+    "transitive": 1066,
+    "unresolved": 12,
     "acknowledged": 0,
-    "compared": 1230,
-    "advisories": 811,
-    "undetermined": 50,
-    "not_checked": 5,
+    "compared": 1241,
+    "advisories": 858,
+    "undetermined": 58,
+    "not_checked": 6,
     "not_matched": 15,
-    "findings": 40,
+    "findings": 42,
     "by_risk": {
      "critical": 2,
      "high": 13,
      "informational": 0,
-     "low": 1,
-     "medium": 21,
-     "unknown": 3
+     "low": 5,
+     "medium": 22,
+     "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 18,
+     "fail": 15,
      "ignore": 0,
-     "warn": 22
+     "warn": 27
     },
     "by_check": {
-     "advisory": 40,
+     "advisory": 42,
      "ci_hardening": 0,
      "dependency_confusion": null,
      "lockfile_integrity": 0,
      "release_cooldown": null
     },
     "malicious": 0,
-    "vulnerabilities": 40,
-    "fix_available": 37,
+    "vulnerabilities": 42,
+    "fix_available": 39,
     "exploited": 0,
     "exploited_ransomware": 0
    }
@@ -2774,49 +3012,50 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
-    "POLICY_FAIL": 2
+    "MATCH_INCOMPLETE": 96,
+    "POLICY_FAIL": 1
    },
    "summary": {
-    "files": 12,
-    "scanned": 11,
+    "files": 16,
+    "scanned": 15,
     "unsupported": 1,
     "parse_errors": 0,
     "gaps": 1,
-    "packages": 1683,
-    "direct": 154,
-    "transitive": 1529,
-    "unresolved": 5,
+    "packages": 1975,
+    "direct": 286,
+    "transitive": 1689,
+    "unresolved": 16,
     "acknowledged": 0,
-    "compared": 1671,
-    "advisories": 612,
-    "undetermined": 0,
+    "compared": 1953,
+    "advisories": 1977,
+    "undetermined": 96,
     "not_checked": 4,
-    "not_matched": 2,
-    "findings": 349,
+    "not_matched": 12,
+    "findings": 1026,
     "by_risk": {
-     "critical": 16,
-     "high": 166,
+     "critical": 46,
+     "high": 479,
      "informational": 0,
-     "low": 39,
-     "medium": 121,
-     "unknown": 7
+     "low": 113,
+     "medium": 388,
+     "unknown": 0
     },
     "unrated": 0,
     "by_action": {
-     "fail": 189,
+     "fail": 525,
      "ignore": 0,
-     "warn": 160
+     "warn": 501
     },
     "by_check": {
-     "advisory": 336,
+     "advisory": 1010,
      "ci_hardening": 13,
      "dependency_confusion": null,
-     "lockfile_integrity": 0,
+     "lockfile_integrity": 3,
      "release_cooldown": null
     },
     "malicious": 0,
-    "vulnerabilities": 336,
-    "fix_available": 330,
+    "vulnerabilities": 1010,
+    "fix_available": 995,
     "exploited": 0,
     "exploited_ransomware": 0
    }
@@ -2948,15 +3187,15 @@
      "critical": 0,
      "high": 5,
      "informational": 0,
-     "low": 23,
-     "medium": 29,
-     "unknown": 48
+     "low": 25,
+     "medium": 31,
+     "unknown": 44
     },
     "unrated": 0,
     "by_action": {
-     "fail": 53,
+     "fail": 49,
      "ignore": 0,
-     "warn": 52
+     "warn": 56
     },
     "by_check": {
      "advisory": 75,

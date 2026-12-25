@@ -31,12 +31,6 @@
       "reason": "The package is a member of the scanned workspace. Yarn writes the placeholder version 0.0.0-use.local for it; it is not an installed release."
     },
     {
-      "id": "yarn-resolution-mismatch",
-      "class": "missed_disclosed",
-      "match": {"repo": "jupyterlab/jupyterlab", "antguard": "file not read", "paths": "yarn\\.lock$"},
-      "reason": "antguard rejects both large yarn.lock files because the entry of @lezer/highlight has version 1.2.0 and the resolution npm:1.2.1. The rest of the file is not read either. The scan ends with PARSE_ERROR and exit code 3."
-    },
-    {
       "id": "pnpm-peer-suffix",
       "class": "reference_error",
       "match": {"repo": ["withastro/astro", "zulip/zulip"], "ecosystem": "npm", "antguard": "affected", "reference": "not listed", "paths": "pnpm-lock\\.yaml$"},
@@ -44,9 +38,9 @@
     },
     {
       "id": "requirements-directory",
-      "class": "missed_silent",
-      "match": {"antguard": "not listed", "ecosystem": "PyPI", "paths": "(^|/)requirements/[^/]+\\.txt$"},
-      "reason": "Pinned requirements files in a directory requirements/ (dev.txt, prod.txt) that no requirements.txt includes. antguard looks only for the file name requirements*.txt and does not say that it left these out. osv-scanner does not read them either."
+      "class": "reference_error",
+      "match": {"repo": "zulip/zulip", "ecosystem": "PyPI", "antguard": "affected", "reference": "not listed", "api": "affected", "paths": "^requirements/[^/]+\\.txt$"},
+      "reason": "Pinned requirements files in the directory requirements/ (dev.txt, prod.txt). osv-scanner does not read files with these names; api.osv.dev confirms every one of these versions as affected."
     },
     {
       "id": "constraints-file",
@@ -87,10 +81,16 @@
       "reason": "A package from git. osv-scanner lists it by commit instead of by name and version."
     },
     {
-      "id": "yarn-alias-name",
-      "class": "misnamed",
-      "match": {"repo": "mastodon/mastodon", "path": "yarn\\.lock", "name": ["string-width(-cjs)?", "wrap-ansi(-cjs)?"]},
-      "reason": "Yarn 1 joined an alias (string-width-cjs@npm:string-width) and the real package in one entry. antguard lists only the alias; the resolved URL names the real package. Its advisories are not looked up under the right name."
+      "id": "workspace-member-placeholder",
+      "class": "first_party",
+      "match": {"only": "reference", "repo": "jupyterlab/jupyterlab", "path": "yarn\\.lock", "version": "0\\.0\\.0-use\\.local"},
+      "reason": "Members of the scanned workspace, and node-gyp, which is linked to an empty directory of the repository. Yarn writes the placeholder version 0.0.0-use.local for them. antguard leaves them out as first-party code."
+    },
+    {
+      "id": "yarn-resolution-mismatch",
+      "class": "reference_error",
+      "match": {"repo": "jupyterlab/jupyterlab", "path": "(jupyterlab/staging/)?yarn\\.lock", "name": "@lezer/highlight"},
+      "reason": "The entry has version 1.2.0 and the resolution npm:1.2.1. Yarn downloads what the resolution names, and antguard follows it; osv-scanner lists the version field. This counts once for each tool and file."
     },
     {
       "id": "own-package",
