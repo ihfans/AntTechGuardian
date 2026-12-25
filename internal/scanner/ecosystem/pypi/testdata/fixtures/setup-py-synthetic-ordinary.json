@@ -1,0 +1,19 @@
+{
+  "coverage": [
+    {
+      "path": "app/setup.py",
+      "status": "scanned"
+    },
+    {
+      "path": "renamed/setup.py",
+      "status": "scanned"
+    },
+    {
+      "path": "scripts/setup.py",
+      "status": "scanned"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

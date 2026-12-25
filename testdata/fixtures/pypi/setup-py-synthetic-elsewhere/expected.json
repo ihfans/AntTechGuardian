@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic setup.py files without any dependency names that leave the call of setup to other code: every one is a visible gap.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "alias/setup.py",
+    "helper/setup.py",
+    "local/setup.py",
+    "runpy/setup.py"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [],
+    "failed": [
+      "alias/setup.py",
+      "helper/setup.py",
+      "local/setup.py",
+      "runpy/setup.py"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "setuptools",
+    "fail-closed"
+  ],
+  "notes": "No file is ever run by a scan."
+}

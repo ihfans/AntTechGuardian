@@ -303,7 +303,8 @@ func setupPyDeclares(data []byte) (int, string) {
 
 // parseSetupPy looks at a setup.py, which is code and never run. One that
 // does not deal with dependencies, or is a module that only has this name (see
-// [ordinaryModule]), declares nothing. For any other, what it declares is not
+// [ordinaryModule]), declares nothing, unless it leaves the call of setup to
+// other code (see [setupElsewhere]). For any other, what it declares is not
 // known: an unresolved entry says so when another file next to it probably
 // lists the dependencies, and otherwise it is an error, because the project
 // would look as if it had none.
@@ -313,8 +314,16 @@ func parseSetupPy(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResul
 		return nil, err
 	}
 	b := newBuilder(ctx)
+	reason := errSetupPy
 	line, what := setupPyDeclares(data)
-	if line == 0 || ordinaryModule(fsys, p, data) {
+	switch {
+	case line == 0:
+		if line, what = setupElsewhere(fsys, p, data); line == 0 {
+			return b.result()
+		}
+		what = "setup through " + what
+		reason = fmt.Errorf("%s: %w", what, errSetupElsewhere)
+	case ordinaryModule(fsys, p, data):
 		return b.result()
 	}
 	m := &manifestParser{reqParser: reqParser{ctx: ctx, fsys: fsys}, path: p}
@@ -327,7 +336,7 @@ func parseSetupPy(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResul
 		return nil, err
 	}
 	if !elsewhere && !lock.found && len(m.setupCfg().install) == 0 && !m.projectDeclares() {
-		return nil, fmt.Errorf("%s:%d: %w", p, line, errSetupPy)
+		return nil, fmt.Errorf("%s:%d: %w", p, line, reason)
 	}
 	b.requirement(domain.Requirement{
 		Kind: domain.RequirementPath, Source: what + " (set by code)", Scope: domain.ScopeProd,
@@ -336,7 +345,10 @@ func parseSetupPy(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResul
 	return b.result()
 }
 
-var errSetupPy = errors.New("the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it")
+var (
+	errSetupPy        = errors.New("the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it")
+	errSetupElsewhere = errors.New("other code may set the dependencies, and code is never run; add a lockfile or a requirements file next to it")
+)
 
 // projectDeclares reports whether the pyproject.toml next to the file says
 // what the project depends on, so that setuptools does not take the

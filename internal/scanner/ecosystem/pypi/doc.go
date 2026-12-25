@@ -81,7 +81,8 @@
 //     pyproject.toml.
 //   - setup.py is searched as text and never run. When it sets
 //     dependencies, they are an unresolved entry if another file next to it
-//     probably lists them, and a parse error otherwise.
+//     probably lists them, and a parse error otherwise. The same holds when
+//     it leaves the call of setup to other code.
 //
 // When a lockfile needs a pyproject.toml or Pipfile for its direct
 // dependencies and there is none, the relationship of every package is

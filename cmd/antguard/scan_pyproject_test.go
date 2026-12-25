@@ -38,6 +38,9 @@ func TestScanPyprojectGaps(t *testing.T) {
 		"setup.py alone": {map[string]string{
 			"setup.py": "from setuptools import setup\nsetup(install_requires=read())\n",
 		}, "setup.py:2: the dependencies are set by code"},
+		"setup.py that calls a helper": {map[string]string{
+			"setup.py": "from build_helper import main\nmain()\n",
+		}, "setup.py:2: setup through main(): other code may set the dependencies"},
 	} {
 		dir := temprepo.New(t, tt.files, temprepo.Options{})
 		for _, output := range []string{"text", "json"} {

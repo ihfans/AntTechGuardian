@@ -77,6 +77,33 @@ fails the third condition. Code that cannot be split into tokens with
 certainty fails too. All of these stay what they were, a gap or an unresolved
 entry, and so does a module that does more on import than the list allows.
 
+**Setup in other code** (amended 2026-12-26). A `setup.py` without these names
+can still have dependencies, when it is another file that calls `setup`. When
+the text has no call of the `setup` of setuptools, distutils or a wrapper that
+takes the same options, the rule above also applies to code that runs and
+
+- uses `setup` under a name given by an assignment, or hands it on. A renamed
+  import (`import setuptools as s; s.setup()`) is an ordinary call;
+- calls `runpy.run_path`, `runpy.run_module`, `exec` or `execfile`, or only
+  loads a module by a name that is computed;
+- calls a function of an imported module as a whole statement, or only
+  imports a module and does nothing else.
+
+In the last case the files of that module are looked up in the directory of
+the `setup.py`, those above it and their `src`, and read as text with what they
+import: at most 40 files and three steps. It is a gap when one of them has the
+`setup` of setuptools or `runpy.run_*`, then also when the call is there for its
+result. When the module is not in the scan the answer is unknown, which is a
+gap too, except for the standard library, a list of common libraries, and
+relative imports. Code runs when it is outside of functions, or in a function
+or class that such code mentions in a statement of this kind.
+
+This is what separates it from an ordinary module of that name, which calls
+others for a result, as a decorator, or from its own package. In a trial that
+treated 44,000 modules of the standard library and of public projects as if
+they were named `setup.py`, 0.3 % would have been a gap. None of the 186 real
+files of that name on the same machine was one.
+
 **`hatch-requirements-txt`.** The files this plugin names are read like
 those of setuptools, but only when hatchling is the build backend. A custom
 metadata hook can add to them, so then the list counts as unknown.
@@ -93,5 +120,7 @@ metadata hook can add to them, so then the list counts as unknown.
   finds ordinary code, not an attack on the scanner.
 - An ordinary module named `setup.py` can still be a gap, for example outside
   of a package or when it registers something on import.
+- A `setup.py` that starts another program (`subprocess`, `os.system`), or uses
+  the result of a function that is not in the scan, is not seen as a gap.
 - `hatch.toml`, `pixi.toml`, `pixi.lock` and the lockfiles of Rye are not
   recognised. ADR-0052 adds them.

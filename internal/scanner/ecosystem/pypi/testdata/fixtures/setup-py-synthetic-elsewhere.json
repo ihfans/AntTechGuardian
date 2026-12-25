@@ -1,0 +1,27 @@
+{
+  "coverage": [
+    {
+      "path": "alias/setup.py",
+      "status": "parse_error",
+      "detail": "alias/setup.py:4: setup through build: other code may set the dependencies, and code is never run; add a lockfile or a requirements file next to it"
+    },
+    {
+      "path": "helper/setup.py",
+      "status": "parse_error",
+      "detail": "helper/setup.py:4: setup through main(): other code may set the dependencies, and code is never run; add a lockfile or a requirements file next to it"
+    },
+    {
+      "path": "local/setup.py",
+      "status": "parse_error",
+      "detail": "local/setup.py:4: setup through build_helper.run(): other code may set the dependencies, and code is never run; add a lockfile or a requirements file next to it"
+    },
+    {
+      "path": "runpy/setup.py",
+      "status": "parse_error",
+      "detail": "runpy/setup.py:4: setup through runpy.run_path: other code may set the dependencies, and code is never run; add a lockfile or a requirements file next to it"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": []
+}

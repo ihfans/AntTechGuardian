@@ -91,6 +91,7 @@ func (t pyTok) is(s string) bool { return (t.kind == pyName || t.kind == pyOp) &
 
 // pyLine is a logical line: line breaks inside brackets do not end it.
 type pyLine struct {
+	line   int
 	indent int
 	toks   []pyTok
 	class  bool // directly in the body of a class without bases
@@ -118,6 +119,7 @@ func pyLines(code string) (lines []pyLine, ok bool) {
 		cur            pyLine
 		brackets       []byte
 		start          = true // of a logical line
+		line, counted  = 1, 0 // the number of the line at code[counted]
 		tabs, spaces   bool
 		closes         = map[byte]byte{')': '(', ']': '[', '}': '{'}
 		add            = func(k pyKind, s string) { cur.toks = append(cur.toks, pyTok{k, s}) }
@@ -143,7 +145,8 @@ func pyLines(code string) (lines []pyLine, ok bool) {
 			if tabs && spaces {
 				return nil, false
 			}
-			cur, start = pyLine{indent: i - from}, false
+			line, counted = line+strings.Count(code[counted:i], "\n"), i
+			cur, start = pyLine{line: line, indent: i - from}, false
 		}
 		switch c := code[i]; {
 		case c == '\n':

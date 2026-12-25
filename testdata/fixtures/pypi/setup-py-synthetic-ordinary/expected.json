@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic modules and scripts named setup.py that no build runs, and a setup.py that only renames setuptools: none is a gap.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "app/setup.py",
+    "renamed/setup.py",
+    "scripts/setup.py"
+  ],
+  "exit_code": 0,
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "app/setup.py",
+      "renamed/setup.py",
+      "scripts/setup.py"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "setuptools"
+  ],
+  "notes": "No file is ever run by a scan."
+}

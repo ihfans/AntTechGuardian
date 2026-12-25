@@ -230,10 +230,12 @@ func FuzzSetupCfg(f *testing.F) {
 
 func FuzzSetupPy(f *testing.F) {
 	addSeeds(f, "setup.py")
-	fuzzseed.AddBytes(f, "setup(name='''a)''', **x)\n", "setup(\"\\\"\", # )\n install_requires=[])\n", moduleCode)
+	fuzzseed.AddBytes(f, "setup(name='''a)''', **x)\n", "setup(\"\\\"\", # )\n install_requires=[])\n", moduleCode,
+		"from b import main\nmain()\n", "import b as s\nf = s.setup\nf()\n", "from .b import *; exec(x)\n", "raise SystemExit(__import__('b').c())\n")
 	f.Fuzz(func(t *testing.T, data []byte) {
 		fuzzFile(t, setupPy, data, "", nil)
 		fuzzFile(t, setupPy, data, "__init__.py", nil)
+		fuzzFile(t, setupPy, []byte("import b\nb.main()\n"), "b.py", data)
 		fuzzFile(t, setupPy, data, "requirements.txt", []byte("a==1\n"))
 	})
 }
