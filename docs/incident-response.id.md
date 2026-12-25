@@ -25,6 +25,14 @@ Versi bahasa Inggris: [incident-response.md](incident-response.md)
 - Tanggalnya berasal dari commit git. Pembuat commit bisa mengisinya dengan apa saja, dan versi itu mungkin lebih dulu ada di branch lain atau di lockfile yang belum di-commit.
 - Seseorang mungkin memasang versi itu tanpa lockfile, misalnya secara global atau di project lain.
 
+Perintah yang sama menampilkan salinan paket yang terpasang di bawah direktori yang dipindai, yaitu di `node_modules`, virtual environment, dan direktori lain berisi paket Python terpasang, juga setelah lockfile dibersihkan. Jalankan di setiap checkout dan di setiap mesin yang mungkin pernah memasang paket itu:
+
+- **Salinan dengan versi yang tercantum** berarti paketnya pernah dipasang di sana, jadi skrip instalasinya mungkin sudah berjalan. Anggap mesin itu sudah disusupi. Simpan salinannya sebagai bukti dan jangan dijalankan.
+- **Salinan bertanda "periksa"** versinya tidak bisa dibaca, atau `package.json`-nya menyebut paket lain. Lihat file itu secara manual.
+- **Tidak ada salinan** tidak menjelaskan masa lalu: pemasangan berikutnya mungkin sudah menghapusnya. Baca apa yang ditampilkan sebagai tidak diperiksa, misalnya tautan ke luar direktori. Instalasi global, cache package manager, dan image container tidak pernah dicari.
+
+Bila advisory mencatat hash file paket berbahaya, keluarannya juga menyebut apakah lockfile-mu menunjuk file itu. Hash yang berbeda bukan tanda aman: advisory mungkin hanya menjelaskan satu dari beberapa file.
+
 Lalu daftar semua tempat yang memasang dependency pada periode itu: mesin developer, job CI (termasuk hosted runner: secret-nya sempat terjangkau walaupun mesinnya sudah tidak ada), image container yang dibangun saat itu, dan server yang memasang dependency saat deployment. Cari paket dan versi yang sama di repository lain.
 
 ## 4. Ganti secret
@@ -66,4 +74,4 @@ Kerjakan **dari mesin yang bersih**. Cabut secret lama, jangan hanya membuat yan
 - Bagian lain dari mesin, proses yang berjalan, branch lain, dan akun-akunmu tidak diperiksa.
 - "Sejak: tidak diketahui" berarti riwayatnya tidak bisa menjawab, misalnya pada shallow clone. Artinya bukan "baru saja".
 
-Cara panduan ini dibuat dijelaskan di [ADR-0028](adr/0028-compromise-guidance.md).
+Cara panduan ini dibuat dijelaskan di [ADR-0028](adr/0028-compromise-guidance.md) dan [ADR-0066](adr/0066-installed-copies-and-package-hashes.md).

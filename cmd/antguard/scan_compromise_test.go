@@ -234,6 +234,58 @@ func TestExplainMaliciousPackageThatIsGone(t *testing.T) {
 	}
 }
 
+// TestInstalledCopies: the installed copies and the hash in the lockfile are
+// shown with the guidance. They are information: the exit code is that of the
+// finding.
+func TestInstalledCopies(t *testing.T) {
+	setClock(t, incidentNow)
+	db := incidentDB(t)
+	// The hash that MAL-2026-22022 records for the package file.
+	const recorded = "sha512-diATWF7pM3++R7xyv+aGssZYQRu8bDb04gSDVMjlUe+9IwShZt3pEsyc5xiI+Gk7Yt8TStz3lG9+3DMCJ3A7rQ=="
+	const name, version = "create-shopnex-app", "3.56.5"
+	lock := strings.Replace(npmLockOf(map[string]string{name: version}), testIntegrity, recorded, 1)
+	// Placeholders: a name and a version, nothing that could run.
+	installed := func(v string) string { return `{"name":"` + name + `","version":"` + v + `"}` }
+	dir := temprepo.New(t, map[string]string{
+		"package-lock.json":                                lock,
+		"node_modules/" + name + "/package.json":           installed(version),
+		"web/node_modules/" + name + "/package.json":       installed("3.0.0"),
+		"node_modules/other/package.json":                  `{"name":"` + name + `",`,
+		"api/node_modules/.pnpm/x/node_modules/y/index.js": "",
+	}, temprepo.Options{})
+
+	r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+	rep := decodeScan(t, r)
+	if r.code != domain.ExitPolicyFail || len(rep.Findings) != 1 || rep.Compromise == nil {
+		t.Fatalf("exit %d, findings %+v", r.code, rep.Findings)
+	}
+	if s := rep.Compromise.InstalledSearch; s.Status != searchIncomplete || s.NodeModules != 4 || s.Unread != 1 || len(s.UnreadPaths) != 1 {
+		t.Errorf("search %+v", s)
+	}
+	g := rep.Compromise.Guides[0]
+	if c := g.Installed.Copies; !g.Installed.Searched || len(c) != 2 || c[0].Status != compromise.CopyMalicious || c[0].Advisory != "MAL-2026-22022" ||
+		c[1].Status != compromise.CopyOther {
+		t.Errorf("copies %+v", c)
+	}
+	if a := g.Archives; len(a) != 1 || a[0].Status != compromise.ArchiveSame || a[0].File != name+"-"+version+".tgz" {
+		t.Errorf("archives %+v", a)
+	}
+	for _, lang := range []string{"en", "id"} {
+		golden.AssertString(t, "scan_installed."+lang+".txt", compromiseSection(t, scanIn(t, dir, "scan", "--db-path", db, "--lang", lang).stdout))
+		golden.AssertString(t, "explain_installed."+lang+".txt",
+			compromiseSection(t, scanIn(t, dir, "explain", "MAL-2026-22022", "--db-path", db, "--lang", lang).stdout))
+	}
+
+	// The copy stays after the package was removed from the lockfile.
+	if err := os.WriteFile(filepath.Join(dir, "package-lock.json"), []byte(npmLockOf(map[string]string{"ok": "1.0.0"})), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	text := scanIn(t, dir, "explain", "MAL-2026-22022", "--db-path", db).stdout
+	if !strings.Contains(text, "but an installed copy was found") || !strings.Contains(text, "node_modules/"+name+": version "+version+", listed in MAL-2026-22022") {
+		t.Errorf("text:\n%s", text)
+	}
+}
+
 // TestCompromiseMessages: every value the engine can report has a message.
 func TestCompromiseMessages(t *testing.T) {
 	for _, k := range compromise.GeneralSecrets {
@@ -245,7 +297,7 @@ func TestCompromiseMessages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, keys := range []map[string]string{secretKeys, behaviorKeys, environmentKeys, historyReasonKeys, matchBasisKeys} {
+	for _, keys := range []map[string]string{secretKeys, behaviorKeys, environmentKeys, historyReasonKeys, matchBasisKeys, unreadKeys, archiveKeys} {
 		for v, key := range keys {
 			if !strings.Contains(string(data), "\n"+key+" = ") {
 				t.Errorf("%s: message %s is missing", v, key)

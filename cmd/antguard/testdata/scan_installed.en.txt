@@ -1,0 +1,15 @@
+What to do about malicious packages:
+  Removing the package is not enough: its code may already have run and copied secrets. Treat every environment that installed it as compromised.
+  Response steps: https://github.com/ihfans/AntTechGuardian/blob/main/docs/incident-response.md
+
+  create-shopnex-app 3.56.5 (npm), MAL-2026-22022
+    In package-lock.json since: unknown (not in a git repository)
+    Possibly affected: developer machines, CI runners, systems it was deployed to
+    Rotate (concluded from the advisory text, may be incomplete): npm tokens
+    Installed copies found (1):
+      node_modules/create-shopnex-app: version 3.56.5, listed in MAL-2026-22022
+    The search for installed copies is incomplete. Not looked at (1):
+      node_modules/other/package.json: not a valid package.json
+    package-lock.json names the malicious package file itself: same sha512 hash as create-shopnex-app-3.56.5.tgz in MAL-2026-22022
+    Traces: none found (file hashes: 5, file names: 0, files seen: 5). This is not evidence that the package did not run.
+    Details: antguard explain MAL-2026-22022

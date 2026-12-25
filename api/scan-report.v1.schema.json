@@ -2272,6 +2272,113 @@
         }
       }
     },
+    "installed": {
+      "type": "object",
+      "description": "Installed copies of the package in the scan target.",
+      "required": [
+        "searched",
+        "copies"
+      ],
+      "properties": {
+        "searched": {
+          "type": "boolean",
+          "description": "False when copies of such packages are not searched for (only npm and PyPI are) or the search failed. An empty list then says nothing."
+        },
+        "copies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "name",
+              "version",
+              "status",
+              "basis"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string",
+                "description": "Empty when it could not be read."
+              },
+              "status": {
+                "type": "string",
+                "description": "malicious: an advisory lists the version. unknown: the version could not be read or compared.",
+                "enum": [
+                  "malicious",
+                  "other_version",
+                  "unknown"
+                ]
+              },
+              "basis": {
+                "type": "string",
+                "description": "Where the version comes from.",
+                "examples": [
+                  "package_json",
+                  "python_metadata",
+                  "directory_name"
+                ]
+              },
+              "advisory": {
+                "type": "string"
+              },
+              "other_name": {
+                "type": "string",
+                "description": "The name in the package.json when it is not the name the package is installed under."
+              }
+            }
+          }
+        },
+        "copies_omitted": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Copies that a very long list leaves out."
+        }
+      }
+    },
+    "archive_comparison": {
+      "type": "object",
+      "description": "The hash of the package in a lockfile, compared with the hashes of malicious package files in the advisory. Information only.",
+      "required": [
+        "path",
+        "status"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "status": {
+          "type": "string",
+          "description": "same: the lockfile names the recorded file. different: the advisory has a hash for this version, the lockfile another one; that does not show that the file is harmless.",
+          "enum": [
+            "same",
+            "different",
+            "not_in_advisory",
+            "not_in_lockfile",
+            "not_comparable"
+          ]
+        },
+        "algorithm": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "description": "The hash in the advisory, in hexadecimal."
+        },
+        "file": {
+          "type": "string",
+          "description": "The name of the package file in the advisory."
+        },
+        "advisory": {
+          "type": "string"
+        }
+      }
+    },
     "guide": {
       "type": "object",
       "description": "Guidance for one malicious package.",
@@ -2282,7 +2389,9 @@
         "environments",
         "secrets",
         "behaviors",
-        "indicators"
+        "indicators",
+        "installed",
+        "archives"
       ],
       "properties": {
         "advisories": {
@@ -2370,6 +2479,16 @@
             "$ref": "#/$defs/statement"
           }
         },
+        "installed": {
+          "$ref": "#/$defs/installed"
+        },
+        "archives": {
+          "type": "array",
+          "description": "One entry for each of lockfiles.",
+          "items": {
+            "$ref": "#/$defs/archive_comparison"
+          }
+        },
         "indicators": {
           "type": "object",
           "required": [
@@ -2448,6 +2567,7 @@
         "guides",
         "general_secrets",
         "search",
+        "installed_search",
         "removal_is_enough",
         "response_url"
       ],
@@ -2462,6 +2582,85 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        },
+        "installed_search": {
+          "type": "object",
+          "description": "Where installed copies were searched for.",
+          "required": [
+            "status",
+            "node_modules",
+            "site_packages",
+            "packages",
+            "unread",
+            "unread_paths"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "incomplete when unread is not 0 or a limit was reached. not_supported when no package is from npm or PyPI.",
+              "enum": [
+                "complete",
+                "incomplete",
+                "failed",
+                "not_supported"
+              ]
+            },
+            "error": {
+              "type": "string"
+            },
+            "node_modules": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of node_modules directories. 0 together with site_packages 0 means that there was no place to search."
+            },
+            "site_packages": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of directories with installed Python packages."
+            },
+            "packages": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unread": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Places that may hold a copy but were not looked at."
+            },
+            "unread_paths": {
+              "type": "array",
+              "description": "The first of them.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "reason"
+                ],
+                "properties": {
+                  "path": {
+                    "$ref": "#/$defs/path"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "examples": [
+                      "symbolic_link",
+                      "unreadable",
+                      "invalid",
+                      "depth_limit"
+                    ]
+                  }
+                }
+              }
+            },
+            "limit": {
+              "type": "string",
+              "description": "Set when the search ended early.",
+              "examples": [
+                "entry_limit",
+                "time_limit"
+              ]
+            }
           }
         },
         "search": {

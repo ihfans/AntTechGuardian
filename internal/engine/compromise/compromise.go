@@ -49,6 +49,14 @@ type Guide struct {
 	Indicators []Indicator
 	Matches    []Match
 	Elsewhere  Elsewhere
+	// Copies are the installed copies of the package in the scan target, in
+	// any version, the malicious ones first. MoreCopies counts those that are
+	// left out of a very long list.
+	Copies     []Copy
+	MoreCopies int
+	// Archives compares the hashes in the lockfiles with those of the
+	// malicious package files, one entry for each of Subject.Lockfiles.
+	Archives []Archive
 	// Unread is true when recorded indicators may be missing because the
 	// record is not stored or has an unexpected layout.
 	Unread bool
@@ -61,6 +69,11 @@ type Result struct {
 	// with the reason in SearchError.
 	Search      *Search
 	SearchError string
+	// Installed describes the search for installed copies; nil when it failed,
+	// with the reason in InstalledError, or when no package is of an ecosystem
+	// for which copies are searched.
+	Installed      *Installed
+	InstalledError string
 }
 
 // Build creates the guidance for the subjects found in the directory dir.
@@ -77,6 +90,11 @@ func Build(ctx context.Context, dir string, subjects []Subject, excluded func(st
 		g := &res.Guides[i]
 		c := collect(s.Records, s.Package)
 		g.Indicators, g.Elsewhere, g.Unread = c.indicators, c.elsewhere, c.unread
+		if s.Package != nil {
+			for _, l := range s.Lockfiles {
+				g.Archives = append(g.Archives, compareArchives(s.Package, l, c.archives))
+			}
+		}
 		all = append(all, c.indicators...)
 		for j, r := range s.Records {
 			sents := sentences(r.Advisory.Summary + "\n\n" + r.Advisory.Details)
@@ -102,6 +120,15 @@ func Build(ctx context.Context, dir string, subjects []Subject, excluded func(st
 				*e = Exposure{Path: e.Path, Status: HistoryUnknown, Reason: ReasonFailed}
 			}
 		}
+	}
+
+	if err := guard(func() (err error) {
+		res.Installed, err = installed(ctx, dir, subjects, res.Guides)
+		return err
+	}); ctx.Err() != nil {
+		return nil, ctx.Err()
+	} else if err != nil {
+		res.Installed, res.InstalledError = nil, err.Error()
 	}
 
 	err := guard(func() (err error) {

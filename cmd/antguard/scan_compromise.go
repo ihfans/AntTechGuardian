@@ -39,6 +39,8 @@ type scanCompromise struct {
 	// malware; general advice, not a statement about a package.
 	GeneralSecrets []string   `json:"general_secrets"`
 	Search         scanSearch `json:"search"`
+	// InstalledSearch describes the search for installed copies.
+	InstalledSearch scanInstalledSearch `json:"installed_search"`
 	// RemovalIsEnough is always false.
 	RemovalIsEnough bool   `json:"removal_is_enough"`
 	ResponseURL     string `json:"response_url"`
@@ -64,7 +66,66 @@ const (
 	searchComplete   = "complete"
 	searchIncomplete = "incomplete"
 	searchFailed     = "failed"
+	searchNone       = "not_supported"
 )
+
+// scanInstalledSearch says where installed copies were searched for.
+type scanInstalledSearch struct {
+	// Status is complete, incomplete, failed, or not_supported when no
+	// package is of an ecosystem for which copies are searched.
+	Status string `json:"status"`
+	Error  string `json:"error,omitempty"`
+	// NodeModules and SitePackages count directories, Packages the packages
+	// in them.
+	NodeModules  int `json:"node_modules"`
+	SitePackages int `json:"site_packages"`
+	Packages     int `json:"packages"`
+	// Unread counts what may hold a copy but was not looked at. UnreadPaths
+	// lists the first ones.
+	Unread      int              `json:"unread"`
+	UnreadPaths []scanUnreadPath `json:"unread_paths"`
+	// Limit is set when the search ended early.
+	Limit string `json:"limit,omitempty"`
+}
+
+type scanUnreadPath struct {
+	Path   string `json:"path"`
+	Reason string `json:"reason"`
+}
+
+// scanInstalled holds the installed copies of the package of a guide.
+type scanInstalled struct {
+	// Searched is false when copies of such packages are not searched for or
+	// the search failed.
+	Searched bool       `json:"searched"`
+	Copies   []scanCopy `json:"copies"`
+	// CopiesOmitted counts the copies that a very long list leaves out.
+	CopiesOmitted int `json:"copies_omitted,omitempty"`
+}
+
+type scanCopy struct {
+	Path string `json:"path"`
+	Name string `json:"name"`
+	// Version is empty when it could not be read.
+	Version string `json:"version"`
+	Status  string `json:"status"`
+	Basis   string `json:"basis"`
+	// Advisory lists the version of a malicious copy.
+	Advisory string `json:"advisory,omitempty"`
+	// OtherName is the name in the package.json when it is not Name.
+	OtherName string `json:"other_name,omitempty"`
+}
+
+// scanArchive compares the hash in a lockfile with the hashes of malicious
+// package files in the advisory.
+type scanArchive struct {
+	Path      string `json:"path"`
+	Status    string `json:"status"`
+	Algorithm string `json:"algorithm,omitempty"`
+	Digest    string `json:"digest,omitempty"`
+	File      string `json:"file,omitempty"`
+	Advisory  string `json:"advisory,omitempty"`
+}
 
 type scanGuide struct {
 	Advisories []string `json:"advisories"`
@@ -77,6 +138,9 @@ type scanGuide struct {
 	Secrets      scanSecrets       `json:"secrets"`
 	Behaviors    []scanStatement   `json:"behaviors"`
 	Indicators   scanIndicators    `json:"indicators"`
+	Installed    scanInstalled     `json:"installed"`
+	// Archives has an entry for each of Lockfiles.
+	Archives []scanArchive `json:"archives"`
 }
 
 type scanExposure struct {
@@ -268,9 +332,11 @@ func (a *app) compromiseFor(ctx context.Context, target string, scan *scanner.Re
 		return nil, err
 	}
 	rep.Search = searchJSON(res)
+	rep.InstalledSearch = installedJSON(res)
 	rep.Search.ExcludedSearched = res.Search != nil && scan.ExclusionsApplied()
 	for i := range res.Guides {
 		fillGuide(&rep.Guides[i], &res.Guides[i], subjects[i].Package, res.Search)
+		rep.Guides[i].Installed.Searched = res.Installed != nil && subjects[i].CanBeInstalled()
 		if len(subjects[i].Records) == 0 {
 			rep.Guides[i].Indicators.RecordIncomplete = true
 		}
@@ -286,6 +352,26 @@ func searchJSON(res *compromise.Result) scanSearch {
 	out := scanSearch{Status: searchComplete, Files: s.Files, Hashed: s.Hashed, Unread: s.Unread}
 	if s.Incomplete || s.Unread > 0 {
 		out.Status = searchIncomplete
+	}
+	return out
+}
+
+func installedJSON(res *compromise.Result) scanInstalledSearch {
+	out := scanInstalledSearch{Status: searchNone, UnreadPaths: []scanUnreadPath{}}
+	s := res.Installed
+	switch {
+	case res.InstalledError != "":
+		out.Status, out.Error = searchFailed, res.InstalledError
+	case s != nil:
+		out.Status = searchComplete
+		if !s.Complete() {
+			out.Status = searchIncomplete
+		}
+		out.NodeModules, out.SitePackages, out.Packages = s.NodeModules, s.Python, s.Packages
+		out.Unread, out.Limit = s.UnreadCount, s.Limit
+		for _, u := range s.Unread {
+			out.UnreadPaths = append(out.UnreadPaths, scanUnreadPath{Path: u.Path, Reason: u.Reason})
+		}
 	}
 	return out
 }
@@ -333,6 +419,19 @@ func fillGuide(out *scanGuide, g *compromise.Guide, pkg *domain.Package, s *comp
 	}
 	for _, i := range g.Indicators {
 		out.Indicators.Checked = append(out.Indicators.Checked, indicator(i))
+	}
+	out.Installed = scanInstalled{Copies: []scanCopy{}, CopiesOmitted: g.MoreCopies}
+	for _, c := range g.Copies {
+		out.Installed.Copies = append(out.Installed.Copies, scanCopy{
+			Path: c.Path, Name: c.Name, Version: c.Version, Status: c.Status, Basis: c.Basis,
+			Advisory: string(c.Advisory), OtherName: c.OtherName,
+		})
+	}
+	out.Archives = []scanArchive{}
+	for _, a := range g.Archives {
+		out.Archives = append(out.Archives, scanArchive{
+			Path: a.Lockfile, Status: a.Status, Algorithm: a.Algorithm, Digest: a.Digest, File: a.File, Advisory: string(a.Advisory),
+		})
 	}
 	for _, m := range g.Matches {
 		out.Indicators.Matches = append(out.Indicators.Matches, scanMatch{Path: m.Path, Indicator: indicator(m.Indicator)})

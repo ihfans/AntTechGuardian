@@ -223,6 +223,11 @@ For every malicious package (`MAL-...`) the report adds guidance:
 - the environments that may be affected;
 - the kinds of secrets to rotate, concluded from the advisory text, or a
   list labelled as general when the text names none;
+- installed copies of an npm or PyPI package in `node_modules`,
+  `site-packages` and similar directories below the scan target, with their
+  versions, and what was not looked at;
+- whether the hash in the lockfile is that of the malicious package file, if
+  the advisory records one;
 - files in the scan target that match hashes, paths or workflow names
   recorded in the advisory or in a cited public report. No match is not
   evidence of safety.
@@ -232,7 +237,12 @@ exit code. The scan shows the first 5 packages in short form; `antguard
 explain MAL-...` shows everything, also when the package is no longer in the
 project. What to do is described in
 [responding to a malicious package](incident-response.md), the limits in
-[ADR-0028](adr/0028-compromise-guidance.md).
+[ADR-0028](adr/0028-compromise-guidance.md) and
+[ADR-0066](adr/0066-installed-copies-and-package-hashes.md).
+
+A scan that finds no malicious package in the manifests and lockfiles does not
+look at installed packages. After you removed one from the lockfile, run
+`antguard explain MAL-...` to see whether a copy is left.
 
 ### Release cooldown
 
@@ -740,7 +750,7 @@ by:sumberdev · https://sumberdev.com
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source` and `not_checked[]`. |
 | `ci_hardening` | What the [CI hardening](#ci-hardening) rules examined: `workflows`, `actions` and `not_checked[]` (`rule_id`, `reason`, `locations[]`). |
-| `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (always `false`), `response_url` and `error`. |
+| `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`, `installed` with `searched` and `copies[]` (`path`, `name`, `version`, `status` `malicious`, `other_version` or `unknown`), `archives[]` (`path`, `status` `same`, `different`, `not_in_advisory`, `not_in_lockfile` or `not_comparable`, and the recorded file)), `general_secrets[]`, `search`, `installed_search` (`status`, `node_modules`, `site_packages`, `packages`, `unread`, `unread_paths[]`, `limit`), `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems that are not matched with advisories: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependencies whose advisories are open, because their version is not known or they do not come from the public registry: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, and for [GitHub Actions](#github-actions) `ref_kind` and `version_comment` (what a comment next to a commit claims, not verified). For packages from other sources `source_kind` (`vcs`, `other_host`, `local`, `unreadable`) and `source`; `declared` is then the installed version. |

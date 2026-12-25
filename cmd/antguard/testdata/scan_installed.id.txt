@@ -1,0 +1,15 @@
+Yang harus dilakukan untuk paket berbahaya:
+  Menghapus paket tidak cukup: kodenya mungkin sudah berjalan dan menyalin secret. Anggap setiap lingkungan yang pernah memasangnya sudah disusupi.
+  Langkah respons: https://github.com/ihfans/AntTechGuardian/blob/main/docs/incident-response.id.md
+
+  create-shopnex-app 3.56.5 (npm), MAL-2026-22022
+    Ada di package-lock.json sejak: tidak diketahui (bukan di dalam repository git)
+    Mungkin terdampak: mesin developer, runner CI, sistem tempat paket ini di-deploy
+    Ganti (disimpulkan dari teks advisory, mungkin tidak lengkap): token npm
+    Salinan terpasang ditemukan (1):
+      node_modules/create-shopnex-app: versi 3.56.5, tercantum di MAL-2026-22022
+    Pencarian salinan terpasang tidak lengkap. Tidak diperiksa (1):
+      node_modules/other/package.json: bukan package.json yang valid
+    package-lock.json menunjuk file paket berbahaya itu sendiri: hash sha512 sama dengan create-shopnex-app-3.56.5.tgz di MAL-2026-22022
+    Jejak: tidak ditemukan (hash file: 5, nama file: 0, file yang dilihat: 5). Ini bukan bukti bahwa paketnya tidak berjalan.
+    Detail: antguard explain MAL-2026-22022

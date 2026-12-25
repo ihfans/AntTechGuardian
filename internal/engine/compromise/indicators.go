@@ -139,6 +139,7 @@ type collected struct {
 	indicators []Indicator
 	elsewhere  Elsewhere
 	notes      []string
+	archives   []archiveHashes
 	// unread is true when a field had an unexpected layout, so recorded
 	// indicators may be missing.
 	unread bool
@@ -263,6 +264,7 @@ func (c *collected) evidence(id domain.AdvisoryID, raw json.RawMessage) {
 			}
 		}
 		c.strongest(id, p.Hashes, p.Filename, true)
+		c.archives = append(c.archives, archiveHashes{id, p.Filename, p.Hashes})
 	}
 }
 

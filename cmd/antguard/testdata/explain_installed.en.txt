@@ -1,0 +1,27 @@
+What to do about malicious packages:
+  Removing the package is not enough: its code may already have run and copied secrets. Treat every environment that installed it as compromised.
+  Response steps: https://github.com/ihfans/AntTechGuardian/blob/main/docs/incident-response.md
+
+  create-shopnex-app 3.56.5 (npm), MAL-2026-22022
+    In package-lock.json since: unknown (not in a git repository)
+    Possibly affected: developer machines, CI runners, systems it was deployed to
+    Rotate (concluded from the advisory text, may be incomplete):
+      npm tokens
+        MAL-2026-22022: "Version 3.56.5, published 2026-12-17T21:40Z, sends the npm access token of whoever installs or runs it to a third party."
+    Also consider (general list, not specific to this package): npm tokens, PyPI tokens, GitHub tokens, stored git credentials, cloud credentials, SSH keys, Kubernetes credentials, Vault tokens, container registry credentials, secrets in environment variables and .env files, CI secrets, database credentials, API keys, signing and TLS private keys, passwords and sessions stored in browsers, password managers and key stores
+    Installed copies found (1):
+      node_modules/create-shopnex-app: version 3.56.5, listed in MAL-2026-22022
+    Installed in a version that the advisory does not list:
+      web/node_modules/create-shopnex-app: version 3.0.0
+    The search for installed copies is incomplete. Not looked at (1):
+      node_modules/other/package.json: not a valid package.json
+    Searched for copies: node_modules, site-packages and other directories with installed Python packages below the scanned directory. Not searched: global installs, package manager caches, zip archives such as .yarn/cache, container images and other machines.
+    package-lock.json names the malicious package file itself: same sha512 hash as create-shopnex-app-3.56.5.tgz in MAL-2026-22022
+    Traces: none found (file hashes: 5, file names: 0, files seen: 5). This is not evidence that the package did not run.
+    Searched for:
+      sha256 7b2489a6693dd0f8a30831aab9fa2be3f459cf7aebb73ef60c24bccf9425f509
+      sha256 e8294d45ce1b7993b19d7b2f73a1cd3461e94a76fa34f9d50a02fca037967694 bin/postinstall.mjs
+      sha512 762013585ee9337fbe47bc72bfe686b2c658411bbc6c36f4e2048354c8e551efbd2304a166dde912cc9ce71888f8693b62df134adcf7946f7edc330227703bad create-shopnex-app-3.56.5.tgz
+      sha256 e4afe578ff1bae167ab21acfcf4c1483682d0fbdf77a69eecf4d66c4adb22a59 dist/beacon.mjs
+      sha256 b2e191fa5fae47151def63cb88664322a2f0c02a9fda762698b56d5c5b7408f0 package.json
+    Not checked here, look for them in network logs (listed in the advisory): domains 1, IP addresses 0, URLs 1

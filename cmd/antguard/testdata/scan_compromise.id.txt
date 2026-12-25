@@ -8,6 +8,7 @@ Yang harus dilakukan untuk paket berbahaya:
     Ganti (disimpulkan dari teks advisory, mungkin tidak lengkap): semua secret di komputer yang terdampak
     Menurut teks advisory, malware ini menyebar: periksa paket dan repository yang bisa dipublikasikan akunmu
     Menurut teks advisory, malware ini bisa menetap di mesin: bangun ulang mesin yang terdampak, jangan hanya dibersihkan
+    Salinan terpasang: tidak diketahui, karena direktori yang dipindai tidak punya direktori node_modules atau site-packages. Paketnya mungkin terpasang di tempat lain.
     Jejak ditemukan (1):
       tools/.github/workflows/shai-hulud-workflow.yml: laporan tentang kampanye yang disebut di MAL-2025-47141 menjelaskan workflow tertanam dengan nama ini; tinjau isi dan riwayatnya (https://www.stepsecurity.io/blog/ctrl-tinycolor-and-40-npm-packages-compromised)
     Detail: antguard explain MAL-2025-47141
@@ -16,6 +17,8 @@ Yang harus dilakukan untuk paket berbahaya:
     Ada di package-lock.json sejak: tidak diketahui (versi paket ini tidak ada di commit terakhir)
     Mungkin terdampak: mesin developer, runner CI (Jenkinsfile), sistem tempat paket ini di-deploy
     Ganti (disimpulkan dari teks advisory, mungkin tidak lengkap): token npm
+    Salinan terpasang: tidak diketahui, karena direktori yang dipindai tidak punya direktori node_modules atau site-packages. Paketnya mungkin terpasang di tempat lain.
+    package-lock.json menunjuk file paket lain, bukan create-shopnex-app-3.56.5.tgz di MAL-2026-22022: hash sha512-nya berbeda. Ini tidak membuktikan bahwa file itu aman.
     Jejak: tidak ditemukan (hash file: 5, nama file: 0, file yang dilihat: 3). Ini bukan bukti bahwa paketnya tidak berjalan.
     Detail: antguard explain MAL-2026-22022
 
@@ -23,5 +26,6 @@ Yang harus dilakukan untuk paket berbahaya:
     Ada di package-lock.json sejak 2025-09-15 (commit 73d3908311e9, tanggal sesuai catatan git)
     Mungkin terdampak: mesin developer, runner CI (Jenkinsfile), sistem tempat paket ini di-deploy
     Ganti: advisory tidak menyebutkan secret mana yang diincar. Daftar umum, tidak khusus untuk paket ini: token npm, token PyPI, token GitHub, kredensial git yang tersimpan, kredensial cloud, SSH key, kredensial Kubernetes, token Vault, kredensial registry container, secret di environment variable dan file .env, secret CI, kredensial database, API key, private key untuk signing dan TLS, password dan sesi yang tersimpan di browser, password manager dan penyimpanan kunci
+    Salinan terpasang: tidak diketahui, karena direktori yang dipindai tidak punya direktori node_modules atau site-packages. Paketnya mungkin terpasang di tempat lain.
     Jejak: advisory tidak mencatat file atau workflow yang bisa dicari. Ini tidak menunjukkan apakah paketnya pernah berjalan.
     Detail: antguard explain MAL-2025-731

@@ -8,6 +8,7 @@ What to do about malicious packages:
     Rotate (concluded from the advisory text, may be incomplete): all secrets on the affected computer
     According to the advisory text it spreads: check the packages and repositories your accounts can publish to
     According to the advisory text it may stay on the machine: rebuild affected machines instead of cleaning them
+    Installed copies: not known, because the scanned directory has no node_modules or site-packages directory. The package may be installed elsewhere.
     Traces found (1):
       tools/.github/workflows/shai-hulud-workflow.yml: a report about the campaign named in MAL-2025-47141 describes a planted workflow with this name; review its content and history (https://www.stepsecurity.io/blog/ctrl-tinycolor-and-40-npm-packages-compromised)
     Details: antguard explain MAL-2025-47141
@@ -16,6 +17,8 @@ What to do about malicious packages:
     In package-lock.json since: unknown (this version of the package is not in the last commit)
     Possibly affected: developer machines, CI runners (Jenkinsfile), systems it was deployed to
     Rotate (concluded from the advisory text, may be incomplete): npm tokens
+    Installed copies: not known, because the scanned directory has no node_modules or site-packages directory. The package may be installed elsewhere.
+    package-lock.json names another package file than create-shopnex-app-3.56.5.tgz in MAL-2026-22022: the sha512 hashes differ. This does not show that it is harmless.
     Traces: none found (file hashes: 5, file names: 0, files seen: 3). This is not evidence that the package did not run.
     Details: antguard explain MAL-2026-22022
 
@@ -23,5 +26,6 @@ What to do about malicious packages:
     In package-lock.json since 2025-09-15 (commit 73d3908311e9, date as recorded in git)
     Possibly affected: developer machines, CI runners (Jenkinsfile), systems it was deployed to
     Rotate: the advisory does not say which secrets were targeted. General list, not specific to this package: npm tokens, PyPI tokens, GitHub tokens, stored git credentials, cloud credentials, SSH keys, Kubernetes credentials, Vault tokens, container registry credentials, secrets in environment variables and .env files, CI secrets, database credentials, API keys, signing and TLS private keys, passwords and sessions stored in browsers, password managers and key stores
+    Installed copies: not known, because the scanned directory has no node_modules or site-packages directory. The package may be installed elsewhere.
     Traces: the advisory records no file or workflow that could be searched for. This says nothing about whether the package ran.
     Details: antguard explain MAL-2025-731

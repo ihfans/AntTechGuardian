@@ -25,6 +25,14 @@ Indonesian version: [incident-response.id.md](incident-response.id.md)
 - The date comes from the git commit. Its author can set it to anything, and a branch or an uncommitted lockfile may have contained the version earlier.
 - Someone may have installed the version without the lockfile, for example globally or in another project.
 
+The same command shows installed copies of the package below the scanned directory, in `node_modules`, virtual environments and other directories with installed Python packages, also after the lockfile was cleaned. Run it in each checkout and on each machine that may have installed the package:
+
+- **A copy with a listed version** means that the package was installed there, so its install scripts may have run. Treat the machine as compromised. Keep the copy as evidence and do not run it.
+- **A copy marked "check it"** has a version that could not be read, or a `package.json` that names another package. Look at the file by hand.
+- **No copy** says nothing about the past: a later install may have removed it. Read what the output lists as not looked at, such as links out of the directory. Global installs, package manager caches and container images are never searched.
+
+If the advisory records the hash of the malicious package file, the output also says whether your lockfile names that very file. A different hash is not an all-clear: the advisory may describe only one of several files.
+
 Then list every place that installed dependencies in that period: developer machines, CI jobs (hosted runners too: their secrets were within reach even though the machine is gone), container images built then, and servers that install at deployment. Search other repositories for the same package and version.
 
 ## 4. Rotate secrets
@@ -66,4 +74,4 @@ Work **from a clean machine**. Revoke the old secret, do not only create a new o
 - It does not inspect the rest of the machine, running processes, other branches, or your accounts.
 - "Since: unknown" means the history could not answer the question, for example in a shallow clone. It does not mean "recently".
 
-How the guidance is made is described in [ADR-0028](adr/0028-compromise-guidance.md).
+How the guidance is made is described in [ADR-0028](adr/0028-compromise-guidance.md) and [ADR-0066](adr/0066-installed-copies-and-package-hashes.md).

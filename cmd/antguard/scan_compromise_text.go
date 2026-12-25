@@ -3,6 +3,7 @@
 package main
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -64,6 +65,19 @@ var (
 		compromise.ReasonDate:         "compromise_reason_date",
 		compromise.ReasonFailed:       "compromise_reason_failed",
 	}
+	unreadKeys = map[string]string{
+		compromise.UnreadLink:    "compromise_unread_link",
+		compromise.UnreadFile:    "compromise_unread_file",
+		compromise.UnreadInvalid: "compromise_unread_invalid",
+		compromise.UnreadDepth:   "compromise_unread_depth",
+	}
+	archiveKeys = map[string]string{
+		compromise.ArchiveSame:          "compromise_archive_same",
+		compromise.ArchiveDifferent:     "compromise_archive_different",
+		compromise.ArchiveNotRecorded:   "compromise_archive_not_recorded",
+		compromise.ArchiveNoHash:        "compromise_archive_no_hash",
+		compromise.ArchiveNotComparable: "compromise_archive_not_comparable",
+	}
 	matchBasisKeys = map[string]string{
 		compromise.BasisData:   "compromise_match_path_data",
 		compromise.BasisText:   "compromise_match_path_text",
@@ -97,7 +111,11 @@ func (a *app) writeCompromiseText(b *strings.Builder, c *scanCompromise, full bo
 func (a *app) writeGuide(b *strings.Builder, c *scanCompromise, g *scanGuide, full bool) {
 	line := func(indent, s string) { b.WriteString(indent + s + "\n") }
 	id := quote(g.Advisories[0])
-	head := id + ": " + a.loc.T("compromise_not_found")
+	key := "compromise_not_found"
+	if slices.ContainsFunc(g.Installed.Copies, func(x scanCopy) bool { return x.Status == compromise.CopyMalicious }) {
+		key = "compromise_only_installed"
+	}
+	head := id + ": " + a.loc.T(key)
 	if p := g.Package; p != nil {
 		head = quote(p.Name) + " " + quote(p.Version) + " (" + p.Ecosystem + "), " + id
 	}
@@ -129,10 +147,121 @@ func (a *app) writeGuide(b *strings.Builder, c *scanCompromise, g *scanGuide, fu
 			line("      ", a.excerptText(s))
 		}
 	}
+	a.writeInstalled(b, c, g, full)
+	a.writeArchives(b, g, full)
 	a.writeIndicators(b, c, g, full)
 	if !full {
 		line("    ", a.loc.T("compromise_more", map[string]any{"ID": id}))
 	}
+}
+
+// writeInstalled shows the installed copies of a package, and where they were
+// searched for.
+func (a *app) writeInstalled(b *strings.Builder, c *scanCompromise, g *scanGuide, full bool) {
+	line := func(indent, s string) { b.WriteString(indent + s + "\n") }
+	s := &c.InstalledSearch
+	if !g.Installed.Searched {
+		if s.Status == searchFailed {
+			line("    ", a.warn(a.loc.T("compromise_installed_failed", map[string]any{"Error": prose(s.Error)})))
+		} else {
+			line("    ", a.loc.T("compromise_installed_not_supported"))
+		}
+		return
+	}
+	data := map[string]any{"NodeModules": s.NodeModules, "SitePackages": s.SitePackages, "Packages": s.Packages}
+	var shown, others []scanCopy
+	for _, x := range g.Installed.Copies {
+		if x.Status == compromise.CopyOther {
+			others = append(others, x)
+		} else {
+			shown = append(shown, x)
+		}
+	}
+	switch {
+	case len(shown) > 0:
+		data["Count"] = len(shown)
+		text := a.loc.T("compromise_installed_found", data)
+		if a.colorOut {
+			text = console.Red(text)
+		}
+		line("    ", text)
+		n := a.listLimit(len(shown))
+		for _, x := range shown[:n] {
+			line("      ", a.copyText(&x))
+		}
+		a.writeMore(b, "      ", len(shown)-n)
+	case s.NodeModules+s.SitePackages+s.Unread == 0 && s.Limit == "":
+		line("    ", a.loc.T("compromise_installed_no_place"))
+	default:
+		line("    ", a.loc.T("compromise_installed_none", data))
+	}
+	if full && len(others) > 0 {
+		line("    ", a.loc.T("compromise_installed_others"))
+		n := a.listLimit(len(others))
+		for _, x := range others[:n] {
+			line("      ", a.copyText(&x))
+		}
+		a.writeMore(b, "      ", len(others)-n)
+	}
+	if g.Installed.CopiesOmitted > 0 {
+		line("    ", a.warn(a.loc.T("compromise_installed_omitted", map[string]any{"Count": g.Installed.CopiesOmitted})))
+	}
+	if s.Limit != "" {
+		line("    ", a.warn(a.loc.T("compromise_installed_limit")))
+	}
+	if s.Unread > 0 {
+		line("    ", a.warn(a.loc.T("compromise_installed_unread", map[string]any{"Count": s.Unread})))
+		shown := s.UnreadPaths
+		if !full {
+			shown = shown[:min(len(shown), 3)]
+		}
+		n := a.listLimit(len(shown))
+		for _, u := range shown[:n] {
+			line("      ", quote(u.Path)+": "+a.loc.T(unreadKeys[u.Reason]))
+		}
+		a.writeMore(b, "      ", s.Unread-n)
+	}
+	if full {
+		line("    ", a.loc.T("compromise_installed_scope"))
+	}
+}
+
+func (a *app) copyText(x *scanCopy) string {
+	data := map[string]any{
+		"Path": quote(x.Path), "Name": quote(x.Name), "Version": quote(x.Version), "Advisory": quote(x.Advisory), "Other": quote(x.OtherName),
+	}
+	switch {
+	case x.OtherName != "":
+		return a.loc.T("compromise_copy_other_name", data)
+	case x.Status == compromise.CopyMalicious && x.Advisory != "":
+		return a.loc.T("compromise_copy_malicious", data)
+	case x.Status == compromise.CopyMalicious:
+		return a.loc.T("compromise_copy_reported", data)
+	case x.Status == compromise.CopyOther:
+		return a.loc.T("compromise_copy_other_version", data)
+	case x.Version == "":
+		return a.loc.T("compromise_copy_no_version", data)
+	}
+	return a.loc.T("compromise_copy_unknown", data)
+}
+
+// writeArchives shows how the hashes in the lockfiles compare with those of
+// the malicious package files. The short form leaves out that there was
+// nothing to compare.
+func (a *app) writeArchives(b *strings.Builder, g *scanGuide, full bool) {
+	var lines []string
+	for _, x := range g.Archives {
+		if full || x.Status == compromise.ArchiveSame || x.Status == compromise.ArchiveDifferent {
+			lines = append(lines, a.loc.T(archiveKeys[x.Status], map[string]any{
+				"Path": quote(x.Path), "Algorithm": x.Algorithm, "File": quote(x.File), "Advisory": quote(x.Advisory),
+			}))
+		}
+	}
+	n := a.listLimit(len(lines))
+	for _, s := range lines[:n] {
+		b.WriteString("    " + s + "\n")
+	}
+	a.writeMore(b, "    ", len(lines)-n)
 }
 
 // fileList shows the first files of a list.
@@ -250,7 +379,7 @@ func (a *app) writeIndicators(b *strings.Builder, c *scanCompromise, g *scanGuid
 	if hashes+paths > 0 && c.Search.Status == searchIncomplete {
 		line("    ", a.warn(a.loc.T("compromise_ioc_incomplete", map[string]any{"Unread": c.Search.Unread})))
 	}
-	if hashes+paths > 0 && c.Search.ExcludedSearched {
+	if (hashes+paths > 0 || g.Installed.Searched) && c.Search.ExcludedSearched {
 		line("    ", a.loc.T("compromise_ioc_excluded"))
 	}
 	if in.RecordIncomplete {

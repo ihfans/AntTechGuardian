@@ -13,6 +13,9 @@ What to do about malicious packages:
       MAL-2025-47141: "This package was compromised by the Shai-Hulud NPM worm."
     According to the advisory text it may stay on the machine: rebuild affected machines instead of cleaning them
       MAL-2025-47141: "The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it."
+    Installed copies: not known, because the scanned directory has no node_modules or site-packages directory. The package may be installed elsewhere.
+    Searched for copies: node_modules, site-packages and other directories with installed Python packages below the scanned directory. Not searched: global installs, package manager caches, zip archives such as .yarn/cache, container images and other machines.
+    package-lock.json: the advisory records no hash of a package file for this version, so the hash in the lockfile was not compared
     Traces found (1):
       tools/.github/workflows/shai-hulud-workflow.yml: a report about the campaign named in MAL-2025-47141 describes a planted workflow with this name; review its content and history (https://www.stepsecurity.io/blog/ctrl-tinycolor-and-40-npm-packages-compromised)
     Searched for:

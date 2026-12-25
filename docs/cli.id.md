@@ -223,6 +223,11 @@ Untuk setiap paket berbahaya (`MAL-...`) laporan memuat panduan:
 - lingkungan yang mungkin terdampak;
 - jenis secret yang perlu diganti, disimpulkan dari teks advisory, atau
   daftar yang diberi label umum bila teksnya tidak menyebutkannya;
+- salinan terpasang paket npm atau PyPI di `node_modules`, `site-packages`,
+  dan direktori serupa di bawah target scan, beserta versinya, dan apa yang
+  tidak diperiksa;
+- apakah hash di lockfile adalah hash file paket berbahaya itu, bila advisory
+  mencatatnya;
 - file di target scan yang cocok dengan hash, path, atau nama workflow yang
   tercatat di advisory atau di laporan publik yang dikutip. Tidak ada yang
   cocok bukan bukti aman.
@@ -232,7 +237,12 @@ exit code. Scan menampilkan 5 paket pertama secara ringkas; `antguard explain
 MAL-...` menampilkan semuanya, juga ketika paketnya sudah tidak ada di
 project. Langkah penanganannya ada di
 [menangani paket berbahaya](incident-response.id.md), batasannya di
-[ADR-0028](adr/0028-compromise-guidance.md).
+[ADR-0028](adr/0028-compromise-guidance.md) dan
+[ADR-0066](adr/0066-installed-copies-and-package-hashes.md).
+
+Scan yang tidak menemukan paket berbahaya di manifest dan lockfile tidak
+melihat paket yang terpasang. Setelah menghapusnya dari lockfile, jalankan
+`antguard explain MAL-...` untuk melihat apakah masih ada salinannya.
 
 ### Cooldown rilis
 
@@ -761,7 +771,7 @@ by:sumberdev · https://sumberdev.com
 | `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source`, dan `not_checked[]`. |
 | `ci_hardening` | Yang diperiksa oleh aturan [hardening CI](#hardening-ci): `workflows`, `actions`, dan `not_checked[]` (`rule_id`, `reason`, `locations[]`). |
-| `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
+| `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`, `installed` dengan `searched` dan `copies[]` (`path`, `name`, `version`, `status` `malicious`, `other_version`, atau `unknown`), `archives[]` (`path`, `status` `same`, `different`, `not_in_advisory`, `not_in_lockfile`, atau `not_comparable`, dan file yang tercatat)), `general_secrets[]`, `search`, `installed_search` (`status`, `node_modules`, `site_packages`, `packages`, `unread`, `unread_paths[]`, `limit`), `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem yang tidak dicocokkan dengan advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
 | `not_checked[]` | Dependency yang advisory-nya belum terjawab, karena versinya tidak diketahui atau paketnya tidak berasal dari registry publik: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, dan untuk [GitHub Actions](#github-actions) `ref_kind` serta `version_comment` (klaim komentar di samping commit, tidak diverifikasi). Untuk paket dari sumber lain `source_kind` (`vcs`, `other_host`, `local`, `unreadable`) dan `source`; `declared` lalu berisi versi terpasang. |

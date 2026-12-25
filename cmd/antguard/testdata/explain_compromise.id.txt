@@ -13,6 +13,9 @@ Yang harus dilakukan untuk paket berbahaya:
       MAL-2025-47141: "This package was compromised by the Shai-Hulud NPM worm."
     Menurut teks advisory, malware ini bisa menetap di mesin: bangun ulang mesin yang terdampak, jangan hanya dibersihkan
       MAL-2025-47141: "The package should be removed, but as full control of the computer may have been given to an outside entity, there is no guarantee that removing the package will remove all malicious software resulting from installing it."
+    Salinan terpasang: tidak diketahui, karena direktori yang dipindai tidak punya direktori node_modules atau site-packages. Paketnya mungkin terpasang di tempat lain.
+    Tempat salinan dicari: node_modules, site-packages, dan direktori lain berisi paket Python terpasang di bawah direktori yang dipindai. Tidak dicari: instalasi global, cache package manager, arsip zip seperti .yarn/cache, image container, dan mesin lain.
+    package-lock.json: advisory tidak mencatat hash file paket untuk versi ini, jadi hash di lockfile tidak dibandingkan
     Jejak ditemukan (1):
       tools/.github/workflows/shai-hulud-workflow.yml: laporan tentang kampanye yang disebut di MAL-2025-47141 menjelaskan workflow tertanam dengan nama ini; tinjau isi dan riwayatnya (https://www.stepsecurity.io/blog/ctrl-tinycolor-and-40-npm-packages-compromised)
     Yang dicari:
