@@ -21,14 +21,14 @@ The scanned directory is untrusted. Somebody who makes an archive can put any pa
    | Submodule | No `commondir` | `core.worktree` in its `config` is the work tree, or in `config.worktree` when `extensions.worktreeConfig` is set |
 
    Directories are compared by identity in the file system, not by spelling.
-2. **`commondir` is never a free path.** Any value but `../..` is refused, so it cannot lead to another repository. The target must not be the work tree or a direct subdirectory of it if it is a worktree entry: the repository would then be above the work tree and the proof inside of it.
+2. **`commondir` is never a free path.** Any value but `../..` is refused, so it cannot lead to another repository. The work tree must not be the directory `worktrees` that holds the target, nor lie below it. Otherwise a scanned directory with that name, or inside a directory with that name, could contain the whole proof while the repository is above it.
 3. **A link into the scanned directory is allowed.** Both sides can be made up there, but all reads stay in the scanned directory, as with a made-up `.git` directory.
 4. **Before the proof** only the files named above are read, at most 1 MiB each, regular files only and without following symbolic links inside of the target. A failure is reported without a path or content. The check ends after 5 seconds.
 5. **Paths that are not even looked up.** On Windows, looking up `\\server\share` sends the login of the user to that server. Network paths are refused unless the work tree is on the same share. Device paths, paths relative to a drive, and names with a colon are refused too.
 6. **After the proof** the reader works as before, confined to the one repository directory. `HEAD` comes from the worktree, everything else from the repository. Hooks, attributes, alternates and replace refs are not read.
 7. **The configuration is data.** Only `core.worktree` and `extensions.worktreeConfig` are read. Includes are not followed, and a file that cannot be parsed proves nothing.
 
-Everything else stays "unknown" with the reason `git_file`: a worktree or submodule that was moved or copied without `git worktree repair`, one that is mounted at another path in a container, a repository made with `--separate-git-dir`, and a work tree set through an included file. Alternates, reftable and SHA-256 repositories remain unknown as before.
+Everything else stays "unknown" with the reason `git_file`: a worktree or submodule that was moved or copied without `git worktree repair`, one that is mounted at another path in a container, a repository made with `--separate-git-dir`, a work tree inside the directory `worktrees` of a bare repository, and a work tree set through an included file. Alternates, reftable and SHA-256 repositories remain unknown as before.
 
 ## Consequences
 

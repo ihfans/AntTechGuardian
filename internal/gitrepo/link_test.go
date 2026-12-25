@@ -183,6 +183,26 @@ func TestLinksNotFollowed(t *testing.T) {
 			write(t, l.mainHead, evil, "y", "HEAD")
 			return evil
 		}, ErrGitFile},
+		"proof beside the work tree": {func(t *testing.T, l links) string {
+			// The scanned directory has the name "worktrees", so whoever made
+			// it controls everything but the repository above it.
+			evil := filepath.Join(l.main, ".git", "worktrees", "p", "sub")
+			write(t, "gitdir: ../../y", evil, ".git")
+			write(t, "../..", l.main, ".git", "worktrees", "y", "commondir")
+			write(t, filepath.Join(evil, ".git"), l.main, ".git", "worktrees", "y", "gitdir")
+			write(t, l.mainHead, l.main, ".git", "worktrees", "y", "HEAD")
+			return evil
+		}, ErrGitFile},
+		"proof above the work tree": {func(t *testing.T, l links) string {
+			// The same for a scanned directory inside one of that name.
+			scanned := filepath.Join(l.main, ".git", "worktrees", "y")
+			evil := filepath.Join(scanned, "sub")
+			write(t, "gitdir: ..", evil, ".git")
+			write(t, "../..", scanned, "commondir")
+			write(t, filepath.Join(evil, ".git"), scanned, "gitdir")
+			write(t, l.mainHead, scanned, "HEAD")
+			return evil
+		}, ErrGitFile},
 		"work tree is the target": {func(t *testing.T, l links) string {
 			evil := filepath.Join(l.main, ".git", "worktrees", "evil")
 			write(t, "gitdir: .", evil, ".git")

@@ -133,7 +133,7 @@ func followLink(dir string) (_ *Repo, err error) {
 	_, err = root.Lstat("commondir")
 	switch {
 	case err == nil:
-		common, err := r.openCommon(target, workInfo)
+		common, err := r.openCommon(target, work, workInfo)
 		if err != nil {
 			return nil, err
 		}
@@ -150,18 +150,19 @@ func followLink(dir string) (_ *Repo, err error) {
 }
 
 // openCommon opens the repository of the linked worktree whose directory
-// below "worktrees" is r, after checking that it belongs to the work tree.
-func (r *Repo) openCommon(target string, work fs.FileInfo) (*Repo, error) {
+// below "worktrees" is r, after checking that it belongs to the work tree
+// at workPath.
+func (r *Repo) openCommon(target, workPath string, work fs.FileInfo) (*Repo, error) {
 	parent, name := filepath.Dir(target), filepath.Base(target)
 	if filepath.Base(parent) != "worktrees" {
 		return nil, notVerified("the target is not a directory of a worktree")
 	}
-	// Otherwise the repository would be above a work tree that contains
-	// the whole proof.
-	for _, p := range []string{target, parent} {
-		if fi, err := os.Stat(p); err != nil || os.SameFile(fi, work) {
-			return nil, notVerified("the target is the work tree itself")
-		}
+	// The repository is above "worktrees". Whoever made a scanned directory
+	// that is "worktrees" or lies in it could write the whole proof, but not
+	// that repository. All of their work trees are below "worktrees" too, and
+	// git puts none there.
+	if inside, err := isWithin(workPath, parent); err != nil || inside {
+		return nil, notVerified("the work tree is inside of the target's directory")
 	}
 	common, err := r.readPointer("commondir")
 	if err != nil {
@@ -240,6 +241,29 @@ func (r *Repo) checkWorkTree(target string, work fs.FileInfo) error {
 		return notVerified("the target belongs to another work tree")
 	}
 	return nil
+}
+
+// isWithin reports whether the directory p, an absolute path without symbolic
+// links, is dir or lies below it.
+func isWithin(p, dir string) (bool, error) {
+	want, err := os.Stat(dir)
+	if err != nil {
+		return false, err
+	}
+	for {
+		fi, err := os.Stat(p)
+		if err != nil {
+			return false, err
+		}
+		if os.SameFile(fi, want) {
+			return true, nil
+		}
+		up := filepath.Dir(p)
+		if up == p {
+			return false, nil
+		}
+		p = up
+	}
 }
 
 func sameDir(p string, want fs.FileInfo) bool {
