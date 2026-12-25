@@ -387,7 +387,9 @@ kelemahan konfigurasi, bukan kerentanan yang sudah diketahui.
   di bukti). Untuk `AG-CI-003`, pemeriksaan seperti itu dihitung bila berada
   sebelum checkout atau di antara checkout dan build, tetapi tidak setelah
   kode pull request berjalan. Kondisi yang tetap dilewati orang luar, misalnya
-  yang hanya mengecualikan bot, tidak dihitung
+  yang hanya mengecualikan bot, tidak dihitung. Begitu juga pemeriksaan di job
+  lain bila job ini tetap berjalan, misalnya dengan `if: always()`. Tambahkan
+  hasilnya ke kondisi: `always() && needs.check.result == 'success'`
   ([ADR-0056](adr/0056-checks-before-a-build.md)).
 - **Lockfile.** Action yang tercatat di `.github/workflows/actions.lock`
   dianggap sudah di-pin. Pemanggilan reusable workflow tidak dicakup file itu.

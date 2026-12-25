@@ -1,0 +1,116 @@
+# None of these checks out what an earlier step fetched from a pull request.
+on: pull_request_target
+permissions:
+  contents: write
+env:
+  NUMBER: ${{ github.event.number }}
+  HEAD_REF: ${{ github.head_ref }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+jobs:
+  only-compared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git merge-base HEAD FETCH_HEAD && git diff --stat FETCH_HEAD
+      - run: git log FETCH_HEAD
+      - run: make
+  # FETCH_HEAD stands for the last fetch.
+  another-fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git fetch origin main
+      - run: git checkout FETCH_HEAD
+      - run: make
+  # FETCH_HEAD stands for the first of them.
+  first-refspec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin main pull/$NUMBER/head:pr
+      - run: git checkout FETCH_HEAD
+      - run: make
+  other-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin pull/$NUMBER/head:pr
+      - run: git checkout main
+      - run: make
+  other-remote-ref:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin +refs/pull/$NUMBER/head:refs/remotes/origin/pr
+      - run: git checkout origin/main
+      - run: make
+  branch-replaced:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin pull/$NUMBER/head:pr
+      - run: git fetch origin +main:pr
+      - run: git checkout pr
+      - run: make
+  # Outsiders do not control the branches of this repository.
+  branch-of-this-repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "$HEAD_REF"
+      - run: git checkout FETCH_HEAD
+      - run: make
+  other-fork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git remote add upstream https://github.com/antguard-fixture/upstream
+      - run: git fetch upstream
+      - run: git checkout upstream/main
+      - run: make
+  only-text:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: |
+          echo "git fetch origin pull/1/head"
+          # git fetch origin pull/1/head
+          cat > help.md <<'EOF'
+          git fetch origin pull/1/head
+          EOF
+      - run: git checkout FETCH_HEAD
+      - run: make
+  other-repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: |
+          git clone https://github.com/antguard-fixture/tools
+          git -C tools fetch origin pull/$NUMBER/head
+      - run: git checkout FETCH_HEAD
+      - run: make
+  # The action fetches too.
+  checked-out-again:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git checkout FETCH_HEAD
+      - run: make
+  nothing-follows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git checkout FETCH_HEAD
+  # Each job starts with an empty workspace.
+  another-job:
+    runs-on: ubuntu-latest
+    needs: only-compared
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git checkout FETCH_HEAD
+      - run: make

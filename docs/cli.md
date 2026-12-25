@@ -379,7 +379,9 @@ weaknesses of the configuration, not known vulnerabilities.
   For `AG-CI-003` such a check counts before the checkout and between the
   checkout and the build, but not after code of the pull request has run. A
   condition that an outsider passes, such as one that only excludes a bot,
-  does not count ([ADR-0056](adr/0056-checks-before-a-build.md)).
+  does not count, and neither does a check in another job when the job runs
+  anyway, as with `if: always()`. Add the result to the condition:
+  `always() && needs.check.result == 'success'` ([ADR-0056](adr/0056-checks-before-a-build.md)).
 - **Lockfile.** Actions recorded in `.github/workflows/actions.lock` count as
   pinned. Calls of reusable workflows are not covered by that file.
 - **Not checked.** The report lists what the rules could not decide, for

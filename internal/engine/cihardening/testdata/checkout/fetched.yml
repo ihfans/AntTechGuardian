@@ -1,0 +1,170 @@
+# One step fetches the pull request, a later one checks it out.
+on: pull_request_target
+permissions:
+  contents: write
+env:
+  NUMBER: ${{ github.event.number }}
+  HEAD_REF: ${{ github.head_ref }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+jobs:
+  fetch-head:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git checkout FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  fetch-head-flags:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch --depth 1 --no-tags origin +refs/pull/$NUMBER/merge
+      - run: git -c advice.detachedHead=false checkout --force --detach FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  same-step-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: |
+          git switch --detach FETCH_HEAD # want 003 medium execution_not_shown
+          make
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git reset --hard FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git merge --no-edit -m "try it" FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  new-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git checkout -b try FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git checkout FETCH_HEAD -- src Makefile # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin pull/$NUMBER/head:pr
+      - run: git checkout pr # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  # The same name, written in two ways.
+  branch-with-number:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "+refs/pull/${{github.event.number}}/head:pr-${{github.event.number}}"
+      - run: git switch "pr-${NUMBER}" # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  branch-of-fetch-head:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git branch -f try FETCH_HEAD
+      - run: git checkout try # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  remote-ref:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin refs/pull/$NUMBER/head:refs/remotes/origin/pr
+      - run: git checkout origin/pr # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  remote-ref-short:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin refs/pull/$NUMBER/head:refs/remotes/origin/pr
+      - run: git checkout pr # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  remote-refs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'
+      - run: git checkout origin/pr/$NUMBER # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  configured-refs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git config --add remote.origin.fetch "+refs/pull/*/merge:refs/remotes/origin/pr/*"
+      - run: git fetch origin
+      - run: git checkout origin/pr/$NUMBER # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  fork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git remote add fork "https://github.com/${{ github.event.pull_request.head.repo.full_name }}"
+      - run: git fetch fork
+      - run: git checkout "fork/$HEAD_REF" # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  fork-fetch-head:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git remote add fork "${{ github.event.pull_request.head.repo.clone_url }}"
+      - run: git fetch fork "$HEAD_REF"
+      - run: git checkout FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin $HEAD_SHA
+      - run: git checkout $HEAD_SHA # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  last-fetch-may-be-skipped:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: git fetch origin main
+        if: github.event.action == 'labeled'
+      - run: test -f x || git fetch origin main
+      - run: git checkout FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  other-directory:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          git clone https://github.com/antguard-fixture/app src
+          cd src
+          git fetch origin pull/$NUMBER/head
+      - run: git checkout FETCH_HEAD # want 003 medium execution_not_shown
+        working-directory: src
+      - run: make # want 003 medium execution_not_shown
+        working-directory: src
+  change-of-directory:
+    runs-on: ubuntu-latest
+    steps:
+      - run: git clone https://github.com/antguard-fixture/app
+      - run: git -C app fetch origin pull/$NUMBER/head
+      - run: cd app && git checkout FETCH_HEAD && make # want 003 medium execution_not_shown
+  # The check stands between the fetch and the checkout.
+  checked:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin "pull/$NUMBER/head"
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: git checkout FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown

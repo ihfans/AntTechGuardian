@@ -30,6 +30,11 @@ jobs:
       - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # gap 003 access_from_caller
         with:
           ref: refs/pull/${{ inputs.number }}/head
+  two-steps:
+    runs-on: ubuntu-latest
+    steps:
+      - run: git fetch origin "pull/$NUMBER/head:pr"
+      - run: git checkout pr # gap 003 access_from_caller
   # None of these puts the code of a pull request into the workspace.
   other:
     runs-on: ubuntu-latest

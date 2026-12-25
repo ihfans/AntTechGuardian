@@ -31,7 +31,7 @@ The usual protection is a check of `github.event.comment.author_association`. It
 - Maintained workflows with an association check get a medium finding, which is a warning by default. Without a check the scan fails.
 - On the workflows of 19 public repositories (2026-12-25), 11 of which use `issue_comment`, this added 6 findings, all medium: 5 with a check of the commenter and 1 whose job does not clearly run the code. All other results stayed the same. The workflows were read by hand for the findings, not to count what is missed.
 - `COLLABORATOR` and `MEMBER` do not prove write access. The finding stays medium in any case, so the difference has no effect.
-- Not detected: `issue_comment` workflows that pass only the number of the pull request to a reusable workflow, a local action or a script that does the checkout; a `git fetch` in one step with the `git checkout` in another; actions that check out the code themselves; other events such as `repository_dispatch` started by a comment.
+- Not detected: `issue_comment` workflows that pass only the number of the pull request to a reusable workflow, a local action or a script that does the checkout; a `git fetch` in one step with the `git checkout` in another (found since the amendment of [ADR-0056](0056-checks-before-a-build.md)); actions that check out the code themselves; other events such as `repository_dispatch` started by a comment.
 
 ## Alternatives considered
 

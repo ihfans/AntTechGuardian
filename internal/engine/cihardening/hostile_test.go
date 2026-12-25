@@ -39,7 +39,22 @@ func TestHostileFiles(t *testing.T) {
 		"outputs that use each other": {"on: issue_comment\njobs:\n  a:\n    needs: a\n    outputs: {x: '" + many("${{ needs.a.outputs.x }}", 3000) + "'}\n    steps:\n" +
 			many("      - uses: actions/checkout@v4\n        with: {ref: '${{ needs.a.outputs.x }}'}\n", 100), true},
 		"commands in texts": {"on: issue_comment\njobs:\n  a:\n    steps:\n      - run: " + many("echo gh pr checkout ; ", 50000) + "\n", false},
-		"git words":         {head + "jobs:\n  a:\n    steps:\n      - run: " + many("git gh pr ", 100000) + "\n", false},
+		"refs of many fetches": {head + "jobs:\n  a:\n    steps:\n      - run: |\n" + func() string {
+			var b strings.Builder
+			for i := range 20000 {
+				fmt.Fprintf(&b, "          git fetch o pull/%d/head:p%d; git checkout x%d\n", i, i, i)
+			}
+			return b.String()
+		}(), true},
+		"deep directories": {head + "jobs:\n  a:\n    steps:\n      - run: " + many("cd a; git -C "+many("b/", 100)+" fetch; ", 5000) + "\n", false},
+		"jobs in a chain": {head + "jobs:\n" + func() string {
+			var b strings.Builder
+			for i := range 1000 {
+				fmt.Fprintf(&b, "  j%d: {needs: [j%d, j%d], if: always(), steps: [{run: gh pr checkout 1 && make}]}\n", i, i+1, i+2)
+			}
+			return b.String()
+		}(), false},
+		"git words": {head + "jobs:\n  a:\n    steps:\n      - run: " + many("git gh pr ", 100000) + "\n", false},
 	} {
 		in := input(t, map[string]string{testFile: tc.data})
 		start := time.Now()

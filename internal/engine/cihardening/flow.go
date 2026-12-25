@@ -54,6 +54,9 @@ type scope struct {
 	// noCheck holds the lower-case IDs of the steps whose results do not
 	// depend on who caused the event.
 	noCheck map[string]bool
+	// after is set to see whether a job runs although a job it needs did not
+	// succeed.
+	after *stopped
 	// lookup says what an output of a step or a job holds; nil when outputs
 	// are not followed.
 	lookup func(path []string) output
@@ -116,6 +119,9 @@ func (s scope) constant(e *expr) (string, bool) {
 	case exprString, exprLiteral:
 		return e.text, true
 	case exprRef:
+		if r, ok := s.after.result(e.path); ok {
+			return r, true
+		}
 		switch refText(e.path) {
 		case "github.event_name":
 			return s.event, s.event != ""
@@ -179,6 +185,9 @@ func (s scope) eval(e *expr) tri {
 		}
 		return equal
 	case exprCall:
+		if v := s.after.call(e); v != unknown {
+			return v
+		}
 		return s.contains(e)
 	}
 	if s.isPull(e) {
@@ -211,8 +220,12 @@ func (s scope) contains(e *expr) tri {
 		return unknown
 	}
 	list := e.args[0]
-	if list.kind == exprString {
-		return triOf(strings.Contains(strings.ToLower(list.text), strings.ToLower(item)))
+	text, known := list.text, list.kind == exprString
+	if list.kind == exprRef {
+		text, known = s.after.result(list.path)
+	}
+	if known {
+		return triOf(strings.Contains(strings.ToLower(text), strings.ToLower(item)))
 	}
 	if list.kind != exprCall || list.text != "fromjson" || len(list.args) != 1 || list.args[0].kind != exprString {
 		return unknown

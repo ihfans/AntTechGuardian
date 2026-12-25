@@ -51,6 +51,8 @@ type reach struct {
 	// guarded is true when a condition, an environment or an earlier check
 	// may exclude it.
 	guarded bool
+	// end is only set for a job in the view of [scope.checkout].
+	end ending
 }
 
 func newWorkflow(c *checker, f *githubactions.File) *workflow {
@@ -172,13 +174,17 @@ func (w *workflow) reachable(j *githubactions.Job, event string, checkout bool) 
 	if r, ok := w.reach[k]; ok {
 		return r
 	}
-	w.reach[k] = reach{guarded: true} // for jobs that need each other
-	if !w.meter.spend(partCost + len(j.If.Text) + len(w.file.Triggers) + len(j.Needs)) {
+	// For jobs that need each other.
+	w.reach[k] = reach{guarded: true, end: ending{skips: true, chain: true}}
+	if !w.meter.spend(partCost + len(j.If.Text) + len(w.file.Triggers) + len(j.Needs) + len(j.Steps)) {
 		return w.reach[k]
 	}
 	cond := parseCondition(j.If.Text)
-	r := cond.reach(scope{event: event, checkout: checkout})
-	r.guarded = r.guarded || j.Environment || w.onlyLabeled(event)
+	sc := scope{event: event, checkout: checkout}
+	r := cond.reach(sc)
+	end := ending{fails: j.Environment || w.hasCheck(j, checkout)}
+	end.chainFails = end.fails
+	checked := false // by a job that this one needs
 	for _, id := range j.Needs {
 		need := w.jobs[id]
 		if need == nil || !w.meter.spend(len(need.Steps)) {
@@ -188,10 +194,26 @@ func (w *workflow) reachable(j *githubactions.Job, event string, checkout bool) 
 		if n.never && !cond.ignoresFailure() {
 			r.never = true
 		}
-		r.guarded = r.guarded || n.guarded || slices.ContainsFunc(need.Steps, func(s *githubactions.Step) bool { return w.isCheck(s, checkout) })
+		checked = checked || n.guarded || w.hasCheck(need, checkout)
+		end.chain = end.chain || n.end.chain
+		end.chainFails = end.chainFails || n.end.chainFails
 	}
+	if !checkout {
+		r.guarded = r.guarded || checked
+	} else if after := w.afterChecks(j, event); len(after) > 0 {
+		r.guarded = !cond.runsAfterCheck(sc, after)
+	}
+	end.skips = r.never || r.guarded
+	end.chain = end.chain || end.stops()
+	r.end = end
+	r.guarded = r.guarded || j.Environment || w.onlyLabeled(event)
 	w.reach[k] = r
 	return r
+}
+
+// hasCheck reports whether a step of the job may stop it for outsiders.
+func (w *workflow) hasCheck(j *githubactions.Job, checkout bool) bool {
+	return slices.ContainsFunc(j.Steps, func(s *githubactions.Step) bool { return w.isCheck(s, checkout) })
 }
 
 // onlyLabeled reports whether an event only starts the workflow when

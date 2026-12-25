@@ -84,18 +84,27 @@ func (w *workflow) checkouts() {
 // out a pull request: the caller decides with which access.
 func (w *workflow) calledCheckouts() {
 	for _, j := range w.file.Jobs {
+		git := newGitState()
 		for _, s := range j.Steps {
 			if !w.meter.spend(partCost + len(s.Run.Text)) {
 				return
 			}
 			sc := scope{envs: []map[string]githubactions.Value{s.Env, j.Env, w.file.Env}, meter: w.meter}
 			line := 0
+			later := git.follow(sc, s, w.directory(j, s), s.If.Text == "")
 			if usesAction(s, "actions/checkout") {
 				if o, _ := codeOf(sc, with(s, "ref"), with(s, "repository")); o == originPull {
 					line = s.Uses.Line
 				}
+				if target := path.Clean(firstNonEmpty(with(s, "path"), ".")); s.If.Text == "" {
+					git.replaced(target)
+				} else {
+					git.add(target)
+				}
 			} else if i, _ := w.scriptCheckout(sc, s); i != nil {
 				line = s.Run.LineAt(i[0])
+			} else if later != nil {
+				line = s.Run.LineAt(later.start)
 			}
 			if line > 0 {
 				w.c.gap(RuleUntrustedCheckout, GapCallerAccess, w.at(line))
@@ -122,6 +131,7 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 	trusted := map[string]bool{}
 	var all []*checkout
 	base.noCheck = noCheck(j.Steps)
+	git := newGitState()
 	stopped := false // an earlier step may have stopped the job for outsiders
 	for _, s := range j.Steps {
 		cond := parseCondition(s.If.Text)
@@ -147,10 +157,15 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 			delete(trusted, dir)
 			all = append(all, co)
 		}
-		dir := path.Clean(firstNonEmpty(s.WorkingDirectory, j.WorkingDirectory, w.file.WorkingDirectory, "."))
+		dir := w.directory(j, s)
 		switch {
 		case usesAction(s, "actions/checkout"):
 			target := path.Clean(firstNonEmpty(with(s, "path"), "."))
+			if always {
+				git.replaced(target)
+			} else {
+				git.add(target)
+			}
 			o, what := codeOf(sc, with(s, "ref"), with(s, "repository"))
 			switch o {
 			case originPull, originLookup:
@@ -192,13 +207,17 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 				}
 			}
 		case s.Run.Text != "":
-			script := s.Run.Text
+			script, from := s.Run.Text, dir
+			later := git.follow(sc, s, dir, always)
 			if i, what := w.scriptCheckout(sc, s); i != nil {
 				found(dir, &checkout{line: s.Run.LineAt(i[0]), what: what, possible: what != ghCheckout, refuses: no})
 				script = script[i[1]:]
+			} else if later != nil {
+				found(later.repo, &checkout{line: s.Run.LineAt(later.start), what: later.what, possible: true, refuses: no})
+				script, from = script[later.end:], later.dir
 			}
 			for d, cos := range pulls {
-				runs(cos, s, executes(script, dir, d, trusted), checked)
+				runs(cos, s, executes(script, from, d, trusted), checked)
 			}
 		}
 		stopped = stopped || w.isCheck(s, true)
@@ -208,6 +227,11 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 		out = append(out, w.reportCheckout(j, base.event, co)...)
 	}
 	return out
+}
+
+// directory returns the directory in which the script of a step starts.
+func (w *workflow) directory(j *githubactions.Job, s *githubactions.Step) string {
+	return path.Clean(firstNonEmpty(s.WorkingDirectory, j.WorkingDirectory, w.file.WorkingDirectory, "."))
 }
 
 // runs records a step after the checkouts of one directory. checked is true

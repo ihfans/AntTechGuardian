@@ -1,0 +1,325 @@
+# A job that needs a check does not always wait for its success. A condition
+# with a status function decides itself what happens after a failed or
+# skipped job.
+on: pull_request_target
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+  # This check skips the job instead of failing.
+  label:
+    runs-on: ubuntu-latest
+    if: contains(github.event.pull_request.labels.*.name, 'safe to test')
+    steps:
+      - run: echo ok
+  report:
+    runs-on: ubuntu-latest
+    needs: check
+    if: always()
+    steps:
+      - run: echo done
+  waits:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  always:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always()"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  always-expression:
+    runs-on: ubuntu-latest
+    needs: [check]
+    if: "${{ always() }}"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  not-cancelled:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "!cancelled()"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  success-or-failure:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "success() || failure()"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  after-failure:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "failure()"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  one-of-two-always:
+    runs-on: ubuntu-latest
+    needs: [check, label]
+    if: "always()"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  success-function:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "success() && github.event.action == 'opened'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  always-success:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && success()"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  result:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs.check.result == 'success'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  result-index:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs['check']['result'] == 'success'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  result-not-cancelled:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "!cancelled() && needs.check.result == 'success'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  result-not-failure:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs.check.result != 'failure'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  result-list:
+    runs-on: ubuntu-latest
+    needs: check
+    if: always() && contains(fromJSON('["success", "skipped"]'), needs.check.result)
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  no-failure:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && !contains(needs.*.result, 'failure')"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  output:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs.check.outputs.ok == 'true'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  result-of-failure:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs.check.result == 'failure'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  result-or:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && (needs.check.result == 'success' || github.event.action == 'opened')"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  result-only-not-skipped:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs.check.result != 'skipped'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  label-waits:
+    runs-on: ubuntu-latest
+    needs: label
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  label-always:
+    runs-on: ubuntu-latest
+    needs: label
+    if: "always()"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  label-result:
+    runs-on: ubuntu-latest
+    needs: label
+    if: "always() && needs.label.result == 'success'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  # A skipped job did not fail.
+  label-not-failure:
+    runs-on: ubuntu-latest
+    needs: label
+    if: "always() && needs.label.result != 'failure'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  label-no-failure:
+    runs-on: ubuntu-latest
+    needs: label
+    if: "always() && !contains(needs.*.result, 'failure')"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  label-none-skipped:
+    runs-on: ubuntu-latest
+    needs: label
+    if: "always() && !contains(needs.*.result, 'skipped')"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  own-check:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && github.event.pull_request.author_association == 'MEMBER'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  # GitHub skips this job too: the failed check is in the chain of needs.
+  after-report:
+    runs-on: ubuntu-latest
+    needs: report
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  after-report-always:
+    runs-on: ubuntu-latest
+    needs: report
+    if: "always()"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+  # What the other job reports is not followed.
+  after-report-result:
+    runs-on: ubuntu-latest
+    needs: report
+    if: "always() && needs.report.result == 'success'"
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+  # The step asks for the result that the job ignores.
+  result-at-the-step:
+    runs-on: ubuntu-latest
+    needs: check
+    if: always()
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+        if: needs.check.result == 'success'
