@@ -1,0 +1,36 @@
+# A checkout that may be skipped does not replace the code of a pull request.
+on: issue_comment
+permissions:
+  contents: write
+jobs:
+  base-sometimes:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 high
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        if: github.event.comment.author_association == 'CONTRIBUTOR'
+      - run: make # want 003 high
+  pull-request-again:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 high
+      - run: gh pr checkout "$NUMBER" --force # want 003 medium code_can_change_after_comment
+        name: again
+        if: github.event.comment.author_association == 'MEMBER'
+      - run: make # want 003 high, want 003 medium code_can_change_after_comment
+  tools-sometimes:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 high
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        if: vars.OWN_TOOLS == 'true'
+        with:
+          path: tools
+      - run: tools/build.sh # want 003 high
+  always:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr checkout "$NUMBER"
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        if: github.event.issue.pull_request
+      - run: make

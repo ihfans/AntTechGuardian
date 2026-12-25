@@ -99,6 +99,12 @@ const (
 	// ReasonCheckoutVersion: a commit does not say which release of
 	// actions/checkout it is, so whether it refuses is not known.
 	ReasonCheckoutVersion = "checkout_version_not_known"
+	// ReasonComment: a check may limit who can start the workflow with a
+	// comment, but the pull request can get other code after the comment.
+	ReasonComment = "code_can_change_after_comment"
+	// ReasonLookup: the commit comes from an earlier step that seems to look
+	// up the pull request.
+	ReasonLookup = "ref_from_earlier_step"
 	// ReasonDefault: the token gets the default permissions of the
 	// repository, which are a setting and not part of the file.
 	ReasonDefault = "repository_default_not_shown"

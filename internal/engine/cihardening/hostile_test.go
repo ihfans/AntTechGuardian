@@ -12,7 +12,7 @@ import (
 // TestHostileFiles: a file made to keep the rules busy ends quickly. When it
 // is not judged completely, that is an error and never a clean result.
 func TestHostileFiles(t *testing.T) {
-	const head = "on: [pull_request_target, issues]\npermissions: write-all\n"
+	const head = "on: [pull_request_target, issues, issue_comment]\npermissions: write-all\n"
 	many := strings.Repeat
 	var paths strings.Builder
 	for i := range 4000 {
@@ -36,7 +36,10 @@ func TestHostileFiles(t *testing.T) {
 				return b.String()
 			}(), true},
 		"long condition": {head + "jobs:\n  a:\n    steps:\n      - if: " + many("github.actor == 'x' || ", 50000) + "true\n        run: echo\n", false},
-		"git words":      {head + "jobs:\n  a:\n    steps:\n      - run: " + many("git gh pr ", 100000) + "\n", false},
+		"outputs that use each other": {"on: issue_comment\njobs:\n  a:\n    needs: a\n    outputs: {x: '" + many("${{ needs.a.outputs.x }}", 3000) + "'}\n    steps:\n" +
+			many("      - uses: actions/checkout@v4\n        with: {ref: '${{ needs.a.outputs.x }}'}\n", 100), true},
+		"commands in texts": {"on: issue_comment\njobs:\n  a:\n    steps:\n      - run: " + many("echo gh pr checkout ; ", 50000) + "\n", false},
+		"git words":         {head + "jobs:\n  a:\n    steps:\n      - run: " + many("git gh pr ", 100000) + "\n", false},
 	} {
 		in := input(t, map[string]string{testFile: tc.data})
 		start := time.Now()

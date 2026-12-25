@@ -3,6 +3,7 @@
 package cihardening
 
 import (
+	"cmp"
 	"path"
 	"regexp"
 	"slices"
@@ -19,6 +20,9 @@ type origin int
 const (
 	originTrusted origin = iota
 	originPull
+	// originLookup: an output of a step that seems to look up the pull
+	// request.
+	originLookup
 	// originUnknown: it depends on a value that is not followed.
 	originUnknown
 )
@@ -32,33 +36,47 @@ type checkout struct {
 	guarded bool
 	// possible is true when the command may do something else.
 	possible bool
+	// lookup is true when an earlier step selects the code.
+	lookup bool
 	// refuses says whether the action does not check out forks at all.
 	refuses tri
 	// run and later are the first step that runs the code, and the first
-	// one that might.
-	run, later *githubactions.Step
+	// one that might. guardedRun is the first one that runs it, but only
+	// behind a check that comes after the checkout.
+	run, guardedRun, later *githubactions.Step
 }
 
 // checkouts applies [RuleUntrustedCheckout].
 func (w *workflow) checkouts() {
+	var reports []report
 	for _, event := range w.events {
 		if event == "" {
 			w.calledCheckouts()
 		}
-		if event != "pull_request_target" && event != "workflow_run" {
+		comment := event == "issue_comment"
+		if event != "pull_request_target" && event != "workflow_run" && !comment {
 			continue
 		}
 		for _, j := range w.file.Jobs {
-			r := w.reachable(j, event)
+			r := w.reachable(j, event, comment)
 			if r.never || !w.access(j) {
 				continue
 			}
+			sc := scope{event: event, envs: []map[string]githubactions.Value{w.file.Env}, comment: comment, meter: w.meter}
+			if comment {
+				sc.lookup = func(path []string) output { return w.outputOf(j, path, 0) }
+			}
 			if j.Uses.Text != "" {
-				w.passed(scope{event: event, envs: []map[string]githubactions.Value{w.file.Env}, meter: w.meter}, j.With, j.Uses.Line)
+				w.passed(sc, j.With, j.Uses.Line)
 				continue
 			}
-			w.checkoutsOf(j, event, r)
+			reports = append(reports, w.checkoutsOf(j, sc, r)...)
 		}
+	}
+	// The first evidence explains the level of the finding.
+	slices.SortStableFunc(reports, func(a, b report) int { return cmp.Compare(b.level, a.level) })
+	for _, r := range reports {
+		w.c.add(r)
 	}
 }
 
@@ -82,31 +100,41 @@ func (w *workflow) calledCheckouts() {
 // of a pull request.
 func (w *workflow) passed(sc scope, with map[string]githubactions.Value, line int) {
 	for _, v := range with {
-		if o, _ := codeOf(sc, v.Text, ""); o == originPull {
+		if o, _ := codeOf(sc, v.Text, ""); o == originPull || o == originLookup {
 			w.c.gap(RuleUntrustedCheckout, GapCalled, w.at(line))
 			return
 		}
 	}
 }
 
-func (w *workflow) checkoutsOf(j *githubactions.Job, event string, r reach) {
-	// The directories of the workspace that hold a checkout.
-	pulls := map[string]*checkout{}
+func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []report {
+	// The directories of the workspace that hold a checkout. One can hold
+	// the code of several, when it is not certain that the last one ran.
+	pulls := map[string][]*checkout{}
 	trusted := map[string]bool{}
 	var all []*checkout
 	guarded := r.guarded
 	for _, s := range j.Steps {
 		cond := parseCondition(s.If.Text)
-		sc := scope{event: event, envs: []map[string]githubactions.Value{s.Env, j.Env, w.file.Env}, meter: w.meter}
-		if !w.meter.spend((partCost + len(s.Run.Text)) * (1 + len(pulls)) * (1 + len(trusted))) {
-			return
+		sc := base
+		sc.envs = []map[string]githubactions.Value{s.Env, j.Env, w.file.Env}
+		if !w.meter.spend((partCost+len(s.Run.Text))*(1+len(all))*(1+len(trusted)) + len(s.If.Text)) {
+			return nil
 		}
-		if cond.eval(sc) == no {
+		here := cond.reach(sc)
+		if here.never {
 			continue
 		}
+		always := s.If.Text == "" || cond.always(sc)
+		// Whether a check between the checkout and this step matters is only
+		// looked at for comments.
+		checked := sc.comment && (guarded || here.guarded)
 		found := func(dir string, co *checkout) {
-			co.step, co.guarded = s, guarded || cond.mayExclude(sc)
-			pulls[dir] = co
+			co.step, co.guarded = s, guarded || here.guarded
+			if always && !co.possible {
+				pulls[dir] = nil
+			}
+			pulls[dir] = append(pulls[dir], co)
 			delete(trusted, dir)
 			all = append(all, co)
 		}
@@ -116,80 +144,90 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, event string, r reach) {
 			target := path.Clean(firstNonEmpty(with(s, "path"), "."))
 			o, what := codeOf(sc, with(s, "ref"), with(s, "repository"))
 			switch o {
-			case originPull:
-				found(target, &checkout{line: s.Uses.Line, what: what, refuses: w.refusesForks(s)})
+			case originPull, originLookup:
+				co := &checkout{line: s.Uses.Line, what: what, lookup: o == originLookup, refuses: no}
+				if !sc.comment { // the action does not look at other events
+					co.refuses = w.refusesForks(s)
+				}
+				found(target, co)
 			case originUnknown:
 				w.c.gap(RuleUntrustedCheckout, GapCheckoutRef, w.at(s.Uses.Line))
 			case originTrusted:
 				// One that may be skipped can leave the other code there.
-				if s.If.Text == "" || cond.eval(sc) == yes {
+				if always {
 					delete(pulls, target)
-				}
-				if pulls[target] == nil {
 					trusted[target] = true
 				}
 			}
 		case strings.HasPrefix(s.Uses.Text, "./"):
 			w.passed(sc, s.With, s.Uses.Line)
 			local := path.Clean(s.Uses.Text)
-			for d, co := range pulls {
-				if within(local, d) && !inTrusted(local, d, trusted) {
-					co.runs(s, true)
-				} else {
-					co.runs(s, false)
-				}
+			for d, cos := range pulls {
+				runs(cos, s, within(local, d) && !inTrusted(local, d, trusted), checked)
 			}
 		case usesAction(s, "actions/github-script"):
 			script := with(s, "script")
-			for d, co := range pulls {
+			for d, cos := range pulls {
 				if requireRe.MatchString(script) {
-					co.runs(s, d == ".")
+					runs(cos, s, d == ".", checked)
 				} else if strings.Contains(script, "exec") {
-					co.runs(s, false)
+					runs(cos, s, false, checked)
 				}
 			}
 		case s.Uses.Text != "":
 			// The actions of GitHub under "actions/" move files and set up
 			// tools; they do not build a project.
 			if !strings.HasPrefix(strings.ToLower(s.Uses.Text), "actions/") {
-				for _, co := range pulls {
-					co.runs(s, false)
+				for _, cos := range pulls {
+					runs(cos, s, false, checked)
 				}
 			}
 		case s.Run.Text != "":
 			script := s.Run.Text
-			if i := find(prCheckoutRe, "gh", script); i != nil {
+			if i := findPRCheckout(script); i != nil {
 				found(dir, &checkout{line: s.Run.LineAt(i[0]), what: "gh pr checkout", refuses: no})
 				script = script[i[1]:]
 			} else if i := find(gitSwitchRe, "git", script); i != nil && w.namesPull(sc, s) {
 				found(dir, &checkout{line: s.Run.LineAt(i[0]), what: "git " + script[i[2]:i[3]], possible: true, refuses: no})
 				script = script[i[1]:]
 			}
-			for d, co := range pulls {
-				co.runs(s, executes(script, dir, d, trusted))
+			for d, cos := range pulls {
+				runs(cos, s, executes(script, dir, d, trusted), checked)
 			}
 		}
-		guarded = guarded || w.isCheck(s)
+		guarded = guarded || w.isCheck(s, sc.comment)
 	}
+	var out []report
 	for _, co := range all {
-		w.reportCheckout(j, event, co)
+		out = append(out, w.reportCheckout(j, base.event, co)...)
+	}
+	return out
+}
+
+// runs records a step after the checkouts of one directory. checked is true
+// when a check may keep outsiders from reaching the step.
+func runs(cos []*checkout, s *githubactions.Step, certain, checked bool) {
+	for _, co := range cos {
+		switch {
+		case s == co.step && !certain:
+		case certain && checked && !co.guarded:
+			if co.guardedRun == nil {
+				co.guardedRun = s
+			}
+		case certain && co.run == nil:
+			co.run = s
+		case co.later == nil:
+			co.later = s
+		}
 	}
 }
 
-// runs records a step after the checkout.
-func (co *checkout) runs(s *githubactions.Step, certain bool) {
-	switch {
-	case s == co.step && !certain:
-	case certain && co.run == nil:
-		co.run = s
-	case co.later == nil:
-		co.later = s
+func (w *workflow) reportCheckout(j *githubactions.Job, event string, co *checkout) []report {
+	if co.run == nil && co.guardedRun != nil {
+		co.run, co.guarded = co.guardedRun, true
 	}
-}
-
-func (w *workflow) reportCheckout(j *githubactions.Job, event string, co *checkout) {
 	if co.run == nil && co.later == nil {
-		return // nothing uses the files
+		return nil // nothing uses the files
 	}
 	reason := ""
 	switch {
@@ -197,8 +235,12 @@ func (w *workflow) reportCheckout(j *githubactions.Job, event string, co *checko
 		reason = ReasonRefuses
 	case co.run == nil || co.possible:
 		reason = ReasonExecution
+	case co.guarded && event == "issue_comment":
+		reason = ReasonComment
 	case co.guarded:
 		reason = ReasonGuarded
+	case co.lookup:
+		reason = ReasonLookup
 	case event == "workflow_run" && !w.upstream():
 		reason = ReasonUpstream
 	case co.refuses == unknown:
@@ -212,18 +254,18 @@ func (w *workflow) reportCheckout(j *githubactions.Job, event string, co *checko
 		level = domain.RiskLow
 	}
 	what := []string{j.ID, label(co.step)}
-	w.c.add(report{rule: RuleUntrustedCheckout, level: level, loc: w.at(co.line), what: what, facts: map[string]string{
+	out := []report{{rule: RuleUntrustedCheckout, level: level, loc: w.at(co.line), what: what, facts: map[string]string{
 		"issue": IssueCheckout, "certainty": certainty, "reason": reason, "trigger": event, "job": j.ID,
 		"step": label(co.step), "context": co.what,
-	}})
+	}}}
 	issue, next := IssueExecution, co.run
 	if next == nil {
 		issue, next = IssueLaterStep, co.later
 	}
 	if next == co.step {
-		return
+		return out
 	}
-	w.c.add(report{rule: RuleUntrustedCheckout, level: level, loc: w.at(next.Line), what: what, facts: map[string]string{
+	return append(out, report{rule: RuleUntrustedCheckout, level: level, loc: w.at(next.Line), what: what, facts: map[string]string{
 		"issue": issue, "certainty": certainty, "reason": reason, "trigger": event, "job": j.ID, "step": label(next),
 	}})
 }
@@ -304,6 +346,7 @@ func codeOf(sc scope, ref, repository string) (origin, string) {
 		runID    = "github.event.workflow_run.head_commit.id"
 	)
 	head, other, open := false, false, false
+	lookup := ""
 	for _, f := range sc.textFlows(repository, 0) {
 		switch {
 		case f.path != nil && isHeadRepo(f.path):
@@ -333,6 +376,7 @@ func codeOf(sc scope, ref, repository string) (origin, string) {
 			return originPull, "refs/pull/"
 		}
 	}
+	opened := false
 	for _, f := range sc.textFlows(ref, 0) {
 		if f.path == nil {
 			continue
@@ -348,15 +392,26 @@ func codeOf(sc scope, ref, repository string) (origin, string) {
 				return originPull, name
 			}
 		default:
-			if passesOn(f.path) {
-				open = true
+			if !passesOn(f.path) {
+				continue
 			}
+			if sc.lookup != nil {
+				// The name of a branch only selects the code of a fork
+				// together with the repository.
+				if o := sc.lookup(f.path); o == outputCommit || o == outputBranch && open {
+					lookup = name
+				}
+			}
+			opened = true
 		}
 	}
 	if head {
 		return originPull, "github.event.pull_request.head.repo"
 	}
-	if open {
+	if lookup != "" {
+		return originLookup, lookup
+	}
+	if open || opened {
 		return originUnknown, ""
 	}
 	return originTrusted, ""
@@ -365,9 +420,12 @@ func codeOf(sc scope, ref, repository string) (origin, string) {
 var (
 	prCheckoutRe = regexp.MustCompile(`(?m)^[^#\n]*?\bgh\s+pr\s+checkout\b[^\n;&|]*`)
 	gitSwitchRe  = regexp.MustCompile(`(?m)^[^#\n]*?\bgit\s+(checkout|switch|reset|merge|pull)\b[^\n;&|]*`)
+	// prefixRe matches what stands before the command.
+	prefixRe = regexp.MustCompile(`^(.*?)\bgh\s+pr\s+checkout\b`)
 	// requireRe matches a script that loads a file of the workspace.
 	requireRe = regexp.MustCompile(`\b(?:require|import)\(\s*['"\x60]\.\.?/`)
-	pullRefRe = regexp.MustCompile(`\bpull/[^\s/]+/(?:head|merge)\b`)
+	// The number can be an expression, which may contain spaces.
+	pullRefRe = regexp.MustCompile(`\bpull/(?:\$\{\{[^{}]*\}\}|[^\s/])+/(?:head|merge)\b`)
 )
 
 // find returns where re and its groups match in a script. Every match contains word,
@@ -379,17 +437,38 @@ func find(re *regexp.Regexp, word, script string) []int {
 	return re.FindStringSubmatchIndex(script)
 }
 
+// findPRCheckout returns where a script runs "gh pr checkout". Commands that
+// only print or send a text about it do not count.
+func findPRCheckout(script string) []int {
+	for from := 0; ; {
+		i := find(prCheckoutRe, "gh", script[from:])
+		if i == nil {
+			return nil
+		}
+		before := ""
+		if m := prefixRe.FindStringSubmatch(script[from+i[0] : from+i[1]]); m != nil {
+			before = m[1]
+		}
+		commands := separatorRe.Split(before, -1)
+		words := strings.Fields(commands[len(commands)-1])
+		if len(words) == 0 || words[0] != "echo" && words[0] != "printf" && words[0] != "gh" {
+			return []int{from + i[0], from + i[1]}
+		}
+		from += i[1]
+	}
+}
+
 // namesPull reports whether a script or its env names the commit of a pull
 // request.
 func (w *workflow) namesPull(sc scope, s *githubactions.Step) bool {
 	if pullRefRe.MatchString(s.Run.Text) {
 		return true
 	}
-	if o, _ := codeOf(sc, s.Run.Text, ""); o == originPull {
+	if o, _ := codeOf(sc, s.Run.Text, ""); o == originPull || o == originLookup {
 		return true
 	}
 	for _, v := range s.Env {
-		if o, _ := codeOf(sc, v.Text, ""); o == originPull {
+		if o, _ := codeOf(sc, v.Text, ""); o == originPull || o == originLookup {
 			return true
 		}
 	}

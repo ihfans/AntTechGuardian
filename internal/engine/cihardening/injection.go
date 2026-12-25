@@ -102,7 +102,7 @@ func (w *workflow) injections() {
 				}
 				w.script(j, s, script, *access, guarded)
 			}
-			guarded = guarded || w.isCheck(s)
+			guarded = guarded || w.isCheck(s, false)
 		}
 	}
 }
@@ -134,7 +134,7 @@ func (w *workflow) script(j *githubactions.Job, s *githubactions.Step, script gi
 				return
 			}
 			sc := scope{event: event, envs: envs, meter: w.meter}
-			r := w.reachable(j, event)
+			r := w.reachable(j, event, false)
 			if r.never || cond.eval(sc) == no {
 				continue
 			}

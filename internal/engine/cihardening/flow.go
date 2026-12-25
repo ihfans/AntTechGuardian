@@ -3,6 +3,7 @@
 package cihardening
 
 import (
+	"encoding/json"
 	"slices"
 	"strings"
 
@@ -43,6 +44,15 @@ type scope struct {
 	event string
 	// envs are the env mappings in effect, the innermost first.
 	envs []map[string]githubactions.Value
+	// comment is true for a comment on a pull request of an outsider, as the
+	// rule about checkouts looks at it. For other rules "issue_comment" can
+	// also be a comment on an issue.
+	comment bool
+	// association is the author_association of that outsider.
+	association string
+	// lookup says what an output of a step or a job holds; nil when outputs
+	// are not followed.
+	lookup func(path []string) output
 	// meter bounds the work; nil for a scope that only evaluates conditions.
 	meter *meter
 }
@@ -112,6 +122,8 @@ func (s scope) constant(e *expr) (string, bool) {
 		case "github.event.pull_request.merged":
 			// Merged code was accepted by somebody with write access.
 			return "false", s.has(e.path)
+		case "github.event.comment.author_association", "github.event.issue.author_association":
+			return s.association, s.association != ""
 		}
 	}
 	return "", false
@@ -149,6 +161,8 @@ func (s scope) eval(e *expr) tri {
 		headA := a.kind == exprRef && isHeadRepo(a.path) && s.has(a.path)
 		headB := b.kind == exprRef && isHeadRepo(b.path) && s.has(b.path)
 		switch {
+		case s.isPull(a) && okY, s.isPull(b) && okX:
+			equal = no // an object is not equal to any text, number or null
 		case okX && okY:
 			equal = triOf(strings.EqualFold(x, y))
 		case headA != headB:
@@ -158,6 +172,11 @@ func (s scope) eval(e *expr) tri {
 			return equal.not()
 		}
 		return equal
+	case exprCall:
+		return s.contains(e)
+	}
+	if s.isPull(e) {
+		return yes
 	}
 	if v, ok := s.constant(e); ok {
 		switch strings.ToLower(v) {
@@ -167,6 +186,36 @@ func (s scope) eval(e *expr) tri {
 		return yes
 	}
 	return unknown
+}
+
+// isPull reports whether e is the object that only a comment on a pull
+// request has.
+func (s scope) isPull(e *expr) bool {
+	return s.comment && e.kind == exprRef && refText(e.path) == "github.event.issue.pull_request"
+}
+
+// contains evaluates a call of contains() with a fixed text or a fixed list,
+// such as contains(fromJSON('["OWNER", "MEMBER"]'), value).
+func (s scope) contains(e *expr) tri {
+	if e.text != "contains" || len(e.args) != 2 {
+		return unknown
+	}
+	item, ok := s.constant(e.args[1])
+	if !ok {
+		return unknown
+	}
+	list := e.args[0]
+	if list.kind == exprString {
+		return triOf(strings.Contains(strings.ToLower(list.text), strings.ToLower(item)))
+	}
+	if list.kind != exprCall || list.text != "fromjson" || len(list.args) != 1 || list.args[0].kind != exprString {
+		return unknown
+	}
+	var values []string
+	if json.Unmarshal([]byte(list.args[0].text), &values) != nil {
+		return unknown
+	}
+	return triOf(slices.ContainsFunc(values, func(v string) bool { return strings.EqualFold(v, item) }))
 }
 
 // flow is a source whose text can become the value of an expression.
@@ -199,7 +248,8 @@ func (s scope) flowsAt(e *expr, json bool, depth int) []flow {
 				for name, v := range env {
 					if strings.EqualFold(name, e.path[1]) {
 						// A value can use env values of the levels above.
-						outer := scope{event: s.event, envs: s.envs[i+1:], meter: s.meter}
+						outer := s
+						outer.envs = s.envs[i+1:]
 						return outer.textFlows(v.Text, depth+1)
 					}
 				}
@@ -318,12 +368,11 @@ func (c condition) mayExclude(s scope) bool { return c.guards() && c.eval(s) != 
 // guards reports whether the condition can depend on who caused the event,
 // or on the result of an earlier check. The file does not show whether that
 // is enough, so findings behind it are not certain.
-func (c condition) guards() bool {
-	found := c.open
-	if c.expr == nil {
-		return found
-	}
-	c.expr.walk(func(e *expr) {
+func (c condition) guards() bool { return c.open || c.expr != nil && c.expr.guards() }
+
+func (e *expr) guards() bool {
+	found := false
+	e.walk(func(e *expr) {
 		switch e.kind {
 		case exprString:
 			found = found || e.text == "labeled"

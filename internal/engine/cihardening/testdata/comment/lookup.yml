@@ -1,0 +1,77 @@
+# The event does not hold the commit, so many workflows ask for it first.
+on: issue_comment
+permissions:
+  contents: write
+jobs:
+  command:
+    runs-on: ubuntu-latest
+    steps:
+      - id: pr
+        run: echo "sha=$(gh pr view "$NUMBER" --json headRefOid --jq .headRefOid)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium ref_from_earlier_step
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+      - run: make # want 003 medium ref_from_earlier_step
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - id: pr
+        uses: antguard-fixture/comment-branch@0123456789abcdef0123456789abcdef01234567
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium ref_from_earlier_step
+        with:
+          ref: ${{ steps.pr.outputs.head_sha }}
+      - run: make # want 003 medium ref_from_earlier_step
+  find:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.get.outputs.result }}
+      other: ${{ steps.unrelated.outputs.sha }}
+    steps:
+      - id: get
+        uses: actions/github-script@0123456789abcdef0123456789abcdef01234567
+        with:
+          script: >-
+            return (await github.rest.pulls.get({ ...context.repo, pull_number: context.issue.number })).data.head.sha
+      - id: unrelated
+        run: ./tools/sha
+  other-job:
+    runs-on: ubuntu-latest
+    needs: find
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium ref_from_earlier_step
+        with:
+          ref: ${{ needs.find.outputs.sha }}
+      - run: make # want 003 medium ref_from_earlier_step
+  fork-by-name:
+    runs-on: ubuntu-latest
+    steps:
+      - id: pr
+        run: gh pr view "$NUMBER" --json headRefName,headRepository,headRepositoryOwner > pr.json && ./tools/outputs pr.json
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium ref_from_earlier_step
+        with:
+          repository: ${{ steps.pr.outputs.repository }}
+          ref: ${{ steps.pr.outputs.branch }}
+      - run: make # want 003 medium ref_from_earlier_step
+  # Not known where the value comes from.
+  not-followed:
+    runs-on: ubuntu-latest
+    needs: find
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # gap 003 checkout_ref_not_known
+        with:
+          ref: ${{ needs.find.outputs.other }}
+      - run: make
+  base:
+    runs-on: ubuntu-latest
+    steps:
+      - id: pr
+        uses: antguard-fixture/comment-branch@0123456789abcdef0123456789abcdef01234567
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # gap 003 checkout_ref_not_known
+        with:
+          ref: ${{ steps.pr.outputs.base_sha }}
+      - run: make
+  other-file:
+    needs: find
+    uses: ./.github/workflows/build.yml # gap 003 passed_to_other_file
+    with:
+      ref: ${{ needs.find.outputs.sha }}

@@ -1,0 +1,54 @@
+on: issue_comment
+permissions:
+  contents: write
+jobs:
+  answers:
+    runs-on: ubuntu-latest
+    if: github.event.issue.pull_request
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: make reply
+      - run: gh pr comment "$NUMBER" --body "Run gh pr checkout to test it"
+      - run: gh pr view "$NUMBER" --json headRefOid
+      - run: echo "gh pr checkout $NUMBER"
+      - run: make
+  issues-only:
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.issue.pull_request }}
+    steps:
+      - run: gh pr checkout "$NUMBER"
+      - run: make
+  not-a-pull-request:
+    runs-on: ubuntu-latest
+    if: github.event.issue.pull_request == null
+    steps:
+      - run: gh pr checkout "$NUMBER"
+      - run: make
+  other-event:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - run: gh pr checkout "$NUMBER"
+      - run: make
+  nothing-follows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+  no-access:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - run: gh pr checkout "$NUMBER"
+      - run: make
+  separate-directory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+          path: pr
+      - uses: actions/upload-artifact@0123456789abcdef0123456789abcdef01234567

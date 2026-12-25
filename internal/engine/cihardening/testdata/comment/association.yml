@@ -1,0 +1,57 @@
+# A check of the association limits who can start the workflow. The code of
+# the pull request can still change before it is checked out.
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+jobs:
+  job-condition:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.issue.pull_request &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium code_can_change_after_comment
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - run: make # want 003 medium code_can_change_after_comment
+  step-condition:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 medium code_can_change_after_comment
+        if: github.event.comment.author_association == 'MEMBER'
+      - run: make # want 003 medium code_can_change_after_comment
+  earlier-job:
+    runs-on: ubuntu-latest
+    needs: job-condition
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 medium code_can_change_after_comment
+      - run: make # want 003 medium code_can_change_after_comment
+  earlier-step:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api "repos/x/collaborators/$ACTOR/permission"
+      - run: gh pr checkout "$NUMBER" # want 003 medium code_can_change_after_comment
+      - run: make # want 003 medium code_can_change_after_comment
+  only-the-build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 medium code_can_change_after_comment
+      - run: make # want 003 medium code_can_change_after_comment
+        if: github.event.comment.author_association == 'OWNER'
+  # One merged pull request makes somebody a contributor.
+  contributors-too:
+    runs-on: ubuntu-latest
+    if: contains('OWNER MEMBER CONTRIBUTOR', github.event.comment.author_association)
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 high
+      - run: make # want 003 high
+  # Only the first build is behind the check.
+  one-build-checked:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 high
+      - run: make lint
+        if: github.event.comment.author_association == 'OWNER'
+      - run: make # want 003 high

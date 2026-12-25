@@ -25,16 +25,23 @@ type workflow struct {
 	// fileSecret is true when the env of the workflow names a secret.
 	fileSecret bool
 	// facts of steps, which jobs can share through aliases.
-	guard  map[*githubactions.Step]bool
+	guard  map[guardKey]bool
 	secret map[*githubactions.Step]bool
+	lookup map[*githubactions.Step]lookupText
 	// started is the result of [workflow.upstream], once known.
 	started *bool
 	meter   *meter
 }
 
 type reachKey struct {
-	job   *githubactions.Job
-	event string
+	job     *githubactions.Job
+	event   string
+	comment bool
+}
+
+type guardKey struct {
+	step    *githubactions.Step
+	comment bool
 }
 
 // reach says whether an outsider gets a job to run.
@@ -49,7 +56,8 @@ type reach struct {
 func newWorkflow(c *checker, f *githubactions.File) *workflow {
 	w := &workflow{
 		c: c, file: f, meter: &meter{}, jobs: map[string]*githubactions.Job{}, reach: map[reachKey]reach{},
-		guard: map[*githubactions.Step]bool{}, secret: map[*githubactions.Step]bool{},
+		guard: map[guardKey]bool{}, secret: map[*githubactions.Step]bool{},
+		lookup: map[*githubactions.Step]lookupText{},
 	}
 	for _, t := range f.Triggers {
 		event := t.Event
@@ -127,20 +135,25 @@ func (w *workflow) access(j *githubactions.Job) bool {
 // checkRe matches words of steps that look up who caused an event.
 var checkRe = regexp.MustCompile(`(?i)\bpermissions?\b|\bcollaborators?\b|author_association|\bmemberships?\b|safe.to.test|\bis[-_]?(?:org[-_]?|team[-_]?)?member`)
 
-// isCheck reports whether a step may stop the job for outsiders.
-func (w *workflow) isCheck(s *githubactions.Step) bool {
-	found, ok := w.guard[s]
+// isCheck reports whether a step may stop the job for outsiders. For
+// comments the condition of the step itself does not count as one: it only
+// skips this step.
+func (w *workflow) isCheck(s *githubactions.Step, comment bool) bool {
+	k := guardKey{s, comment}
+	found, ok := w.guard[k]
 	if !ok {
-		found = slices.ContainsFunc(s.Strings, checkRe.MatchString) ||
-			strings.Contains(s.Run.Text, "exit") && parseCondition(s.If.Text).guards()
-		w.guard[s] = found
+		found = slices.ContainsFunc(s.Strings, func(t string) bool {
+			return (!comment || t != s.If.Text) && checkRe.MatchString(t)
+		}) || strings.Contains(s.Run.Text, "exit") && parseCondition(s.If.Text).guards()
+		w.guard[k] = found
 	}
 	return found
 }
 
 // reachable returns whether an outsider gets the job to run with an event.
-func (w *workflow) reachable(j *githubactions.Job, event string) reach {
-	k := reachKey{j, event}
+// comment selects the view of [scope.comment].
+func (w *workflow) reachable(j *githubactions.Job, event string, comment bool) reach {
+	k := reachKey{j, event, comment}
 	if r, ok := w.reach[k]; ok {
 		return r
 	}
@@ -149,20 +162,18 @@ func (w *workflow) reachable(j *githubactions.Job, event string) reach {
 		return w.reach[k]
 	}
 	cond := parseCondition(j.If.Text)
-	r := reach{
-		never:   cond.eval(scope{event: event}) == no,
-		guarded: cond.mayExclude(scope{event: event}) || j.Environment || w.onlyLabeled(event),
-	}
+	r := cond.reach(scope{event: event, comment: comment})
+	r.guarded = r.guarded || j.Environment || w.onlyLabeled(event)
 	for _, id := range j.Needs {
 		need := w.jobs[id]
 		if need == nil || !w.meter.spend(len(need.Steps)) {
 			continue
 		}
-		n := w.reachable(need, event)
+		n := w.reachable(need, event, comment)
 		if n.never && !cond.ignoresFailure() {
 			r.never = true
 		}
-		r.guarded = r.guarded || n.guarded || slices.ContainsFunc(need.Steps, w.isCheck)
+		r.guarded = r.guarded || n.guarded || slices.ContainsFunc(need.Steps, func(s *githubactions.Step) bool { return w.isCheck(s, comment) })
 	}
 	w.reach[k] = r
 	return r

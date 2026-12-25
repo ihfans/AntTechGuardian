@@ -1,0 +1,12 @@
+# The release of the action refuses forks for one of the two events only.
+on: [pull_request_target, issue_comment]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 # want 003 high, want 003 high checkout_action_refuses_forks, want 001 low
+        with:
+          ref: refs/pull/${{ github.event.number || github.event.issue.number }}/head
+      - run: make # want 003 high, want 003 high checkout_action_refuses_forks

@@ -1,0 +1,53 @@
+# Anybody can comment on a pull request. actions/checkout does not refuse
+# forks for this event, whatever its release is.
+on: issue_comment
+permissions:
+  contents: write
+jobs:
+  ref:
+    runs-on: ubuntu-latest
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/test')
+    steps:
+      - uses: actions/checkout@v7 # want 003 high, want 001 low
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/merge
+      - run: make # want 003 high
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          ref: ${{ format('refs/pull/{0}/head', github.event.issue.number) }}
+      - run: npm ci # want 003 high
+  command:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: | # a text about the command is not the command
+          echo "gh pr checkout"
+          gh pr checkout "$NUMBER" # want 003 high
+          make
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+  git:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git fetch origin pull/${{ github.event.issue.number }}/head && git checkout FETCH_HEAD # want 003 medium execution_not_shown
+      - run: make # want 003 medium execution_not_shown
+  not-run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr checkout "$NUMBER" # want 003 medium execution_not_shown
+      - uses: antguard-fixture/lint@0123456789abcdef0123456789abcdef01234567 # want 003 medium execution_not_shown
+  read-token-with-secret:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - run: make # want 003 high
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}

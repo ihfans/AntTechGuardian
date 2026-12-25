@@ -311,7 +311,7 @@ kelemahan konfigurasi, bukan kerentanan yang sudah diketahui.
 | --- | --- | --- |
 | `AG-CI-001` | action atau reusable workflow tidak di-pin ke SHA commit penuh | sedang; rendah untuk action milik GitHub sendiri |
 | `AG-CI-002` | action punya advisory, tetapi ref-nya tidak menyebut versinya | dicantumkan sebagai tidak diperiksa; versi yang terdampak menjadi temuan kerentanan |
-| `AG-CI-003` | `pull_request_target` atau `workflow_run` men-checkout dan menjalankan kode pull request dengan akses ke secret atau token yang bisa menulis | tinggi; sedang bila file tidak memastikannya; rendah bila `actions/checkout` menolak fork |
+| `AG-CI-003` | `pull_request_target`, `workflow_run`, atau `issue_comment` men-checkout dan menjalankan kode pull request dengan akses ke secret atau token yang bisa menulis | tinggi; sedang bila file tidak memastikannya; rendah bila `actions/checkout` menolak fork |
 | `AG-CI-004` | `permissions` tidak diatur, atau `write-all` | rendah atau sedang |
 | `AG-CI-005` | teks yang bisa dipilih orang luar, misalnya judul issue, ditempelkan ke dalam skrip | tinggi; sedang bila file tidak memastikannya |
 
@@ -324,8 +324,12 @@ kelemahan konfigurasi, bukan kerentanan yang sudah diketahui.
 - **Tidak diperiksa.** Laporan mencantumkan apa yang tidak bisa diputuskan,
   misalnya apakah commit yang di-pin memang milik repository yang disebut dan
   bukan milik fork-nya. Itu bukan berarti lolos, dan tidak mengubah exit code.
-- **Tidak dicakup.** Checkout yang dipicu `issue_comment`, cache, artefak, dan
-  self-hosted runner.
+- **Komentar.** Siapa pun bisa memicu workflow `issue_comment`, dan
+  `actions/checkout` tidak menolak fork di sana. Pemeriksaan
+  `author_association` membuat temuannya sedang, bukan hilang: itu membatasi
+  siapa yang berkomentar, tetapi kode lain bisa di-push sebelum checkout
+  ([ADR-0048](adr/0048-checkout-after-a-comment.md)).
+- **Tidak dicakup.** Cache, artefak, dan self-hosted runner.
 - **Laporan.** Di JSON, temuannya ada di `findings` dengan `check`
   `ci_hardening`; objek dengan nama itu memuat apa yang diperiksa. Apakah
   sebuah temuan menggagalkan scan ditentukan oleh [policy](policy.id.md):

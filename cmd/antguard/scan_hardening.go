@@ -172,6 +172,8 @@ var (
 		cihardening.ReasonDefault:         "hardening_reason_default",
 		cihardening.ReasonRefuses:         "hardening_reason_refuses",
 		cihardening.ReasonCheckoutVersion: "hardening_reason_checkout_version",
+		cihardening.ReasonComment:         "hardening_reason_comment",
+		cihardening.ReasonLookup:          "hardening_reason_lookup",
 	}
 	hardeningFixKeys = map[string]string{
 		cihardening.RuleUnpinned:          "hardening_fix_unpinned",

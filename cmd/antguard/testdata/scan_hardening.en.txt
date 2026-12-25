@@ -1,9 +1,14 @@
-CI hardening (workflows examined: 19, action files: 3, findings: 65). These are settings to tighten, not known vulnerabilities:
+CI hardening (workflows examined: 24, action files: 3, findings: 91). These are settings to tighten, not known vulnerabilities:
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
       in .github/workflows/checkout-replaced.yml:10: job sometimes, event pull_request_target, github.event.pull_request.head.sha
       in .github/workflows/checkout-replaced.yml:16: job sometimes, event pull_request_target, runs the code
       fix: build the pull request in a workflow with the event "pull_request", or do not check out its code here
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-replaced.yml:30: job pull-request-again, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-replaced.yml:37: job pull-request-again, event pull_request_target, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
@@ -49,6 +54,57 @@ CI hardening (workflows examined: 19, action files: 3, findings: 65). These are 
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
       in .github/workflows/checkout-version.yml:59: job job-8, event pull_request_target, github.event.pull_request.head.sha
       in .github/workflows/checkout-version.yml:63: job job-8, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-association.yml:48: job contributors-too, event issue_comment, gh pr checkout
+      in .github/workflows/comment-association.yml:49: job contributors-too, event issue_comment, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-association.yml:54: job one-build-checked, event issue_comment, gh pr checkout
+      in .github/workflows/comment-association.yml:57: job one-build-checked, event issue_comment, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-both-events.yml:9: job build, event issue_comment, refs/pull/
+      in .github/workflows/comment-both-events.yml:12: job build, event issue_comment, runs the code
+      in .github/workflows/comment-both-events.yml:9: job build, event pull_request_target, refs/pull/
+      in .github/workflows/comment-both-events.yml:12: job build, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-checkout.yml:11: job ref, event issue_comment, refs/pull/
+      in .github/workflows/comment-checkout.yml:14: job ref, event issue_comment, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-checkout.yml:18: job format, event issue_comment, refs/pull/
+      in .github/workflows/comment-checkout.yml:21: job format, event issue_comment, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-checkout.yml:28: job command, event issue_comment, gh pr checkout
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-checkout.yml:48: job read-token-with-secret, event issue_comment, refs/pull/
+      in .github/workflows/comment-checkout.yml:51: job read-token-with-secret, event issue_comment, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-replaced.yml:9: job base-sometimes, event issue_comment, gh pr checkout
+      in .github/workflows/comment-replaced.yml:12: job base-sometimes, event issue_comment, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-replaced.yml:16: job pull-request-again, event issue_comment, gh pr checkout
+      in .github/workflows/comment-replaced.yml:20: job pull-request-again, event issue_comment, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/comment-replaced.yml:24: job tools-sometimes, event issue_comment, gh pr checkout
+      in .github/workflows/comment-replaced.yml:29: job tools-sometimes, event issue_comment, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-005
       text that an outsider can choose is pasted into a script, where it can add commands
@@ -156,6 +212,11 @@ CI hardening (workflows examined: 19, action files: 3, findings: 65). These are 
       in .github/workflows/checkout-possible.yml:56: job git, event pull_request_target, runs the code
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/checkout-replaced.yml:34: job pull-request-again, step again, event pull_request_target, gh pr checkout
+      in .github/workflows/checkout-replaced.yml:37: job pull-request-again, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
       code of a pull request is checked out in a job that has access to secrets or a writable token: current releases of actions/checkout refuse pull requests from forks here, but the commit does not say which release it is
       in .github/workflows/checkout-version.yml:67: job job-9, event pull_request_target, github.event.pull_request.head.sha
       in .github/workflows/checkout-version.yml:71: job job-9, event pull_request_target, runs the code
@@ -169,6 +230,66 @@ CI hardening (workflows examined: 19, action files: 3, findings: 65). These are 
       code of a pull request is checked out in a job that has access to secrets or a writable token: current releases of actions/checkout refuse pull requests from forks here, but the commit does not say which release it is
       in .github/workflows/checkout-version.yml:82: job job-11, event pull_request_target, github.event.pull_request.head.sha
       in .github/workflows/checkout-version.yml:85: job job-11, event pull_request_target, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may limit who can start this, but other code can be pushed to the pull request between the comment and the checkout; check that the workflow notices it
+      in .github/workflows/comment-association.yml:15: job job-condition, event issue_comment, refs/pull/
+      in .github/workflows/comment-association.yml:18: job job-condition, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may limit who can start this, but other code can be pushed to the pull request between the comment and the checkout; check that the workflow notices it
+      in .github/workflows/comment-association.yml:22: job step-condition, event issue_comment, gh pr checkout
+      in .github/workflows/comment-association.yml:24: job step-condition, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may limit who can start this, but other code can be pushed to the pull request between the comment and the checkout; check that the workflow notices it
+      in .github/workflows/comment-association.yml:29: job earlier-job, event issue_comment, gh pr checkout
+      in .github/workflows/comment-association.yml:30: job earlier-job, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may limit who can start this, but other code can be pushed to the pull request between the comment and the checkout; check that the workflow notices it
+      in .github/workflows/comment-association.yml:35: job earlier-step, event issue_comment, gh pr checkout
+      in .github/workflows/comment-association.yml:36: job earlier-step, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may limit who can start this, but other code can be pushed to the pull request between the comment and the checkout; check that the workflow notices it
+      in .github/workflows/comment-association.yml:40: job only-the-build, event issue_comment, gh pr checkout
+      in .github/workflows/comment-association.yml:41: job only-the-build, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: whether a later step runs it is not clear from the file
+      in .github/workflows/comment-checkout.yml:36: job git, event issue_comment, git checkout
+      in .github/workflows/comment-checkout.yml:37: job git, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: whether a later step runs it is not clear from the file
+      in .github/workflows/comment-checkout.yml:41: job not-run, event issue_comment, gh pr checkout
+      in .github/workflows/comment-checkout.yml:42: job not-run, event issue_comment, comes after the checkout
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: the commit comes from an earlier step that seems to look up the pull request, which antguard does not follow
+      in .github/workflows/comment-lookup.yml:11: job command, event issue_comment, steps.pr.outputs.sha
+      in .github/workflows/comment-lookup.yml:14: job command, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: the commit comes from an earlier step that seems to look up the pull request, which antguard does not follow
+      in .github/workflows/comment-lookup.yml:20: job action, event issue_comment, steps.pr.outputs.head_sha
+      in .github/workflows/comment-lookup.yml:23: job action, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: the commit comes from an earlier step that seems to look up the pull request, which antguard does not follow
+      in .github/workflows/comment-lookup.yml:41: job other-job, event issue_comment, needs.find.outputs.sha
+      in .github/workflows/comment-lookup.yml:44: job other-job, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: the commit comes from an earlier step that seems to look up the pull request, which antguard does not follow
+      in .github/workflows/comment-lookup.yml:50: job fork-by-name, event issue_comment, steps.pr.outputs.branch
+      in .github/workflows/comment-lookup.yml:54: job fork-by-name, event issue_comment, runs the code
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-003
+      code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may limit who can start this, but other code can be pushed to the pull request between the comment and the checkout; check that the workflow notices it
+      in .github/workflows/comment-replaced.yml:17: job pull-request-again, step again, event issue_comment, gh pr checkout
+      in .github/workflows/comment-replaced.yml:20: job pull-request-again, event issue_comment, runs the code
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-004
       the token gets write access to everything (write-all)
@@ -248,6 +369,14 @@ CI hardening (workflows examined: 19, action files: 3, findings: 65). These are 
       action or workflow of GitHub itself that is not pinned to a full commit SHA
       in .github/workflows/checkout-version.yml:82
       policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v7
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/comment-both-events.yml:9
+      policy: warning (severity-threshold)
+  [○ LOW] AG-CI-001  actions/checkout@v7
+      action or workflow of GitHub itself that is not pinned to a full commit SHA
+      in .github/workflows/comment-checkout.yml:11
+      policy: warning (severity-threshold)
   [○ LOW] AG-CI-001  actions/checkout@v4
       action or workflow of GitHub itself that is not pinned to a full commit SHA
       in .github/workflows/pinning-workflow.yml:15
@@ -290,10 +419,10 @@ CI hardening (workflows examined: 19, action files: 3, findings: 65). These are 
       in .github/workflows/permissions-not-set.yml:6: job second
       policy: warning (severity-threshold)
   Not checked (this is not a pass):
-    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 24)
+    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 43)
     AG-CI-003: a reusable workflow or an action checks out a pull request; its caller decides whether secrets are within reach (places: 1)
-    AG-CI-003: which code is checked out is only known when the workflow runs (places: 1)
-    AG-CI-003: the commit of a pull request is passed to another workflow or a local action, which is not followed (places: 2)
+    AG-CI-003: which code is checked out is only known when the workflow runs (places: 3)
+    AG-CI-003: the commit of a pull request is passed to another workflow or a local action, which is not followed (places: 3)
     AG-CI-004: a reusable workflow gets its permissions from the workflow that calls it (places: 1)
     AG-CI-005: an expression that antguard does not understand (places: 1)
     AG-CI-005: a script contains an input, an output or a variable set by an earlier step, whose origin is not followed (places: 3)

@@ -36,7 +36,7 @@ What the file shows is often not enough for a verdict. A condition may keep stra
 
 - Nearly every project gets medium or low findings for unpinned actions. They are warnings and leave the exit code alone unless `fail_severity` is lowered.
 - On the workflows of 13 public repositories (2026-12-25), the results of `AG-CI-001` (327) and `AG-CI-004` (25) were the same as those of a separate checker written in Python. The only difference was one repository with an `actions.lock`, which that checker does not read. There was one finding of `AG-CI-003`, marked possible, and none of `AG-CI-005`. This measures agreement, not how many weaknesses are missed.
-- Not detected: pull request code checked out by `issue_comment` and other events than the two named; runs started by `pull_request` on self-hosted runners; poisoned caches and artifacts; programs that run project code but are not in the list of known commands (reported as possible after a checkout); values that pass through step outputs (listed as not checked); jobs without a secret and with a read-only token for `AG-CI-003`.
+- Not detected: pull request code checked out by other events than the two named (`issue_comment` was added by [ADR-0048](0048-checkout-after-a-comment.md)); runs started by `pull_request` on self-hosted runners; poisoned caches and artifacts; programs that run project code but are not in the list of known commands (reported as possible after a checkout); values that pass through step outputs (listed as not checked); jobs without a secret and with a read-only token for `AG-CI-003`.
 - Findings cannot be accepted with an exception yet. A file can be left out with `scope.exclude` ([ADR-0036](0036-scope-exclusions.md)).
 
 ## Alternatives considered

@@ -304,7 +304,7 @@ weaknesses of the configuration, not known vulnerabilities.
 | --- | --- | --- |
 | `AG-CI-001` | an action or reusable workflow is not pinned to a full commit SHA | medium; low for actions of GitHub itself |
 | `AG-CI-002` | an action has an advisory, but its ref does not say which version it is | listed as not checked; an affected version is a vulnerability finding |
-| `AG-CI-003` | `pull_request_target` or `workflow_run` checks out and runs the code of a pull request with access to secrets or a writable token | high; medium when the file does not settle it; low when `actions/checkout` refuses forks |
+| `AG-CI-003` | `pull_request_target`, `workflow_run` or `issue_comment` checks out and runs the code of a pull request with access to secrets or a writable token | high; medium when the file does not settle it; low when `actions/checkout` refuses forks |
 | `AG-CI-004` | `permissions` is not set, or is `write-all` | low or medium |
 | `AG-CI-005` | text that an outsider can choose, such as the title of an issue, is pasted into a script | high; medium when the file does not settle it |
 
@@ -316,8 +316,12 @@ weaknesses of the configuration, not known vulnerabilities.
 - **Not checked.** The report lists what the rules could not decide, for
   example whether a pinned commit really belongs to the named repository and
   not to a fork of it. This is not a pass and does not change the exit code.
-- **Not covered.** Checkouts started by `issue_comment`, caches, artifacts and
-  self-hosted runners.
+- **Comments.** Anybody can start an `issue_comment` workflow, and
+  `actions/checkout` does not refuse forks there. A check of
+  `author_association` makes the finding medium, not absent: it limits who
+  comments, but other code can be pushed before the checkout
+  ([ADR-0048](adr/0048-checkout-after-a-comment.md)).
+- **Not covered.** Caches, artifacts and self-hosted runners.
 - **Report.** In JSON the findings are in `findings` with `check`
   `ci_hardening`; the object of that name says what was examined. Whether a
   finding fails the scan is decided by the [policy](policy.md): by default

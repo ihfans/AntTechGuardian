@@ -24,3 +24,14 @@ jobs:
       - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
         if: github.event_name == 'pull_request_target'
       - run: make
+  pull-request-again:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: gh pr checkout "$NUMBER" # want 003 medium guarded
+        name: again
+        if: github.actor == 'maintainer'
+      - run: make # want 003 high, want 003 medium guarded

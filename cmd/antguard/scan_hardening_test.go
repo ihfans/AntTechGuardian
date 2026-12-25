@@ -61,6 +61,8 @@ func TestScanHardening(t *testing.T) {
 	}{
 		"pinning":             {rule: cihardening.RuleUnpinned, level: domain.RiskMedium, action: domain.PolicyWarn},
 		"checkout":            {rule: cihardening.RuleUntrustedCheckout, level: domain.RiskHigh, action: domain.PolicyFail, code: domain.ExitPolicyFail},
+		"comment":             {rule: cihardening.RuleUntrustedCheckout, level: domain.RiskHigh, action: domain.PolicyFail, code: domain.ExitPolicyFail},
+		"comment-safe":        {},
 		"permissions":         {rule: cihardening.RulePermissions, level: domain.RiskMedium, action: domain.PolicyWarn},
 		"injection":           {rule: cihardening.RuleInjection, level: domain.RiskHigh, action: domain.PolicyFail, code: domain.ExitPolicyFail},
 		"checkout-safe":       {},
@@ -153,7 +155,7 @@ func TestScanHardeningPolicy(t *testing.T) {
 
 func TestScanHardeningTextGolden(t *testing.T) {
 	db := newTestDB(t, time.Now(), testEcosystems)
-	dir := temprepo.New(t, hardeningFiles(t, "checkout", "injection", "injection-upstream", "permissions", "pinning"), temprepo.Options{})
+	dir := temprepo.New(t, hardeningFiles(t, "checkout", "comment", "injection", "injection-upstream", "permissions", "pinning"), temprepo.Options{})
 	for _, lang := range []string{"en", "id"} {
 		t.Run(lang, func(t *testing.T) {
 			r := scanIn(t, dir, "scan", "--db-path", db, "--lang", lang, "--verbose")
