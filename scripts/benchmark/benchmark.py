@@ -618,6 +618,7 @@ class Benchmark:
     def render(self):
         cmp, corpus, data = (load(self.work / f) for f in ("compare.json", "corpus.json", "data.json"))
         rules, checks = load(HERE / "verdicts.json"), load(HERE / "sample.json")
+        earlier = load(HERE / "earlier-runs.json")
         api_time = load(self.work / "api.json")["asked_at"]
         units, summary = cmp["units"], cmp["summary"]
         commit = self.run("git", "-C", ROOT, "rev-parse", "HEAD").stdout.decode().strip()
@@ -664,7 +665,10 @@ class Benchmark:
         table(["Rule", "True positive", "False positive", "False negative", "True negative"], rows + [total(rows)])
         out += ["All differences from the labels:", ""]
         grouped = collections.Counter((d["case"], d["kind"], d.get("reason", "**not explained**")) for d in corpus["differences"])
-        table(["Case", "Difference", "Count", "Reason"], [[f"`{c}`", k, n, r] for (c, k, r), n in sorted(grouped.items())])
+        if grouped:
+            table(["Case", "Difference", "Count", "Reason"], [[f"`{c}`", k, n, r] for (c, k, r), n in sorted(grouped.items())])
+        else:
+            out += ["None.", ""]
 
         out += ["### Public repositories: result of the scan", "",
                 "Exit code 3 means that the scan did not deliver a complete answer, also when it lists findings. "
@@ -687,7 +691,18 @@ class Benchmark:
                 + (", ".join(s["repo"] for s in summary if s["exit"] == 3 and s["exit_without_undetermined"] != 3) or "none") + ".",
                 f"- With the GitHub Advisory Database as a second source: {sum(s['ghsa_added'] for s in summary)} findings "
                 f"added, {sum(s['ghsa_removed'] for s in summary)} removed, "
-                f"{sum(s['exit'] != s['exit_ghsa'] for s in summary)} exit codes changed.", ""]
+                f"{sum(s['exit'] != s['exit_ghsa'] for s in summary)} exit codes changed.",
+                f"- Advisories decided by their ranges of releases, with a git range that was not evaluated: "
+                f"{sum(s['summary'].get('git_ranges_set_aside', 0) for s in summary)}, in "
+                f"{sum(s['summary'].get('git_ranges_set_aside', 0) > 0 for s in summary)} repositories.", ""]
+        runs = [r["repositories"] for r in earlier] + [
+            {s["repo"]: {"exit": s["exit"], "undetermined": s["summary"]["undetermined"],
+                         "vulnerabilities": s["summary"]["vulnerabilities"] or 0} for s in summary}]
+        out += ["The same repositories in every run, the oldest first and this one last ("
+                + ", ".join(f"`{c[:12]}`" for c in [*(r["antguard_commit"] for r in earlier), commit]) + "):", ""]
+        table(["Repository", "Exit", "Undecided", "Vulnerabilities"],
+              [[s["repo"], *(", ".join(str(r[s["repo"]][f]) if s["repo"] in r else "-" for r in runs)
+                             for f in ("exit", "undetermined", "vulnerabilities"))] for s in summary])
         gaps = collections.Counter((g["status"], re.sub(r"^.*?: (?=no adapter)|^\S+: ", "", g.get("detail", "")) if
                                     g["status"] == "parse_error" else g.get("detail", "").split(":")[0])
                                    for s in summary for g in s["gaps"])
@@ -826,7 +841,8 @@ class Benchmark:
                           if v["verdict"] == k) for k in sorted({v["verdict"] for v in cmp["versions"]})},
             "coverage_gaps": {s["repo"]: s["gaps"] for s in summary if s["gaps"]},
             "files_not_mentioned": [f"{s['repo']}: {s['path']}" for s in cmp["silent"]],
-            "scans": {s["repo"]: {k: s[k] for k in ("exit", "reasons", "summary")} for s in summary}})
+            "scans": {s["repo"]: {k: s[k] for k in ("exit", "reasons", "summary")} for s in summary},
+            "earlier_runs": earlier})
         if any(u["class"] == "unclassified" for u in [*units, *cmp["versions"]]) or cmp["stale_verdicts"]:
             log("differences changed: review scripts/benchmark/verdicts.json and the analysis in", DOC.name)
 

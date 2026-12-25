@@ -63,25 +63,13 @@ jobs:
 
 ## Jika setiap scan berakhir dengan 3
 
-Ini umum terjadi, terutama untuk Python ([sebabnya](exit-codes.id.md#seberapa-sering-ini-terjadi)). Pemeriksaan yang selalu merah akan segera diabaikan, lalu ikut menutupi masalah yang nyata. Tangani alasannya dengan urutan ini:
+Ini umum terjadi ([sebabnya](exit-codes.id.md#seberapa-sering-ini-terjadi)). Pemeriksaan yang selalu merah akan segera diabaikan, lalu ikut menutupi masalah yang nyata. Tangani alasannya dengan urutan ini:
 
 1. **Database tidak ada atau basi:** perbaiki langkah update.
 2. **File tidak didukung atau rusak:** [terima atau kecualikan](configuration.id.md#menerima-file-yang-tidak-bisa-dibaca-antguard) satu per satu, dengan alasan dan tanggal kedaluwarsa. Dengan begitu celah baru tetap ketahuan.
-3. **Advisory yang tidak bisa diputuskan:** tidak ada pengaturan yang menerimanya. Jika hanya ini alasan yang tersisa, toleransi persis alasan ini di langkah scan. Caranya butuh [`jq`](https://jqlang.org), yang tersedia di runner Ubuntu milik GitHub:
+3. **Advisory yang tidak bisa diputuskan:** tidak ada pengaturan yang menerimanya. [Periksa satu per satu](exit-codes.id.md#advisory-yang-tidak-bisa-diputuskan); pemeriksaan tetap merah sampai advisory itu diperbaiki atau paketnya tidak dipakai lagi.
 
-```yaml
-      - name: Scan
-        run: |
-          antguard scan || true # laporan yang mudah dibaca
-          antguard scan --output json > antguard.json || true
-          jq -e '([.exit.reasons[].code] - ["MATCH_INCOMPLETE"]) == []' antguard.json
-```
-
-Baris terakhir yang menentukan. Baris itu lolos bila tidak ada alasan untuk gagal, atau hanya ada `MATCH_INCOMPLETE`. Baris itu gagal untuk policy yang gagal (`POLICY_FAIL`), database yang tidak ada, file yang tidak terbaca, dan ketika scan berhenti tanpa menulis laporan.
-
-Konsekuensinya: advisory yang tidak bisa diputuskan `antguard` tidak lagi menghentikan build. Advisory itu tetap ada di laporan, di bawah "Advisory yang tidak bisa dievaluasi"; periksa daftar itu dari waktu ke waktu.
-
-Jangan hanya menulis `antguard scan || true`. Itu juga mengabaikan paket berbahaya.
+Jangan menulis `antguard scan || true`. Itu mengabaikan semua alasan, termasuk paket berbahaya.
 
 ## Kecepatan dan ukuran unduhan
 

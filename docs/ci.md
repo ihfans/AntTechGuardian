@@ -63,25 +63,13 @@ jobs:
 
 ## When every scan ends with 3
 
-This is common, above all for Python ([why](exit-codes.md#how-often-this-happens)). A check that is always red is soon ignored, and then it also hides the real problems. Go through the reasons in this order:
+This is common ([why](exit-codes.md#how-often-this-happens)). A check that is always red is soon ignored, and then it also hides the real problems. Go through the reasons in this order:
 
 1. **Missing or old database:** correct the update step.
 2. **Unsupported or broken files:** [acknowledge or exclude them](configuration.md#accept-a-file-that-antguard-cannot-read) one by one, with a reason and an expiry date. Then new gaps are still noticed.
-3. **Undecided advisories:** no setting accepts them. If they are the only reason left, tolerate exactly this reason in the scan step. It needs [`jq`](https://jqlang.org), which GitHub's Ubuntu runners have:
+3. **Undecided advisories:** no setting accepts them. [Check each one](exit-codes.md#undecided-advisories); the check stays red until the advisory is corrected or the package is gone.
 
-```yaml
-      - name: Scan
-        run: |
-          antguard scan || true # the readable report
-          antguard scan --output json > antguard.json || true
-          jq -e '([.exit.reasons[].code] - ["MATCH_INCOMPLETE"]) == []' antguard.json
-```
-
-The last line decides. It passes when there is no reason to fail, or only `MATCH_INCOMPLETE`. It fails for a failed policy (`POLICY_FAIL`), a missing database, an unreadable file, and when the scan stopped without writing a report.
-
-What you accept with this: an advisory that `antguard` could not decide no longer stops the build. It is still in the report under "Advisories that could not be evaluated"; look at the list from time to time.
-
-Do not write `antguard scan || true` alone. It also ignores malicious packages.
+Do not write `antguard scan || true`. It ignores every reason, also malicious packages.
 
 ## Speed and download size
 

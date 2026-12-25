@@ -1,6 +1,6 @@
 {
  "generated_by": "scripts/benchmark/benchmark.py",
- "antguard_commit": "1c33560ee38bf3f81a5a46924e240e57b8fa90d5",
+ "antguard_commit": "91ad0017e4701f0e817958d64ede3f5b2b89fe7d",
  "data": {
   "exports": {
    "Go": {
@@ -64,7 +64,7 @@
   "kev_catalog": "2026.12.23",
   "kev_entries": 1867
  },
- "api_asked_at": "2026-12-25T09:02:22Z",
+ "api_asked_at": "2026-12-25T18:55:08Z",
  "corpus": {
   "cases": 79,
   "records": 108,
@@ -159,10 +159,10 @@
      "true_positive": 7,
      "false_positive": 0,
      "false_negative": 0,
-     "true_negative": 24,
-     "undecided": 5
+     "true_negative": 29,
+     "undecided": 0
     },
-    "wrong_exit": 3,
+    "wrong_exit": 0,
     "not_checked": 0
    },
    "yarn": {
@@ -298,427 +298,6 @@
    "python-poetry/poetry: certifi 2020.12.5 CVE-2024-39689 GHSA-248v-346w-9cwc PYSEC-2024-230 [tests/fixtures/up_to_date_lock/poetry.lock]",
    "python-poetry/poetry: certifi 2020.6.20 CVE-2024-39689 GHSA-248v-346w-9cwc PYSEC-2024-230 [tests/fixtures/outdated_lock/poetry.lock]"
   ],
-  "git-range-next-to-versions": [
-   "traefik/traefik: html5lib 1.1 CVE-2016-9909 GHSA-v9v9-xffq-rwr4 PYSEC-2017-14 [docs/requirements.txt]",
-   "traefik/traefik: html5lib 1.1 CVE-2016-9910 GHSA-8f6m-gfq9-g33v PYSEC-2017-15 [docs/requirements.txt]",
-   "traefik/traefik: jinja2 3.0.0 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [docs/requirements.txt]",
-   "traefik/traefik: jinja2 3.0.0 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [docs/requirements.txt]",
-   "traefik/traefik: pygments 2.11.2 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [docs/requirements.txt]",
-   "traefik/traefik: requests 2.25.1 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [docs/requirements.txt]",
-   "traefik/traefik: requests 2.25.1 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [docs/requirements.txt]",
-   "traefik/traefik: urllib3 1.26.5 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [docs/requirements.txt]",
-   "traefik/traefik: urllib3 1.26.5 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [docs/requirements.txt]",
-   "traefik/traefik: urllib3 1.26.5 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [docs/requirements.txt]",
-   "traefik/traefik: urllib3 1.26.5 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [docs/requirements.txt]",
-   "traefik/traefik: urllib3 1.26.5 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [docs/requirements.txt]",
-   "jupyterlab/jupyterlab: ipython 9.16.1 CVE-2015-6938 GHSA-4vwq-x64q-j4cj PYSEC-2015-24 PYSEC-2015-26 [pyproject.toml]",
-   "jupyterlab/jupyterlab: ipython 9.16.1 CVE-2015-7337 GHSA-92mr-v722-f48m PYSEC-2015-25 PYSEC-2015-27 [pyproject.toml]",
-   "jupyterlab/jupyterlab: ipython 9.16.1 CVE-2015-4706 GHSA-q326-jhw3-699g PYSEC-2017-45 [pyproject.toml]",
-   "jupyterlab/jupyterlab: ipython 9.16.1 CVE-2015-4707 GHSA-66gw-5xpf-gfp5 PYSEC-2017-46 [pyproject.toml]",
-   "jupyterlab/jupyterlab: ipython 9.16.1 CVE-2015-5607 GHSA-7fc2-rm35-2pp7 PYSEC-2017-47 [pyproject.toml]",
-   "jupyterlab/jupyterlab: ipython 9.16.1 CVE-2022-21699 GHSA-pq7m-3gw7-gq5x PYSEC-2022-12 [pyproject.toml]",
-   "jupyterlab/jupyterlab: ipython 9.16.1 CVE-2023-24816 GHSA-29gw-9793-fvw7 PYSEC-2023-17 [pyproject.toml]",
-   "jupyterlab/jupyterlab: scipy 1.17.1 CVE-2013-4251 GHSA-xp76-357g-9wqq PYSEC-2019-156 [pyproject.toml]",
-   "python-poetry/poetry: cryptography 42.0.3 CVE-2016-9243 GHSA-q3cj-2r34-2cwc PYSEC-2017-8 [poetry.lock]",
-   "python-poetry/poetry: cryptography 42.0.3 CVE-2023-23931 GHSA-w7pp-m8wf-vj6r PYSEC-2023-11 [poetry.lock]",
-   "python-poetry/poetry: cryptography 42.0.3 CVE-2023-49083 GHSA-jfhm-5ghh-2f97 PYSEC-2023-254 [poetry.lock]",
-   "python-poetry/poetry: requests 2.24.0 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [tests/fixtures/outdated_lock/poetry.lock]",
-   "python-poetry/poetry: requests 2.24.0 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [tests/fixtures/outdated_lock/poetry.lock]",
-   "python-poetry/poetry: requests 2.25.1 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [tests/fixtures/up_to_date_lock/poetry.lock, tests/fixtures/with_path_dependency/poetry.lock]",
-   "python-poetry/poetry: requests 2.25.1 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [tests/fixtures/up_to_date_lock/poetry.lock, tests/fixtures/with_path_dependency/poetry.lock]",
-   "python-poetry/poetry: requests 2.31.0 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [poetry.lock]",
-   "python-poetry/poetry: requests 2.31.0 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [poetry.lock]",
-   "python-poetry/poetry: requests 2.31.0 CVE-2023-32681 GHSA-j8r2-6x86-q33q PYSEC-2023-74 [poetry.lock]",
-   "python-poetry/poetry: setuptools 69.1.0 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [poetry.lock]",
-   "python-poetry/poetry: urllib3 1.25.10 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [tests/fixtures/outdated_lock/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.25.10 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [tests/fixtures/outdated_lock/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.25.10 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [tests/fixtures/outdated_lock/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.25.10 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [tests/fixtures/outdated_lock/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.26.14 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [tests/fixtures/with_path_dependency/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.26.14 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [tests/fixtures/with_path_dependency/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.26.14 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [tests/fixtures/with_path_dependency/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.26.14 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [tests/fixtures/with_path_dependency/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.26.14 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [tests/fixtures/with_path_dependency/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.26.3 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [tests/fixtures/up_to_date_lock/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.26.3 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [tests/fixtures/up_to_date_lock/poetry.lock]",
-   "python-poetry/poetry: urllib3 1.26.3 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [tests/fixtures/up_to_date_lock/poetry.lock]",
-   "python-poetry/poetry: urllib3 2.2.0 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [poetry.lock]",
-   "python-poetry/poetry: urllib3 2.2.0 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [poetry.lock]",
-   "python-poetry/poetry: urllib3 2.2.0 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [poetry.lock]",
-   "python-poetry/poetry: urllib3 2.2.0 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [poetry.lock]",
-   "python-poetry/poetry: urllib3 2.2.0 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [poetry.lock]",
-   "python-poetry/poetry: urllib3 2.2.0 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [poetry.lock]",
-   "python-poetry/poetry: urllib3 2.2.0 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [poetry.lock]",
-   "fastapi/full-stack-fastapi-template: certifi 2026.10.19 CVE-2024-39689 GHSA-248v-346w-9cwc PYSEC-2024-230 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: fastapi 0.165.0 CVE-2021-32677 GHSA-8h2j-cgx8-6xv7 PYSEC-2021-100 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: fastapi 0.165.0 CVE-2024-24762 GHSA-2jv5-9r88-3w3p GHSA-qf9m-vfgh-m389 PYSEC-2024-38 PYSEC-2026-1850 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: idna 3.18 CVE-2024-3651 GHSA-jjg7-2v4v-x38h PYSEC-2024-60 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: jinja2 3.1.6 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: jinja2 3.1.6 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: mako 1.4.2 CVE-2022-40023 GHSA-v973-fxgf-6xhp PYSEC-2022-260 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: markdown-it-py 4.2.0 CVE-2023-26302 GHSA-jrwr-5x3p-hvc3 PYSEC-2023-23 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: markdown-it-py 4.2.0 CVE-2023-26303 GHSA-vrjv-mxr7-vjf8 PYSEC-2023-24 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: pydantic 2.14.4 CVE-2021-29510 GHSA-5jqp-qgf6-3pvh PYSEC-2021-47 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: pygments 2.20.0 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: pyjwt 2.15.1 CVE-2022-29217 GHSA-ffqj-6fqr-9h24 PYSEC-2022-202 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: requests 2.34.2 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: requests 2.34.2 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: requests 2.34.2 CVE-2023-32681 GHSA-j8r2-6x86-q33q PYSEC-2023-74 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: starlette 1.10.0 CVE-2023-30798 GHSA-74m5-2c7w-9w3x PYSEC-2023-48 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: urllib3 2.8.0 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: urllib3 2.8.0 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: urllib3 2.8.0 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: urllib3 2.8.0 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: urllib3 2.8.0 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: urllib3 2.8.0 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: urllib3 2.8.0 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [uv.lock]",
-   "fastapi/full-stack-fastapi-template: websockets 16.0 CVE-2021-33880 GHSA-8ch4-58qp-g3mp PYSEC-2021-95 [uv.lock]",
-   "pdm-project/pdm: certifi 2025.1.31 CVE-2024-39689 GHSA-248v-346w-9cwc PYSEC-2024-230 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: certifi 2026.11.20 CVE-2024-39689 GHSA-248v-346w-9cwc PYSEC-2024-230 [pdm.lock]",
-   "pdm-project/pdm: cryptography 48.0.0 CVE-2016-9243 GHSA-q3cj-2r34-2cwc PYSEC-2017-8 [pdm.lock]",
-   "pdm-project/pdm: cryptography 48.0.0 CVE-2023-23931 GHSA-w7pp-m8wf-vj6r PYSEC-2023-11 [pdm.lock]",
-   "pdm-project/pdm: cryptography 48.0.0 CVE-2023-49083 GHSA-jfhm-5ghh-2f97 PYSEC-2023-254 [pdm.lock]",
-   "pdm-project/pdm: cryptography 48.0.0 CVE-2024-26130 GHSA-6vqw-3v5j-54x4 PYSEC-2024-225 [pdm.lock]",
-   "pdm-project/pdm: idna 3.20 CVE-2024-3651 GHSA-jjg7-2v4v-x38h PYSEC-2024-60 [pdm.lock]",
-   "pdm-project/pdm: jinja2 2.11.3 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [tests/fixtures/projects/demo-package/pdm.lock, tests/fixtures/projects/demo-package/requirements.txt, tests/fixtures/projects/demo-package/requirements_simple.txt]",
-   "pdm-project/pdm: jinja2 2.11.3 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [tests/fixtures/projects/demo-package/pdm.lock, tests/fixtures/projects/demo-package/requirements.txt, tests/fixtures/projects/demo-package/requirements_simple.txt]",
-   "pdm-project/pdm: jinja2 3.1.6 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [pdm.lock]",
-   "pdm-project/pdm: jinja2 3.1.6 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [pdm.lock]",
-   "pdm-project/pdm: markdown-it-py 4.1.0 CVE-2023-26302 GHSA-jrwr-5x3p-hvc3 PYSEC-2023-23 [pdm.lock]",
-   "pdm-project/pdm: markdown-it-py 4.1.0 CVE-2023-26303 GHSA-vrjv-mxr7-vjf8 PYSEC-2023-24 [pdm.lock]",
-   "pdm-project/pdm: pygments 2.20.0 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [pdm.lock]",
-   "pdm-project/pdm: requests 2.26.0 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [tests/fixtures/projects/demo-package-has-dep-with-extras/pdm.lock, tests/fixtures/projects/demo-package-has-dep-with-extras/requirements.txt]",
-   "pdm-project/pdm: requests 2.26.0 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [tests/fixtures/projects/demo-package-has-dep-with-extras/pdm.lock, tests/fixtures/projects/demo-package-has-dep-with-extras/requirements.txt]",
-   "pdm-project/pdm: requests 2.27.1 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: requests 2.27.1 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: setuptools 84.2.1 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [pdm.lock]",
-   "pdm-project/pdm: setuptools 84.2.1 BIT-setuptools-2025-47273 CVE-2025-47273 GHSA-5rjg-fvgr-3xxf PYSEC-2025-49 [pdm.lock]",
-   "pdm-project/pdm: urllib3 1.26.20 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: urllib3 1.26.20 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: urllib3 1.26.20 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: urllib3 1.26.20 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: urllib3 1.26.20 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: urllib3 1.26.20 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: urllib3 1.26.20 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [tests/fixtures/projects/demo/pdm.lock, tests/fixtures/projects/demo/pylock.toml]",
-   "pdm-project/pdm: urllib3 1.26.7 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [tests/fixtures/projects/demo-package-has-dep-with-extras/pdm.lock, tests/fixtures/projects/demo-package-has-dep-with-extras/requirements.txt]",
-   "pdm-project/pdm: urllib3 1.26.7 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [tests/fixtures/projects/demo-package-has-dep-with-extras/pdm.lock, tests/fixtures/projects/demo-package-has-dep-with-extras/requirements.txt]",
-   "pdm-project/pdm: urllib3 1.26.7 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [tests/fixtures/projects/demo-package-has-dep-with-extras/pdm.lock, tests/fixtures/projects/demo-package-has-dep-with-extras/requirements.txt]",
-   "pdm-project/pdm: urllib3 1.26.7 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [tests/fixtures/projects/demo-package-has-dep-with-extras/pdm.lock, tests/fixtures/projects/demo-package-has-dep-with-extras/requirements.txt]",
-   "pdm-project/pdm: urllib3 1.26.7 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [tests/fixtures/projects/demo-package-has-dep-with-extras/pdm.lock, tests/fixtures/projects/demo-package-has-dep-with-extras/requirements.txt]",
-   "pdm-project/pdm: urllib3 2.6.3 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [pdm.lock]",
-   "pdm-project/pdm: urllib3 2.6.3 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [pdm.lock]",
-   "pdm-project/pdm: urllib3 2.6.3 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [pdm.lock]",
-   "pdm-project/pdm: urllib3 2.6.3 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [pdm.lock]",
-   "pdm-project/pdm: urllib3 2.6.3 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [pdm.lock]",
-   "pdm-project/pdm: urllib3 2.6.3 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [pdm.lock]",
-   "pdm-project/pdm: urllib3 2.6.3 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [pdm.lock]",
-   "pdm-project/pdm: werkzeug 0.16.0 CVE-2019-14806 GHSA-gq9m-qvpx-68hc PYSEC-2019-140 [tests/fixtures/requirements-include.txt, tests/fixtures/requirements.txt]",
-   "pdm-project/pdm: werkzeug 1.0.1 CVE-2019-14806 GHSA-gq9m-qvpx-68hc PYSEC-2019-140 [tests/fixtures/projects/demo-package/pdm.lock, tests/fixtures/projects/demo-package/requirements.txt, tests/fixtures/projects/demo-package/requirements_simple.txt]",
-   "pdm-project/pdm: werkzeug 3.1.8 CVE-2019-14806 GHSA-gq9m-qvpx-68hc PYSEC-2019-140 [pdm.lock]",
-   "pdm-project/pdm: werkzeug 3.1.8 CVE-2022-29361 PYSEC-2022-203 [pdm.lock]",
-   "pdm-project/pdm: werkzeug 3.1.8 CVE-2023-46136 GHSA-hrfv-mqp8-q5rw PYSEC-2023-221 [pdm.lock]",
-   "pdm-project/pdm: werkzeug 3.1.8 CVE-2023-23934 GHSA-px8h-6qxv-m22q PYSEC-2023-57 [pdm.lock]",
-   "pdm-project/pdm: werkzeug 3.1.8 CVE-2023-25577 GHSA-xg9f-g7g7-2323 PYSEC-2023-58 [pdm.lock]",
-   "litestar-org/litestar: cryptography 42.0.5 CVE-2016-9243 GHSA-q3cj-2r34-2cwc PYSEC-2017-8 [pdm.lock]",
-   "litestar-org/litestar: cryptography 42.0.5 CVE-2023-23931 GHSA-w7pp-m8wf-vj6r PYSEC-2023-11 [pdm.lock]",
-   "litestar-org/litestar: cryptography 42.0.5 CVE-2023-49083 GHSA-jfhm-5ghh-2f97 PYSEC-2023-254 [pdm.lock]",
-   "litestar-org/litestar: cryptography 42.0.5 CVE-2024-26130 GHSA-6vqw-3v5j-54x4 PYSEC-2024-225 [pdm.lock]",
-   "litestar-org/litestar: html5lib 1.1 CVE-2016-9909 GHSA-v9v9-xffq-rwr4 PYSEC-2017-14 [pdm.lock]",
-   "litestar-org/litestar: html5lib 1.1 CVE-2016-9910 GHSA-8f6m-gfq9-g33v PYSEC-2017-15 [pdm.lock]",
-   "litestar-org/litestar: jinja2 3.1.3 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [pdm.lock]",
-   "litestar-org/litestar: jinja2 3.1.3 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [pdm.lock]",
-   "litestar-org/litestar: mako 1.3.2 CVE-2022-40023 GHSA-v973-fxgf-6xhp PYSEC-2022-260 [pdm.lock]",
-   "litestar-org/litestar: markdown-it-py 3.0.0 CVE-2023-26302 GHSA-jrwr-5x3p-hvc3 PYSEC-2023-23 [pdm.lock]",
-   "litestar-org/litestar: markdown-it-py 3.0.0 CVE-2023-26303 GHSA-vrjv-mxr7-vjf8 PYSEC-2023-24 [pdm.lock]",
-   "litestar-org/litestar: piccolo 1.5.0 CVE-2023-41885 GHSA-h7cm-mrvq-wcfr PYSEC-2023-173 [pdm.lock]",
-   "litestar-org/litestar: piccolo 1.5.0 CVE-2023-47128 GHSA-xq59-7jf3-rjc6 PYSEC-2023-241 [pdm.lock]",
-   "litestar-org/litestar: pydantic 2.6.4 CVE-2021-29510 GHSA-5jqp-qgf6-3pvh PYSEC-2021-47 [pdm.lock]",
-   "litestar-org/litestar: pygments 2.17.2 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [pdm.lock]",
-   "litestar-org/litestar: pymongo 4.6.1 CVE-2013-2132 GHSA-x33v-f3gp-gw2c PYSEC-2013-30 [pdm.lock]",
-   "litestar-org/litestar: requests 2.31.0 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [pdm.lock]",
-   "litestar-org/litestar: requests 2.31.0 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [pdm.lock]",
-   "litestar-org/litestar: requests 2.31.0 CVE-2023-32681 GHSA-j8r2-6x86-q33q PYSEC-2023-74 [pdm.lock]",
-   "litestar-org/litestar: setuptools 69.0.3 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [pdm.lock]",
-   "litestar-org/litestar: starlette 0.37.2 CVE-2023-30798 GHSA-74m5-2c7w-9w3x PYSEC-2023-48 [pdm.lock]",
-   "litestar-org/litestar: tornado 6.4 CVE-2014-9720 GHSA-8vpw-mgpf-mpvv PYSEC-2020-213 [pdm.lock]",
-   "litestar-org/litestar: twisted 23.10.0 CVE-2019-12387 GHSA-6cc5-2vg4-cc7m PYSEC-2019-128 [pdm.lock]",
-   "litestar-org/litestar: twisted 23.10.0 CVE-2022-21716 GHSA-rv6r-3f5q-9rgx PYSEC-2022-160 [pdm.lock]",
-   "litestar-org/litestar: twisted 23.10.0 CVE-2022-24801 GHSA-c2jg-hw38-jrqq PYSEC-2022-195 [pdm.lock]",
-   "litestar-org/litestar: twisted 23.10.0 CVE-2022-21712 GHSA-92x2-jw7w-xvvx PYSEC-2022-27 [pdm.lock]",
-   "litestar-org/litestar: urllib3 2.2.0 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [pdm.lock]",
-   "litestar-org/litestar: urllib3 2.2.0 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [pdm.lock]",
-   "litestar-org/litestar: urllib3 2.2.0 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [pdm.lock]",
-   "litestar-org/litestar: urllib3 2.2.0 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [pdm.lock]",
-   "litestar-org/litestar: urllib3 2.2.0 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [pdm.lock]",
-   "litestar-org/litestar: urllib3 2.2.0 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [pdm.lock]",
-   "litestar-org/litestar: urllib3 2.2.0 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [pdm.lock]",
-   "litestar-org/litestar: websockets 12.0 CVE-2021-33880 GHSA-8ch4-58qp-g3mp PYSEC-2021-95 [pdm.lock]",
-   "paperless-ngx/paperless-ngx: black 24.3.0 CVE-2024-21503 GHSA-fj7x-q9j7-g6q6 PYSEC-2024-48 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: bleach 6.1.0 CVE-2018-7753 GHSA-m9mq-p2f9-cfqv PYSEC-2018-51 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: bleach 6.1.0 CVE-2021-23980 GHSA-vv2x-vrpj-qqpq PYSEC-2021-865 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: cryptography 42.0.5 CVE-2016-9243 GHSA-q3cj-2r34-2cwc PYSEC-2017-8 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: cryptography 42.0.5 CVE-2023-23931 GHSA-w7pp-m8wf-vj6r PYSEC-2023-11 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: cryptography 42.0.5 CVE-2023-49083 GHSA-jfhm-5ghh-2f97 PYSEC-2023-254 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: cryptography 42.0.5 CVE-2024-26130 GHSA-6vqw-3v5j-54x4 PYSEC-2024-225 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 CVE-2012-4520 GHSA-2655-q453-22f9 PYSEC-2012-7 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 CVE-2013-4249 GHSA-4894-5vqc-6r2r PYSEC-2013-19 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 CVE-2013-6044 GHSA-9cwg-mhxf-hh59 PYSEC-2013-21 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 CVE-2014-0483 GHSA-rw75-m7gp-92m3 PYSEC-2014-7 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 CVE-2015-8213 GHSA-6wcr-wcqm-3mfh PYSEC-2015-11 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 CVE-2016-2512 GHSA-pw27-w7w4-9qc7 PYSEC-2016-15 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 CVE-2016-2513 GHSA-fp6p-5xvw-m74f PYSEC-2016-16 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 CVE-2016-6186 GHSA-c8c8-9472-w52h PYSEC-2016-2 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 BIT-django-2020-7471 CVE-2020-7471 GHSA-hmr4-m2h5-33qx PYSEC-2020-35 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django 4.2.11 BIT-django-2022-41323 CVE-2022-41323 GHSA-qrw5-5h28-6cmg PYSEC-2022-304 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: django-filter 24.1 CVE-2020-15225 GHSA-x7gm-rfgv-w973 PYSEC-2021-64 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: jinja2 3.1.3 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: jinja2 3.1.3 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: joblib 1.3.2 CVE-2022-21797 GHSA-6hrg-qmvc-2xh8 PYSEC-2022-288 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: lxml 4.9.4 CVE-2018-19787 GHSA-xp26-p53h-6h2p PYSEC-2018-12 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: lxml 4.9.4 CVE-2021-28957 GHSA-jq4v-f5q6-mjqq PYSEC-2021-19 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: lxml 4.9.4 CVE-2021-43818 GHSA-55x5-fj6c-h6m8 PYSEC-2021-852 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: lxml 4.9.4 CVE-2022-2309 GHSA-wrxv-2j5q-m38w PYSEC-2022-230 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: markdown-it-py 3.0.0 CVE-2023-26302 GHSA-jrwr-5x3p-hvc3 PYSEC-2023-23 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: markdown-it-py 3.0.0 CVE-2023-26303 GHSA-vrjv-mxr7-vjf8 PYSEC-2023-24 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: nltk 3.8.1 CVE-2019-14751 GHSA-mr7p-25v2-35wr PYSEC-2019-106 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: nltk 3.8.1 CVE-2021-3828 GHSA-2ww3-fxvq-293j PYSEC-2021-356 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: nltk 3.8.1 CVE-2021-43854 GHSA-f8m6-h2c7-8h9x PYSEC-2021-859 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: nltk 3.8.1 CVE-2021-3842 GHSA-rqjh-jp2r-59cj PYSEC-2022-5 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: numpy 1.26.4 CVE-2014-1858 GHSA-cw6w-4rcx-xphc PYSEC-2018-33 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: numpy 1.26.4 CVE-2014-1859 GHSA-2fc2-6r4j-p65h PYSEC-2018-34 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: oauthlib 3.2.2 CVE-2022-36087 GHSA-3pgj-pg6c-r5p7 PYSEC-2022-269 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pikepdf 8.14.0 CVE-2021-29421 GHSA-ccgm-3xw4-h5p8 PYSEC-2021-34 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 OSV-2022-1074 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 OSV-2022-715 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 CVE-2014-3589 GHSA-cfmr-38g9-f2h7 PYSEC-2014-10 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 CVE-2014-1932 GHSA-x895-2wrm-hvp7 PYSEC-2014-22 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 CVE-2014-1933 GHSA-r854-96gq-rfg3 PYSEC-2014-23 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 CVE-2016-2533 GHSA-3c5c-7235-994j PYSEC-2016-19 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 CVE-2016-0740 GHSA-hggx-3h72-49ww PYSEC-2016-5 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 CVE-2016-0775 GHSA-8xjv-v9xq-m5h9 PYSEC-2016-6 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 CVE-2016-4009 GHSA-hvr8-466p-75rh PYSEC-2016-7 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2020-10378 CVE-2020-10378 GHSA-3xv8-3j54-hgrp PYSEC-2020-77 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2020-10379 CVE-2020-10379 GHSA-8843-m7mw-mxqm PYSEC-2020-78 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2020-5310 CVE-2020-5310 GHSA-vcqg-3p29-xw73 PYSEC-2020-81 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2020-5311 CVE-2020-5311 GHSA-r7rm-8j6h-r933 PYSEC-2020-82 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2020-5312 CVE-2020-5312 GHSA-p49h-hjvm-jg3h PYSEC-2020-83 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2020-5313 CVE-2020-5313 GHSA-hj69-c76v-86wr PYSEC-2020-84 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2021-23437 CVE-2021-23437 GHSA-98vv-pw6r-q6q4 PYSEC-2021-317 SNYK-PYTHON-PILLOW-1319443 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2022-45198 CVE-2022-45198 GHSA-m2vv-5vj5-2hm7 PYSEC-2022-42979 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2022-45199 CVE-2022-45199 GHSA-q4mp-jvh2-76fj PYSEC-2022-42980 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2023-44271 CVE-2023-44271 GHSA-8ghj-p4vj-mr35 PYSEC-2023-227 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.2.0 BIT-pillow-2025-48379 CVE-2025-48379 GHSA-xg8h-j46f-w952 PYSEC-2025-61 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 OSV-2022-1074 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 OSV-2022-715 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 CVE-2014-3589 GHSA-cfmr-38g9-f2h7 PYSEC-2014-10 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 CVE-2014-1932 GHSA-x895-2wrm-hvp7 PYSEC-2014-22 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 CVE-2014-1933 GHSA-r854-96gq-rfg3 PYSEC-2014-23 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 CVE-2016-2533 GHSA-3c5c-7235-994j PYSEC-2016-19 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 CVE-2016-0740 GHSA-hggx-3h72-49ww PYSEC-2016-5 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 CVE-2016-0775 GHSA-8xjv-v9xq-m5h9 PYSEC-2016-6 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 CVE-2016-4009 GHSA-hvr8-466p-75rh PYSEC-2016-7 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2020-10378 CVE-2020-10378 GHSA-3xv8-3j54-hgrp PYSEC-2020-77 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2020-10379 CVE-2020-10379 GHSA-8843-m7mw-mxqm PYSEC-2020-78 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2020-5310 CVE-2020-5310 GHSA-vcqg-3p29-xw73 PYSEC-2020-81 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2020-5311 CVE-2020-5311 GHSA-r7rm-8j6h-r933 PYSEC-2020-82 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2020-5312 CVE-2020-5312 GHSA-p49h-hjvm-jg3h PYSEC-2020-83 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2020-5313 CVE-2020-5313 GHSA-hj69-c76v-86wr PYSEC-2020-84 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2021-23437 CVE-2021-23437 GHSA-98vv-pw6r-q6q4 PYSEC-2021-317 SNYK-PYTHON-PILLOW-1319443 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2022-45198 CVE-2022-45198 GHSA-m2vv-5vj5-2hm7 PYSEC-2022-42979 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2022-45199 CVE-2022-45199 GHSA-q4mp-jvh2-76fj PYSEC-2022-42980 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2023-44271 CVE-2023-44271 GHSA-8ghj-p4vj-mr35 PYSEC-2023-227 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pillow 10.3.0 BIT-pillow-2025-48379 CVE-2025-48379 GHSA-xg8h-j46f-w952 PYSEC-2025-61 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pygments 2.17.2 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: pyjwt 2.8.0 CVE-2022-29217 GHSA-ffqj-6fqr-9h24 PYSEC-2022-202 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: requests 2.31.0 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: requests 2.31.0 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: requests 2.31.0 CVE-2023-32681 GHSA-j8r2-6x86-q33q PYSEC-2023-74 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: scipy 1.12.0 CVE-2013-4251 GHSA-xp76-357g-9wqq PYSEC-2019-156 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: setuptools 69.2.0 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: sqlparse 0.4.4 CVE-2021-32839 GHSA-p5w8-wqhj-9hhf PYSEC-2021-333 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: sqlparse 0.4.4 CVE-2023-30608 GHSA-rrm6-wvj7-cwh2 PYSEC-2023-87 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: tornado 6.4 CVE-2014-9720 GHSA-8vpw-mgpf-mpvv PYSEC-2020-213 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: twisted 24.3.0 CVE-2019-12387 GHSA-6cc5-2vg4-cc7m PYSEC-2019-128 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: twisted 24.3.0 CVE-2022-21716 GHSA-rv6r-3f5q-9rgx PYSEC-2022-160 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: twisted 24.3.0 CVE-2022-24801 GHSA-c2jg-hw38-jrqq PYSEC-2022-195 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: twisted 24.3.0 CVE-2022-21712 GHSA-92x2-jw7w-xvvx PYSEC-2022-27 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: urllib3 2.2.1 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: urllib3 2.2.1 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: urllib3 2.2.1 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: urllib3 2.2.1 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: urllib3 2.2.1 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: urllib3 2.2.1 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: urllib3 2.2.1 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [Pipfile.lock]",
-   "paperless-ngx/paperless-ngx: websockets 12.0 CVE-2021-33880 GHSA-8ch4-58qp-g3mp PYSEC-2021-95 [Pipfile.lock]",
-   "pypi/warehouse: b2sdk 2.13.6 CVE-2022-23651 GHSA-p867-fxfr-ph2w PYSEC-2022-33 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: cbor2 6.2.0.post2 CVE-2024-26134 GHSA-375g-39jq-vq7m PYSEC-2024-155 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: certifi 2026.11.20 CVE-2024-39689 GHSA-248v-346w-9cwc PYSEC-2024-230 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: cryptography 50.0.2 CVE-2016-9243 GHSA-q3cj-2r34-2cwc PYSEC-2017-8 [requirements.txt, requirements/lint.txt, requirements/main.txt]",
-   "pypi/warehouse: cryptography 50.0.2 CVE-2023-23931 GHSA-w7pp-m8wf-vj6r PYSEC-2023-11 [requirements.txt, requirements/lint.txt, requirements/main.txt]",
-   "pypi/warehouse: cryptography 50.0.2 CVE-2023-49083 GHSA-jfhm-5ghh-2f97 PYSEC-2023-254 [requirements.txt, requirements/lint.txt, requirements/main.txt]",
-   "pypi/warehouse: cryptography 50.0.2 CVE-2024-26130 GHSA-6vqw-3v5j-54x4 PYSEC-2024-225 [requirements.txt, requirements/lint.txt, requirements/main.txt]",
-   "pypi/warehouse: grpcio 1.85.1 CVE-2017-8359 PYSEC-2017-101 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: idna 3.20 CVE-2024-3651 GHSA-jjg7-2v4v-x38h PYSEC-2024-60 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: ipython 9.19.1 CVE-2015-6938 GHSA-4vwq-x64q-j4cj PYSEC-2015-24 PYSEC-2015-26 [requirements/ipython.txt]",
-   "pypi/warehouse: ipython 9.19.1 CVE-2015-7337 GHSA-92mr-v722-f48m PYSEC-2015-25 PYSEC-2015-27 [requirements/ipython.txt]",
-   "pypi/warehouse: ipython 9.19.1 CVE-2015-4706 GHSA-q326-jhw3-699g PYSEC-2017-45 [requirements/ipython.txt]",
-   "pypi/warehouse: ipython 9.19.1 CVE-2015-4707 GHSA-66gw-5xpf-gfp5 PYSEC-2017-46 [requirements/ipython.txt]",
-   "pypi/warehouse: ipython 9.19.1 CVE-2015-5607 GHSA-7fc2-rm35-2pp7 PYSEC-2017-47 [requirements/ipython.txt]",
-   "pypi/warehouse: ipython 9.19.1 CVE-2022-21699 GHSA-pq7m-3gw7-gq5x PYSEC-2022-12 [requirements/ipython.txt]",
-   "pypi/warehouse: ipython 9.19.1 CVE-2023-24816 GHSA-29gw-9793-fvw7 PYSEC-2023-17 [requirements/ipython.txt]",
-   "pypi/warehouse: jinja2 3.1.6 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [requirements.txt, requirements/docs-blog.txt, requirements/docs-dev.txt, requirements/docs-user.txt, requirements/main.txt]",
-   "pypi/warehouse: jinja2 3.1.6 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [requirements.txt, requirements/docs-blog.txt, requirements/docs-dev.txt, requirements/docs-user.txt, requirements/main.txt]",
-   "pypi/warehouse: lxml 6.2.1 CVE-2018-19787 GHSA-xp26-p53h-6h2p PYSEC-2018-12 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: lxml 6.2.1 CVE-2021-28957 GHSA-jq4v-f5q6-mjqq PYSEC-2021-19 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: lxml 6.2.1 CVE-2021-43818 GHSA-55x5-fj6c-h6m8 PYSEC-2021-852 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: lxml 6.2.1 CVE-2022-2309 GHSA-wrxv-2j5q-m38w PYSEC-2022-230 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: mako 1.4.3 CVE-2022-40023 GHSA-v973-fxgf-6xhp PYSEC-2022-260 [requirements.txt, requirements/dev.txt, requirements/main.txt]",
-   "pypi/warehouse: markdown-it-py 4.2.0 CVE-2023-26302 GHSA-jrwr-5x3p-hvc3 PYSEC-2023-23 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: markdown-it-py 4.2.0 CVE-2023-26303 GHSA-vrjv-mxr7-vjf8 PYSEC-2023-24 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: pip 26.3 CVE-2019-20916 GHSA-gpvv-69j7-gwj8 PYSEC-2020-173 [requirements/dev.txt]",
-   "pypi/warehouse: pydantic 2.14.4 CVE-2021-29510 GHSA-5jqp-qgf6-3pvh PYSEC-2021-47 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: pygments 2.21.0 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [requirements.txt, requirements/dev.txt, requirements/docs-blog.txt, requirements/docs-dev.txt, requirements/docs-user.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: pyjwt 2.15.1 CVE-2022-29217 GHSA-ffqj-6fqr-9h24 PYSEC-2022-202 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: requests 2.34.2 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: requests 2.34.2 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: requests 2.34.2 CVE-2023-32681 GHSA-j8r2-6x86-q33q PYSEC-2023-74 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: setuptools 81.0.0 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [requirements.txt, requirements/dev.txt, requirements/main.txt]",
-   "pypi/warehouse: setuptools 81.0.0 BIT-setuptools-2025-47273 CVE-2025-47273 GHSA-5rjg-fvgr-3xxf PYSEC-2025-49 [requirements.txt, requirements/dev.txt, requirements/main.txt]",
-   "pypi/warehouse: tuf 7.0.1 CVE-2020-15163 GHSA-f8mr-jv2c-v8mg PYSEC-2020-145 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: tuf 7.0.1 CVE-2021-41131 GHSA-wjw6-2cqr-j4qr PYSEC-2021-376 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: urllib3 2.8.0 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: urllib3 2.8.0 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: urllib3 2.8.0 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: urllib3 2.8.0 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: urllib3 2.8.0 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: urllib3 2.8.0 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: urllib3 2.8.0 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [requirements.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2019-16785 GHSA-pg36-wpm5-g57p PYSEC-2019-136 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2019-16786 GHSA-g2xc-35jw-c63p PYSEC-2019-137 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2019-16789 GHSA-968f-66r5-5v74 PYSEC-2019-138 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2020-5236 GHSA-73m2-3pwg-5fgc PYSEC-2020-155 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2019-16792 GHSA-4ppp-gpcr-7qf6 GHSA-j7j6-7hfx-5522 PYSEC-2020-178 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2022-24761 GHSA-4f7p-27jc-3c36 PYSEC-2022-169 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2022-31015 GHSA-f5x9-8jwc-25rw PYSEC-2022-205 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2024-49768 GHSA-9298-4cf8-g4wj PYSEC-2024-210 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: waitress 3.0.2 CVE-2024-49769 GHSA-3f84-rpwh-47g6 PYSEC-2024-211 [requirements.txt, requirements/tests.txt]",
-   "pypi/warehouse: webob 1.8.11 CVE-2024-42353 GHSA-mg3v-6m49-jhp3 PYSEC-2024-188 [requirements.txt, requirements/dev.txt, requirements/main.txt, requirements/tests.txt]",
-   "pypi/warehouse: werkzeug 3.1.9 CVE-2019-14806 GHSA-gq9m-qvpx-68hc PYSEC-2019-140 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: werkzeug 3.1.9 CVE-2022-29361 PYSEC-2022-203 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: werkzeug 3.1.9 CVE-2023-46136 GHSA-hrfv-mqp8-q5rw PYSEC-2023-221 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: werkzeug 3.1.9 CVE-2023-23934 GHSA-px8h-6qxv-m22q PYSEC-2023-57 [requirements.txt, requirements/main.txt]",
-   "pypi/warehouse: werkzeug 3.1.9 CVE-2023-25577 GHSA-xg9f-g7g7-2323 PYSEC-2023-58 [requirements.txt, requirements/main.txt]",
-   "zulip/zulip: aiohttp 3.9.3 CVE-2021-21330 GHSA-v6wp-4m6f-gcjg PYSEC-2021-76 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: aiohttp 3.9.3 CVE-2023-47627 GHSA-gfw2-4jvh-wgfg PYSEC-2023-246 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: aiohttp 3.9.3 CVE-2023-47641 GHSA-xx9p-xxvh-7g8j PYSEC-2023-247 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: aiohttp 3.9.3 CVE-2023-49081 GHSA-q3qx-c6g2-7pw2 PYSEC-2023-250 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: aiohttp 3.9.3 CVE-2023-49082 GHSA-qvrw-v9rv-5rjx PYSEC-2023-251 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: aiohttp 3.9.3 CVE-2024-23334 GHSA-5h86-8mv2-jq9f PYSEC-2024-24 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: aiohttp 3.9.3 CVE-2024-23829 GHSA-8qpw-xqxj-h4r2 PYSEC-2024-26 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: cairosvg 2.7.1 CVE-2021-21236 GHSA-hq37-853p-g5cf PYSEC-2021-5 [requirements/dev.txt]",
-   "zulip/zulip: cairosvg 2.7.1 CVE-2023-27586 GHSA-rwmf-w63j-p7gv PYSEC-2023-9 [requirements/dev.txt]",
-   "zulip/zulip: cryptography 42.0.5 CVE-2016-9243 GHSA-q3cj-2r34-2cwc PYSEC-2017-8 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: cryptography 42.0.5 CVE-2023-23931 GHSA-w7pp-m8wf-vj6r PYSEC-2023-11 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: cryptography 42.0.5 CVE-2023-49083 GHSA-jfhm-5ghh-2f97 PYSEC-2023-254 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: cryptography 42.0.5 CVE-2024-26130 GHSA-6vqw-3v5j-54x4 PYSEC-2024-225 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 CVE-2012-4520 GHSA-2655-q453-22f9 PYSEC-2012-7 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 CVE-2013-4249 GHSA-4894-5vqc-6r2r PYSEC-2013-19 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 CVE-2013-6044 GHSA-9cwg-mhxf-hh59 PYSEC-2013-21 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 CVE-2014-0483 GHSA-rw75-m7gp-92m3 PYSEC-2014-7 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 CVE-2015-8213 GHSA-6wcr-wcqm-3mfh PYSEC-2015-11 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 CVE-2016-2512 GHSA-pw27-w7w4-9qc7 PYSEC-2016-15 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 CVE-2016-2513 GHSA-fp6p-5xvw-m74f PYSEC-2016-16 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 CVE-2016-6186 GHSA-c8c8-9472-w52h PYSEC-2016-2 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 BIT-django-2020-7471 CVE-2020-7471 GHSA-hmr4-m2h5-33qx PYSEC-2020-35 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django 4.2.10 BIT-django-2022-41323 CVE-2022-41323 GHSA-qrw5-5h28-6cmg PYSEC-2022-304 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: django-two-factor-auth 1.16.0 CVE-2020-15105 GHSA-vhr6-pvjm-9qwf PYSEC-2020-39 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: html5lib 1.1 CVE-2016-9909 GHSA-v9v9-xffq-rwr4 PYSEC-2017-14 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: html5lib 1.1 CVE-2016-9910 GHSA-8f6m-gfq9-g33v PYSEC-2017-15 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: ipython 8.12.3 CVE-2015-6938 GHSA-4vwq-x64q-j4cj PYSEC-2015-24 PYSEC-2015-26 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: ipython 8.12.3 CVE-2015-7337 GHSA-92mr-v722-f48m PYSEC-2015-25 PYSEC-2015-27 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: ipython 8.12.3 CVE-2015-4706 GHSA-q326-jhw3-699g PYSEC-2017-45 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: ipython 8.12.3 CVE-2015-4707 GHSA-66gw-5xpf-gfp5 PYSEC-2017-46 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: ipython 8.12.3 CVE-2015-5607 GHSA-7fc2-rm35-2pp7 PYSEC-2017-47 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: ipython 8.12.3 CVE-2022-21699 GHSA-pq7m-3gw7-gq5x PYSEC-2022-12 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: ipython 8.12.3 CVE-2023-24816 GHSA-29gw-9793-fvw7 PYSEC-2023-17 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: jinja2 3.1.3 CVE-2014-0012 GHSA-fqh9-2qgg-h84h PYSEC-2014-82 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: jinja2 3.1.3 CVE-2016-10745 GHSA-hj2j-77xm-mc5v PYSEC-2019-220 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: joblib 1.3.2 CVE-2022-21797 GHSA-6hrg-qmvc-2xh8 PYSEC-2022-288 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: lxml 5.1.0 CVE-2018-19787 GHSA-xp26-p53h-6h2p PYSEC-2018-12 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: lxml 5.1.0 CVE-2021-28957 GHSA-jq4v-f5q6-mjqq PYSEC-2021-19 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: lxml 5.1.0 CVE-2021-43818 GHSA-55x5-fj6c-h6m8 PYSEC-2021-852 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: lxml 5.1.0 CVE-2022-2309 GHSA-wrxv-2j5q-m38w PYSEC-2022-230 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: markdown-it-py 3.0.0 CVE-2023-26302 GHSA-jrwr-5x3p-hvc3 PYSEC-2023-23 [requirements/dev.txt, requirements/docs.txt]",
-   "zulip/zulip: markdown-it-py 3.0.0 CVE-2023-26303 GHSA-vrjv-mxr7-vjf8 PYSEC-2023-24 [requirements/dev.txt, requirements/docs.txt]",
-   "zulip/zulip: oauthlib 3.2.2 CVE-2022-36087 GHSA-3pgj-pg6c-r5p7 PYSEC-2022-269 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: orjson 3.9.15 CVE-2024-27454 GHSA-pwr2-4v36-6qpr PYSEC-2024-40 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: orjson 3.9.15 CVE-2026-111186 GHSA-gxwc-9pfr-x84p PYSEC-2026-4404 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: orjson 3.9.15 CVE-2026-120506 GHSA-x24x-6cph-g679 PYSEC-2026-4406 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 OSV-2022-1074 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 OSV-2022-715 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 CVE-2014-3589 GHSA-cfmr-38g9-f2h7 PYSEC-2014-10 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 CVE-2014-1932 GHSA-x895-2wrm-hvp7 PYSEC-2014-22 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 CVE-2014-1933 GHSA-r854-96gq-rfg3 PYSEC-2014-23 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 CVE-2016-2533 GHSA-3c5c-7235-994j PYSEC-2016-19 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 CVE-2016-0740 GHSA-hggx-3h72-49ww PYSEC-2016-5 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 CVE-2016-0775 GHSA-8xjv-v9xq-m5h9 PYSEC-2016-6 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 CVE-2016-4009 GHSA-hvr8-466p-75rh PYSEC-2016-7 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-10378 CVE-2020-10378 GHSA-3xv8-3j54-hgrp PYSEC-2020-77 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-10379 CVE-2020-10379 GHSA-8843-m7mw-mxqm PYSEC-2020-78 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-5310 CVE-2020-5310 GHSA-vcqg-3p29-xw73 PYSEC-2020-81 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-5311 CVE-2020-5311 GHSA-r7rm-8j6h-r933 PYSEC-2020-82 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-5312 CVE-2020-5312 GHSA-p49h-hjvm-jg3h PYSEC-2020-83 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2020-5313 CVE-2020-5313 GHSA-hj69-c76v-86wr PYSEC-2020-84 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2021-23437 CVE-2021-23437 GHSA-98vv-pw6r-q6q4 PYSEC-2021-317 SNYK-PYTHON-PILLOW-1319443 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2022-45198 CVE-2022-45198 GHSA-m2vv-5vj5-2hm7 PYSEC-2022-42979 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2022-45199 CVE-2022-45199 GHSA-q4mp-jvh2-76fj PYSEC-2022-42980 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2023-44271 CVE-2023-44271 GHSA-8ghj-p4vj-mr35 PYSEC-2023-227 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pillow 10.2.0 BIT-pillow-2025-48379 CVE-2025-48379 GHSA-xg8h-j46f-w952 PYSEC-2025-61 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pydantic 2.6.3 CVE-2021-29510 GHSA-5jqp-qgf6-3pvh PYSEC-2021-47 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pygments 2.17.2 CVE-2021-27291 GHSA-pq64-v7f5-gqh8 PYSEC-2021-141 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: pyjwt 2.8.0 CVE-2022-29217 GHSA-ffqj-6fqr-9h24 PYSEC-2022-202 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: pymongo 4.6.2 CVE-2013-2132 GHSA-x33v-f3gp-gw2c PYSEC-2013-30 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: requests 2.31.0 CVE-2015-2296 GHSA-pg2w-x9wp-vw92 PYSEC-2015-17 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: requests 2.31.0 CVE-2018-18074 GHSA-x84v-xcm2-53pg PYSEC-2018-28 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: requests 2.31.0 CVE-2023-32681 GHSA-j8r2-6x86-q33q PYSEC-2023-74 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: scrapy 2.11.1 CVE-2021-41125 GHSA-jwqp-28gf-p498 PYSEC-2021-363 [requirements/dev.txt]",
-   "zulip/zulip: scrapy 2.11.1 CVE-2022-0577 GHSA-cjvr-mfj7-j4j8 PYSEC-2022-159 [requirements/dev.txt]",
-   "zulip/zulip: scrapy 2.11.1 CVE-2024-1892 GHSA-cc65-xxvf-f7r9 PYSEC-2024-162 [requirements/dev.txt]",
-   "zulip/zulip: setuptools 69.1.1 BIT-setuptools-2022-40897 CVE-2022-40897 GHSA-r9hx-vwmv-q579 PYSEC-2022-43012 [requirements/dev.txt, requirements/pip.txt, requirements/prod.txt]",
-   "zulip/zulip: sqlparse 0.4.4 CVE-2021-32839 GHSA-p5w8-wqhj-9hhf PYSEC-2021-333 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: sqlparse 0.4.4 CVE-2023-30608 GHSA-rrm6-wvj7-cwh2 PYSEC-2023-87 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: tornado 6.4 CVE-2014-9720 GHSA-8vpw-mgpf-mpvv PYSEC-2020-213 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: twisted 23.10.0 CVE-2019-12387 GHSA-6cc5-2vg4-cc7m PYSEC-2019-128 [requirements/dev.txt]",
-   "zulip/zulip: twisted 23.10.0 CVE-2022-21716 GHSA-rv6r-3f5q-9rgx PYSEC-2022-160 [requirements/dev.txt]",
-   "zulip/zulip: twisted 23.10.0 CVE-2022-24801 GHSA-c2jg-hw38-jrqq PYSEC-2022-195 [requirements/dev.txt]",
-   "zulip/zulip: twisted 23.10.0 CVE-2022-21712 GHSA-92x2-jw7w-xvvx PYSEC-2022-27 [requirements/dev.txt]",
-   "zulip/zulip: urllib3 1.26.18 CVE-2020-26137 GHSA-wqvq-5m8c-6g24 PYSEC-2020-148 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: urllib3 1.26.18 CVE-2020-7212 GHSA-hmv2-79q8-fv6g PYSEC-2020-149 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: urllib3 1.26.18 CVE-2021-33503 GHSA-q2q7-5pp4-w6pg PYSEC-2021-108 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: urllib3 1.26.18 CVE-2021-28363 GHSA-5phf-pp7p-vc2r PYSEC-2021-59 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: urllib3 1.26.18 CVE-2023-43804 GHSA-v845-jxx5-vc9f PYSEC-2023-192 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: urllib3 1.26.18 CVE-2018-25091 GHSA-gwvm-45gx-3cf8 PYSEC-2023-207 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: urllib3 1.26.18 CVE-2023-45803 GHSA-g4mx-q9vg-27p4 PYSEC-2023-212 [requirements/dev.txt, requirements/docs.txt, requirements/prod.txt]",
-   "zulip/zulip: werkzeug 3.0.1 CVE-2019-14806 GHSA-gq9m-qvpx-68hc PYSEC-2019-140 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: werkzeug 3.0.1 CVE-2022-29361 PYSEC-2022-203 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: werkzeug 3.0.1 CVE-2023-46136 GHSA-hrfv-mqp8-q5rw PYSEC-2023-221 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: werkzeug 3.0.1 CVE-2023-23934 GHSA-px8h-6qxv-m22q PYSEC-2023-57 [requirements/dev.txt, requirements/prod.txt]",
-   "zulip/zulip: werkzeug 3.0.1 CVE-2023-25577 GHSA-xg9f-g7g7-2323 PYSEC-2023-58 [requirements/dev.txt, requirements/prod.txt]",
-   "docker/awesome-compose: django 5.2.19 CVE-2012-4520 GHSA-2655-q453-22f9 PYSEC-2012-7 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 CVE-2013-4249 GHSA-4894-5vqc-6r2r PYSEC-2013-19 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 CVE-2013-6044 GHSA-9cwg-mhxf-hh59 PYSEC-2013-21 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 CVE-2014-0483 GHSA-rw75-m7gp-92m3 PYSEC-2014-7 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 CVE-2015-8213 GHSA-6wcr-wcqm-3mfh PYSEC-2015-11 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 CVE-2016-2512 GHSA-pw27-w7w4-9qc7 PYSEC-2016-15 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 CVE-2016-2513 GHSA-fp6p-5xvw-m74f PYSEC-2016-16 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 CVE-2016-6186 GHSA-c8c8-9472-w52h PYSEC-2016-2 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 BIT-django-2020-7471 CVE-2020-7471 GHSA-hmr4-m2h5-33qx PYSEC-2020-35 [django/app/requirements.txt]",
-   "docker/awesome-compose: django 5.2.19 BIT-django-2022-41323 CVE-2022-41323 GHSA-qrw5-5h28-6cmg PYSEC-2022-304 [django/app/requirements.txt]",
-   "docker/awesome-compose: fastapi 0.165.0 CVE-2021-32677 GHSA-8h2j-cgx8-6xv7 PYSEC-2021-100 [fastapi/requirements.txt]",
-   "docker/awesome-compose: fastapi 0.165.0 CVE-2024-24762 GHSA-2jv5-9r88-3w3p GHSA-qf9m-vfgh-m389 PYSEC-2024-38 PYSEC-2026-1850 [fastapi/requirements.txt]",
-   "docker/awesome-compose: flask 3.1.3 CVE-2023-30861 GHSA-m2qf-hxjv-5gpq PYSEC-2023-62 [flask-redis/requirements.txt, flask/app/requirements.txt, nginx-flask-mongo/flask/requirements.txt, nginx-flask-mysql/backend/requirements.txt, nginx-wsgi-flask/flask/requirements.txt]",
-   "docker/awesome-compose: pymongo 4.20.1 CVE-2013-2132 GHSA-x33v-f3gp-gw2c PYSEC-2013-30 [nginx-flask-mongo/flask/requirements.txt]"
-  ],
   "malware-name-from-git": [
    "bitwarden/clients: duo_web_sdk 2.7.0 GHSA-gwjw-ph82-w683 MAL-2022-2612 [package-lock.json]"
   ],
@@ -819,6 +398,15 @@
    "pdm-project/pdm: urllib3 1.23b0 CVE-2026-21441 GHSA-38jv-5279-wg99 PYSEC-2026-1996 [tests/fixtures/constraints.txt]",
    "pdm-project/pdm: urllib3 1.23b0 CVE-2025-50181 GHSA-pq67-6m6q-mj2v PYSEC-2026-1999 [tests/fixtures/constraints.txt]",
    "pdm-project/pdm: urllib3 1.23b0 CVE-2026-97689 GHSA-vxq7-64xx-v4gw PYSEC-2026-4177 [tests/fixtures/constraints.txt]"
+  ],
+  "git-range-only": [
+   "paperless-ngx/paperless-ngx: pillow 10.2.0 OSV-2022-1074 [Pipfile.lock]",
+   "paperless-ngx/paperless-ngx: pillow 10.2.0 OSV-2022-715 [Pipfile.lock]",
+   "paperless-ngx/paperless-ngx: pillow 10.3.0 OSV-2022-1074 [Pipfile.lock]",
+   "paperless-ngx/paperless-ngx: pillow 10.3.0 OSV-2022-715 [Pipfile.lock]",
+   "zulip/zulip: orjson 3.9.15 CVE-2026-111186 GHSA-gxwc-9pfr-x84p PYSEC-2026-4404 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 OSV-2022-1074 [requirements/dev.txt, requirements/prod.txt]",
+   "zulip/zulip: pillow 10.2.0 OSV-2022-715 [requirements/dev.txt, requirements/prod.txt]"
   ],
   "requirements-directory": [
    "zulip/zulip: aiohttp 3.9.3 CVE-2025-69226 GHSA-54jq-c3m8-4m76 PYSEC-2026-1097 [requirements/dev.txt, requirements/prod.txt]",
@@ -1897,11 +1485,6 @@
     "detail": "pre-commit configuration: no adapter supports this format yet"
    },
    {
-    "path": "src/pdm/models/setup.py",
-    "status": "parse_error",
-    "detail": "src/pdm/models/setup.py:26: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
-   },
-   {
     "path": "tests/fixtures/projects/demo-#-with-hash/setup.py",
     "status": "parse_error",
     "detail": "tests/fixtures/projects/demo-#-with-hash/setup.py:10: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
@@ -2008,20 +1591,6 @@
   "anomalyco/opencode: flake.lock",
   "anomalyco/opencode: packages/desktop/vendor/libmimalloc-sys/c_src/mimalloc/v2/contrib/vcpkg/vcpkg.json",
   "anomalyco/opencode: packages/desktop/vendor/libmimalloc-sys/c_src/mimalloc/v3/contrib/vcpkg/vcpkg.json",
-  "pypi/warehouse: requirements/deploy.in",
-  "pypi/warehouse: requirements/dev.in",
-  "pypi/warehouse: requirements/docs-blog.in",
-  "pypi/warehouse: requirements/docs-dev.in",
-  "pypi/warehouse: requirements/docs-user.in",
-  "pypi/warehouse: requirements/lint.in",
-  "pypi/warehouse: requirements/main.in",
-  "pypi/warehouse: requirements/tests.in",
-  "zulip/zulip: requirements/common.in",
-  "zulip/zulip: requirements/dev.in",
-  "zulip/zulip: requirements/docs.in",
-  "zulip/zulip: requirements/mypy.in",
-  "zulip/zulip: requirements/pip.in",
-  "zulip/zulip: requirements/prod.in",
   "denoland/deno: .gitmodules",
   "denoland/deno: tests/testdata/info/with_import_map/deno.lock",
   "denoland/deno: tests/testdata/jsx/deno.lock",
@@ -2053,28 +1622,29 @@
     "compared": 1564,
     "advisories": 783,
     "undetermined": 4,
+    "git_ranges_set_aside": 0,
     "not_checked": 1,
     "not_matched": 7,
-    "findings": 1717,
+    "findings": 372,
     "by_risk": {
      "critical": 28,
      "high": 128,
      "informational": 0,
      "low": 28,
-     "medium": 1470,
+     "medium": 125,
      "unknown": 63
     },
     "unrated": 0,
     "by_action": {
      "fail": 219,
      "ignore": 0,
-     "warn": 1498
+     "warn": 153
     },
     "by_check": {
      "advisory": 368,
      "ci_hardening": 3,
      "dependency_confusion": null,
-     "lockfile_integrity": 1346,
+     "lockfile_integrity": 1,
      "release_cooldown": null
     },
     "malicious": 0,
@@ -2103,6 +1673,7 @@
     "compared": 180,
     "advisories": 254,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 2,
     "not_matched": 3,
     "findings": 1,
@@ -2153,6 +1724,7 @@
     "compared": 169,
     "advisories": 287,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 2,
     "not_matched": 0,
     "findings": 0,
@@ -2187,7 +1759,7 @@
   "traefik/traefik": {
    "exit": 3,
    "reasons": {
-    "MATCH_INCOMPLETE": 16,
+    "MATCH_INCOMPLETE": 4,
     "POLICY_FAIL": 3
    },
    "summary": {
@@ -2203,7 +1775,8 @@
     "acknowledged": 0,
     "compared": 1147,
     "advisories": 910,
-    "undetermined": 16,
+    "undetermined": 4,
+    "git_ranges_set_aside": 12,
     "not_checked": 2,
     "not_matched": 8,
     "findings": 360,
@@ -2255,6 +1828,7 @@
     "compared": 826,
     "advisories": 441,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 5,
     "not_matched": 0,
     "findings": 20,
@@ -2305,6 +1879,7 @@
     "compared": 2622,
     "advisories": 923,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 3,
     "not_matched": 2,
     "findings": 524,
@@ -2356,6 +1931,7 @@
     "compared": 647,
     "advisories": 386,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 3,
     "not_matched": 0,
     "findings": 20,
@@ -2407,6 +1983,7 @@
     "compared": 1688,
     "advisories": 600,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 1,
     "not_matched": 2,
     "findings": 523,
@@ -2457,6 +2034,7 @@
     "compared": 2155,
     "advisories": 680,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 0,
     "not_matched": 3,
     "findings": 715,
@@ -2508,6 +2086,7 @@
     "compared": 1744,
     "advisories": 552,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 2,
     "not_matched": 10,
     "findings": 370,
@@ -2543,7 +2122,6 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 2,
-    "MATCH_INCOMPLETE": 8,
     "PARSE_ERROR": 3,
     "POLICY_FAIL": 1
    },
@@ -2560,7 +2138,8 @@
     "acknowledged": 0,
     "compared": 1523,
     "advisories": 542,
-    "undetermined": 8,
+    "undetermined": 0,
+    "git_ranges_set_aside": 8,
     "not_checked": 19,
     "not_matched": 1,
     "findings": 112,
@@ -2612,6 +2191,7 @@
     "compared": 1301,
     "advisories": 474,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 1,
     "not_matched": 0,
     "findings": 173,
@@ -2663,6 +2243,7 @@
     "compared": 2386,
     "advisories": 945,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 7,
     "not_matched": 2,
     "findings": 331,
@@ -2698,7 +2279,6 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
-    "MATCH_INCOMPLETE": 30,
     "PARSE_ERROR": 14,
     "POLICY_FAIL": 1
    },
@@ -2715,7 +2295,8 @@
     "acknowledged": 0,
     "compared": 89,
     "advisories": 281,
-    "undetermined": 30,
+    "undetermined": 0,
+    "git_ranges_set_aside": 30,
     "not_checked": 50,
     "not_matched": 0,
     "findings": 170,
@@ -2751,7 +2332,7 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 2,
-    "MATCH_INCOMPLETE": 25,
+    "MATCH_INCOMPLETE": 1,
     "POLICY_FAIL": 1
    },
    "summary": {
@@ -2767,7 +2348,8 @@
     "acknowledged": 0,
     "compared": 658,
     "advisories": 677,
-    "undetermined": 25,
+    "undetermined": 1,
+    "git_ranges_set_aside": 24,
     "not_checked": 0,
     "not_matched": 8,
     "findings": 42,
@@ -2803,16 +2385,15 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
-    "MATCH_INCOMPLETE": 46,
-    "PARSE_ERROR": 6,
+    "PARSE_ERROR": 5,
     "POLICY_FAIL": 2
    },
    "summary": {
-    "files": 45,
-    "scanned": 38,
+    "files": 46,
+    "scanned": 40,
     "unsupported": 1,
-    "parse_errors": 6,
-    "gaps": 7,
+    "parse_errors": 5,
+    "gaps": 6,
     "packages": 132,
     "direct": 69,
     "transitive": 63,
@@ -2820,29 +2401,30 @@
     "acknowledged": 0,
     "compared": 128,
     "advisories": 371,
-    "undetermined": 46,
+    "undetermined": 0,
+    "git_ranges_set_aside": 46,
     "not_checked": 14,
     "not_matched": 0,
-    "findings": 221,
+    "findings": 219,
     "by_risk": {
      "critical": 5,
      "high": 71,
      "informational": 0,
      "low": 43,
-     "medium": 98,
+     "medium": 96,
      "unknown": 4
     },
     "unrated": 0,
     "by_action": {
      "fail": 80,
      "ignore": 0,
-     "warn": 141
+     "warn": 139
     },
     "by_check": {
      "advisory": 197,
      "ci_hardening": 16,
      "dependency_confusion": null,
-     "lockfile_integrity": 8,
+     "lockfile_integrity": 6,
      "release_cooldown": null
     },
     "malicious": 0,
@@ -2856,7 +2438,6 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
-    "MATCH_INCOMPLETE": 34,
     "POLICY_FAIL": 2
    },
    "summary": {
@@ -2872,7 +2453,8 @@
     "acknowledged": 0,
     "compared": 213,
     "advisories": 575,
-    "undetermined": 34,
+    "undetermined": 0,
+    "git_ranges_set_aside": 34,
     "not_checked": 4,
     "not_matched": 3,
     "findings": 221,
@@ -2908,7 +2490,7 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
-    "MATCH_INCOMPLETE": 97,
+    "MATCH_INCOMPLETE": 4,
     "POLICY_FAIL": 2
    },
    "summary": {
@@ -2924,29 +2506,30 @@
     "acknowledged": 0,
     "compared": 1415,
     "advisories": 2074,
-    "undetermined": 97,
+    "undetermined": 4,
+    "git_ranges_set_aside": 93,
     "not_checked": 2,
     "not_matched": 10,
-    "findings": 816,
+    "findings": 815,
     "by_risk": {
      "critical": 40,
      "high": 377,
      "informational": 1,
      "low": 93,
-     "medium": 305,
+     "medium": 304,
      "unknown": 0
     },
     "unrated": 0,
     "by_action": {
      "fail": 417,
      "ignore": 0,
-     "warn": 399
+     "warn": 398
     },
     "by_check": {
      "advisory": 787,
      "ci_hardening": 28,
      "dependency_confusion": null,
-     "lockfile_integrity": 1,
+     "lockfile_integrity": 0,
      "release_cooldown": null
     },
     "malicious": 0,
@@ -2960,12 +2543,11 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 2,
-    "MATCH_INCOMPLETE": 58,
     "POLICY_FAIL": 1
    },
    "summary": {
-    "files": 28,
-    "scanned": 26,
+    "files": 36,
+    "scanned": 34,
     "unsupported": 2,
     "parse_errors": 0,
     "gaps": 2,
@@ -2976,7 +2558,8 @@
     "acknowledged": 0,
     "compared": 1241,
     "advisories": 858,
-    "undetermined": 58,
+    "undetermined": 0,
+    "git_ranges_set_aside": 58,
     "not_checked": 6,
     "not_matched": 15,
     "findings": 42,
@@ -3012,12 +2595,12 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 1,
-    "MATCH_INCOMPLETE": 96,
+    "MATCH_INCOMPLETE": 3,
     "POLICY_FAIL": 1
    },
    "summary": {
-    "files": 16,
-    "scanned": 15,
+    "files": 22,
+    "scanned": 21,
     "unsupported": 1,
     "parse_errors": 0,
     "gaps": 1,
@@ -3028,7 +2611,8 @@
     "acknowledged": 0,
     "compared": 1953,
     "advisories": 1977,
-    "undetermined": 96,
+    "undetermined": 3,
+    "git_ranges_set_aside": 93,
     "not_checked": 4,
     "not_matched": 12,
     "findings": 1026,
@@ -3079,6 +2663,7 @@
     "compared": 73,
     "advisories": 25,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 0,
     "not_matched": 0,
     "findings": 10,
@@ -3129,6 +2714,7 @@
     "compared": 249,
     "advisories": 75,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 0,
     "not_matched": 0,
     "findings": 14,
@@ -3180,6 +2766,7 @@
     "compared": 677,
     "advisories": 333,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 5,
     "not_matched": 1,
     "findings": 105,
@@ -3215,7 +2802,6 @@
    "exit": 3,
    "reasons": {
     "COVERAGE_UNSUPPORTED": 6,
-    "MATCH_INCOMPLETE": 14,
     "POLICY_FAIL": 2
    },
    "summary": {
@@ -3231,7 +2817,8 @@
     "acknowledged": 0,
     "compared": 2055,
     "advisories": 1273,
-    "undetermined": 14,
+    "undetermined": 0,
+    "git_ranges_set_aside": 14,
     "not_checked": 6,
     "not_matched": 44,
     "findings": 346,
@@ -3280,6 +2867,7 @@
     "compared": 0,
     "advisories": 0,
     "undetermined": 0,
+    "git_ranges_set_aside": 0,
     "not_checked": 0,
     "not_matched": 18,
     "findings": 4,
@@ -3311,5 +2899,502 @@
     "exploited_ransomware": null
    }
   }
- }
+ },
+ "earlier_runs": [
+  {
+   "antguard_commit": "d6cab252858c066961b9d0d0c8d343cce4c701c1",
+   "api_asked_at": "2026-12-25T08:33:52Z",
+   "exports": {
+    "Go": "1798075118558872",
+    "npm": "1798184943978587",
+    "PyPI": "1798173231350167",
+    "crates.io": "1798115615530018",
+    "GitHub Actions": "1797617913671339"
+   },
+   "vulnerabilities": {
+    "reported": 4617,
+    "false_positive": 4,
+    "missed_disclosed": 34,
+    "missed_silent": 355,
+    "undecided": 324
+   },
+   "repositories": {
+    "prometheus/prometheus": {
+     "exit": 3,
+     "reasons": {
+      "MATCH_INCOMPLETE": 4,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 4,
+     "vulnerabilities": 368
+    },
+    "gohugoio/hugo": {
+     "exit": 3,
+     "reasons": {
+      "PARSE_ERROR": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 0
+    },
+    "caddyserver/caddy": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 0
+    },
+    "traefik/traefik": {
+     "exit": 3,
+     "reasons": {
+      "MATCH_INCOMPLETE": 16,
+      "POLICY_FAIL": 3
+     },
+     "undetermined": 16,
+     "vulnerabilities": 328
+    },
+    "mozilla/pdf.js": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 20
+    },
+    "bitwarden/clients": {
+     "exit": 1,
+     "reasons": {
+      "POLICY_FAIL": 4
+     },
+     "undetermined": 0,
+     "vulnerabilities": 481
+    },
+    "vuejs/core": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 19
+    },
+    "withastro/astro": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 18,
+      "POLICY_FAIL": 3
+     },
+     "undetermined": 0,
+     "vulnerabilities": 465
+    },
+    "excalidraw/excalidraw": {
+     "exit": 1,
+     "reasons": {
+      "POLICY_FAIL": 3
+     },
+     "undetermined": 0,
+     "vulnerabilities": 676
+    },
+    "mastodon/mastodon": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 307
+    },
+    "jupyterlab/jupyterlab": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "MATCH_INCOMPLETE": 8,
+      "PARSE_ERROR": 5,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 8,
+     "vulnerabilities": 32
+    },
+    "honojs/hono": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 173
+    },
+    "anomalyco/opencode": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "PARSE_ERROR": 1,
+      "POLICY_FAIL": 3
+     },
+     "undetermined": 0,
+     "vulnerabilities": 205
+    },
+    "python-poetry/poetry": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 30,
+      "PARSE_ERROR": 2,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 30,
+     "vulnerabilities": 152
+    },
+    "fastapi/full-stack-fastapi-template": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "MATCH_INCOMPLETE": 25,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 25,
+     "vulnerabilities": 42
+    },
+    "pdm-project/pdm": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 46,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 46,
+     "vulnerabilities": 176
+    },
+    "litestar-org/litestar": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 34,
+      "POLICY_FAIL": 3
+     },
+     "undetermined": 34,
+     "vulnerabilities": 183
+    },
+    "paperless-ngx/paperless-ngx": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 97,
+      "POLICY_FAIL": 3
+     },
+     "undetermined": 97,
+     "vulnerabilities": 787
+    },
+    "pypi/warehouse": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "MATCH_INCOMPLETE": 50,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 50,
+     "vulnerabilities": 40
+    },
+    "zulip/zulip": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 336
+    },
+    "BurntSushi/ripgrep": {
+     "exit": 1,
+     "reasons": {
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 3
+    },
+    "alacritty/alacritty": {
+     "exit": 1,
+     "reasons": {
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 10
+    },
+    "denoland/deno": {
+     "exit": 3,
+     "reasons": {
+      "PARSE_ERROR": 1,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 75
+    },
+    "docker/awesome-compose": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 6,
+      "MATCH_INCOMPLETE": 14,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 14,
+     "vulnerabilities": 345
+    },
+    "nextcloud/docker": {
+     "exit": 0,
+     "reasons": {},
+     "undetermined": 0,
+     "vulnerabilities": 0
+    }
+   }
+  },
+  {
+   "antguard_commit": "1c33560ee38bf3f81a5a46924e240e57b8fa90d5",
+   "api_asked_at": "2026-12-25T09:02:22Z",
+   "exports": {
+    "Go": "1798075118558872",
+    "npm": "1798184943978587",
+    "PyPI": "1798173231350167",
+    "crates.io": "1798115615530018",
+    "GitHub Actions": "1797617913671339"
+   },
+   "vulnerabilities": {
+    "reported": 5005,
+    "false_positive": 4,
+    "missed_disclosed": 1,
+    "missed_silent": 0,
+    "undecided": 428
+   },
+   "repositories": {
+    "prometheus/prometheus": {
+     "exit": 3,
+     "reasons": {
+      "MATCH_INCOMPLETE": 4,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 4,
+     "vulnerabilities": 368
+    },
+    "gohugoio/hugo": {
+     "exit": 3,
+     "reasons": {
+      "PARSE_ERROR": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 0
+    },
+    "caddyserver/caddy": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 0
+    },
+    "traefik/traefik": {
+     "exit": 3,
+     "reasons": {
+      "MATCH_INCOMPLETE": 16,
+      "POLICY_FAIL": 3
+     },
+     "undetermined": 16,
+     "vulnerabilities": 328
+    },
+    "mozilla/pdf.js": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 20
+    },
+    "bitwarden/clients": {
+     "exit": 1,
+     "reasons": {
+      "POLICY_FAIL": 4
+     },
+     "undetermined": 0,
+     "vulnerabilities": 481
+    },
+    "vuejs/core": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 19
+    },
+    "withastro/astro": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 18,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 465
+    },
+    "excalidraw/excalidraw": {
+     "exit": 1,
+     "reasons": {
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 676
+    },
+    "mastodon/mastodon": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 307
+    },
+    "jupyterlab/jupyterlab": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "MATCH_INCOMPLETE": 8,
+      "PARSE_ERROR": 3,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 8,
+     "vulnerabilities": 112
+    },
+    "honojs/hono": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 173
+    },
+    "anomalyco/opencode": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "POLICY_FAIL": 3
+     },
+     "undetermined": 0,
+     "vulnerabilities": 205
+    },
+    "python-poetry/poetry": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 30,
+      "PARSE_ERROR": 14,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 30,
+     "vulnerabilities": 152
+    },
+    "fastapi/full-stack-fastapi-template": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "MATCH_INCOMPLETE": 25,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 25,
+     "vulnerabilities": 42
+    },
+    "pdm-project/pdm": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 46,
+      "PARSE_ERROR": 6,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 46,
+     "vulnerabilities": 197
+    },
+    "litestar-org/litestar": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 34,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 34,
+     "vulnerabilities": 183
+    },
+    "paperless-ngx/paperless-ngx": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 97,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 97,
+     "vulnerabilities": 787
+    },
+    "pypi/warehouse": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 2,
+      "MATCH_INCOMPLETE": 58,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 58,
+     "vulnerabilities": 42
+    },
+    "zulip/zulip": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 1,
+      "MATCH_INCOMPLETE": 96,
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 96,
+     "vulnerabilities": 1010
+    },
+    "BurntSushi/ripgrep": {
+     "exit": 1,
+     "reasons": {
+      "POLICY_FAIL": 1
+     },
+     "undetermined": 0,
+     "vulnerabilities": 3
+    },
+    "alacritty/alacritty": {
+     "exit": 1,
+     "reasons": {
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 10
+    },
+    "denoland/deno": {
+     "exit": 3,
+     "reasons": {
+      "PARSE_ERROR": 1,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 0,
+     "vulnerabilities": 75
+    },
+    "docker/awesome-compose": {
+     "exit": 3,
+     "reasons": {
+      "COVERAGE_UNSUPPORTED": 6,
+      "MATCH_INCOMPLETE": 14,
+      "POLICY_FAIL": 2
+     },
+     "undetermined": 14,
+     "vulnerabilities": 345
+    },
+    "nextcloud/docker": {
+     "exit": 0,
+     "reasons": {},
+     "undetermined": 0,
+     "vulnerabilities": 0
+    }
+   }
+  }
+ ]
 }

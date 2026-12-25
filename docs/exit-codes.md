@@ -65,7 +65,7 @@ Typical causes: a misspelled flag, a target that does not exist or is a file, an
 Often. In the [benchmark of 2026-12-25](benchmarks/phase1.md), 20 of 25 public repositories ended with `3`, 4 with `1` and 1 with `0`. A repository can have several reasons:
 
 - **Unsupported files: 16 repositories.** The most frequent ones are not dependencies at all: `.vscode/extensions.json` and `.pre-commit-config.yaml`. Others are real gaps, such as a Ruby lockfile.
-- **Undecided advisories: 11 repositories.** 10 of the 11 repositories in which Python packages were compared had some.
+- **Undecided advisories: 5 repositories.** In two of them, both Go projects, they are the only reason.
 - **Files that failed to parse: 5 repositories,** mostly test fixtures and `setup.py` files.
 
 The repositories were chosen by hand, so do not read this as a rate for your projects. But plan for `3` when you add `antguard` to CI: [Use antguard in CI](ci.md#when-every-scan-ends-with-3) shows how to do that without hiding other problems.
@@ -74,15 +74,20 @@ The repositories were chosen by hand, so do not read this as a rate for your pro
 
 ```text
 Advisories that could not be evaluated for the installed version (exit code 3):
-  PYSEC-2014-82  jinja2 3.1.6 (PyPI)
-      PYSEC-2014-82: range[0]: git-range-unsupported: GIT ranges need the repository commit graph
+  GHSA-6hwg-w5jg-9c6x  github.com/docker/docker v25.0.3+incompatible (Go)
+      GHSA-6hwg-w5jg-9c6x: range[0]: invalid-event-version: invalid Go version: "19.03.9" is not a semantic version
+  OSV-2021-1809  ujson 5.11.0 (PyPI)
+      OSV-2021-1809: range[0]: git-range-unsupported: GIT ranges need the repository commit graph
 ```
 
-Many older Python advisories describe the affected versions as a range of git commits next to the range of releases. `antguard` does not evaluate commits, and it does not guess. So this appears for current versions of common packages such as `jinja2`, `requests` and `cryptography`, and an upgrade often does not remove it.
+`antguard` does not guess when an advisory does not say clearly which versions are affected. There are two common causes:
 
-In the benchmark there were 428 such cases, and for every one of them `api.osv.dev` said that the version is not affected. That makes a real problem unlikely, but it is no proof for your case. To check one yourself, open `https://osv.dev/vulnerability/<id>` and compare your version with the published releases.
+- **The advisory contains a version that is not valid** in its ecosystem, as in the first example.
+- **The advisory gives only a range of git commits,** as in the second one. `antguard` does not evaluate commits. When the advisory also states the affected releases, those decide, and the report only mentions the git range ([details](cli.md#antguard-scan)).
 
-No setting accepts an undecided advisory. In CI you can tolerate this one reason and still fail on all others: see [the example](ci.md#when-every-scan-ends-with-3).
+The cause is in the advisory, so an upgrade often does not remove the message. In the benchmark there were 16 such cases, and for every one of them `api.osv.dev` said that the version is not affected. That makes a real problem unlikely, but it is no proof for your case. To check one yourself, open `https://osv.dev/vulnerability/<id>` and compare your version with the published releases.
+
+No setting accepts an undecided advisory. The scan keeps ending with `3` until the advisory is corrected or the package is gone.
 
 ## In a script
 

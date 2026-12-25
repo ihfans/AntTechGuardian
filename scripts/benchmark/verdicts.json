@@ -1,10 +1,10 @@
 {
   "vulnerabilities": [
     {
-      "id": "git-range-next-to-versions",
+      "id": "git-range-only",
       "class": "undecided",
       "match": {"antguard": "undetermined", "issue": "git-range-unsupported", "api": "not affected"},
-      "reason": "The PyPI advisory record has a range of git commits next to its range of releases. antguard does not evaluate commits and ends as incomplete, although the range of releases of the same record excludes the version (ADR-0013). osv-scanner and api.osv.dev use the releases."
+      "reason": "The record states the affected versions only as a range of git commits and a list of releases, and the version is not in the list. antguard does not evaluate commits, so it does not take the list as complete (ADR-0059). osv-scanner and api.osv.dev do."
     },
     {
       "id": "unparsable-bound",

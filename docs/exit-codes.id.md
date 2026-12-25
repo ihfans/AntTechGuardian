@@ -65,7 +65,7 @@ Penyebab umum: flag salah ketik, target yang tidak ada atau berupa file, nilai t
 Sering. Di [benchmark 2026-12-25](benchmarks/phase1.md), 20 dari 25 repository publik berakhir dengan `3`, 4 dengan `1`, dan 1 dengan `0`. Satu repository bisa punya beberapa alasan:
 
 - **File yang tidak didukung: 16 repository.** Yang paling sering malah bukan dependency: `.vscode/extensions.json` dan `.pre-commit-config.yaml`. Yang lain memang celah nyata, misalnya lockfile Ruby.
-- **Advisory yang tidak bisa diputuskan: 11 repository.** Dari 11 repository yang paket Python-nya dibandingkan, 10 mengalaminya.
+- **Advisory yang tidak bisa diputuskan: 5 repository.** Di dua di antaranya, keduanya project Go, hanya itu alasannya.
 - **File yang gagal di-parse: 5 repository,** kebanyakan fixture test dan file `setup.py`.
 
 Repository itu dipilih dengan tangan, jadi jangan membacanya sebagai angka untuk project Anda. Tetapi perhitungkan `3` saat menambahkan `antguard` ke CI: [Memakai antguard di CI](ci.id.md#jika-setiap-scan-berakhir-dengan-3) menunjukkan caranya tanpa menutupi masalah lain.
@@ -74,15 +74,20 @@ Repository itu dipilih dengan tangan, jadi jangan membacanya sebagai angka untuk
 
 ```text
 Advisory yang tidak bisa dievaluasi untuk versi terpasang (kode exit 3):
-  PYSEC-2014-82  jinja2 3.1.6 (PyPI)
-      PYSEC-2014-82: range[0]: git-range-unsupported: GIT ranges need the repository commit graph
+  GHSA-6hwg-w5jg-9c6x  github.com/docker/docker v25.0.3+incompatible (Go)
+      GHSA-6hwg-w5jg-9c6x: range[0]: invalid-event-version: invalid Go version: "19.03.9" is not a semantic version
+  OSV-2021-1809  ujson 5.11.0 (PyPI)
+      OSV-2021-1809: range[0]: git-range-unsupported: GIT ranges need the repository commit graph
 ```
 
-Banyak advisory Python lama menyebut versi yang terdampak sebagai rentang commit git di samping rentang rilis. `antguard` tidak mengevaluasi commit, dan tidak menebak. Karena itu pesan ini muncul untuk versi terkini paket umum seperti `jinja2`, `requests`, dan `cryptography`, dan upgrade sering tidak menghilangkannya.
+`antguard` tidak menebak bila sebuah advisory tidak menyebut dengan jelas versi mana yang terdampak. Ada dua penyebab umum:
 
-Di benchmark ada 428 kasus seperti ini, dan untuk semuanya `api.osv.dev` menyatakan versinya tidak terdampak. Jadi masalah nyata kecil kemungkinannya, tetapi itu bukan bukti untuk kasus Anda. Untuk memeriksanya sendiri, buka `https://osv.dev/vulnerability/<id>` dan bandingkan versi Anda dengan rentang rilis yang dipublikasikan.
+- **Advisory memuat versi yang tidak valid** di ekosistemnya, seperti contoh pertama.
+- **Advisory hanya menyebut rentang commit git,** seperti contoh kedua. `antguard` tidak mengevaluasi commit. Bila advisory juga menyebut rilis yang terdampak, rilis itulah yang menentukan, dan laporan hanya menyebutkan rentang git-nya ([detail](cli.id.md#antguard-scan)).
 
-Tidak ada pengaturan yang menerima advisory yang tidak bisa diputuskan. Di CI, alasan yang satu ini bisa ditoleransi sementara alasan lain tetap menggagalkan: lihat [contohnya](ci.id.md#jika-setiap-scan-berakhir-dengan-3).
+Penyebabnya ada di advisory, jadi upgrade sering tidak menghilangkan pesan ini. Di benchmark ada 16 kasus seperti ini, dan untuk semuanya `api.osv.dev` menyatakan versinya tidak terdampak. Jadi masalah nyata kecil kemungkinannya, tetapi itu bukan bukti untuk kasus Anda. Untuk memeriksanya sendiri, buka `https://osv.dev/vulnerability/<id>` dan bandingkan versi Anda dengan rentang rilis yang dipublikasikan.
+
+Tidak ada pengaturan yang menerima advisory yang tidak bisa diputuskan. Scan tetap berakhir dengan `3` sampai advisory itu diperbaiki atau paketnya tidak dipakai lagi.
 
 ## Di dalam skrip
 

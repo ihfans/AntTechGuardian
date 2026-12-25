@@ -4,15 +4,15 @@
 
 What `antguard scan` finds, misses and leaves open, measured on the [regression corpus](../../testdata/regression/README.md) and on 25 public repositories at fixed commits. The measurement was made by the project itself, not by an independent party. The data and the scripts are public so that it can be repeated and disputed.
 
-The document has two parts. The [results](#results) are written by a script and change with every run. Everything above them is written by hand and describes the second run of 2026-12-25. The first run found defects in `antguard`; they were fixed, and the same repositories were measured again with the same advisories. [What the first run found](#what-the-first-run-found) has the numbers before the fixes.
+The document has two parts. The [results](#results) are written by a script and change with every run. Everything above them is written by hand and describes the third run. All three runs were made on 2026-12-25 (UTC) with the same repositories and the same advisories. The first one found defects in `antguard`, the second one measured the fixes, and the third one a changed rule for advisories that `antguard` could not decide. [The three runs](#the-three-runs) has the numbers next to each other.
 
-## Summary of the run of 2026-12-25
+## Summary
 
 - **When `antguard` reads a file and reaches a verdict, the verdict was almost always the same as that of other implementations.** 5005 vulnerabilities were reported in the four ecosystems that could be compared, and 4 of them are wrong. This says little about errors in the advisories, because all of them use the same data.
 - **The first run missed 355 known vulnerabilities without any notice**, 7.1% of all known here, because the pinned requirements files of Zulip have names that `antguard` did not recognise. 34 more were missed with a notice. After the fixes one is left, and the report mentions it.
-- **"100.0% found" is not a promise for other projects.** The defects were fixed with these repositories at hand, so the second run shows that the fixes work, not how often `antguard` misses something elsewhere. The first run is the better estimate of that.
-- **Most scans did not end with a complete answer.** 20 of 25 repositories exit with code 3. In 10 of the 11 repositories where Python packages were compared, advisories were left undecided, although by the ranges of releases in the same records none of these versions is affected.
-- **On the corpus** there are no false positives and no false negatives, for vulnerabilities and for rules, and 5 undecided advisories. The corpus was built together with the scanner and is small; it finds regressions and does not estimate an error rate.
+- **"100.0% found" is not a promise for other projects.** The defects were fixed with these repositories at hand, so the later runs show that the fixes work, not how often `antguard` misses something elsewhere. The first run is the better estimate of that.
+- **Most scans still do not end with a complete answer.** 20 of 25 repositories exit with code 3, as many as before. The changed rule reduced the undecided advisories from 428 to 16 and the repositories that have any from 11 to 5, but **no exit code changed**: the repositories with Python packages also contain files that `antguard` does not support or could not parse.
+- **On the corpus** there are no false positives and no false negatives, for vulnerabilities and for rules, and no undecided advisories. The corpus was built together with the scanner and is small; it finds regressions and does not estimate an error rate.
 
 ## Method
 
@@ -75,20 +75,23 @@ Agreement can mean that all three repeat the same wrong record. So 40 of the agr
 
 ## Analysis
 
-### What the first run found
+### The three runs
 
-The first run used the commit `d6cab25`, the same repositories and the same advisories.
+The runs used the commits `d6cab25`, `1c33560` and `91ad001`. The third was measured on that change before it was put on top of the newest `main`, so other changes that `91ad001` contains were not part of the run. The exit codes of every repository in each run are in the [results](#public-repositories-result-of-the-scan).
 
-| | First run | Second run |
-| --- | --- | --- |
-| Vulnerabilities reported | 4617 | 5005 |
-| Wrong | 4 | 4 |
-| Missed without notice | 355 | 0 |
-| Missed, the report said so | 34 | 1 |
-| Found, of all known here | 92.2% | 5001 of 5002 |
-| Undecided | 324 | 428 |
-| Rule findings missed in the corpus | 1 | 0 |
-| Repositories with exit code 3 | 20 of 25 | 20 of 25 |
+| | First run | Second run | Third run |
+| --- | --- | --- | --- |
+| Vulnerabilities reported | 4617 | 5005 | 5005 |
+| Wrong | 4 | 4 | 4 |
+| Missed without notice | 355 | 0 | 0 |
+| Missed, the report said so | 34 | 1 | 1 |
+| Found, of all known here | 92.2% | 5001 of 5002 | 5001 of 5002 |
+| Undecided | 324 | 428 | 16 |
+| Repositories with undecided advisories | 10 of 25 | 11 of 25 | 5 of 25 |
+| Rule findings missed in the corpus | 1 | 0 | 0 |
+| Repositories with exit code 3 | 20 of 25 | 20 of 25 | 20 of 25 |
+
+The first run found these defects:
 
 - **Names of requirements files.** `antguard` recognised only `requirements*.txt`. A directory `requirements/` with `dev.txt` and `prod.txt` is a common layout, and so are names like `dev_requirements.txt`. Such files were neither read nor reported as a gap. In Zulip that hid 355 known vulnerabilities in 43 packages, 291 of them in `requirements/prod.txt`. A project with only such files got "Coverage: complete", exit code 0 and no packages. This broke the promise that a scan says what it did not read, so it weighed more than any other result. osv-scanner does not read these files of Zulip either; only the text search showed the gap. The names are recognised now ([ADR-0051](../adr/0051-names-of-requirements-files.md)).
 - **Yarn, version and resolution.** Both large `yarn.lock` files of JupyterLab were rejected as a whole, because the entry of `@lezer/highlight` has version `1.2.0` and the resolution `npm:1.2.1`. The scan said so and ended with exit code 3, but 33 vulnerabilities were not listed. `antguard` now follows the resolution.
@@ -96,22 +99,28 @@ The first run used the commit `d6cab25`, the same repositories and the same advi
 - **Cargo, nested workspaces.** `packages/ai-rs/fuzz/Cargo.lock` of opencode failed to parse, because a path dependency inherits from a workspace of its own.
 - **A missed finding of `AG-CI-003`** in the corpus, for a workflow that is started by a comment. The rule covers this now, and finds such workflows in Excalidraw and Astro.
 
-One gap remains visible: `requirements/*.in` files are not mentioned. In Warehouse and Zulip the compiled `.txt` files next to them are read, so nothing is lost there. A project that has only `.in` files still looks as if it had no Python dependencies.
+The second run still did not mention `requirements/*.in` files. The report names them now. The third run also contains other changes made since the second one; where they change a number, the sections below say so.
 
 ### Undecided advisories
 
-419 of the 428 undecided units are old PyPI records that contain a range of git commits next to the range of releases. `antguard` does not evaluate commits and stops at "cannot decide" ([ADR-0013](../adr/0013-vulnerability-matching.md)). The other 9 come from bounds that are not valid versions, such as `19.03.9` for the Go module `github.com/docker/docker` and `13.0` for `next`.
+In the second run 428 units were undecided. 412 of them came from PyPI records that state the affected versions twice, as a range of releases and as a range of git commits. `antguard` does not evaluate commits and therefore stopped at "cannot decide". Now the range of releases decides if it can be read, and the report says how many git ranges were set aside ([ADR-0059](../adr/0059-git-ranges-next-to-release-ranges.md)). All 412 are now "not affected", and no finding was added or lost.
 
-There are more of them than in the first run, because more Python files are read. In every one of these cases `api.osv.dev` says "not affected", and so does osv-scanner wherever it reads the file. The caution found nothing here, and it has a price: a Python project with ordinary dependencies (`requests`, `jinja2`, `cryptography`) always exits with 3. An exit code that is always 3 will be ignored, and then it also hides the real gaps.
+`api.osv.dev` says "not affected" for all 412 as well. **That is weak evidence**, because it reads the same ranges of releases. If such a range is wrong and only the git range is right, both miss the vulnerability, and this benchmark would not show it.
+
+The repositories contain only some of the packages concerned. So up to 25 versions, drawn at random, of each of the 345 PyPI packages with a git range in a record were compared too, 7162 versions in total. This check was made once and is not part of the script. The old rule left 16,491 advisories undecided there that the new one calls "not affected". `api.osv.dev` contradicted none of them, and the findings of both rules were identical.
+
+16 units are still undecided, in all of them `api.osv.dev` says "not affected":
+
+- 7 come from records with a range of git commits and no range of releases (Pillow in Paperless-ngx and Zulip, orjson in Zulip). They also list versions, but `antguard` does not take such a list as complete.
+- 9 come from bounds that are not valid versions, such as `19.03.9` for the Go module `github.com/docker/docker` (Prometheus and Traefik) and `13.0` for `next` (the FastAPI template). An upgrade of the package does not help here, because the record itself cannot be read.
 
 ### Exit code 3
 
-Undecided advisories alone cause it for Prometheus and Traefik. Elsewhere unsupported files add to it. The most frequent ones are not dependencies of the project: `.vscode/extensions.json` (24 files) and `.pre-commit-config.yaml` (8). Others are real gaps, for example the Ruby lockfile of Mastodon.
+No repository got another exit code through the new rule. Undecided advisories alone cause code 3 for Prometheus and Traefik, and those are the unreadable bounds described above. Everywhere else there are unsupported files or parse errors, so the scan would end with 3 without any undecided advisory too. The most frequent ones are not dependencies of the project: `.vscode/extensions.json` (24 files) and `.pre-commit-config.yaml` (8). Others are real gaps, for example the Ruby lockfile of Mastodon.
 
-Of the 25 parse errors, 23 are in files of test suites that are empty, broken or computed by code on purpose. 17 of the 25 are `setup.py` files, which `antguard` did not read in the first run; it never executes them. The two files outside of tests:
+Of the 24 parse errors, 23 are in files of test suites that are empty, broken or computed by code on purpose. 16 of the 24 are `setup.py` files; `antguard` never executes them. The one file outside of tests is `internal/warpc/genwebp/go.mod` of Hugo. It is empty, a known way to keep a directory out of a Go module.
 
-- `internal/warpc/genwebp/go.mod` of Hugo. It is empty, a known way to keep a directory out of a Go module.
-- `src/pdm/models/setup.py` of PDM. It is an ordinary module that happens to have this name, not a build script. This report is a mistake of `antguard`.
+The second run had one more: `src/pdm/models/setup.py` of PDM, an ordinary module that happens to have this name. That was a mistake of `antguard` and is fixed.
 
 ### False positives
 
@@ -134,9 +143,9 @@ The inventory of used actions is identical to the text search, and so are the fi
 
 ### Rules
 
-Prometheus has a `package-lock.json` without any integrity hash. That is one fact about one file, and `antguard` reports it as 1346 findings.
+Prometheus has a `package-lock.json` without any integrity hash. That is one fact about one file, and `antguard` reported it as 1346 findings in the second run. Now it is one finding for the file.
 
-`AG-LOCK-005` calls `https://pypi.python.org/simple` in the lockfile of Paperless-ngx a registry that is not configured. It is the former address of PyPI. The six findings of `AG-CI-003` (four in the first run) describe what is in the workflows; whether they can be exploited was not examined.
+In the second run `AG-LOCK-005` called `https://pypi.python.org/simple` in the lockfile of Paperless-ngx a registry that is not configured. It is the former address of PyPI and is accepted now. The three findings that remain are in test fixtures of PDM. The six findings of `AG-CI-003` (four in the first run) describe what is in the workflows; whether they can be exploited was not examined.
 
 ## Run it again
 
@@ -152,7 +161,8 @@ After a run:
 
 1. Examine the units of the class `unclassified` in `phase1.json` and add their cause to `verdicts.json`. The script also names causes that no longer occur; remove them.
 2. Compare the hand-written part above with the new results. It is not updated by the script.
-3. The sample stays as it was drawn. The last column says whether `antguard` still reports the unit. To check a new one, take the list `sample` from `compare.json` in the work directory and replace `sample.json`.
+3. Before you replace published results, add their totals and the result of each repository to `earlier-runs.json`, so that the runs stay comparable.
+4. The sample stays as it was drawn. The last column says whether `antguard` still reports the unit. To check a new one, take the list `sample` from `compare.json` in the work directory and replace `sample.json`.
 
 ## Results
 
@@ -164,7 +174,7 @@ This part is written by `scripts/benchmark/benchmark.py`. Do not edit it.
 
 | Input | Version |
 | --- | --- |
-| antguard | commit `1c33560ee38b` |
+| antguard | commit `91ad0017e470` |
 | osv-scanner | 2.8.1, offline, with the exports below |
 | OSV export Go | published 2026-12-24T01:18:38Z, generation 1798075118558872 |
 | OSV export npm | published 2026-12-25T07:49:04Z, generation 1798184943978587 |
@@ -174,7 +184,7 @@ This part is written by `scripts/benchmark/benchmark.py`. Do not edit it.
 | CISA KEV catalog | 2026.12.23, 1867 entries |
 | GitHub Advisory Database (second database) | state of 2026-12-25T06:38:20Z |
 | Database built | 2026-12-25T08:56:35Z |
-| api.osv.dev asked | 2026-12-25T09:02:22Z |
+| api.osv.dev asked | 2026-12-25T18:55:08Z |
 
 antguard and osv-scanner used the same exports.
 
@@ -191,9 +201,9 @@ antguard and osv-scanner used the same exports.
 | go | 7 | 5 | 0 | 0 | 10 | 0 | 0 | 0 |
 | npm | 19 | 26 | 0 | 0 | 76 | 0 | 0 | 0 |
 | pnpm | 3 | 2 | 0 | 0 | 1 | 0 | 0 | 0 |
-| pypi | 20 | 7 | 0 | 0 | 24 | 5 | 0 | 3 |
+| pypi | 20 | 7 | 0 | 0 | 29 | 0 | 0 | 0 |
 | yarn | 5 | 3 | 0 | 0 | 2 | 0 | 0 | 0 |
-| Total | 79 | 48 | 0 | 0 | 145 | 5 | 1 | 3 |
+| Total | 79 | 48 | 0 | 0 | 150 | 0 | 1 | 0 |
 
 | Rule | True positive | False positive | False negative | True negative |
 | --- | --- | --- | --- | --- |
@@ -215,14 +225,7 @@ antguard and osv-scanner used the same exports.
 
 All differences from the labels:
 
-| Case | Difference | Count | Reason |
-| --- | --- | --- | --- |
-| `pypi/idna-requirements-patched` | exit | 1 | A git range next to the version range cannot be evaluated without the commits of the repository, so the scan ends as incomplete. docs/adr/0013-vulnerability-matching.md accepts this on purpose; OSV.dev and GitHub say that the version is not affected. |
-| `pypi/idna-requirements-patched` | undetermined | 1 | A git range next to the version range cannot be evaluated without the commits of the repository, so the scan ends as incomplete. docs/adr/0013-vulnerability-matching.md accepts this on purpose; OSV.dev and GitHub say that the version is not affected. |
-| `pypi/jinja2-git-ranges-patched` | exit | 1 | A git range next to the version range cannot be evaluated without the commits of the repository, so the scan ends as incomplete. docs/adr/0013-vulnerability-matching.md accepts this on purpose; OSV.dev and GitHub say that the version is not affected. |
-| `pypi/jinja2-git-ranges-patched` | undetermined | 2 | A git range next to the version range cannot be evaluated without the commits of the repository, so the scan ends as incomplete. docs/adr/0013-vulnerability-matching.md accepts this on purpose; OSV.dev and GitHub say that the version is not affected. |
-| `pypi/jinja2-git-ranges-vulnerable` | exit | 1 | A git range next to the version range cannot be evaluated without the commits of the repository, so the scan ends as incomplete. docs/adr/0013-vulnerability-matching.md accepts this on purpose; OSV.dev and GitHub say that the version is not affected. |
-| `pypi/jinja2-git-ranges-vulnerable` | undetermined | 2 | A git range next to the version range cannot be evaluated without the commits of the repository, so the scan ends as incomplete. docs/adr/0013-vulnerability-matching.md accepts this on purpose; OSV.dev and GitHub say that the version is not affected. |
+None.
 
 ### Public repositories: result of the scan
 
@@ -233,38 +236,69 @@ Exit code 3 means that the scan did not deliver a complete answer, also when it 
 | [prometheus/prometheus](https://github.com/prometheus/prometheus/tree/c05c15512acb675e3f6cd662a6727854e93fc024) v2.51.0 | 1586 | 1564 | 368 | 0 | 4 | 1 | 0 | 0 | **3** | 1 |
 | [gohugoio/hugo](https://github.com/gohugoio/hugo/tree/6db7f67a95e7fe431df9c2b83e88aa4befdd832e) default branch | 208 | 180 | 0 | 0 | 0 | 2 | 0 | 1 | **3** | 3 |
 | [caddyserver/caddy](https://github.com/caddyserver/caddy/tree/5d7ae8cad6598afddddab8fe68dcae058d67b0d6) default branch | 183 | 169 | 0 | 0 | 0 | 2 | 1 | 0 | **3** | 3 |
-| [traefik/traefik](https://github.com/traefik/traefik/tree/d99d2f95e66a28ee8180634dc80fdf13ba68c62a) v3.0.0 | 1165 | 1147 | 328 | 0 | 16 | 2 | 0 | 0 | **3** | 1 |
+| [traefik/traefik](https://github.com/traefik/traefik/tree/d99d2f95e66a28ee8180634dc80fdf13ba68c62a) v3.0.0 | 1165 | 1147 | 328 | 0 | 4 | 2 | 0 | 0 | **3** | 1 |
 | [mozilla/pdf.js](https://github.com/mozilla/pdf.js/tree/1086b4080466e160a1fe77fbc40b20575b061c3b) default branch | 841 | 826 | 20 | 0 | 0 | 5 | 1 | 0 | **3** | 3 |
 | [bitwarden/clients](https://github.com/bitwarden/clients/tree/e7cd2503d25d70409c2c403a022d7bc2f87458b6) web-v2024.4.0 | 2655 | 2622 | 481 | 1 | 0 | 3 | 0 | 0 | **1** | 1 |
 | [vuejs/core](https://github.com/vuejs/core/tree/b5448f0c6a6deac5307b09e012aeb035f277004f) default branch | 663 | 647 | 19 | 0 | 0 | 3 | 1 | 0 | **3** | 3 |
 | [withastro/astro](https://github.com/withastro/astro/tree/0e074fb39073909b0e507f79a9bd8d22b28f6036) astro@4.5.0 | 1704 | 1688 | 465 | 0 | 0 | 1 | 18 | 0 | **3** | 3 |
 | [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw/tree/81046ccd6b5d7e81786df6e7c253be4b143fa3fd) v0.17.3 | 2168 | 2155 | 676 | 0 | 0 | 0 | 0 | 0 | **1** | 1 |
 | [mastodon/mastodon](https://github.com/mastodon/mastodon/tree/bdb6650ebc73566a09482521a43b457270b3c44a) v4.2.8 | 1770 | 1744 | 307 | 0 | 0 | 2 | 2 | 0 | **3** | 3 |
-| [jupyterlab/jupyterlab](https://github.com/jupyterlab/jupyterlab/tree/88e8203f85997960fa3f6f0a20b7eb7e6921bf49) default branch | 1579 | 1523 | 112 | 0 | 8 | 19 | 2 | 3 | **3** | 3 |
+| [jupyterlab/jupyterlab](https://github.com/jupyterlab/jupyterlab/tree/88e8203f85997960fa3f6f0a20b7eb7e6921bf49) default branch | 1579 | 1523 | 112 | 0 | 0 | 19 | 2 | 3 | **3** | 3 |
 | [honojs/hono](https://github.com/honojs/hono/tree/4e045df87f25992af6ec0be559f1e372ca10a382) default branch | 1316 | 1301 | 173 | 0 | 0 | 1 | 2 | 0 | **3** | 3 |
 | [anomalyco/opencode](https://github.com/anomalyco/opencode/tree/16cf4bee32b7d609fbd7e6116464d10e2fff60dc) default branch | 2414 | 2386 | 205 | 0 | 0 | 7 | 2 | 0 | **3** | 3 |
-| [python-poetry/poetry](https://github.com/python-poetry/poetry/tree/c3e22d63f50256f588bd1438eedcd761a1507a43) 1.8.2 | 98 | 89 | 152 | 0 | 30 | 50 | 1 | 14 | **3** | 3 |
-| [fastapi/full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template/tree/7578e890e346fad139e34ce8900fd6b72ef7ccb1) default branch | 667 | 658 | 42 | 0 | 25 | 0 | 2 | 0 | **3** | 3 |
-| [pdm-project/pdm](https://github.com/pdm-project/pdm/tree/ce3973e925da47f16ad686c75a2082d81ac0984a) default branch | 132 | 128 | 197 | 0 | 46 | 14 | 1 | 6 | **3** | 3 |
-| [litestar-org/litestar](https://github.com/litestar-org/litestar/tree/238b3c43740a9c93a1c4e60f18559709940b0ece) v2.8.0 | 231 | 213 | 183 | 0 | 34 | 4 | 1 | 0 | **3** | 3 |
-| [paperless-ngx/paperless-ngx](https://github.com/paperless-ngx/paperless-ngx/tree/6b17ba29342469220f59abec658910535ff05476) v2.7.0 | 1444 | 1415 | 787 | 0 | 97 | 2 | 1 | 0 | **3** | 3 |
-| [pypi/warehouse](https://github.com/pypi/warehouse/tree/7dc151045aed016c70239bed93aee5b565e17406) default branch | 1269 | 1241 | 42 | 0 | 58 | 6 | 2 | 0 | **3** | 3 |
-| [zulip/zulip](https://github.com/zulip/zulip/tree/a17af4b1ea5398a193f9a9d00d82a1c6b9595440) 8.3 | 1975 | 1953 | 1010 | 0 | 96 | 4 | 1 | 0 | **3** | 3 |
+| [python-poetry/poetry](https://github.com/python-poetry/poetry/tree/c3e22d63f50256f588bd1438eedcd761a1507a43) 1.8.2 | 98 | 89 | 152 | 0 | 0 | 50 | 1 | 14 | **3** | 3 |
+| [fastapi/full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template/tree/7578e890e346fad139e34ce8900fd6b72ef7ccb1) default branch | 667 | 658 | 42 | 0 | 1 | 0 | 2 | 0 | **3** | 3 |
+| [pdm-project/pdm](https://github.com/pdm-project/pdm/tree/ce3973e925da47f16ad686c75a2082d81ac0984a) default branch | 132 | 128 | 197 | 0 | 0 | 14 | 1 | 5 | **3** | 3 |
+| [litestar-org/litestar](https://github.com/litestar-org/litestar/tree/238b3c43740a9c93a1c4e60f18559709940b0ece) v2.8.0 | 231 | 213 | 183 | 0 | 0 | 4 | 1 | 0 | **3** | 3 |
+| [paperless-ngx/paperless-ngx](https://github.com/paperless-ngx/paperless-ngx/tree/6b17ba29342469220f59abec658910535ff05476) v2.7.0 | 1444 | 1415 | 787 | 0 | 4 | 2 | 1 | 0 | **3** | 3 |
+| [pypi/warehouse](https://github.com/pypi/warehouse/tree/7dc151045aed016c70239bed93aee5b565e17406) default branch | 1269 | 1241 | 42 | 0 | 0 | 6 | 2 | 0 | **3** | 3 |
+| [zulip/zulip](https://github.com/zulip/zulip/tree/a17af4b1ea5398a193f9a9d00d82a1c6b9595440) 8.3 | 1975 | 1953 | 1010 | 0 | 3 | 4 | 1 | 0 | **3** | 3 |
 | [BurntSushi/ripgrep](https://github.com/BurntSushi/ripgrep/tree/496a9db8afade4e21334133af92fabff15f7cf4e) default branch | 78 | 73 | 3 | 0 | 0 | 0 | 0 | 0 | **1** | 1 |
 | [alacritty/alacritty](https://github.com/alacritty/alacritty/tree/bb8ea18ea848f67ce981b0c2446d1eee2c49eada) v0.13.2 | 250 | 249 | 10 | 0 | 0 | 0 | 0 | 0 | **1** | 1 |
 | [denoland/deno](https://github.com/denoland/deno/tree/9c6eca1064de029e560377bef831e69d22c5c00b) v1.42.0 | 746 | 677 | 75 | 0 | 0 | 5 | 0 | 1 | **3** | 3 |
-| [docker/awesome-compose](https://github.com/docker/awesome-compose/tree/2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959) default branch | 2101 | 2055 | 345 | 0 | 14 | 6 | 6 | 0 | **3** | 3 |
+| [docker/awesome-compose](https://github.com/docker/awesome-compose/tree/2fee7d3e736cd8a6576bdbc8ac8b85508b5f5959) default branch | 2101 | 2055 | 345 | 0 | 0 | 6 | 6 | 0 | **3** | 3 |
 | [nextcloud/docker](https://github.com/nextcloud/docker/tree/d4b0e03ac41ab20b301cbe0377d34333def83434) default branch | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** | 0 |
 
 - Exit codes: 1 x 0, 4 x 1, 20 x 3 (25 repositories).
-- Repositories per reason: `POLICY_FAIL` 22, `COVERAGE_UNSUPPORTED` 16, `MATCH_INCOMPLETE` 11, `PARSE_ERROR` 5.
+- Repositories per reason: `POLICY_FAIL` 22, `COVERAGE_UNSUPPORTED` 16, `MATCH_INCOMPLETE` 5, `PARSE_ERROR` 5.
 - Reason for exit 3 is only `MATCH_INCOMPLETE`: prometheus/prometheus, traefik/traefik.
 - With the GitHub Advisory Database as a second source: 0 findings added, 0 removed, 0 exit codes changed.
+- Advisories decided by their ranges of releases, with a git range that was not evaluated: 412, in 10 repositories.
+
+The same repositories in every run, the oldest first and this one last (`d6cab252858c`, `1c33560ee38b`, `91ad0017e470`):
+
+| Repository | Exit | Undecided | Vulnerabilities |
+| --- | --- | --- | --- |
+| prometheus/prometheus | 3, 3, 3 | 4, 4, 4 | 368, 368, 368 |
+| gohugoio/hugo | 3, 3, 3 | 0, 0, 0 | 0, 0, 0 |
+| caddyserver/caddy | 3, 3, 3 | 0, 0, 0 | 0, 0, 0 |
+| traefik/traefik | 3, 3, 3 | 16, 16, 4 | 328, 328, 328 |
+| mozilla/pdf.js | 3, 3, 3 | 0, 0, 0 | 20, 20, 20 |
+| bitwarden/clients | 1, 1, 1 | 0, 0, 0 | 481, 481, 481 |
+| vuejs/core | 3, 3, 3 | 0, 0, 0 | 19, 19, 19 |
+| withastro/astro | 3, 3, 3 | 0, 0, 0 | 465, 465, 465 |
+| excalidraw/excalidraw | 1, 1, 1 | 0, 0, 0 | 676, 676, 676 |
+| mastodon/mastodon | 3, 3, 3 | 0, 0, 0 | 307, 307, 307 |
+| jupyterlab/jupyterlab | 3, 3, 3 | 8, 8, 0 | 32, 112, 112 |
+| honojs/hono | 3, 3, 3 | 0, 0, 0 | 173, 173, 173 |
+| anomalyco/opencode | 3, 3, 3 | 0, 0, 0 | 205, 205, 205 |
+| python-poetry/poetry | 3, 3, 3 | 30, 30, 0 | 152, 152, 152 |
+| fastapi/full-stack-fastapi-template | 3, 3, 3 | 25, 25, 1 | 42, 42, 42 |
+| pdm-project/pdm | 3, 3, 3 | 46, 46, 0 | 176, 197, 197 |
+| litestar-org/litestar | 3, 3, 3 | 34, 34, 0 | 183, 183, 183 |
+| paperless-ngx/paperless-ngx | 3, 3, 3 | 97, 97, 4 | 787, 787, 787 |
+| pypi/warehouse | 3, 3, 3 | 50, 58, 0 | 40, 42, 42 |
+| zulip/zulip | 3, 3, 3 | 0, 96, 3 | 336, 1010, 1010 |
+| BurntSushi/ripgrep | 1, 1, 1 | 0, 0, 0 | 3, 3, 3 |
+| alacritty/alacritty | 1, 1, 1 | 0, 0, 0 | 10, 10, 10 |
+| denoland/deno | 3, 3, 3 | 0, 0, 0 | 75, 75, 75 |
+| docker/awesome-compose | 3, 3, 3 | 14, 14, 0 | 345, 345, 345 |
+| nextcloud/docker | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
 
 | Coverage gap | Detail | Files |
 | --- | --- | --- |
 | unsupported | IDE extension recommendations | 24 |
-| parse_error | the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it | 17 |
+| parse_error | the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it | 16 |
 | unsupported | pre-commit configuration | 8 |
 | unsupported | Maven project file | 4 |
 | parse_error | lockfile is empty | 3 |
@@ -295,8 +329,8 @@ Exit code 3 means that the scan did not deliver a complete answer, also when it 
 | AG-CI-004 | 91 | 15 |
 | AG-LOCK-001 | 3 | 1 |
 | AG-LOCK-002 | 119 | 4 |
-| AG-LOCK-004 | 1349 | 2 |
-| AG-LOCK-005 | 4 | 2 |
+| AG-LOCK-004 | 2 | 2 |
+| AG-LOCK-005 | 3 | 1 |
 
 ### Public repositories: vulnerabilities compared
 
@@ -306,17 +340,17 @@ One unit is a package version in a repository and a vulnerability, with all its 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Go | 263 | 0 | 0 | 0 | 8 | 0 | 0 | 0 |
 | npm | 3325 | 1 | 0 | 1 | 1 | 34 | 0 | 0 |
-| PyPI | 912 | 3 | 0 | 0 | 419 | 355 | 56 | 0 |
+| PyPI | 912 | 3 | 0 | 0 | 7 | 355 | 56 | 0 |
 | crates.io | 112 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Total | 4612 | 4 | 0 | 1 | 428 | 389 | 56 | 0 |
+| Total | 4612 | 4 | 0 | 1 | 16 | 389 | 56 | 0 |
 
 | Ecosystem | Reported and not refuted | Refuted | Found, of all known here | Missed, scan said so | Missed silently | Undecided |
 | --- | --- | --- | --- | --- | --- | --- |
 | Go | 100.0% (263 of 263) | 0 | 100.0% (263 of 263) | 0 | 0 | 8 |
 | npm | 100.0% (3358 of 3359) | 1 | 100.0% (3358 of 3359) | 1 | 0 | 1 |
-| PyPI | 99.8% (1268 of 1271) | 3 | 100.0% (1268 of 1268) | 0 | 0 | 419 |
+| PyPI | 99.8% (1268 of 1271) | 3 | 100.0% (1268 of 1268) | 0 | 0 | 7 |
 | crates.io | 100.0% (112 of 112) | 0 | 100.0% (112 of 112) | 0 | 0 | 0 |
-| **All** | 99.9% (5001 of 5005) | 4 | 100.0% (5001 of 5002) | 1 | 0 | 428 |
+| **All** | 99.9% (5001 of 5005) | 4 | 100.0% (5001 of 5002) | 1 | 0 | 16 |
 
 - 3037 different package versions and vulnerabilities are behind the agreed units.
 - 54 reported units rest on records that contradict each other: another record of the same vulnerability names the package, but not this version.
@@ -328,7 +362,7 @@ Every difference, by cause:
 
 | Cause | Class | Units | Repositories | Explanation |
 | --- | --- | --- | --- | --- |
-| `git-range-next-to-versions` | undecided | 419 | paperless-ngx/paperless-ngx (97), zulip/zulip (96), pypi/warehouse (58), pdm-project/pdm (46), litestar-org/litestar (34), python-poetry/poetry (30), fastapi/full-stack-fastapi-template (24), docker/awesome-compose (14), traefik/traefik (12), jupyterlab/jupyterlab (8) | The PyPI advisory record has a range of git commits next to its range of releases. antguard does not evaluate commits and ends as incomplete, although the range of releases of the same record excludes the version (ADR-0013). osv-scanner and api.osv.dev use the releases. |
+| `git-range-only` | undecided | 7 | paperless-ngx/paperless-ngx (4), zulip/zulip (3) | The record states the affected versions only as a range of git commits and a list of releases, and the version is not in the list. antguard does not evaluate commits, so it does not take the list as complete (ADR-0059). osv-scanner and api.osv.dev do. |
 | `unparsable-bound` | undecided | 9 | prometheus/prometheus (4), traefik/traefik (4), fastapi/full-stack-fastapi-template (1) | A bound in the record is not a valid version of the ecosystem, for example 19.03.9 for a Go module or 13.0 for an npm package. antguard refuses to compare it; the other two tools read it leniently. |
 | `version-list-wider-than-range` | false positive | 3 | python-poetry/poetry (2), traefik/traefik (1) | The advisory of the maintainers (GHSA-248v-346w-9cwc) covers 2021.5.30 up to 2024.7.4, and so does the range of PYSEC-2024-230. The version list of that record also names older releases. antguard and api.osv.dev follow the list, osv-scanner does not report the version. |
 | `malware-name-from-git` | false positive | 1 | bitwarden/clients (1) | The record is about a package with this name on the npm registry. The lockfile obtains it from the git repository of the vendor (github.com/duosecurity/duo_web_sdk). antguard reports it with the source as evidence, as ADR-0040 decided, and the policy fails the scan for malware. |
@@ -376,7 +410,6 @@ Files that declare or lock dependencies and that the antguard report does not me
 
 | File | Count | Repositories |
 | --- | --- | --- |
-| `requirements/*.in` | 14 | pypi/warehouse, zulip/zulip |
 | `deno.lock` | 10 | denoland/deno, honojs/hono |
 | `.gitmodules` | 2 | denoland/deno, gohugoio/hugo |
 | `vcpkg.json` | 2 | anomalyco/opencode |

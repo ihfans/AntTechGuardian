@@ -114,7 +114,7 @@ Read the closing lines first. They answer three separate questions:
 
 The exit code sums it up: `0` passed, `1` the policy failed, `2` the command or configuration is wrong, `3` the answer is not complete.
 
-> **Expect exit code `3` on real projects.** It does not mean "vulnerable". It means that something could not be read or decided, and the report lists what. In our [benchmark](benchmarks/phase1.md), 20 of 25 public repositories ended with `3`. Python projects are affected most, and part of that cannot be fixed on your side yet. [Exit codes](exit-codes.md) says what to do for each reason.
+> **Expect exit code `3` on real projects.** It does not mean "vulnerable". It means that something could not be read or decided, and the report lists what. In our [benchmark](benchmarks/phase1.md), 20 of 25 public repositories ended with `3`. Most often the cause is a file that `antguard` does not support. [Exit codes](exit-codes.md) says what to do for each reason.
 
 ## 5. Act on a finding
 

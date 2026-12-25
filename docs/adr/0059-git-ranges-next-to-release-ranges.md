@@ -13,7 +13,7 @@ An affected entry of an OSV record can describe the same vulnerability twice: as
 Measurements showed what that means in practice:
 
 - In the OSV data of 2026-12-25, 1,520 of the 1,532 active PyPI entries with a git range also have a release range, and so do all 11 of GitHub Actions. No record about a malicious package has a git range.
-- In the [accuracy benchmark](../benchmarks/phase1.md), 419 of 428 undecided cases had this cause. For all of them `api.osv.dev` said "not affected".
+- In the [accuracy benchmark](../benchmarks/phase1.md), 412 of 428 undecided cases had this cause. For all of them `api.osv.dev` said "not affected".
 - 10 of the 11 benchmark repositories with compared Python packages could not finish with a complete answer. An exit code that is always 3 is ignored, and then it hides the real gaps.
 
 ## Decision
@@ -36,13 +36,13 @@ Measurements showed what that means in practice:
 ## Consequences
 
 - If the release range of a record is wrong and only its git range is right, an affected version is missed. `antguard` cannot detect such a difference; the list shows where it could exist.
-- Python projects with current versions of common packages can finish with a complete answer.
+- Python projects with current versions of common packages can finish with a complete answer. In the benchmark the undecided cases fell from 428 to 16, without a finding added or lost. No exit code changed there, because the same repositories also have unsupported or unreadable files.
 - Fixed versions that were rejected as upgrade targets because of a git range can be suggested now.
 - `pypa/gh-action-pypi-publish@v1.14.3`, the fixed release, is no longer undecided.
 
 ## Alternatives considered
 
-- **Keep the strict rule.** Safe on paper. In 419 measured cases it found nothing and made the exit code useless for Python projects.
+- **Keep the strict rule.** Safe on paper. In 412 measured cases it found nothing and made the exit code useless for Python projects.
 - **Let an alias decide.** The GitHub record of the same vulnerability often has only a release range. But records of different publishers disagree often enough that one must not silence another.
 - **Evaluate the commits.** It needs a copy of each repository or a service on the network, and a trustworthy link between a release and a commit. A scan never uses the network.
 - **A setting that accepts undecided advisories.** It would also accept the ranges that really cannot be read.
