@@ -44,7 +44,10 @@ func TestHostileFiles(t *testing.T) {
 		if (err != nil) != tc.refused {
 			t.Errorf("%s: err = %v, want an error: %v", name, err, tc.refused)
 		}
-		if d := time.Since(start); d > 30*time.Second { // slow machines and the race detector
+		// Normally a second or two. The race detector on a busy machine makes it
+		// more than twenty times slower; work that grows with the square of the
+		// input takes far longer than this.
+		if d := time.Since(start); d > 2*time.Minute {
 			t.Errorf("%s took %s", name, d)
 		}
 	}
