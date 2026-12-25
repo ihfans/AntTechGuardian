@@ -22,7 +22,8 @@
 //     critical advisory would be exempt;
 //   - the advisory data is complete and current, no advisory calls the
 //     version malicious, and none is undetermined for it;
-//   - the provenance of the version is verified.
+//   - the provenance of the version is verified, including the signature. An
+//     attestation that a registry merely shows is not enough.
 //
 // Anything that is not established blocks the exemption.
 package cooldown
@@ -107,24 +108,82 @@ const (
 	// ProvenanceUnknown: nothing could be established.
 	ProvenanceUnknown ProvenanceStatus = "unknown"
 	// ProvenanceVerified: an attestation links the version to its source
-	// repository and build, and its signature was verified.
+	// repository and build, and its signature was verified. Only this status
+	// allows the emergency exemption, and no source of antguard returns it
+	// yet.
 	ProvenanceVerified ProvenanceStatus = "verified"
+	// ProvenanceClaimed: the registry shows an attestation that names the
+	// files and a source repository, but its signature was not verified. It
+	// is information for a person and proves nothing.
+	ProvenanceClaimed ProvenanceStatus = "claimed"
 	// ProvenanceUnverified: there is no attestation, or it is not valid.
 	ProvenanceUnverified ProvenanceStatus = "unverified"
 )
 
-// ProvenanceSource verifies the provenance of a package version.
-type ProvenanceSource interface {
-	Provenance(ctx context.Context, p domain.Package) (ProvenanceStatus, error)
+// ProvenanceReason explains the statuses [ProvenanceUnknown] and
+// [ProvenanceUnverified]. A name that must not be sent to the registry has
+// the value of the [releaseindex.Reason].
+type ProvenanceReason string
+
+// Provenance reasons.
+const (
+	// ProvenanceNotAsked: registry lookups are turned off.
+	ProvenanceNotAsked ProvenanceReason = "lookup_off"
+	// ProvenanceNotSupported: antguard reads no attestations of the ecosystem.
+	ProvenanceNotSupported ProvenanceReason = "not_supported"
+	// ProvenanceNoHash: the scanned files do not name the files of the
+	// version with a hash that an attestation could name.
+	ProvenanceNoHash ProvenanceReason = "hash_not_recorded"
+	// ProvenanceFailed: the registry gave no usable answer.
+	ProvenanceFailed = ProvenanceReason(releaseindex.LookupFailed)
+	// ProvenanceLimit: the limit of requests or time was reached.
+	ProvenanceLimit = ProvenanceReason(releaseindex.LookupLimit)
+	// ProvenanceNone: the registry has no attestation for a file.
+	ProvenanceNone ProvenanceReason = "no_attestation"
+	// ProvenanceOtherFile: an attestation names another file or hash than
+	// the scanned files do.
+	ProvenanceOtherFile ProvenanceReason = "other_file"
+	// ProvenanceOtherRepository: the parts of the attestations name
+	// different source repositories.
+	ProvenanceOtherRepository ProvenanceReason = "repository_mismatch"
+	// ProvenanceInvalid: an attestation is malformed or names no repository.
+	ProvenanceInvalid ProvenanceReason = "invalid_attestation"
+)
+
+// Provenance is what is known about the origin of a version.
+type Provenance struct {
+	Status ProvenanceStatus
+	// Reason is set for [ProvenanceUnknown] and [ProvenanceUnverified].
+	Reason ProvenanceReason
+	// Claim is set for [ProvenanceClaimed].
+	Claim *ProvenanceClaim
 }
 
-// NoProvenance is the source used while antguard has no provenance data:
-// it answers [ProvenanceUnknown] for every package.
+// ProvenanceClaim is what the attestations of a version say. Nothing of it
+// is verified.
+type ProvenanceClaim struct {
+	// Registry is where the attestations are from.
+	Registry string
+	// Repository is the https URL of the source repository.
+	Repository string
+	// Workflow and Commit are empty when they are not named.
+	Workflow, Commit string
+	// Files counts the files whose recorded hash the attestations name.
+	Files int
+}
+
+// ProvenanceSource looks up the provenance of a package version.
+type ProvenanceSource interface {
+	Provenance(ctx context.Context, p domain.Package) (Provenance, error)
+}
+
+// NoProvenance is the source used when no registry may be asked: it answers
+// [ProvenanceUnknown] for every package.
 type NoProvenance struct{}
 
 // Provenance implements [ProvenanceSource].
-func (NoProvenance) Provenance(context.Context, domain.Package) (ProvenanceStatus, error) {
-	return ProvenanceUnknown, nil
+func (NoProvenance) Provenance(context.Context, domain.Package) (Provenance, error) {
+	return Provenance{Status: ProvenanceUnknown, Reason: ProvenanceNotAsked}, nil
 }
 
 // Blocker is a condition of the emergency exemption that is not met.
@@ -137,6 +196,7 @@ const (
 	BlockerAdvisoryData         Blocker = "advisory_data_incomplete"
 	BlockerOlderFix             Blocker = "fix_not_in_cooldown"
 	BlockerProvenanceUnknown    Blocker = "provenance_unknown"
+	BlockerProvenanceClaimed    Blocker = "provenance_claimed"
 	BlockerProvenanceUnverified Blocker = "provenance_unverified"
 )
 
@@ -149,7 +209,7 @@ type Exemption struct {
 	// applies.
 	Blockers []Blocker
 	// Provenance is the outcome of the provenance check.
-	Provenance ProvenanceStatus
+	Provenance Provenance
 }
 
 // Check is the outcome for one package version or declared dependency.
@@ -461,7 +521,7 @@ func (e *evaluator) exemption(ctx context.Context, p domain.Package) (*Exemption
 	if best == nil {
 		return nil, nil
 	}
-	x := &Exemption{Fix: *best, Provenance: ProvenanceUnknown}
+	x := &Exemption{Fix: *best}
 	if !bestRecent {
 		x.Blockers = append(x.Blockers, BlockerOlderFix)
 	}
@@ -477,12 +537,14 @@ func (e *evaluator) exemption(ctx context.Context, p domain.Package) (*Exemption
 	if x.Provenance, err = e.Provenance.Provenance(ctx, p); err != nil {
 		return nil, fmt.Errorf("provenance: %w", err)
 	}
-	switch x.Provenance {
+	switch x.Provenance.Status {
 	case ProvenanceVerified:
+	case ProvenanceClaimed:
+		x.Blockers = append(x.Blockers, BlockerProvenanceClaimed)
 	case ProvenanceUnverified:
 		x.Blockers = append(x.Blockers, BlockerProvenanceUnverified)
 	default:
-		x.Provenance = ProvenanceUnknown
+		x.Provenance.Status = ProvenanceUnknown
 		x.Blockers = append(x.Blockers, BlockerProvenanceUnknown)
 	}
 	return x, nil

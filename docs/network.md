@@ -8,7 +8,7 @@ AntTechGuardian is local-first. This page lists every outbound network connectio
 
 - **By default only `antguard db update` and `antguard db build` use the network,** and only while they run. `db build` contacts the hosts of the sources `osv-direct` and `cisa-kev`. `scan`, `explain`, `why`, `db status`, `db export`, `db import`, `version`, `completion` and `help` work offline.
 - **By default nothing about your project is sent:** no code, package names, file names or identifiers. No account, token or cookie is used.
-- **One option changes that:** `antguard scan --registry-lookup` sends names of public packages to the npm registry. It is off until you turn it on, and the scanned project cannot do that. See [registry lookups](#registry-lookups).
+- **One option changes that:** `antguard scan --registry-lookup` sends names of public packages to the npm registry, and for a few versions asks npm or PyPI about their provenance. It is off until you turn it on, and the scanned project cannot do that. See [registry lookups](#registry-lookups).
 - **No telemetry,** no update check, no analytics, no crash reports. None is planned.
 
 What the servers can see is what every web server sees: your IP address, the time, the version of `antguard` (header `User-Agent: antguard/<version>`), and the file that was requested. With `osv-direct` the file names show which ecosystems you use, for example `npm`.
@@ -70,34 +70,38 @@ antguard uses the proxy in `HTTPS_PROXY`, except for hosts in `NO_PROXY`. If the
 
 ## Registry lookups
 
-`antguard scan --registry-lookup`, or `ANTGUARD_REGISTRY_LOOKUP=true`, asks the public npm registry when the npm packages of the project were published, because there is no [release index](cli.md#release-index) for npm. The [release cooldown](release-cooldown.md) then covers npm. Without the option the scan makes no request.
+`antguard scan --registry-lookup`, or `ANTGUARD_REGISTRY_LOOKUP=true`, asks the public npm registry when the npm packages of the project were published, because there is no [release index](cli.md#release-index) for npm. The [release cooldown](release-cooldown.md) then covers npm. It also asks npm and PyPI for the provenance of versions that are too new but fix an exploited (CISA KEV) or critical vulnerability. Without the option the scan makes no request.
 
 | Host | Request | What it reveals |
 | --- | --- | --- |
-| `registry.npmjs.org` | `GET /<package>`, once per package name, with `Accept` and `Accept-Encoding: gzip` | The **name** of the package, not its version. Together the requests show which public npm packages the project uses, with your IP address and the time |
+| `registry.npmjs.org` | `GET /<package>`, once per package name, with `Accept` and `Accept-Encoding: gzip`. Not made when the database has a release index for npm | The **name** of the package, not its version. Together the requests show which public npm packages the project uses, with your IP address and the time |
+| `registry.npmjs.org` | `GET /-/npm/v1/attestations/<package>@<version>`, only for versions that are too new and fix such a vulnerability | The **name and version** of the package |
+| `pypi.org` | `GET /integrity/<package>/<version>/<file>/provenance`, only for such versions, once for each file in the lockfile until one does not fit | The **name and version** of the package and the **names of its published files** |
 
-**What is never sent:** versions, hashes, file names, the name of your project, credentials of any kind. Settings of npm on your machine are not read.
+**What is never sent:** hashes, names or content of your own files, the name of your project, credentials of any kind. Settings of npm on your machine are not read.
 
-**Which names are never sent.** A name is only sent when the scanned files show that the package comes from the public registry. One reason against it, in any file and for any version, is enough:
+**Which names are never sent.** This holds for all three requests. A name is only sent when the scanned files show that the package comes from the public registry. One reason against it, in any file and for any version, is enough:
 
-| The package | `not_checked` reason |
+| The package | Reason in the report |
 | --- | --- |
 | is declared under [`internal_packages`](cli.md#dependency-confusion) | `internal_package` |
 | comes from another registry, a mirror (also a declared or a public one), git, a file or a URL | `other_registry` |
 | has a scope for which an `.npmrc` or `.yarnrc.yml` next to the lockfile names another registry, or that file names another one for all packages, or cannot be read | `other_registry` |
 | is in a file that does not record where packages come from, such as `pnpm-lock.yaml`, `bun.lock` and the `yarn.lock` of Yarn 2 and later | `registry_not_recorded` |
 
-If all npm packages of the project come from the public registry, say so with `registries: {npm: ["https://registry.npmjs.org"]}` in `.antguard.yaml`. Names of the last row are then sent too.
+If all npm packages of the project come from the public registry, say so with `registries: {npm: ["https://registry.npmjs.org"]}` in `.antguard.yaml`. Names of the last row are then sent too. The same holds for PyPI: `poetry.lock` and `pdm.lock` can leave the index out, and `registries: {pypi: ["https://pypi.org/simple"]}` states it. If a scanned file names another index as well, such names are still not sent.
 
 > **Limit:** antguard does not read your personal `~/.npmrc` or the environment variables of npm. If only those name a private registry, a lockfile can still show the public host. Declare private names under `internal_packages`.
 
-**Who can turn it on.** Only the flag and the environment variable. The key `registry_lookup` in `.antguard.yaml` has no effect and causes a warning, because that file is usually part of the scanned project. Air-gapped mode refuses the option with exit code `2` before any request. Other commands never look anything up. The report always has a line that says how many names were sent.
+**Who can turn it on.** Only the flag and the environment variable. The key `registry_lookup` in `.antguard.yaml` has no effect and causes a warning, because that file is usually part of the scanned project. Air-gapped mode refuses the option with exit code `2` before any request. Other commands never look anything up. The report has a line for each kind of lookup that says how much was sent.
 
-**Limits.** At most 5,000 package names, 8 at a time, 5 minutes and 1 GiB for one scan; 32 MiB per response, 128 MiB after decompression, 1 minute per attempt and at most 3 attempts. Redirects to other hosts are refused. After 5 failures in a row the registry is not asked again. Most responses have 3 to 50 KiB, those of packages with thousands of versions 1 to 3 MiB. Whatever fails or is left out is reported as not checked and does not change the exit code.
+**Limits.** At most 5,000 package names, 8 at a time, 5 minutes and 1 GiB for one scan; 32 MiB per response, 128 MiB after decompression, 1 minute per attempt and at most 3 attempts. Redirects to other hosts are refused. After 5 failures in a row the registry is not asked again. Most responses have 3 to 50 KiB, those of packages with thousands of versions 1 to 3 MiB. Whatever fails or is left out is reported as not checked and does not change the exit code. For provenance: 300 requests and 2 minutes for one scan, 100 files per version, 4 MiB per response.
 
 **Stored answers.** Publication times are kept in `npm-release-times.json` next to the database, readable for your user only, so that a package version is asked about once. They do not expire: npm never allows a version number to be used again. Missing versions are not stored. The file lists package names; you can delete it at any time.
 
-The registry does not sign publication times. You rely on HTTPS and on the npm registry.
+Answers about provenance are not stored.
+
+The registry does not sign publication times. You rely on HTTPS and on the npm registry. Attestations are signed, but antguard does not verify the signatures yet: what they say is shown as a claim and [never exempts a version](release-cooldown.md#emergency-exemption).
 
 ## Working without a network
 
@@ -142,7 +146,6 @@ None of the following exists yet. They are listed so that users and reviewers kn
 | --- | --- | --- | --- |
 | Vulnerability database download and update verification | OCI registry hosting the signed database (for example `ghcr.io`) and its TUF metadata, see [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Standard HTTPS/OCI requests; no project or package data | On when the user runs a scan or `db update`; disabled with `--airgapped` |
 | More sources for a locally built database (`antguard db build`) | FIRST EPSS data, NVD and other public advisory sources | Requests for bulk public data only; no project data | Only when the user runs this command |
-| Registry lookups for provenance | Package registries (for example npm, PyPI) | Package names and versions | **Off**, explicit opt-in |
 | Container image scanning from a registry | The registry the user names | Image reference and the user's registry credentials (if configured) | Only when the user scans a remote image |
 | Third-party canary services | The service the user configures | Canary identifiers | **Off**, explicit opt-in |
 | Uploading results to a self-hosted AntTechGuardian server | The server URL the user configures | Scan results / SBOM for that project | **Off**, explicit configuration |

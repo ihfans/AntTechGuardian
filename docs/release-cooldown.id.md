@@ -39,7 +39,7 @@ npm tidak menerbitkan daftar waktu publikasi, jadi tidak ada indeks rilis untukn
 antguard scan --registry-lookup        # atau ANTGUARD_REGISTRY_LOOKUP=true
 ```
 
-**Ini mengirim nama paket npm publik yang Anda pakai ke `registry.npmjs.org`.** Nama yang privat, atau yang mungkin privat, tidak dikirim dan tetap tidak diperiksa. Untuk `pnpm-lock.yaml`, `bun.lock`, dan Yarn 2 ke atas, yang tidak mencatat registry, Anda harus mendeklarasikannya dulu. [Lookup registry](network.id.md#lookup-registry) menjelaskan persis apa yang dikirim, ke siapa, dan batasnya.
+**Ini mengirim nama paket npm publik yang Anda pakai ke `registry.npmjs.org`.** Nama yang privat, atau yang mungkin privat, tidak dikirim dan tetap tidak diperiksa. Untuk `pnpm-lock.yaml`, `bun.lock`, dan Yarn 2 ke atas, yang tidak mencatat registry, Anda harus mendeklarasikannya dulu. [Lookup registry](network.id.md#lookup-registry) menjelaskan persis apa yang dikirim, ke siapa, dan batasnya. Opsi ini juga bertanya tentang [provenance](#pengecualian-darurat) beberapa versi.
 
 ## Hasil
 
@@ -82,7 +82,16 @@ Cooldown tidak boleh menahan rilis yang memperbaiki kerentanan yang sedang diser
 3. Data advisory lengkap dan masih segar, tidak ada advisory yang melaporkan versi itu berbahaya, dan tidak ada yang gagal diputuskan untuk versi itu.
 4. Provenance versi itu terverifikasi.
 
-> **Keterbatasan: saat ini pengecualian tidak pernah diberikan.** AntTechGuardian belum punya sumber data provenance, jadi syarat 4 selalu tidak diketahui dan patch darurat tetap menggagalkan scan. Laporan menyebut kerentanan yang diperbaiki dan setiap syarat yang belum terpenuhi, supaya Anda bisa memutuskan. Untuk menerima patch itu, periksa sendiri rilisnya lalu tambahkan [pengecualian](#pengecualian) untuk versi tersebut.
+> **Keterbatasan: saat ini pengecualian tidak pernah diberikan.** AntTechGuardian belum memverifikasi tanda tangan attestation, jadi syarat 4 tidak pernah terpenuhi dan patch darurat tetap menggagalkan scan. Laporan menyebut kerentanan yang diperbaiki dan setiap syarat yang belum terpenuhi, supaya Anda bisa memutuskan. Untuk menerima patch itu, periksa sendiri rilisnya lalu tambahkan [pengecualian](#pengecualian) untuk versi tersebut.
+
+Dengan `--registry-lookup`, scan juga bertanya ke npm atau PyPI tentang provenance versi seperti itu dan menampilkan jawabannya, untuk membantu Anda memeriksa rilisnya. [Lookup registry](network.id.md#lookup-registry) menjelaskan apa yang dikirim. Di JSON nilainya ada di `emergency_exemption.provenance` pada temuannya:
+
+| Nilai | Arti |
+| --- | --- |
+| `claimed` | Registry menampilkan attestation yang menyebut hash di lockfile Anda dan sebuah repositori sumber. `provenance_claim` berisi repositori, workflow, dan commit. **Tanda tangannya tidak diverifikasi, jadi ini tidak membuktikan apa pun:** bandingkan repositorinya dengan yang Anda kenal untuk paket ini |
+| `unverified` | Ada file tanpa attestation, atau ada attestation yang menyebut file lain, hash lain, atau repositori yang saling bertentangan. Kebanyakan paket tidak punya attestation, jadi ini saja bukan tanda serangan |
+| `unknown` | Tidak ada yang ditanyakan atau dijawab; `provenance_reason` menyebut alasannya. `requirements.txt`, `Pipfile.lock`, dan Yarn 2 ke atas tidak mencatat hash yang diperlukan |
+| `verified` | Disediakan untuk tanda tangan yang terverifikasi. Belum pernah dilaporkan |
 
 ## Pengecualian
 

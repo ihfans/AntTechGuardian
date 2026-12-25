@@ -1071,21 +1071,80 @@
         },
         "provenance": {
           "type": "string",
+          "description": "claimed: the registry shows an attestation that names the recorded files and a source repository, but its signature was not verified. Only verified allows the exemption, and this version of antguard never reports it.",
           "enum": [
             "unknown",
             "verified",
+            "claimed",
             "unverified"
           ]
+        },
+        "provenance_reason": {
+          "type": "string",
+          "description": "Why the provenance is unknown or unverified. More values can be added.",
+          "examples": [
+            "lookup_off",
+            "not_supported",
+            "hash_not_recorded",
+            "lookup_failed",
+            "lookup_limit",
+            "internal_package",
+            "other_registry",
+            "registry_not_recorded",
+            "no_attestation",
+            "other_file",
+            "repository_mismatch",
+            "invalid_attestation"
+          ]
+        },
+        "provenance_claim": {
+          "$ref": "#/$defs/provenance_claim"
         },
         "blockers": {
           "type": "array",
           "items": {
             "type": "string",
             "examples": [
-              "provenance_unknown"
+              "provenance_unknown",
+              "provenance_claimed"
             ]
           },
           "description": "Why the exemption was not granted."
+        }
+      }
+    },
+    "provenance_claim": {
+      "type": "object",
+      "description": "What the attestations say about the origin of the version. Their signatures were not verified, so this proves nothing.",
+      "required": [
+        "registry",
+        "repository",
+        "files"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "The registry that showed the attestations.",
+          "examples": [
+            "pypi.org"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "description": "URL of the source repository."
+        },
+        "workflow": {
+          "type": "string",
+          "description": "The file that is said to have built the package. Absent when it is not named or differs between files."
+        },
+        "commit": {
+          "type": "string",
+          "description": "The commit that it is said to be built from. Absent when it is not named or differs between files."
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Files whose recorded hash the attestations name: every file that the scanned files record for the version."
         }
       }
     },
@@ -1889,6 +1948,13 @@
         "registry_lookup": {
           "$ref": "#/$defs/registry_lookup"
         },
+        "provenance_lookups": {
+          "type": "array",
+          "description": "One entry for each registry that there was something to ask about provenance. Present only when the user turned registry lookups on.",
+          "items": {
+            "$ref": "#/$defs/provenance_lookup"
+          }
+        },
         "summary": {
           "type": "object",
           "description": "Counts of package versions. A version found in several files has one finding per file.",
@@ -2009,6 +2075,46 @@
           "type": "integer",
           "minimum": 0,
           "description": "Names that were not sent, because a limit was reached or the registry did not answer."
+        }
+      }
+    },
+    "provenance_lookup": {
+      "type": "object",
+      "description": "What the scan asked a public registry about provenance. The counts are of package versions.",
+      "required": [
+        "registry",
+        "sent",
+        "failed",
+        "withheld",
+        "skipped"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "examples": [
+            "registry.npmjs.org",
+            "pypi.org"
+          ]
+        },
+        "sent": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Versions sent to the registry."
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Versions that were sent without a usable answer."
+        },
+        "withheld": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Versions that were not sent, because the package is or could be private."
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Versions that were not sent, because a limit was reached or the registry did not answer."
         }
       }
     },

@@ -1,0 +1,42 @@
+AntTechGuardian: Security Report
+
+Target            : .
+Files             : 3 found (3 scanned, 0 unsupported, 0 failed to parse)
+Packages          : 2 (direct 1, transitive 0)
+Coverage          : complete
+Database          : 2026-12-24 11:00 UTC (fresh; oldest of 3 sources, 1h00m ago)
+Matching          : 2 packages compared with 2 advisories: 0 findings, 0 undetermined
+Release cooldown  : minimum age 3d: 2 too new, 0 exempt, 0 older per the index, 0 NOT CHECKED
+Provenance lookup : ON, registry.npmjs.org: 1 package versions sent (0 without a usable answer), 0 not sent because they are or could be private, 0 not sent because a limit was reached; signatures are not verified
+Provenance lookup : ON, pypi.org: 1 package versions sent (0 without a usable answer), 0 not sent because they are or could be private, 0 not sent because a limit was reached; signatures are not verified
+
+Release cooldown: versions published less than 3d ago (each one fails the scan):
+  [TOO NEW] AG-REL-001  semver 7.5.2 (npm)
+      published 2026-12-23T12:00:00Z, 1d ago
+      in package-lock.json:3 (direct)
+      policy: FAILS the scan (release-cooldown)
+      fixes GHSA-c2qf-rxjj-qqgw (exploited, CISA KEV) as of version 7.5.2
+      no emergency exemption: registry.npmjs.org shows an attestation of a build from https://github.com/npm/node-semver, commit 0123012301230123012301230123012301230123, but antguard does not verify its signature, so it proves nothing
+  [TOO NEW] AG-REL-001  requests 2.31.0 (PyPI)
+      published 2026-12-23T12:00:00Z, 1d ago
+      in uv.lock:2
+      policy: FAILS the scan (release-cooldown)
+      fixes GHSA-j8r2-6x86-q33q (exploited, CISA KEV) as of version 2.31.0
+      no emergency exemption: pypi.org shows an attestation of a build from https://github.com/psf/requests, commit 0123012301230123012301230123012301230123, but antguard does not verify its signature, so it proves nothing
+
+Lockfile integrity (entries examined: 2, findings: 0):
+
+Summary:
+  ✖ critical 0  ▲ high 0  ● medium 0  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : 0 (used by ransomware: 0)
+  Released < 3d ago     : 2
+  Lockfile integrity    : 0
+
+✔ Scan completed: every file found was parsed.
+✖ Findings: 2 (2 fail the policy, 0 warnings, 0 accepted by exceptions). This is not a clean result.
+  No known advisory matched the 2 packages compared. This does not prove that they are safe.
+✖ Policy: FAILED (release-cooldown)
+
+by:sumberdev · https://sumberdev.com

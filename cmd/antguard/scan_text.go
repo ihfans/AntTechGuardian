@@ -52,7 +52,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	}
 	fields = append(fields, a.mirrorFields(rep.Mirrors)...)
 	fields = append(fields, textField{a.loc.T("cooldown_label"), a.cooldownText(rep.Cooldown)})
-	fields = append(fields, a.lookupFields(rep.Cooldown.RegistryLookup)...)
+	fields = append(fields, a.lookupFields(&rep.Cooldown)...)
 	if s.Unresolved > 0 {
 		fields = append(fields, textField{a.loc.T("scan_label_unresolved"),
 			a.loc.T("scan_unresolved_value", map[string]any{"Count": s.Unresolved})})

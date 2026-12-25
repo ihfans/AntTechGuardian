@@ -24,10 +24,10 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
 
-// provenanceSource verifies provenance for the emergency exemption.
-// antguard has no provenance data yet, so the exemption is never granted
-// outside tests, which replace this hook.
-var provenanceSource cooldown.ProvenanceSource = cooldown.NoProvenance{}
+// Test hook: a source of provenance for the emergency exemption. The sources
+// of antguard verify no signature, so the exemption is never granted outside
+// tests.
+var provenanceSource cooldown.ProvenanceSource
 
 // cooldownOutcome is the release cooldown of one scan.
 type cooldownOutcome struct {
@@ -46,6 +46,9 @@ type cooldownOutcome struct {
 	// saveLookup stores its answers. It is called after the last use of
 	// check, and may be nil.
 	saveLookup func()
+	// provenance asked the registries for attestations; nil when none was
+	// allowed.
+	provenance *registrylookup.ProvenanceSource
 	// reasons make a scan incomplete. They are kept apart from the matching reasons
 	// because commands that only look up advisories ignore the cooldown.
 	reasons []domain.ExitReason
@@ -132,9 +135,19 @@ func (a *app) scanCooldown(ctx context.Context, res *scanner.Result, mo *matchOu
 		}
 	}
 	var err error
-	if a.lookup && !slices.ContainsFunc(out.indexes, func(ix cooldownIndex) bool { return ix.Ecosystem == string(domain.EcosystemNPM) }) {
-		if out.lookup, out.saveLookup, err = a.askNPM(ctx, res, mo, &opts); err != nil {
+	if a.lookup {
+		rules, err := a.lookupRules(res, mo)
+		if err != nil {
 			return err
+		}
+		if !slices.ContainsFunc(out.indexes, func(ix cooldownIndex) bool { return ix.Ecosystem == string(domain.EcosystemNPM) }) {
+			if out.lookup, out.saveLookup, err = a.askNPM(ctx, res, mo, rules, &opts); err != nil {
+				return err
+			}
+		}
+		if opts.Provenance == nil {
+			out.provenance = a.askProvenance(rules)
+			opts.Provenance = out.provenance
 		}
 	}
 	if out.result, err = cooldown.Evaluate(ctx, res.Graph, res.Requirements, opts); err != nil {
@@ -165,7 +178,10 @@ type scanCooldownReport struct {
 	Indexes []cooldownIndex `json:"indexes"`
 	// RegistryLookup is absent when no registry was asked.
 	RegistryLookup *scanRegistryLookup `json:"registry_lookup,omitempty"`
-	Summary        scanCooldownSummary `json:"summary"`
+	// ProvenanceLookups has an entry for each registry that there was
+	// something to ask about provenance; absent when there is none.
+	ProvenanceLookups []scanProvenanceLookup `json:"provenance_lookups,omitempty"`
+	Summary           scanCooldownSummary    `json:"summary"`
 	// NotCheckedCounts groups NotChecked by ecosystem and reason.
 	NotCheckedCounts []scanCooldownCount `json:"not_checked_counts"`
 	// NotChecked lists the dependencies whose age is unknown. They did not
@@ -216,7 +232,22 @@ type scanCooldownExemption struct {
 	Rating     domain.Rating `json:"cvss_rating"`
 	KEV        bool          `json:"kev"`
 	Provenance string        `json:"provenance"`
-	Blockers   []string      `json:"blockers"`
+	// ProvenanceReason explains the provenance "unknown" and "unverified".
+	ProvenanceReason string `json:"provenance_reason,omitempty"`
+	// ProvenanceClaim is set for the provenance "claimed".
+	ProvenanceClaim *scanProvenanceClaim `json:"provenance_claim,omitempty"`
+	Blockers        []string             `json:"blockers"`
+}
+
+// scanProvenanceClaim is what the attestations of a version say. Their
+// signatures were not verified.
+type scanProvenanceClaim struct {
+	Registry   string `json:"registry"`
+	Repository string `json:"repository"`
+	Workflow   string `json:"workflow,omitempty"`
+	Commit     string `json:"commit,omitempty"`
+	// Files counts the files whose recorded hash the attestations name.
+	Files int `json:"files"`
 }
 
 type scanCooldownCount struct {
@@ -241,7 +272,8 @@ func newCooldownReport(o *cooldownOutcome, pol *policyOutcome) scanCooldownRepor
 		MinimumReleaseAge: o.setting.Text, MinimumReleaseAgeSeconds: int64(o.setting.Age / time.Second),
 		EvaluatedAt: o.now.UTC(), Enforced: o.enforced,
 		Indexes: append([]cooldownIndex{}, o.indexes...), RegistryLookup: newLookupReport(o.lookup),
-		NotCheckedCounts: []scanCooldownCount{}, NotChecked: []scanCooldownItem{}, NotApplicable: []scanCooldownItem{},
+		ProvenanceLookups: newProvenanceReport(o.provenance),
+		NotCheckedCounts:  []scanCooldownCount{}, NotChecked: []scanCooldownItem{}, NotApplicable: []scanCooldownItem{},
 	}
 	if o.result == nil {
 		return rep
@@ -307,7 +339,11 @@ func releaseJSON(c *cooldown.Check, now time.Time, pol *policyOutcome) *scanRele
 		out.Exemption = &scanCooldownExemption{
 			Granted: c.Status == cooldown.Exempt, AdvisoryID: string(x.Fix.AdvisoryID), Aliases: ids(x.Fix.Aliases),
 			FixedIn: x.Fix.FixedIn, Rating: x.Fix.Rating, KEV: x.Fix.KEV != nil,
-			Provenance: string(x.Provenance), Blockers: []string{},
+			Provenance: string(x.Provenance.Status), ProvenanceReason: string(x.Provenance.Reason), Blockers: []string{},
+		}
+		if cl := x.Provenance.Claim; cl != nil {
+			c := scanProvenanceClaim(*cl)
+			out.Exemption.ProvenanceClaim = &c
 		}
 		for _, b := range x.Blockers {
 			out.Exemption.Blockers = append(out.Exemption.Blockers, string(b))
@@ -393,7 +429,7 @@ func (a *app) writeCooldownText(b *strings.Builder, rep *scanReport) {
 				}
 				for _, bl := range x.Blockers {
 					b.WriteString("      " + a.loc.T("cooldown_not_exempt", map[string]any{
-						"Reason": a.loc.T(cooldownBlockerKeys[cooldown.Blocker(bl)]),
+						"Reason": a.blockerText(cooldown.Blocker(bl), x),
 					}) + "\n")
 				}
 			}
@@ -428,6 +464,36 @@ func (a *app) writeCooldownText(b *strings.Builder, rep *scanReport) {
 	}
 }
 
+// blockerText says why a version is not exempt from the cooldown.
+func (a *app) blockerText(bl cooldown.Blocker, x *scanCooldownExemption) string {
+	data := map[string]any{}
+	if key := provenanceReasonKeys[cooldown.ProvenanceReason(x.ProvenanceReason)]; key != "" {
+		data["Why"] = a.loc.T(key)
+	}
+	if c := x.ProvenanceClaim; c != nil {
+		data["Registry"], data["Repository"], data["Commit"] = c.Registry, quote(c.Repository), c.Commit
+	}
+	return a.loc.T(cooldownBlockerKeys[bl], data)
+}
+
+// provenanceReasonKeys names the message of each provenance reason.
+var provenanceReasonKeys = map[cooldown.ProvenanceReason]string{
+	cooldown.ProvenanceNotAsked:        "provenance_reason_lookup_off",
+	cooldown.ProvenanceNotSupported:    "provenance_reason_not_supported",
+	cooldown.ProvenanceNoHash:          "provenance_reason_hash_not_recorded",
+	cooldown.ProvenanceFailed:          "provenance_reason_lookup_failed",
+	cooldown.ProvenanceLimit:           "provenance_reason_lookup_limit",
+	cooldown.ProvenanceNone:            "provenance_reason_no_attestation",
+	cooldown.ProvenanceOtherFile:       "provenance_reason_other_file",
+	cooldown.ProvenanceOtherRepository: "provenance_reason_repository_mismatch",
+	cooldown.ProvenanceInvalid:         "provenance_reason_invalid_attestation",
+
+	// Why a name was not sent.
+	cooldown.ProvenanceReason(cooldown.InternalPackage):     "provenance_reason_internal_package",
+	cooldown.ProvenanceReason(cooldown.OtherRegistry):       "provenance_reason_other_registry",
+	cooldown.ProvenanceReason(cooldown.RegistryNotRecorded): "provenance_reason_registry_not_recorded",
+}
+
 // cooldownReasonKeys and cooldownBlockerKeys name the message of each
 // reason.
 var (
@@ -452,6 +518,7 @@ var (
 		cooldown.BlockerAdvisoryData:         "cooldown_blocker_advisory_data",
 		cooldown.BlockerOlderFix:             "cooldown_blocker_older_fix",
 		cooldown.BlockerProvenanceUnknown:    "cooldown_blocker_provenance_unknown",
+		cooldown.BlockerProvenanceClaimed:    "cooldown_blocker_provenance_claimed",
 		cooldown.BlockerProvenanceUnverified: "cooldown_blocker_provenance_unverified",
 	}
 )

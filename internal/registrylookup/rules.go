@@ -4,6 +4,7 @@ package registrylookup
 
 import (
 	"net/url"
+	"path"
 	"slices"
 	"strings"
 
@@ -18,7 +19,8 @@ import (
 // else. A public mirror that somebody else runs is not among them: whoever
 // uses it may have a reason not to talk to the registry.
 var publicHosts = map[domain.Ecosystem][]string{
-	domain.EcosystemNPM: {"registry.npmjs.org", "registry.npmjs.com", "registry.yarnpkg.com"},
+	domain.EcosystemNPM:  {"registry.npmjs.org", "registry.npmjs.com", "registry.yarnpkg.com"},
+	domain.EcosystemPyPI: {"pypi.org", "files.pythonhosted.org"},
 }
 
 // Input is what decides whether a name may be sent.
@@ -95,6 +97,10 @@ func (in *Input) judge(p *domain.Package) releaseindex.Reason {
 	if in.configuredElsewhere(p) {
 		return releaseindex.OtherRegistry
 	}
+	names := namesRegistry
+	if p.Ecosystem == domain.EcosystemPyPI {
+		names = namesIndex
+	}
 	recorded := len(p.Origins) > 0
 	for i := range p.Origins {
 		o := &p.Origins[i]
@@ -102,12 +108,15 @@ func (in *Input) judge(p *domain.Package) releaseindex.Reason {
 		if s.Kind != lockintegrity.SourcePublic || s.Mirror != "" {
 			return releaseindex.OtherRegistry
 		}
-		switch public, named := namesRegistry(p, o); {
+		switch public, named := names(p, o); {
 		case !named:
 			recorded = false
 		case !public:
 			return releaseindex.OtherRegistry
 		}
+	}
+	if !recorded && in.searchesElsewhere(p.Ecosystem) {
+		return releaseindex.OtherRegistry
 	}
 	if !recorded && !in.declaredPublic(p.Ecosystem) {
 		return releaseindex.RegistryNotRecorded
@@ -125,8 +134,68 @@ func namesRegistry(p *domain.Package, o *domain.Origin) (public, named bool) {
 	if err != nil {
 		return false, true
 	}
-	path, err := url.PathUnescape(u.Path)
-	return err == nil && isPublic(p.Ecosystem, u) && strings.HasPrefix(path, "/"+p.Name+"/"), true
+	file, err := url.PathUnescape(u.Path)
+	return err == nil && isPublic(p.Ecosystem, u) && strings.HasPrefix(file, "/"+p.Name+"/"), true
+}
+
+// namesIndex is namesRegistry for Python lockfiles, which name an index, the
+// URL of every file, or both. All of them must be public.
+func namesIndex(p *domain.Package, o *domain.Origin) (public, named bool) {
+	urls := []string{o.Resolved, o.Registry, o.Index}
+	named = o.Resolved != "" || o.Registry != "" || o.Index != ""
+	files := len(o.Artifacts) > 0
+	for _, a := range o.Artifacts {
+		urls = append(urls, a.URL)
+		files = files && a.URL != ""
+		if !isFileOf(p.Name, fileName(a)) {
+			return false, true
+		}
+	}
+	for _, raw := range urls {
+		if raw == "" {
+			continue
+		}
+		u, err := registryurl.Parse(raw)
+		if err != nil || !isPublic(p.Ecosystem, u) {
+			return false, true
+		}
+	}
+	return true, named || files
+}
+
+// fileName returns the name of a Python distribution file.
+func fileName(a domain.Artifact) string {
+	if a.URL == "" {
+		return a.File
+	}
+	u, err := registryurl.Parse(a.URL)
+	if err != nil {
+		return ""
+	}
+	name, err := url.PathUnescape(path.Base(u.Path))
+	if err != nil {
+		return ""
+	}
+	return name
+}
+
+// isFileOf reports whether a distribution file has the name of project,
+// followed by a version.
+func isFileOf(project, file string) bool {
+	rest, ok := strings.CutPrefix(pkgpattern.Normalize(domain.EcosystemPyPI, file), pkgpattern.Normalize(domain.EcosystemPyPI, project)+"-")
+	return ok && rest != "" && rest[0] >= '0' && rest[0] <= '9'
+}
+
+// searchesElsewhere reports whether a scanned file names an index that is not
+// the public one. A package without a recorded index may be from there.
+func (in *Input) searchesElsewhere(eco domain.Ecosystem) bool {
+	return slices.ContainsFunc(in.Configured, func(ref domain.RegistryRef) bool {
+		if ref.Ecosystem != eco || ref.Kind == domain.RegistryConfig || ref.Kind == domain.RegistryTrustedHost {
+			return false
+		}
+		u, err := registryurl.Parse(ref.URL)
+		return err != nil || !isPublic(eco, u)
+	})
 }
 
 func isPublic(eco domain.Ecosystem, u registryurl.URL) bool {

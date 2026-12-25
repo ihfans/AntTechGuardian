@@ -56,8 +56,8 @@ func releaseCounts(rep scanReport) (n [3]int) {
 
 type verifiedProvenance struct{}
 
-func (verifiedProvenance) Provenance(context.Context, domain.Package) (cooldown.ProvenanceStatus, error) {
-	return cooldown.ProvenanceVerified, nil
+func (verifiedProvenance) Provenance(context.Context, domain.Package) (cooldown.Provenance, error) {
+	return cooldown.Provenance{Status: cooldown.ProvenanceVerified}, nil
 }
 
 // setVerifiedProvenance pretends that every package has verified

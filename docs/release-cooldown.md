@@ -39,7 +39,7 @@ npm publishes no list of publication times, so there is no release index for it,
 antguard scan --registry-lookup        # or ANTGUARD_REGISTRY_LOOKUP=true
 ```
 
-**This sends the names of the public npm packages you use to `registry.npmjs.org`.** Names that are private, or that could be, are not sent and stay not checked. For `pnpm-lock.yaml`, `bun.lock` and Yarn 2 and later, which do not record the registry, you first have to declare it. [Registry lookups](network.md#registry-lookups) describes exactly what is sent, to whom, and the limits.
+**This sends the names of the public npm packages you use to `registry.npmjs.org`.** Names that are private, or that could be, are not sent and stay not checked. For `pnpm-lock.yaml`, `bun.lock` and Yarn 2 and later, which do not record the registry, you first have to declare it. [Registry lookups](network.md#registry-lookups) describes exactly what is sent, to whom, and the limits. The option also asks about the [provenance](#emergency-exemption) of a few versions.
 
 ## Outcomes
 
@@ -82,7 +82,16 @@ A cooldown must not hold back the release that repairs a vulnerability under att
 3. The advisory data is complete and current, no advisory reports the version as malicious, and none is undetermined for it.
 4. The provenance of the version is verified.
 
-> **Limitation: the exemption is never granted today.** AntTechGuardian has no source of provenance data yet, so condition 4 is always unknown and an emergency patch still fails the scan. The report names the vulnerability that is fixed and every condition that is not met, so you can decide. To accept the patch, check the release yourself and add an [exception](#exceptions) for that version.
+> **Limitation: the exemption is never granted today.** AntTechGuardian does not verify the signatures of attestations yet, so condition 4 is never met and an emergency patch still fails the scan. The report names the vulnerability that is fixed and every condition that is not met, so you can decide. To accept the patch, check the release yourself and add an [exception](#exceptions) for that version.
+
+With `--registry-lookup` the scan also asks npm or PyPI about the provenance of such a version and shows what they say, to help you check the release. [Registry lookups](network.md#registry-lookups) describes what is sent. In JSON it is `emergency_exemption.provenance` of the finding:
+
+| Value | Meaning |
+| --- | --- |
+| `claimed` | The registry shows attestations that name the hashes in your lockfile and a source repository. `provenance_claim` has the repository, workflow and commit. **The signature is not verified, so this proves nothing:** compare the repository with the one you know for this package |
+| `unverified` | A file has no attestation, or an attestation names another file, another hash or contradicting repositories. Most packages have none, so this alone is not a sign of an attack |
+| `unknown` | Nothing was asked or answered; `provenance_reason` says why. `requirements.txt`, `Pipfile.lock` and Yarn 2 and later do not record the hashes that are needed |
+| `verified` | Reserved for verified signatures. Not reported yet |
 
 ## Exceptions
 

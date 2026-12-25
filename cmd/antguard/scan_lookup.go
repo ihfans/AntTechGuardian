@@ -11,6 +11,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/attestation"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/inet"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/npmregistry"
 	"github.com/ihfans/AntTechGuardian/internal/registrylookup"
@@ -18,8 +19,11 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 )
 
-// npmRegistryName identifies the npm registry in reports.
-const npmRegistryName = "registry.npmjs.org"
+// Names of the registries in reports.
+const (
+	npmRegistryName  = "registry.npmjs.org"
+	pypiRegistryName = "pypi.org"
+)
 
 // registryLookupFlag allows a scan to ask public registries.
 const registryLookupFlag = "registry-lookup"
@@ -28,8 +32,11 @@ const registryLookupFlag = "registry-lookup"
 // the answers of the npm registry.
 const lookupCacheFile = "npm-release-times.json"
 
-// Test hook: the address of the npm registry.
-var npmRegistryURL = npmregistry.BaseURL
+// Test hooks: the addresses of the registries.
+var (
+	npmRegistryURL  = npmregistry.BaseURL
+	pypiRegistryURL = attestation.PyPIURL
+)
 
 // scanRegistryLookup describes what a scan asked a public registry; it is in
 // the JSON report when the user turned registry lookups on. The counts are of
@@ -97,11 +104,7 @@ func (a *app) lookupClient() *inet.Client {
 // askNPM makes opts.Lookup ask the npm registry about packages of which the
 // database has no release index. The caller saves the cache of the returned
 // source when it has asked everything.
-func (a *app) askNPM(ctx context.Context, res *scanner.Result, mo *matchOutcome, opts *cooldown.Options) (src *registrylookup.Source, save func(), err error) {
-	rules, err := a.lookupRules(res, mo)
-	if err != nil {
-		return nil, nil, err
-	}
+func (a *app) askNPM(ctx context.Context, res *scanner.Result, mo *matchOutcome, rules *registrylookup.Rules, opts *cooldown.Options) (src *registrylookup.Source, save func(), err error) {
 	var cache *registrylookup.Cache
 	if mo.db.Path != "" {
 		if cache, err = registrylookup.OpenCache(filepath.Join(filepath.Dir(mo.db.Path), lookupCacheFile), opts.Now); err != nil {
@@ -132,6 +135,44 @@ func (a *app) askNPM(ctx context.Context, res *scanner.Result, mo *matchOutcome,
 	}, nil
 }
 
+// askProvenance returns a source that asks the registries which attestations
+// they have. It verifies no signature, so it never grants an exemption.
+func (a *app) askProvenance(rules *registrylookup.Rules) *registrylookup.ProvenanceSource {
+	c := a.lookupClient()
+	return registrylookup.NewProvenance(registrylookup.ProvenanceOptions{
+		Registries: []registrylookup.AttestationRegistry{
+			{Ecosystem: domain.EcosystemNPM, Name: npmRegistryName, Ask: func(ctx context.Context, name, version, _, hash string) (attestation.Claim, error) {
+				return attestation.NPM(ctx, c, npmRegistryURL, name, version, hash)
+			}},
+			{Ecosystem: domain.EcosystemPyPI, Name: pypiRegistryName, Ask: func(ctx context.Context, name, version, file, hash string) (attestation.Claim, error) {
+				return attestation.PyPI(ctx, c, pypiRegistryURL, name, version, file, hash)
+			}},
+		},
+		Rules: rules, Logger: a.logger,
+	})
+}
+
+// scanProvenanceLookup describes what a scan asked a registry about
+// provenance. The counts are of package versions.
+type scanProvenanceLookup struct {
+	Registry string `json:"registry"`
+	Sent     int    `json:"sent"`
+	Failed   int    `json:"failed"`
+	Withheld int    `json:"withheld"`
+	Skipped  int    `json:"skipped"`
+}
+
+func newProvenanceReport(src *registrylookup.ProvenanceSource) []scanProvenanceLookup {
+	if src == nil {
+		return nil
+	}
+	var out []scanProvenanceLookup
+	for _, s := range src.Stats() {
+		out = append(out, scanProvenanceLookup(s))
+	}
+	return out
+}
+
 // newLookupReport returns the counts of src, nil when nothing was allowed.
 func newLookupReport(src *registrylookup.Source) *scanRegistryLookup {
 	if src == nil {
@@ -145,11 +186,17 @@ func newLookupReport(src *registrylookup.Source) *scanRegistryLookup {
 
 // lookupFields is the line about registry lookups in the head of the text
 // report. A scan that may use the network always says so.
-func (a *app) lookupFields(l *scanRegistryLookup) []textField {
-	if l == nil {
-		return nil
+func (a *app) lookupFields(c *scanCooldownReport) []textField {
+	var out []textField
+	if l := c.RegistryLookup; l != nil {
+		out = append(out, textField{a.loc.T("lookup_label"), a.loc.T("lookup_value", map[string]any{
+			"Registry": l.Registry, "Sent": l.Sent, "Failed": l.Failed, "Withheld": l.Withheld, "Cached": l.Cached, "Skipped": l.Skipped,
+		})})
 	}
-	return []textField{{a.loc.T("lookup_label"), a.loc.T("lookup_value", map[string]any{
-		"Registry": l.Registry, "Sent": l.Sent, "Failed": l.Failed, "Withheld": l.Withheld, "Cached": l.Cached, "Skipped": l.Skipped,
-	})}}
+	for _, l := range c.ProvenanceLookups {
+		out = append(out, textField{a.loc.T("lookup_provenance_label"), a.loc.T("lookup_provenance_value", map[string]any{
+			"Registry": l.Registry, "Sent": l.Sent, "Failed": l.Failed, "Withheld": l.Withheld, "Skipped": l.Skipped,
+		})})
+	}
+	return out
 }

@@ -67,6 +67,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0066](0066-installed-copies-and-package-hashes.md) | Installed copies of malicious packages, and the hash in the lockfile | Accepted |
 | [0067](0067-offline-database-bundle.md) | Offline database bundle | Accepted |
 | [0068](0068-npm-release-dates.md) | Release dates of npm packages from the registry | Accepted |
+| [0069](0069-provenance-claims.md) | Provenance of the registries is shown, not trusted | Accepted |
 
 ## Adding an ADR
 

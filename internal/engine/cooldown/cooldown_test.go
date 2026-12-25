@@ -275,8 +275,8 @@ type fakeProvenance struct {
 	err    error
 }
 
-func (f fakeProvenance) Provenance(context.Context, domain.Package) (ProvenanceStatus, error) {
-	return f.status, f.err
+func (f fakeProvenance) Provenance(context.Context, domain.Package) (Provenance, error) {
+	return Provenance{Status: f.status}, f.err
 }
 
 func TestEmergencyExemption(t *testing.T) {
@@ -308,6 +308,12 @@ func TestEmergencyExemption(t *testing.T) {
 		{
 			"no attestation", []matching.Fix{kev}, func(o *Options) { o.Provenance = fakeProvenance{status: ProvenanceUnverified} },
 			Violation, []Blocker{BlockerProvenanceUnverified}, "TEST-1",
+		},
+		{
+			"attestation that is only claimed", []matching.Fix{kev}, func(o *Options) {
+				o.Provenance = fakeProvenance{status: ProvenanceClaimed}
+			},
+			Violation, []Blocker{BlockerProvenanceClaimed}, "TEST-1",
 		},
 		{
 			"undefined provenance answer", []matching.Fix{kev}, func(o *Options) { o.Provenance = fakeProvenance{} },

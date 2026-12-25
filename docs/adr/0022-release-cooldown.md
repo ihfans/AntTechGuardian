@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-24
+- **Extended by:** [ADR-0069](0069-provenance-claims.md) (what the registries say about provenance)
 
 ## Context
 

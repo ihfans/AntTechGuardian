@@ -20,6 +20,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/engine/remediation"
 	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
@@ -283,9 +284,12 @@ func TestSchemaEnums(t *testing.T) {
 			func(i int) string { return domain.Rating(i).String() }),
 		"$defs/confidence_level/enum": names(int(domain.ConfidenceHigh)+1,
 			func(i int) string { return domain.ConfidenceLevel(i).String() }),
-		"$defs/policy_action/enum":                   actions,
-		"$defs/finding/properties/check/enum":        checks,
-		"$defs/finding/properties/kind/enum":         {string(domain.FindingVulnerability), string(domain.FindingMalicious), string(domain.FindingRule)},
+		"$defs/policy_action/enum":            actions,
+		"$defs/finding/properties/check/enum": checks,
+		"$defs/finding/properties/kind/enum":  {string(domain.FindingVulnerability), string(domain.FindingMalicious), string(domain.FindingRule)},
+		"$defs/emergency_exemption/properties/provenance/enum": texts([]cooldown.ProvenanceStatus{
+			cooldown.ProvenanceUnknown, cooldown.ProvenanceVerified, cooldown.ProvenanceClaimed, cooldown.ProvenanceUnverified,
+		}),
 		"$defs/release/properties/status/enum":       {releaseViolation, releaseExempt, releaseExcepted},
 		"$defs/database/properties/status/enum":      {dbNotNeeded, dbMissing, dbIncomplete, dbStale, dbFresh},
 		"$defs/policy/properties/status/enum":        {policyPass, policyWarn, policyIncomplete, policyFail},
