@@ -1,9 +1,14 @@
-CI hardening (workflows examined: 18, action files: 3, findings: 64). These are settings to tighten, not known vulnerabilities:
+CI hardening (workflows examined: 19, action files: 3, findings: 65). These are settings to tighten, not known vulnerabilities:
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-replaced.yml:10: job sometimes, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-replaced.yml:16: job sometimes, event pull_request_target, runs the code
+      fix: build the pull request in a workflow with the event "pull_request", or do not check out its code here
+      policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
       in .github/workflows/checkout-run.yml:8: job secret, event pull_request_target, github.event.pull_request.head.sha
       in .github/workflows/checkout-run.yml:12: job secret, event pull_request_target, runs the code
-      fix: build the pull request in a workflow with the event "pull_request", or do not check out its code here
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
@@ -285,7 +290,7 @@ CI hardening (workflows examined: 18, action files: 3, findings: 64). These are 
       in .github/workflows/permissions-not-set.yml:6: job second
       policy: warning (severity-threshold)
   Not checked (this is not a pass):
-    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 20)
+    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 24)
     AG-CI-003: a reusable workflow or an action checks out a pull request; its caller decides whether secrets are within reach (places: 1)
     AG-CI-003: which code is checked out is only known when the workflow runs (places: 1)
     AG-CI-003: the commit of a pull request is passed to another workflow or a local action, which is not followed (places: 2)

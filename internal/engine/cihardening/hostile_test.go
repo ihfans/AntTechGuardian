@@ -13,7 +13,7 @@ import (
 // is not judged completely, that is an error and never a clean result.
 func TestHostileFiles(t *testing.T) {
 	const head = "on: [pull_request_target, issues]\npermissions: write-all\n"
-	many := func(s string, n int) string { return strings.Repeat(s, n) }
+	many := strings.Repeat
 	var paths strings.Builder
 	for i := range 4000 {
 		fmt.Fprintf(&paths, "      - uses: actions/checkout@v4\n        with: {path: p%d, ref: '${{ github.event.pull_request.head.sha }}'}\n", i)

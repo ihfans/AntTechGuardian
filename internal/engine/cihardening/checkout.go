@@ -121,8 +121,13 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, event string, r reach) {
 			case originUnknown:
 				w.c.gap(RuleUntrustedCheckout, GapCheckoutRef, w.at(s.Uses.Line))
 			case originTrusted:
-				delete(pulls, target)
-				trusted[target] = true
+				// One that may be skipped can leave the other code there.
+				if s.If.Text == "" || cond.eval(sc) == yes {
+					delete(pulls, target)
+				}
+				if pulls[target] == nil {
+					trusted[target] = true
+				}
 			}
 		case strings.HasPrefix(s.Uses.Text, "./"):
 			w.passed(sc, s.With, s.Uses.Line)

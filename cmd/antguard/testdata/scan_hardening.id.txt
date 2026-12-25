@@ -1,9 +1,14 @@
-Hardening CI (workflow diperiksa: 18, file action: 3, temuan: 64). Ini pengaturan yang perlu diperketat, bukan kerentanan yang sudah diketahui:
+Hardening CI (workflow diperiksa: 19, file action: 3, temuan: 65). Ini pengaturan yang perlu diperketat, bukan kerentanan yang sudah diketahui:
+  [▲ TINGGI] AG-CI-003
+      kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
+      di .github/workflows/checkout-replaced.yml:10: job sometimes, event pull_request_target, github.event.pull_request.head.sha
+      di .github/workflows/checkout-replaced.yml:16: job sometimes, event pull_request_target, menjalankan kodenya
+      perbaikan: build pull request di workflow dengan event "pull_request", atau jangan checkout kodenya di sini
+      policy: MENGGAGALKAN scan (severity-threshold)
   [▲ TINGGI] AG-CI-003
       kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
       di .github/workflows/checkout-run.yml:8: job secret, event pull_request_target, github.event.pull_request.head.sha
       di .github/workflows/checkout-run.yml:12: job secret, event pull_request_target, menjalankan kodenya
-      perbaikan: build pull request di workflow dengan event "pull_request", atau jangan checkout kodenya di sini
       policy: MENGGAGALKAN scan (severity-threshold)
   [▲ TINGGI] AG-CI-003
       kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
@@ -285,7 +290,7 @@ Hardening CI (workflow diperiksa: 18, file action: 3, temuan: 64). Ini pengatura
       di .github/workflows/permissions-not-set.yml:6: job second
       policy: peringatan (severity-threshold)
   Tidak diperiksa (ini bukan berarti lolos):
-    AG-CI-001: apakah commit yang di-pin memang milik repositori yang disebut dan bukan milik fork-nya, karena butuh jaringan (tempat: 20)
+    AG-CI-001: apakah commit yang di-pin memang milik repositori yang disebut dan bukan milik fork-nya, karena butuh jaringan (tempat: 24)
     AG-CI-003: reusable workflow atau action men-checkout pull request; pemanggilnya yang menentukan apakah secret bisa dijangkau (tempat: 1)
     AG-CI-003: kode mana yang di-checkout baru diketahui saat workflow berjalan (tempat: 1)
     AG-CI-003: commit dari pull request diteruskan ke workflow lain atau action lokal, yang tidak ditelusuri (tempat: 2)

@@ -130,10 +130,10 @@ func (s scope) eval(e *expr) tri {
 		}
 		out := decides.not()
 		for _, a := range e.args {
-			switch v := s.eval(a); {
-			case v == decides:
+			switch s.eval(a) {
+			case decides:
 				return decides
-			case v == unknown:
+			case unknown:
 				out = unknown
 			}
 		}

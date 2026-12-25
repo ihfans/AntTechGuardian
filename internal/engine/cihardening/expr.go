@@ -239,7 +239,7 @@ func (p *exprParser) index(e *expr) (*expr, error) {
 			}
 			name := p.ident()
 			if name == "" {
-				return nil, fmt.Errorf("%w: missing name after .", errExpr)
+				return nil, fmt.Errorf("%w: missing name after a dot", errExpr)
 			}
 			add(name)
 		case p.accept("["):

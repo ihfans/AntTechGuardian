@@ -1,0 +1,26 @@
+# A later checkout only replaces the code of a pull request when it always
+# runs.
+on: pull_request_target
+permissions:
+  contents: write
+jobs:
+  sometimes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        if: vars.USE_BASE == 'true'
+      - run: make # want 003 high
+  always:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        if: github.event_name == 'pull_request_target'
+      - run: make
