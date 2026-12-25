@@ -120,6 +120,14 @@ func TestSetCommand(t *testing.T) {
 			fsys: files(), manager: Pip, command: "pip install --only-binary :all: acme==1.1", notes: []Note{NoteEditPin},
 		},
 		{
+			name: "pylock", purl: "pkg:pypi/acme@1.0", pkg: "acme", file: "pylock.toml", target: "1.1", rel: direct,
+			fsys: files(), none: UnsupportedManager,
+		},
+		{
+			name: "setup.cfg", purl: "pkg:pypi/acme@1.0", pkg: "acme", file: "setup.cfg", target: "1.1", rel: direct,
+			fsys: files(), none: UnsupportedManager,
+		},
+		{
 			name: "poetry", purl: "pkg:pypi/acme@1.0", pkg: "acme", file: "poetry.lock", target: "1.1", rel: direct,
 			fsys:    files("pyproject.toml", "[tool.poetry.dependencies]\nAcme = \"^1.0\"\n"),
 			manager: Poetry, command: "poetry add acme==1.1 --lock", notes: []Note{NoteLockOnly, NoteMayBuild},

@@ -144,11 +144,14 @@ func managerOf(eco domain.Ecosystem, file string) Manager {
 	case "Cargo.lock", "Cargo.toml":
 		return Cargo
 	}
-	// Requirements files can include files of any name.
-	if eco == domain.EcosystemPyPI && file != "pdm.lock" && file != "pyproject.toml" {
-		return Pip
+	if eco != domain.EcosystemPyPI || domain.IsPylock(file) {
+		return "" // several tools write a pylock.toml
 	}
-	return ""
+	switch file {
+	case "pdm.lock", "pyproject.toml", "setup.cfg", "setup.py":
+		return ""
+	}
+	return Pip // requirements files can include files of any name
 }
 
 func (a *Advice) command(fsys fs.FS, g *graph.Graph, file string) (string, []Note, NoCommand) {

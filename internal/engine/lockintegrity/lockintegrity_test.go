@@ -205,6 +205,8 @@ func outcome(res *Result) (out []string) {
 
 func TestCheckFormats(t *testing.T) {
 	tarball := "https://registry.npmjs.org/a/-/a-1.0.0.tgz"
+	wheelURL := "https://files.pythonhosted.org/packages/00/a-1.0.0-py3-none-any.whl"
+	wheelHash := "sha256:" + strings.Repeat("0", 64)
 	tests := []struct {
 		name, file string
 		eco        domain.Ecosystem
@@ -227,6 +229,9 @@ func TestCheckFormats(t *testing.T) {
 		{"berry platform", "yarn.lock", domain.EcosystemNPM, domain.Origin{Resolved: "a@npm:1.0.0", Conditional: true}, []string{"gap host not_recorded", "gap integrity platform_specific"}},
 		{"berry git without checksum", "yarn.lock", domain.EcosystemNPM, domain.Origin{Resolved: "a@https://example.invalid/a.git#commit=" + commit}, []string{"002 medium version_control_source", "004 medium hash_missing"}},
 		{"pnpm tarball without hash", "pnpm-lock.yaml", domain.EcosystemNPM, domain.Origin{Resolved: "https://example.invalid/a.tgz"}, []string{"001 high host_not_a_registry", "gap integrity not_recorded"}},
+		{"pylock ok", "pylock.toml", domain.EcosystemPyPI, domain.Origin{Artifacts: []domain.Artifact{{URL: wheelURL, File: "a-1.0.0-py3-none-any.whl", Integrity: wheelHash}}}, nil},
+		{"named pylock without a hash", "pylock.dev.toml", domain.EcosystemPyPI, domain.Origin{Artifacts: []domain.Artifact{{URL: wheelURL, File: "a-1.0.0-py3-none-any.whl"}}}, []string{"004 medium hash_missing"}},
+		{"setup.cfg", "setup.cfg", domain.EcosystemPyPI, domain.Origin{}, []string{"gap all format_not_covered"}},
 		{"manifest", "package.json", domain.EcosystemNPM, domain.Origin{}, []string{"gap all format_not_covered"}},
 		{"go", "go.mod", domain.EcosystemGo, domain.Origin{}, []string{"gap all format_not_covered"}},
 		{"cargo ok", "Cargo.lock", domain.EcosystemCratesIO, domain.Origin{Resolved: "registry+https://github.com/rust-lang/crates.io-index", Integrity: "00"}, nil},

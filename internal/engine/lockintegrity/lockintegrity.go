@@ -166,7 +166,7 @@ const (
 	formatBerry
 	formatPNPM
 	formatBun
-	formatPython // poetry.lock, uv.lock, pdm.lock
+	formatPython // poetry.lock, uv.lock, pdm.lock, pylock.toml
 	formatPipfile
 	formatRequirements
 	formatCargo
@@ -194,8 +194,11 @@ func formatOf(e domain.Ecosystem, file string) format {
 			return formatPython
 		case "Pipfile.lock":
 			return formatPipfile
-		case "Pipfile", "pyproject.toml":
+		case "Pipfile", "pyproject.toml", "setup.cfg", "setup.py":
 			return formatNone
+		}
+		if domain.IsPylock(base) {
+			return formatPython
 		}
 		return formatRequirements // any name, by "-r" and "-c"
 	case domain.EcosystemCratesIO:

@@ -38,10 +38,6 @@ const (
 	setupCfg    = "setup.cfg"
 )
 
-// pylockPattern matches the lockfiles of the standard format that have a
-// name, such as pylock.dev.toml.
-const pylockPattern = "pylock.*.toml"
-
 // requirementsPattern matches pip requirements files by base name.
 const requirementsPattern = "requirements*.txt"
 
@@ -64,14 +60,8 @@ func (Adapter) Handles(p string) bool {
 		return true
 	default:
 		ok, err := path.Match(requirementsPattern, base)
-		return err == nil && ok || isPylock(base)
+		return err == nil && ok || domain.IsPylock(base)
 	}
-}
-
-// isPylock reports whether base is the name of a standard lockfile.
-func isPylock(base string) bool {
-	ok, err := path.Match(pylockPattern, base)
-	return base == pylock || err == nil && ok
 }
 
 // Parse implements [domain.EcosystemAdapter].
@@ -80,7 +70,7 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 		return nil, err
 	}
 	base := path.Base(p)
-	if isPylock(base) {
+	if domain.IsPylock(base) {
 		return parsePylock(ctx, fsys, p)
 	}
 	switch base {
