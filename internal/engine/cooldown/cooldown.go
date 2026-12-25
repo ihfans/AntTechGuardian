@@ -217,8 +217,8 @@ type evaluator struct {
 	open      map[string]bool
 }
 
-// Evaluate checks the packages of g and the unresolved requirements.
-func Evaluate(ctx context.Context, g *graph.Graph, requirements []domain.Requirement, opts Options) (*Result, error) {
+// newEvaluator checks the options and fills in the defaults.
+func newEvaluator(opts Options) (*evaluator, error) {
 	if opts.MinAge <= 0 {
 		return nil, errors.New("cooldown: the minimum release age must be positive")
 	}
@@ -230,7 +230,15 @@ func Evaluate(ctx context.Context, g *graph.Graph, requirements []domain.Require
 	if opts.Provenance == nil {
 		opts.Provenance = NoProvenance{}
 	}
-	e := &evaluator{Options: opts, since: opts.Now.Add(-opts.MinAge), malicious: map[string]bool{}, open: map[string]bool{}}
+	return &evaluator{Options: opts, since: opts.Now.Add(-opts.MinAge), malicious: map[string]bool{}, open: map[string]bool{}}, nil
+}
+
+// Evaluate checks the packages of g and the unresolved requirements.
+func Evaluate(ctx context.Context, g *graph.Graph, requirements []domain.Requirement, opts Options) (*Result, error) {
+	e, err := newEvaluator(opts)
+	if err != nil {
+		return nil, err
+	}
 	if opts.Match != nil {
 		for i := range opts.Match.Findings {
 			if f := &opts.Match.Findings[i]; f.Kind == domain.FindingMalicious {
@@ -270,36 +278,29 @@ func Evaluate(ctx context.Context, g *graph.Graph, requirements []domain.Require
 	return res, nil
 }
 
+// CheckVersion judges the age of one version of a package that does not have
+// to be in the graph, such as the target of an upgrade. p says where the
+// package comes from, as for the packages of the graph. The result has no
+// findings and never the status [Exempt]: the emergency exemption is only
+// assessed for versions that are in use.
+func CheckVersion(ctx context.Context, p domain.Package, opts Options) (Check, error) {
+	e, err := newEvaluator(opts)
+	if err != nil {
+		return Check{}, err
+	}
+	c, _, err := e.classify(ctx, &p)
+	if err != nil {
+		return Check{}, fmt.Errorf("release cooldown of %s: %w", p.Key(), err)
+	}
+	return c, nil
+}
+
 func (e *evaluator) check(ctx context.Context, n graph.Node, g *graph.Graph) (Check, error) {
 	p := n.Package
-	c := Check{Ecosystem: p.Ecosystem, Name: p.Name, Version: p.Version, PURL: p.PURL.ToString(), Status: Unknown}
-	if len(p.Locations) > 0 {
-		c.Location = p.Locations[0]
-	}
-	switch origin := originOf(&p); {
-	case origin == originNotRegistry:
-		c.Status, c.Reason = NotApplicable, NotARelease
-		return c, nil
-	case p.Unresolved:
-		c.Reason = UnresolvedVersion
-		return c, nil
-	case origin == originOther:
-		c.Reason = OtherRegistry
-		return c, nil
-	case p.Ecosystem == domain.EcosystemGo && (p.Name == osvrange.GoStdlib || p.Name == osvrange.GoToolchain):
-		// Go releases are not modules and never in the module index.
-		c.Reason = OutOfScope
-		return c, nil
-	}
-	r, err := e.age(ctx, p.Ecosystem, p.Name, p.Version)
-	if err != nil {
+	c, r, err := e.classify(ctx, &p)
+	if err != nil || c.Status != Violation {
 		return c, err
 	}
-	c.Status, c.Reason = r.status, r.reason
-	if c.Status != Violation {
-		return c, nil
-	}
-	c.Published = r.published
 	if c.Exemption, err = e.exemption(ctx, p); err != nil {
 		return c, err
 	}
@@ -308,6 +309,38 @@ func (e *evaluator) check(ctx context.Context, n graph.Node, g *graph.Graph) (Ch
 	}
 	c.Findings, err = e.findings(n, g, r)
 	return c, err
+}
+
+// classify decides the status of a version, without the exemption.
+func (e *evaluator) classify(ctx context.Context, p *domain.Package) (Check, age, error) {
+	c := Check{Ecosystem: p.Ecosystem, Name: p.Name, Version: p.Version, PURL: p.PURL.ToString(), Status: Unknown}
+	if len(p.Locations) > 0 {
+		c.Location = p.Locations[0]
+	}
+	switch origin := originOf(p); {
+	case origin == originNotRegistry:
+		c.Status, c.Reason = NotApplicable, NotARelease
+		return c, age{}, nil
+	case p.Unresolved:
+		c.Reason = UnresolvedVersion
+		return c, age{}, nil
+	case origin == originOther:
+		c.Reason = OtherRegistry
+		return c, age{}, nil
+	case p.Ecosystem == domain.EcosystemGo && (p.Name == osvrange.GoStdlib || p.Name == osvrange.GoToolchain):
+		// Go releases are not modules and never in the module index.
+		c.Reason = OutOfScope
+		return c, age{}, nil
+	}
+	r, err := e.age(ctx, p.Ecosystem, p.Name, p.Version)
+	if err != nil {
+		return c, age{}, err
+	}
+	c.Status, c.Reason = r.status, r.reason
+	if c.Status == Violation {
+		c.Published = r.published
+	}
+	return c, r, nil
 }
 
 type age struct {

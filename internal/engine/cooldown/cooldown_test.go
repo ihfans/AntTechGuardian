@@ -339,3 +339,33 @@ func TestListedIndex(t *testing.T) {
 		t.Errorf("absent: %s %s, want unknown not_listed", got.Status, got.Reason)
 	}
 }
+
+// TestCheckVersion: a version outside the graph is judged like one in it,
+// but without findings and without the emergency exemption.
+func TestCheckVersion(t *testing.T) {
+	o := options(index(map[string]time.Duration{"acme@2.0.0": day}))
+	for version, want := range map[string]Status{"1.0.0": Older, "2.0.0": Violation} {
+		p := pkg(t, "pkg:npm/acme@"+version, "acme", nil)
+		c, err := CheckVersion(t.Context(), *p, o)
+		if err != nil || c.Status != want || c.Version != version || len(c.Findings) != 0 || c.Exemption != nil {
+			t.Errorf("%s: %+v, %v", version, c, err)
+		}
+		if c.Published.IsZero() != (want != Violation) {
+			t.Errorf("%s: published %v", version, c.Published)
+		}
+		if in := one(t, p, o); in.Status != c.Status || in.Reason != c.Reason {
+			t.Errorf("%s: in the graph %s %s, alone %s %s", version, in.Status, in.Reason, c.Status, c.Reason)
+		}
+	}
+	p := pkg(t, "pkg:npm/acme@1.0.0", "acme", nil)
+	if _, err := CheckVersion(t.Context(), *p, Options{}); err == nil {
+		t.Error("no error without a minimum age")
+	}
+	boom := errors.New("boom")
+	o.Lookup = func(context.Context, domain.Ecosystem, string, string, time.Time) (releaseindex.Result, error) {
+		return releaseindex.Result{}, boom
+	}
+	if _, err := CheckVersion(t.Context(), *p, o); !errors.Is(err, boom) {
+		t.Errorf("err = %v", err)
+	}
+}
