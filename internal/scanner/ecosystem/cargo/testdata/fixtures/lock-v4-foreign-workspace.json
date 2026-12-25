@@ -1,0 +1,82 @@
+{
+  "coverage": [
+    {
+      "path": "Cargo.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "crates/lib/Cargo.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "fuzz/Cargo.lock",
+      "status": "scanned"
+    },
+    {
+      "path": "fuzz/Cargo.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "fuzz/detached/Cargo.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:cargo/antguard-fixture-far@3.0.0",
+      "name": "antguard-fixture-far",
+      "version": "3.0.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "fuzz/Cargo.lock:8"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "key": "pkg:cargo/antguard-fixture-log@1.0.5",
+      "name": "antguard-fixture-log",
+      "version": "1.0.5",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "fuzz/Cargo.lock:24"
+      ],
+      "resolved": "registry+https://github.com/rust-lang/crates.io-index",
+      "integrity": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-log",
+      "specifier": "1",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "crates/lib/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "specifier": "2",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "crates/lib/Cargo.toml"
+    },
+    {
+      "name": "antguard-fixture-lib",
+      "kind": "path",
+      "source": "../crates/lib",
+      "location": "fuzz/Cargo.lock:19"
+    },
+    {
+      "name": "antguard-fixture-far",
+      "kind": "path",
+      "source": "workspace = true",
+      "scope": "prod",
+      "location": "fuzz/detached/Cargo.toml"
+    }
+  ]
+}

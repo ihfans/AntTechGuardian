@@ -1,0 +1,9 @@
+[package]
+name = "antguard-fixture-fuzz"
+version = "0.0.0"
+
+[workspace]
+
+[dependencies]
+antguard-fixture-lib = { path = "../crates/lib" }
+antguard-fixture-detached = { path = "detached" }

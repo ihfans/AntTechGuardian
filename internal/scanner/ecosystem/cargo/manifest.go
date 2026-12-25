@@ -45,17 +45,20 @@ var depTables = []struct {
 
 // decl is one declared dependency of a manifest.
 type decl struct {
-	key       string // the table key as written
-	name      string // the crate name ("package" when renamed)
-	kind      depKind
-	optional  bool
-	version   string
-	path      string
-	base      string // directory path is relative to
-	git       string
-	gitRef    string
-	registry  string
-	workspace bool // inherited from [workspace.dependencies]
+	key      string // the table key as written
+	name     string // the crate name ("package" when renamed)
+	kind     depKind
+	optional bool
+	version  string
+	path     string
+	base     string // directory path is relative to
+	git      string
+	gitRef   string
+	registry string
+	// workspace marks a dependency inherited from
+	// [workspace.dependencies]. It stays set when the workspace root could
+	// not be read: then only key, kind and optional are known.
+	workspace bool
 }
 
 // scope returns the scope a declaration gives the crate it names. Build
@@ -85,7 +88,8 @@ type manifest struct {
 	version    string // empty when not stated or inherited
 	decls      []decl
 	workspace  *workspaceSection
-	member     bool // a member of the lockfile's workspace
+	rootPath   string // package.workspace: the declared workspace root
+	member     bool   // a member of the lockfile's workspace
 }
 
 // parseManifest parses a Cargo.toml. Fields the adapter does not use are
@@ -115,6 +119,9 @@ func parseManifest(data []byte, file string) (*manifest, error) {
 			return nil, fmt.Errorf("%s: invalid package name %q", file, name)
 		}
 		m.name = name
+		if m.rootPath, err = optString(t, "workspace"); err != nil {
+			return nil, fmt.Errorf("%s: %s.%w", file, pkgKey, err)
+		}
 		switch v := t["version"].(type) {
 		case nil:
 		case string:
@@ -157,6 +164,9 @@ func parseManifest(data []byte, file string) (*manifest, error) {
 		t, ok := v.(map[string]any)
 		if !ok {
 			return nil, fmt.Errorf("%s: [workspace] is not a table", file)
+		}
+		if m.rootPath != "" {
+			return nil, fmt.Errorf("%s: both [workspace] and %s.workspace are given", file, pkgKey)
 		}
 		ws := &workspaceSection{deps: map[string]decl{}}
 		var err error
@@ -285,14 +295,12 @@ func decodeDecl(key string, v any, kind depKind) (decl, error) {
 }
 
 // inherit replaces declarations marked "workspace = true" with the
-// declaration of [workspace.dependencies] in root.
+// declaration of [workspace.dependencies] in root, the workspace root of
+// m. A nil root, one that could not be read, leaves them as they are.
 func (m *manifest) inherit(root *manifest) error {
 	for i, d := range m.decls {
-		if !d.workspace {
+		if !d.workspace || root == nil {
 			continue
-		}
-		if root == nil || root.workspace == nil {
-			return fmt.Errorf("%s: dependency %s is inherited from the workspace, but no workspace root was found in the scanned directory", m.file, d.key)
 		}
 		w, ok := root.workspace.deps[d.key]
 		if !ok {
@@ -309,6 +317,104 @@ func (m *manifest) inherit(root *manifest) error {
 	return nil
 }
 
+// excludes reports whether the workspace m declares leaves out the
+// directory dir. As in Cargo, both lists cover everything below the
+// directories they name, an entry of "members" wins over "exclude", and
+// globs in "members" do not count for that.
+func (m *manifest) excludes(dir string) bool {
+	below := func(list []string) bool {
+		return slices.ContainsFunc(list, func(p string) bool { return within(dir, path.Join(m.dir, p)) })
+	}
+	ex := slices.DeleteFunc(slices.Clone(m.workspace.exclude), func(p string) bool { return path.Join(m.dir, p) == m.dir })
+	return below(ex) && !below(m.workspace.members)
+}
+
+// manifestReader reads the manifests of one scan of a lockfile or
+// manifest, each at most once.
+type manifestReader struct {
+	fsys fs.FS
+	seen map[string]manifestRead
+}
+
+type manifestRead struct {
+	m   *manifest
+	err error
+}
+
+func newManifestReader(fsys fs.FS) *manifestReader {
+	return &manifestReader{fsys: fsys, seen: map[string]manifestRead{}}
+}
+
+// read reads and parses dir/Cargo.toml, or returns nil when it does not
+// exist.
+func (r *manifestReader) read(dir string) (*manifest, error) {
+	got, ok := r.seen[dir]
+	if !ok {
+		file := path.Join(dir, manifestName)
+		data, err := readOptional(r.fsys, file)
+		if err == nil && data != nil {
+			got.m, err = parseManifest(data, file)
+		}
+		got.err = err
+		r.seen[dir] = got
+	}
+	return got.m, got.err
+}
+
+// root returns the root of the workspace that m belongs to, by the rules
+// of Cargo: m itself when it has a [workspace] table, else the directory
+// package.workspace names, else the nearest ancestor with a [workspace]
+// that does not exclude m (an ancestor with package.workspace leads to the
+// root it names). It returns nil when that manifest is outside the scanned
+// directory, missing, not a workspace or cannot be parsed, or when a
+// manifest on the way cannot be: a root further up would be a guess.
+func (r *manifestReader) root(ctx context.Context, m *manifest) (*manifest, error) {
+	if m.workspace != nil {
+		return m, nil
+	}
+	if m.rootPath != "" {
+		return r.pointed(m), nil
+	}
+	for dir := m.dir; dir != "."; {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		dir = path.Dir(dir)
+		anc, err := r.read(dir)
+		switch {
+		case err != nil:
+			return nil, nil //nolint:nilerr // reported when that file itself is scanned
+		case anc == nil:
+		case anc.rootPath != "":
+			return r.pointed(anc), nil
+		case anc.workspace != nil && !anc.excludes(m.dir):
+			return anc, nil
+		}
+	}
+	return nil, nil
+}
+
+// pointed returns the workspace root that package.workspace of m names,
+// or nil when it cannot be read.
+func (r *manifestReader) pointed(m *manifest) *manifest {
+	dir, ok := localPath(m.dir, m.rootPath)
+	if !ok {
+		return nil
+	}
+	root, err := r.read(dir)
+	if err != nil || root == nil || root.workspace == nil {
+		return nil
+	}
+	return root
+}
+
+// localPath resolves the relative path p of a manifest in the directory
+// base. ok is false when it leaves the scanned directory.
+func localPath(base, p string) (dir string, ok bool) {
+	dir = path.Join(base, p)
+	return dir, !strings.HasPrefix(p, "/") && !strings.ContainsAny(p, "\\:") && fs.ValidPath(dir)
+}
+
 // isMember reports whether the directory dir is a member of the workspace
 // m declares (directly or through a glob), and not excluded.
 func (m *manifest) isMember(dir string) (bool, error) {
@@ -318,10 +424,8 @@ func (m *manifest) isMember(dir string) (bool, error) {
 	if dir == m.dir {
 		return true, nil
 	}
-	for _, ex := range m.workspace.exclude {
-		if exDir := path.Join(m.dir, ex); exDir != m.dir && within(dir, exDir) {
-			return false, nil
-		}
+	if m.excludes(dir) {
+		return false, nil
 	}
 	for _, pat := range m.workspace.members {
 		ok, err := path.Match(path.Join(m.dir, pat), dir)
@@ -349,22 +453,28 @@ type workspace struct {
 // nil when there is no Cargo.toml next to the lockfile.
 func loadWorkspace(ctx context.Context, fsys fs.FS, lockDir string) (*workspace, error) {
 	rootFile := path.Join(lockDir, manifestName)
-	data, err := readOptional(fsys, rootFile)
-	if err != nil || data == nil {
-		return nil, err
-	}
-	root, err := parseManifest(data, rootFile)
-	if err != nil {
+	reader := newManifestReader(fsys)
+	root, err := reader.read(lockDir)
+	if err != nil || root == nil {
 		return nil, err
 	}
 	w := &workspace{root: root, byName: map[string][]*manifest{}, declared: map[string]string{}}
 	seen := map[string]bool{}
 	var queue []*manifest
-	add := func(m *manifest, member bool) error {
+	// listed is set for the manifests that the workspace of the lockfile
+	// lists; others may belong to another workspace.
+	add := func(m *manifest, member, listed bool) error {
 		if len(w.all) >= maxManifests {
 			return fmt.Errorf("more than %d manifests in the workspace of %s", maxManifests, rootFile)
 		}
-		if err := m.inherit(root); err != nil {
+		ws, err := reader.root(ctx, m)
+		if err != nil {
+			return err
+		}
+		if ws == nil && listed && root.workspace != nil {
+			ws = root
+		}
+		if err := m.inherit(ws); err != nil {
 			return err
 		}
 		m.member = member
@@ -376,7 +486,7 @@ func loadWorkspace(ctx context.Context, fsys fs.FS, lockDir string) (*workspace,
 		return nil
 	}
 	seen[root.dir] = true
-	if err := add(root, true); err != nil {
+	if err := add(root, true, true); err != nil {
 		return nil, err
 	}
 	if root.workspace != nil {
@@ -402,7 +512,7 @@ func loadWorkspace(ctx context.Context, fsys fs.FS, lockDir string) (*workspace,
 				} else if !ok {
 					continue
 				}
-				m, err := readManifestDir(fsys, dir)
+				m, err := reader.read(dir)
 				if err != nil {
 					return nil, err
 				}
@@ -410,7 +520,7 @@ func loadWorkspace(ctx context.Context, fsys fs.FS, lockDir string) (*workspace,
 					continue // a glob match without a manifest
 				}
 				seen[dir] = true
-				if err := add(m, true); err != nil {
+				if err := add(m, true, true); err != nil {
 					return nil, err
 				}
 			}
@@ -426,14 +536,14 @@ func loadWorkspace(ctx context.Context, fsys fs.FS, lockDir string) (*workspace,
 			if d.path == "" {
 				continue
 			}
-			dir := path.Join(d.base, d.path)
+			dir, inside := localPath(d.base, d.path)
 			if seen[dir] {
 				continue
 			}
 			seen[dir] = true
 			var dm *manifest
-			if !strings.HasPrefix(d.path, "/") && !strings.ContainsAny(d.path, "\\:") && fs.ValidPath(dir) {
-				if dm, err = readManifestDir(fsys, dir); err != nil {
+			if inside {
+				if dm, err = reader.read(dir); err != nil {
 					return nil, err
 				}
 			}
@@ -446,23 +556,12 @@ func loadWorkspace(ctx context.Context, fsys fs.FS, lockDir string) (*workspace,
 			if !within(dir, lockDir) {
 				w.declared[dm.name] = d.path
 			}
-			if err := add(dm, within(dir, lockDir)); err != nil {
+			if err := add(dm, within(dir, lockDir), false); err != nil {
 				return nil, err
 			}
 		}
 	}
 	return w, nil
-}
-
-// readManifestDir reads and parses dir/Cargo.toml, or returns nil when it
-// does not exist.
-func readManifestDir(fsys fs.FS, dir string) (*manifest, error) {
-	file := path.Join(dir, manifestName)
-	data, err := readOptional(fsys, file)
-	if err != nil || data == nil {
-		return nil, err
-	}
-	return parseManifest(data, file)
 }
 
 // find returns the manifest of the local crate name at version, or nil.
@@ -483,11 +582,13 @@ func (w *workspace) find(name, version string) *manifest {
 }
 
 // declScope returns the scope with which m declares a dependency on the
-// crate name, or unknown when m does not declare it.
+// crate name, or unknown when m does not declare it. An inherited
+// dependency whose workspace could not be read may be the crate under
+// another name, so a scope less important than its own is unknown too.
 func (m *manifest) declScope(name string) domain.Scope {
 	scope, found := domain.ScopeUnknown, false
 	for _, d := range m.decls {
-		if d.name != name {
+		if d.name != name || d.workspace {
 			continue
 		}
 		if !found {
@@ -495,6 +596,11 @@ func (m *manifest) declScope(name string) domain.Scope {
 			continue
 		}
 		scope = bestScope(scope, d.scope())
+	}
+	for _, d := range m.decls {
+		if d.workspace && scopeRank(d.scope()) > scopeRank(scope) {
+			return domain.ScopeUnknown
+		}
 	}
 	return scope
 }
@@ -518,18 +624,24 @@ func parseManifestFile(ctx context.Context, fsys fs.FS, file string) (*domain.Pa
 		// dependencies.
 		return b.result()
 	}
-	root, covered, err := findRoot(ctx, fsys, m)
+	reader := newManifestReader(fsys)
+	if covered, err := coveredByLockfile(ctx, reader, m); err != nil {
+		return nil, err
+	} else if covered {
+		return b.result()
+	}
+	root, err := reader.root(ctx, m)
 	if err != nil {
 		return nil, err
-	}
-	if covered {
-		return b.result()
 	}
 	if err := m.inherit(root); err != nil {
 		return nil, err
 	}
 	loc := domain.Location{Path: file}
 	for _, d := range m.decls {
+		if d.workspace {
+			return nil, fmt.Errorf("%s: dependency %s is inherited from the workspace, but no workspace root was found in the scanned directory", m.file, d.key)
+		}
 		r := domain.Requirement{Name: d.name, Specifier: d.version, Scope: d.scope(), Location: loc, Kind: domain.RequirementRegistry}
 		switch {
 		case d.path != "":
@@ -578,41 +690,32 @@ func exactVersion(req string) (string, bool) {
 	return v, true
 }
 
-// findRoot looks for the workspace root of m in m's directory and its
-// ancestors inside the scanned directory. covered is set when an ancestor
-// lockfile describes m: either m is a member of the workspace of the
-// manifest next to that lockfile, or the lockfile lists a local crate
-// named like m.
-func findRoot(ctx context.Context, fsys fs.FS, m *manifest) (root *manifest, covered bool, err error) {
-	if m.workspace != nil {
-		root = m
-	}
+// coveredByLockfile reports whether a lockfile in an ancestor directory
+// inside the scanned directory describes m: either m is a member of the
+// workspace of the manifest next to that lockfile, or the lockfile lists a
+// local crate named like m.
+func coveredByLockfile(ctx context.Context, reader *manifestReader, m *manifest) (bool, error) {
 	for dir := m.dir; dir != "."; {
 		if err := ctx.Err(); err != nil {
-			return nil, false, err
+			return false, err
 		}
 		dir = path.Dir(dir)
-		anc, err := readManifestDir(fsys, dir)
-		if err != nil {
-			// An unreadable ancestor manifest is reported when that file
-			// itself is scanned; here it only cannot be used.
-			anc = nil
+		lock := path.Join(dir, lockName)
+		if !exists(reader.fsys, lock) {
+			continue
 		}
-		if exists(fsys, path.Join(dir, lockName)) {
-			if anc != nil {
-				if ok, err := anc.isMember(m.dir); err == nil && ok {
-					return anc, true, nil
-				}
-			}
-			if lockListsLocal(fsys, path.Join(dir, lockName), m.name) {
-				return anc, true, nil
+		// An unreadable ancestor manifest is reported when that file
+		// itself is scanned; here it only cannot be used.
+		if anc, err := reader.read(dir); err == nil && anc != nil {
+			if ok, err := anc.isMember(m.dir); err == nil && ok {
+				return true, nil
 			}
 		}
-		if root == nil && anc != nil && anc.workspace != nil {
-			root = anc
+		if lockListsLocal(reader.fsys, lock, m.name) {
+			return true, nil
 		}
 	}
-	return root, false, nil
+	return false, nil
 }
 
 // lockListsLocal reports whether the lockfile at file lists a local crate

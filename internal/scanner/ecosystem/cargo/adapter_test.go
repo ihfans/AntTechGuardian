@@ -5,6 +5,7 @@ package cargo
 import (
 	"context"
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -251,6 +252,144 @@ h = "=4.0.0"
 	}
 }
 
+// foreignWorkspace is a lockfile in fuzz whose project uses the crate lib of
+// another workspace. lib declares base64 and tool as inherited.
+func foreignWorkspace(files map[string]string) map[string]string {
+	pkg := func(name, deps string) string {
+		return "\n[[package]]\nname = \"" + name + "\"\nversion = \"1.0.0\"\nsource = \"" + crates + "\"\ndependencies = [" + deps + "]\n"
+	}
+	out := map[string]string{
+		"fuzz/Cargo.toml": "[package]\nname = \"fuzz\"\nversion = \"0.0.0\"\n[workspace]\n[dependencies]\nlib = { path = \"../crates/lib\" }\n",
+		"fuzz/Cargo.lock": "version = 4\n\n[[package]]\nname = \"fuzz\"\nversion = \"0.0.0\"\ndependencies = [\"lib\"]\n" +
+			"\n[[package]]\nname = \"lib\"\nversion = \"0.1.0\"\ndependencies = [\"base64\", \"plain\", \"real-tool\"]\n" +
+			pkg("base64", "") + pkg("plain", "") + pkg("real-tool", ""),
+		"crates/lib/Cargo.toml": "[package]\nname = \"lib\"\nversion = \"0.1.0\"\n[dependencies]\nbase64.workspace = true\n" +
+			"[dev-dependencies]\ntool.workspace = true\nplain = \"1\"\n",
+	}
+	for name, data := range files {
+		out[name] = data
+	}
+	return out
+}
+
+const (
+	rootDeps = "[workspace.dependencies]\nbase64 = \"1\"\ntool = { package = \"real-tool\", version = \"1\" }\n"
+	libDecls = "[dependencies]\nbase64.workspace = true\n[dev-dependencies]\ntool.workspace = true\nplain = \"1\"\n"
+)
+
+// TestForeignWorkspace checks which workspace root a path dependency
+// inherits from, by the rules of Cargo, and what is lost without it.
+func TestForeignWorkspace(t *testing.T) {
+	lib := func(root string) string {
+		return "[package]\nname = \"lib\"\nversion = \"0.1.0\"\nworkspace = \"" + root + "\"\n" + libDecls
+	}
+	wrong := "[workspace.dependencies]\nother = \"1\"\n"
+	for name, tc := range map[string]struct {
+		files map[string]string
+		found bool
+	}{
+		"ancestor":             {map[string]string{"Cargo.toml": "[workspace]\nmembers = [\"crates/*\"]\n" + rootDeps}, true},
+		"ancestor, not listed": {map[string]string{"Cargo.toml": "[workspace]\n" + rootDeps}, true},
+		"own workspace":        {map[string]string{"Cargo.toml": "[workspace]\n" + wrong, "crates/lib/Cargo.toml": "[package]\nname = \"lib\"\nversion = \"0.1.0\"\n[workspace]\n" + rootDeps + libDecls}, true},
+		"nearest is a package": {map[string]string{"crates/Cargo.toml": "[package]\nname = \"c\"\n", "Cargo.toml": "[workspace]\n" + rootDeps}, true},
+		"nearest excludes":     {map[string]string{"crates/Cargo.toml": "[workspace]\nexclude = [\"lib\"]\n" + wrong, "Cargo.toml": "[workspace]\n" + rootDeps}, true},
+		"member beats exclude": {map[string]string{"Cargo.toml": "[workspace]\nmembers = [\"crates/lib\"]\nexclude = [\"crates\"]\n" + rootDeps}, true},
+		"pointer":              {map[string]string{"crates/lib/Cargo.toml": lib("../../ws"), "Cargo.toml": "[workspace]\n" + wrong, "ws/Cargo.toml": "[workspace]\n" + rootDeps}, true},
+		"pointer of ancestor":  {map[string]string{"crates/Cargo.toml": "[package]\nname = \"c\"\nworkspace = \"../ws\"\n", "ws/Cargo.toml": "[workspace]\n" + rootDeps}, true},
+		"no root":              {nil, false},
+		"excluded":             {map[string]string{"Cargo.toml": "[workspace]\nexclude = [\"crates\"]\n" + rootDeps}, false},
+		"exclude beats glob":   {map[string]string{"Cargo.toml": "[workspace]\nmembers = [\"crates/*\"]\nexclude = [\"crates/lib\"]\n" + rootDeps}, false},
+		"broken root":          {map[string]string{"Cargo.toml": "[workspace"}, false},
+		"broken before root":   {map[string]string{"crates/Cargo.toml": "[package", "Cargo.toml": "[workspace]\n" + rootDeps}, false},
+		"pointer outside":      {map[string]string{"crates/lib/Cargo.toml": lib("../../../ws"), "Cargo.toml": "[workspace]\n" + rootDeps}, false},
+		"pointer absolute":     {map[string]string{"crates/lib/Cargo.toml": lib("/ws"), "crates/lib/ws/Cargo.toml": "[workspace]\n" + rootDeps}, false},
+		"pointer missing":      {map[string]string{"crates/lib/Cargo.toml": lib("../../ws"), "Cargo.toml": "[workspace]\n" + rootDeps}, false},
+		"pointer to no root":   {map[string]string{"crates/lib/Cargo.toml": lib("../../ws"), "ws/Cargo.toml": "[package]\nname = \"ws\"\n"}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			res := mustParse(t, foreignWorkspace(tc.files), "fuzz/Cargo.lock")
+			got := map[string]domain.Scope{}
+			for _, k := range res.Graph.Roots() {
+				p, _ := res.Graph.Package(k)
+				got[p.Name] = p.Scope
+			}
+			want := map[string]domain.Scope{"base64": domain.ScopeProd, "plain": domain.ScopeDev, "real-tool": domain.ScopeDev}
+			reqs := []string{"lib ../crates/lib fuzz/Cargo.lock"}
+			if !tc.found {
+				// Unknown counts as production, and plain may also be
+				// what the inherited base64 stands for.
+				want = map[string]domain.Scope{"base64": domain.ScopeProd, "plain": domain.ScopeProd, "real-tool": domain.ScopeProd}
+				reqs = append(reqs, "base64 workspace = true crates/lib/Cargo.toml", "tool workspace = true crates/lib/Cargo.toml")
+			}
+			if !maps.Equal(got, want) {
+				t.Errorf("scopes %v, want %v", got, want)
+			}
+			var gotReqs []string
+			for _, r := range res.Requirements {
+				if r.Resolved() || r.Kind != domain.RequirementPath {
+					t.Errorf("requirement %+v", r)
+				}
+				gotReqs = append(gotReqs, r.Name+" "+r.Source+" "+r.Location.Path)
+			}
+			if !slices.Equal(gotReqs, reqs) {
+				t.Errorf("requirements %q, want %q", gotReqs, reqs)
+			}
+		})
+	}
+	// Cargo rejects a dependency the workspace does not declare, and so
+	// does the adapter: the root was read, so nothing is merely unknown.
+	if _, err := parse(t, foreignWorkspace(map[string]string{"Cargo.toml": "[workspace]\n" + wrong}), "fuzz/Cargo.lock"); err == nil || !strings.Contains(err.Error(), "does not declare it") {
+		t.Errorf("err = %v", err)
+	}
+}
+
+// TestInheritedPath checks that an inherited path is relative to the
+// workspace that declares it.
+func TestInheritedPath(t *testing.T) {
+	res := mustParse(t, map[string]string{
+		"Cargo.toml":             "[workspace]\n[workspace.dependencies]\nutil = { path = \"crates/util\" }\n",
+		"crates/lib/Cargo.toml":  "[package]\nname = \"lib\"\nversion = \"0.1.0\"\n[dependencies]\nutil.workspace = true\n",
+		"crates/util/Cargo.toml": "[package]\nname = \"util\"\nversion = \"0.1.0\"\n[build-dependencies]\nx = \"1\"\n",
+		"fuzz/Cargo.toml":        "[package]\nname = \"fuzz\"\nversion = \"0.0.0\"\n[workspace]\n[dev-dependencies]\nlib = { path = \"../crates/lib\" }\n",
+		"fuzz/Cargo.lock": "version = 4\n\n[[package]]\nname = \"fuzz\"\nversion = \"0.0.0\"\ndependencies = [\"lib\"]\n" +
+			"\n[[package]]\nname = \"lib\"\nversion = \"0.1.0\"\ndependencies = [\"util\"]\n" +
+			"\n[[package]]\nname = \"util\"\nversion = \"0.1.0\"\ndependencies = [\"x\"]\n" +
+			"\n[[package]]\nname = \"x\"\nversion = \"1.0.0\"\nsource = \"" + crates + "\"\n",
+	}, "fuzz/Cargo.lock")
+	if p, ok := res.Graph.Package("pkg:cargo/x@1.0.0"); !ok || p.Scope != domain.ScopeDev {
+		t.Errorf("x = %+v", p)
+	}
+	var paths []string
+	for _, r := range res.Requirements {
+		paths = append(paths, r.Name+" "+r.Source)
+	}
+	if want := []string{"lib ../crates/lib", "util crates/util"}; !slices.Equal(paths, want) {
+		t.Errorf("requirements %q, want %q", paths, want)
+	}
+}
+
+// TestManifestWorkspaceRoot checks that a manifest without a lockfile
+// inherits from the workspace Cargo would use.
+func TestManifestWorkspaceRoot(t *testing.T) {
+	app := "[package]\nname = \"app\"\nversion = \"0.1.0\"\n%s[dependencies]\nx.workspace = true\n"
+	files := map[string]string{
+		"Cargo.toml":       "[workspace]\nexclude = [\"out\"]\n[workspace.dependencies]\nx = \"1\"\n",
+		"ws/Cargo.toml":    "[workspace]\n[workspace.dependencies]\nx = \"2\"\n",
+		"in/Cargo.toml":    strings.Replace(app, "%s", "", 1),
+		"ptr/Cargo.toml":   strings.Replace(app, "%s", "workspace = \"../ws\"\n", 1),
+		"out/a/Cargo.toml": strings.Replace(app, "%s", "", 1),
+	}
+	for file, want := range map[string]string{"in/Cargo.toml": "1", "ptr/Cargo.toml": "2"} {
+		res := mustParse(t, files, file)
+		if len(res.Requirements) != 1 || res.Requirements[0].Specifier != want {
+			t.Errorf("%s: requirements %+v, want x %s", file, res.Requirements, want)
+		}
+	}
+	if _, err := parse(t, files, "out/a/Cargo.toml"); err == nil || !strings.Contains(err.Error(), "no workspace root") {
+		t.Errorf("excluded manifest: err = %v", err)
+	}
+}
+
 func TestParseErrors(t *testing.T) {
 	pkg := func(extra string) string {
 		return "[[package]]\nname = \"x\"\nversion = \"1.0.0\"\nsource = \"" + crates + "\"\n" + extra + "\n"
@@ -292,6 +431,8 @@ func TestParseErrors(t *testing.T) {
 		"package without name":              "[package]\nversion = \"1.0.0\"\n",
 		"two git refs":                      "[package]\nname = \"a\"\n[dependencies]\nx = { git = \"https://e.com/x\", tag = \"a\", rev = \"b\" }\n",
 		"inherited dependency not declared": "[package]\nname = \"a\"\n[dependencies]\nx = { workspace = true }\n[workspace]\n",
+		"workspace and pointer":             "[package]\nname = \"a\"\nworkspace = \"..\"\n[workspace]\n",
+		"pointer not a string":              "[package]\nname = \"a\"\nworkspace = true\n",
 		"target not a table":                "target = 1\n[package]\nname = \"a\"\n",
 	}
 	for name, data := range manifests {

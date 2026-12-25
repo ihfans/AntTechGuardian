@@ -50,8 +50,9 @@ dependency graph. The formats leave several choices open:
    optional, `[dependencies]` and `[build-dependencies]` are production,
    including target-specific tables. Build dependencies run on the build
    machine, so they are not lowered. Missing information leaves the scope
-   unknown, which counts as production. A broken `Cargo.toml` makes the
-   lockfile fail too, because its scopes could not be trusted.
+   unknown, which counts as production. A broken `Cargo.toml` next to the
+   lockfile, of a member or of a path dependency makes the lockfile fail
+   too, because its scopes could not be trusted.
 5. **Origin.** `checksum` becomes `Package.Integrity` as `sha256:<hex>`,
    and `source` becomes `Package.Resolved` as recorded, with user
    information removed from the URL. Crates.io (the git and the sparse
@@ -69,10 +70,25 @@ dependency graph. The formats leave several choices open:
    lists a local crate with its name) add nothing. Otherwise each declared
    dependency is a requirement (ADR-0011) with its specifier, kind
    (registry, git, path), source and scope. Workspace-inherited
-   declarations are resolved from the nearest workspace root inside the
+   declarations are resolved from the workspace root (see 8) inside the
    scanned directory; if there is none, or it does not declare the
    dependency, the file fails to parse. Only an exact `=x.y.z` requirement
    on crates.io pins one version and resolves to a direct package.
+8. **Workspace root.** A path dependency can belong to another workspace
+   than the lockfile: a `fuzz` directory with its own `[workspace]` usually
+   depends on the crate above it. `dependency.workspace = true` is
+   therefore resolved per manifest, by the rules of Cargo: the manifest
+   itself if it has `[workspace]`; else the directory `package.workspace`
+   names; else the nearest ancestor with `[workspace]` that does not
+   exclude the manifest, where an ancestor with `package.workspace` leads
+   to the root it names. An entry of `members` wins over `exclude`, except
+   through a glob. Only files inside the scanned directory are read.
+   If that root is outside it, missing, broken or not a workspace, the
+   lockfile is still reported, because it holds every version. What the
+   declaration would have told is not guessed: the scopes it could affect
+   count as production, and it is listed as an unresolved requirement with
+   the source `workspace = true`. A root that can be read but does not
+   declare the dependency is a parse error, as in Cargo.
 
 ## Consequences
 

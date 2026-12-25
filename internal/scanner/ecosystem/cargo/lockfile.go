@@ -192,6 +192,18 @@ func parseLockfile(ctx context.Context, fsys fs.FS, file string) (*domain.ParseR
 				Location: domain.Location{Path: file, Line: n.line},
 			})
 		}
+		// The lockfile has the versions, but the scope of these
+		// dependencies, and any local crate they name, stay unknown.
+		for _, m := range w.all {
+			for _, d := range m.decls {
+				if d.workspace {
+					b.requirement(domain.Requirement{
+						Name: d.key, Kind: domain.RequirementPath, Source: "workspace = true",
+						Scope: d.scope(), Location: domain.Location{Path: m.file},
+					})
+				}
+			}
+		}
 	}
 	return b.result()
 }

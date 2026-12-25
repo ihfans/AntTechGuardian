@@ -1,0 +1,28 @@
+version = 4
+
+[[package]]
+name = "antguard-fixture-detached"
+version = "0.1.0"
+dependencies = ["antguard-fixture-far"]
+
+[[package]]
+name = "antguard-fixture-far"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+[[package]]
+name = "antguard-fixture-fuzz"
+version = "0.0.0"
+dependencies = ["antguard-fixture-detached", "antguard-fixture-lib"]
+
+[[package]]
+name = "antguard-fixture-lib"
+version = "0.1.0"
+dependencies = ["antguard-fixture-log"]
+
+[[package]]
+name = "antguard-fixture-log"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"

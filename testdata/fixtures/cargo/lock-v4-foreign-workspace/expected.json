@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "description": "A fuzz project with its own workspace and lockfile that uses a crate of the workspace above it. The crate inherits from that workspace, not from the one of the lockfile. A second path dependency names a workspace root outside the scanned directory: its packages are kept and the declaration is reported as unresolved.",
+  "ecosystem": "cargo",
+  "synthetic": true,
+  "inputs": [
+    "Cargo.toml",
+    "crates/lib/Cargo.toml",
+    "fuzz/Cargo.lock",
+    "fuzz/Cargo.toml",
+    "fuzz/detached/Cargo.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-far",
+      "version": "3.0.0",
+      "direct": true,
+      "source": "fuzz/Cargo.lock"
+    },
+    {
+      "name": "antguard-fixture-log",
+      "version": "1.0.5",
+      "direct": true,
+      "source": "fuzz/Cargo.lock"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "Cargo.toml",
+      "crates/lib/Cargo.toml",
+      "fuzz/Cargo.lock",
+      "fuzz/Cargo.toml",
+      "fuzz/detached/Cargo.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "lockfile-v4",
+    "workspace"
+  ]
+}

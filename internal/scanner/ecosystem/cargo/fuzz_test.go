@@ -103,6 +103,22 @@ func FuzzManifestWithLockfile(f *testing.F) {
 	})
 }
 
+// FuzzForeignWorkspace fuzzes the manifest of a path dependency and the one
+// of the workspace above it.
+func FuzzForeignWorkspace(f *testing.F) {
+	files := foreignWorkspace(nil)
+	f.Add([]byte(files["crates/lib/Cargo.toml"]), []byte("[workspace]\n"+rootDeps))
+	f.Add([]byte("[package]\nname = \"lib\"\nworkspace = \"../..\"\n"+libDecls), []byte("[workspace]\nexclude = [\"crates\"]\n"))
+	f.Fuzz(func(t *testing.T, lib, root []byte) {
+		fsys := fstest.MapFS{"Cargo.toml": {Data: root}, "crates/lib/Cargo.toml": {Data: lib}}
+		for _, name := range []string{"fuzz/Cargo.toml", "fuzz/Cargo.lock"} {
+			fsys[name] = &fstest.MapFile{Data: []byte(files[name])}
+		}
+		res, err := Adapter{}.Parse(context.Background(), fsys, "fuzz/Cargo.lock")
+		checkResult(t, res, err)
+	})
+}
+
 func FuzzParseRef(f *testing.F) {
 	for _, s := range []string{"a", "a 1.0.0", "a 1.0.0 (registry+https://x/)", "a 1.0.0 ()", "a  b"} {
 		f.Add(s)

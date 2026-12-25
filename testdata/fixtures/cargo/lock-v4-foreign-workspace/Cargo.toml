@@ -1,0 +1,7 @@
+[workspace]
+members = ["crates/*"]
+exclude = ["fuzz"]
+
+[workspace.dependencies]
+antguard-fixture-log = "1"
+antguard-fixture-test = "2"

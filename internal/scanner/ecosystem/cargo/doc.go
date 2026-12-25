@@ -37,6 +37,12 @@
 // important scope among the paths that reach it. A local crate outside
 // the lockfile's directory is reported as an unresolved path requirement.
 //
+// Dependencies inherited with "workspace = true" are looked up in the
+// workspace each manifest belongs to by the rules of Cargo, which need not
+// be the one of the lockfile. When its root cannot be read, the declaration
+// is reported as an unresolved requirement and the scopes it could affect
+// count as production.
+//
 // # Package URLs
 //
 // Crates from crates.io are pkg:cargo/<name>@<version>. Crates from

@@ -1,0 +1,9 @@
+[package]
+name = "antguard-fixture-lib"
+version = "0.1.0"
+
+[dependencies]
+antguard-fixture-log.workspace = true
+
+[dev-dependencies]
+antguard-fixture-test.workspace = true
