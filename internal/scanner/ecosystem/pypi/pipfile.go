@@ -78,7 +78,7 @@ func parsePipfileLock(ctx context.Context, fsys fs.FS, p string) (*domain.ParseR
 	if meta.PipfileSpec == nil || *meta.PipfileSpec != 6 {
 		return nil, fmt.Errorf("%s: unsupported pipfile-spec (supported: 6)", p)
 	}
-	direct, found, err := readPipfileDirect(fsys, sibling(p, pipfile))
+	direct, searchesAll, found, err := readPipfileDirect(fsys, sibling(p, pipfile))
 	if err != nil {
 		return nil, err
 	}
@@ -144,8 +144,12 @@ func parsePipfileLock(ctx context.Context, fsys fs.FS, p string) (*domain.ParseR
 			if found {
 				rel = domain.RelationshipTransitive
 			}
+			index := pipfileIndex(sources, e.Index)
+			if searchesAll {
+				index = "" // every source is asked, whatever the entry names
+			}
 			key, err := b.addFrom(name, normalizeVersion(version), nil, scope, rel, loc,
-				domain.Origin{Index: pipfileIndex(sources, e.Index), Integrity: strings.Join(e.Hashes, " ")})
+				domain.Origin{Index: index, Integrity: strings.Join(e.Hashes, " ")})
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", p, err)
 			}
@@ -181,15 +185,16 @@ func decodeJSONStrict(data []byte, v any) error {
 }
 
 // readPipfileDirect reads the package names a Pipfile declares, per
-// lockfile section. found is false when there is no Pipfile.
-func readPipfileDirect(fsys fs.FS, p string) (map[string]map[string]bool, bool, error) {
+// lockfile section, and whether it sets install_search_all_sources, which the
+// lockfile does not record. found is false when there is no Pipfile.
+func readPipfileDirect(fsys fs.FS, p string) (direct map[string]map[string]bool, searchesAll, found bool, err error) {
 	data, err := readOptional(fsys, p)
 	if err != nil || data == nil {
-		return nil, false, err
+		return nil, false, false, err
 	}
 	tables, err := decodePipfile(p, data)
 	if err != nil {
-		return nil, false, err
+		return nil, false, false, err
 	}
 	out := map[string]map[string]bool{}
 	for table, pkgs := range tables {
@@ -199,7 +204,7 @@ func readPipfileDirect(fsys fs.FS, p string) (map[string]map[string]bool, bool, 
 		}
 		out[table] = m
 	}
-	return out, true, nil
+	return out, readPipfileSources(data).all, true, nil
 }
 
 // pipfileNonPackageTables are the Pipfile tables that do not list packages.

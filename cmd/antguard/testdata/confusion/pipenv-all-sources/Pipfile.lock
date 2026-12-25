@@ -1,0 +1,51 @@
+{
+    "_meta": {
+        "hash": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "pipfile-spec": 6,
+        "requires": {},
+        "sources": [
+            {
+                "name": "pypi",
+                "url": "https://pypi.org/simple",
+                "verify_ssl": true
+            },
+            {
+                "name": "internal",
+                "url": "https://pypi.example.invalid/simple",
+                "verify_ssl": true
+            }
+        ]
+    },
+    "default": {
+        "antguard-fixture-any": {
+            "hashes": [
+                "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "version": "==1.0.0"
+        },
+        "antguard-fixture-private": {
+            "hashes": [
+                "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "index": "internal",
+            "version": "==1.0.0"
+        },
+        "antguard-fixture-public": {
+            "hashes": [
+                "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "index": "pypi",
+            "version": "==1.0.0"
+        },
+        "antguard-outside": {
+            "hashes": [
+                "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            "index": "pypi",
+            "version": "==1.0.0"
+        }
+    },
+    "develop": {}
+}

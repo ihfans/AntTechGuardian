@@ -73,7 +73,10 @@ func TestScanDetectsDependencyConfusion(t *testing.T) {
 			"002 high requirements.txt antguard-fixture-range",
 		}, 0, 0, domain.ExitPolicyFail},
 		"pipenv": {[]string{"001 high Pipfile.lock antguard-fixture-public", "002 high Pipfile.lock antguard-fixture-any"}, 1, 0, domain.ExitPolicyFail},
-		"cargo":  {[]string{"001 high Cargo.lock antguard_fixture_public"}, 1, 0, domain.ExitPolicyFail},
+		"pipenv-all-sources": {[]string{
+			"002 high Pipfile.lock antguard-fixture-any", "002 high Pipfile.lock antguard-fixture-private", "002 high Pipfile.lock antguard-fixture-public",
+		}, 0, 0, domain.ExitPolicyFail},
+		"cargo": {[]string{"001 high Cargo.lock antguard_fixture_public"}, 1, 0, domain.ExitPolicyFail},
 		"cargo-manifest": {[]string{
 			"001 high Cargo.toml antguard-fixture-pinned", "001 high Cargo.toml antguard-fixture-public",
 			"unknown manifest antguard-fixture-patched", "unknown manifest antguard-fixture-unknown",

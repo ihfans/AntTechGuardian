@@ -1,0 +1,18 @@
+[[source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+verify_ssl = true
+
+[[source]]
+name = "internal"
+url = "https://ci:SECRETVALUE@pypi.example.invalid/simple"
+verify_ssl = true
+
+[pipenv]
+install_search_all_sources = true
+
+[packages]
+antguard-fixture-any = "*"
+antguard-fixture-public = {version = "*", index = "pypi"}
+antguard-fixture-private = {version = "*", index = "internal"}
+antguard-outside = {version = "*", index = "pypi"}

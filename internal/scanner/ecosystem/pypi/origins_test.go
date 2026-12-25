@@ -134,6 +134,24 @@ func TestPipfileLockIndex(t *testing.T) {
 	}
 }
 
+// TestPipfileLockSearchesAll: with install_search_all_sources, which only the
+// Pipfile has, the index of an entry does not say where it comes from.
+func TestPipfileLockSearchesAll(t *testing.T) {
+	const lock = `{"_meta":{"pipfile-spec":6,"sources":[{"name":"a","url":"https://a.example.invalid/simple"},{"name":"b","url":"https://pypi.org/simple"}]},
+		"default":{"p":{"version":"==1","index":"a"}},"develop":{}}`
+	for setting, want := range map[string]string{
+		"install_search_all_sources = true":  "",
+		"install_search_all_sources = false": "https://a.example.invalid/simple",
+		"allow_prereleases = true":           "https://a.example.invalid/simple",
+	} {
+		res := mustParse(t, map[string]string{pipfileLock: lock, pipfile: "[pipenv]\n" + setting + "\n[packages]\np = \"*\"\n"}, pipfileLock)
+		p, _ := res.Graph.Package(res.Graph.Keys()[0])
+		if got := p.Origins[0].Index; got != want {
+			t.Errorf("%s: index %q, want %q", setting, got, want)
+		}
+	}
+}
+
 // TestPipfileRegistries checks which indexes a Pipfile says Pipenv asks.
 func TestPipfileRegistries(t *testing.T) {
 	const (
