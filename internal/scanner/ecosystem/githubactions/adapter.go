@@ -58,10 +58,10 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	return buildResult(fsys, p, f)
 }
 
-// buildResult turns the references and images of the file p into packages. Everything
-// a file uses is a direct dependency. The scope is unknown, which counts as
-// production: a workflow does not say whether it tests or publishes, and
-// both run with the credentials of the repository.
+// buildResult turns the references and images of the file p into packages.
+// Everything a file uses is a direct dependency. The scope is unknown, which
+// counts as production: a workflow does not say whether it tests or
+// publishes, and both run with the credentials of the repository.
 func buildResult(fsys fs.FS, p string, f *File) (*domain.ParseResult, error) {
 	g := domain.NewDependencyGraph()
 	res := &domain.ParseResult{Graph: g}

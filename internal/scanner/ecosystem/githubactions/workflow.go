@@ -117,7 +117,8 @@ func parseWorkflow(ctx context.Context, data []byte) (*File, error) {
 }
 
 // parseAction reads an action file. Only composite actions have steps, and
-// only Docker actions an image. A file without "runs" is not an action GitHub could run.
+// only Docker actions an image. A file without "runs" is not an action
+// GitHub could run.
 func parseAction(ctx context.Context, data []byte) (*File, error) {
 	f := &File{}
 	root, err := load(data)
