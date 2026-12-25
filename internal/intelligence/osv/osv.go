@@ -18,6 +18,7 @@ package osv
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -134,7 +135,11 @@ func (p *Provider) Ecosystems(ctx context.Context) ([]domain.Ecosystem, error) {
 	var out []domain.Ecosystem
 	_, err := p.get(ctx, u, "", func(resp *http.Response) error {
 		out = nil
-		sc := bufio.NewScanner(io.LimitReader(resp.Body, maxEcosystemsList))
+		list, err := io.ReadAll(io.LimitReader(resp.Body, maxEcosystemsList))
+		if err != nil {
+			return inet.Transient(fmt.Errorf("read %s: %w", resp.Request.URL.Redacted(), err))
+		}
+		sc := bufio.NewScanner(bytes.NewReader(list))
 		for sc.Scan() {
 			name := strings.TrimSpace(sc.Text())
 			if !ValidEcosystemName(name) {

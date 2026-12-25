@@ -12,9 +12,11 @@ import (
 	"encoding/base64"
 	"fmt"
 	"hash/crc32"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -79,6 +81,11 @@ type Bucket struct {
 	FailStatus int
 	// BadHash makes the server send wrong checksums.
 	BadHash atomic.Bool
+	// TruncateList, when positive, makes that many ecosystems.txt answers
+	// end after half of the list.
+	TruncateList atomic.Int32
+	// ListRequests counts ecosystems.txt requests.
+	ListRequests atomic.Int32
 	// Requests counts archive requests (304 answers included).
 	Requests atomic.Int32
 	// BadRequests counts requests that carried unexpected data (a query,
@@ -140,8 +147,15 @@ func (b *Bucket) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path == "/ecosystems.txt" {
+		b.ListRequests.Add(1)
 		slices.Sort(names)
-		fmt.Fprintln(w, strings.Join(append(names, b.ExtraEcosystems...), "\n"))
+		list := strings.Join(append(names, b.ExtraEcosystems...), "\n") + "\n"
+		w.Header().Set("Content-Length", strconv.Itoa(len(list)))
+		if b.TruncateList.Load() > 0 {
+			b.TruncateList.Add(-1)
+			list = list[:len(list)/2]
+		}
+		_, _ = io.WriteString(w, list)
 		return
 	}
 	if !isArchive || !found {

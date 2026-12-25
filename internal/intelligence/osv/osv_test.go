@@ -9,6 +9,7 @@ import (
 	"errors"
 	"hash"
 	"hash/crc32"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -162,6 +163,27 @@ func TestFetchInterface(t *testing.T) {
 	if err := p.Fetch(context.Background(), domain.FetchRequest{Ecosystems: []domain.Ecosystem{"npm"}},
 		func(*domain.Advisory) error { return stop }); !errors.Is(err, stop) {
 		t.Errorf("yield error not returned: %v", err)
+	}
+}
+
+// A list that ends early is read again, within the same number of attempts
+// as any other failure, and never used in part.
+func TestEcosystemsTruncated(t *testing.T) {
+	b := osvtest.NewBucket(t, map[string][]byte{"Go": nil, "PyPI": nil, "crates.io": nil, "npm": nil})
+	p := newTestProvider(t, b.URL, nil)
+	b.TruncateList.Store(1)
+	ecos, err := p.Ecosystems(t.Context())
+	if err != nil || len(ecos) != 4 || b.ListRequests.Load() != 2 {
+		t.Errorf("ecosystems = %q after %d requests, %v", ecos, b.ListRequests.Load(), err)
+	}
+	b.ListRequests.Store(0)
+	b.TruncateList.Store(1000)
+	ecos, err = p.Ecosystems(t.Context())
+	if !errors.Is(err, ErrNetwork) || !errors.Is(err, io.ErrUnexpectedEOF) || ecos != nil {
+		t.Errorf("always truncated: %q, %v", ecos, err)
+	}
+	if n := b.ListRequests.Load(); n != 4 {
+		t.Errorf("%d requests, want 4", n)
 	}
 }
 
