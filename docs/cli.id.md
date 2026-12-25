@@ -350,7 +350,7 @@ batasannya.
 - pnpm: `pnpm-lock.yaml` (lockfileVersion 5.4, 6.0, dan 9.0, ditulis oleh pnpm 7 sampai 10), dilaporkan sebagai paket npm. Anggota workspace (`importers`), dependency `link:`, dan direktori `file:` dianggap kode sendiri (first-party); dependency-nya menjadi dependency langsung dengan scope deklarasinya. Paket yang terpasang dengan peer dependency berbeda tetap satu paket dengan edge dari setiap variannya. Alias dilaporkan dengan nama aslinya, dependency git dan tarball menyimpan asal dan integrity-nya, dan versi yang tidak pasti disimpan apa adanya serta ditandai belum ter-resolve. Lockfile yang diawali dokumen terpisah untuk dependency konfigurasi dan package manager dibaca seluruhnya; dependency itu dianggap dev. Versi lockfile lain, kunci ganda, anchor, alias, dan tag YAML, serta jenis resolution yang tidak dikenal membuat file gagal di-parse. `package.json` di direktori yang dicatat `pnpm-lock.yaml` di atasnya sebagai anggota workspace atau direktori lokal tidak menambah apa-apa. Lihat [ADR-0015](adr/0015-pnpm-lockfile.md).
 - Bun: `bun.lock` (lockfileVersion 0 sampai 3, lockfile teks yang ditulis Bun 1.1.39 ke atas), dilaporkan sebagai paket npm. Root, anggota workspace, serta direktori `file:` dan `link:` dianggap kode sendiri (first-party); dependency-nya menjadi dependency langsung dengan scope deklarasinya. Dependency di-resolve seperti Bun: salinan yang bersarang di bawah path instalasi paket yang membutuhkannya (atau di bawah nama anggota workspace) menang atas salinan yang di-hoist. Alias dilaporkan dengan nama aslinya; dependency git, GitHub, dan tarball memakai resolution-nya sebagai versi, ditandai belum ter-resolve, serta menyimpan asal (commit atau URL) dan integrity-nya; paket yang dikirim di dalam paket lain ditandai bundled. Koma di akhir daftar diterima; komentar, versi lockfile lain, field yang tidak dikenal, kunci ganda, jenis resolution yang tidak dikenal, dan dependency produksi atau dev yang tidak dijelaskan entri mana pun membuat file gagal di-parse. `package.json` di direktori yang dicatat `bun.lock` di atasnya sebagai workspace atau direktori `file:` tidak menambah apa-apa. Lockfile biner `bun.lockb` tidak dibaca: file itu dilaporkan tidak didukung (kode exit 3); jalankan `bun install --save-text-lockfile` untuk menulis `bun.lock`. Lihat [ADR-0019](adr/0019-bun-lockfile.md).
 - Rust (crates.io): `Cargo.lock` (versi 1, 2, 3, dan 4) dan `Cargo.toml`. Crate lokal (paket root, anggota workspace, dependency `path`) adalah kode first-party; crate yang mereka butuhkan menjadi dependency langsung. `Cargo.toml` di sebelah lockfile, anggota workspace, dan dependency `path` mereka memberi scope: `[dev-dependencies]` = dev, dependency `optional` = optional, `[dependencies]` dan `[build-dependencies]` = produksi, juga per target. Setiap paket menyimpan `source` dan `checksum`-nya; crate dari git atau registry lain diberi qualifier `vcs_url` atau `repository_url`. `Cargo.toml` di sebelah `Cargo.lock` atau di dalam workspace yang punya lockfile tidak menambah apa pun. Tanpa lockfile, dependency-nya dicantumkan sebagai unresolved; hanya requirement crates.io persis `=x.y.z` yang dihitung sebagai paket. Binary hasil `cargo-auditable` belum dibaca.
-- PyPI: `requirements*.txt` (pip), `poetry.lock`, `uv.lock` (schema versi 1), `Pipfile.lock` (beserta `Pipfile`), `pdm.lock`, `pylock.toml` dan `pylock.*.toml` (versi 1.0), `pyproject.toml`, `setup.cfg`, dan `setup.py`. `pyproject.toml` atau `Pipfile` di sebelah lockfile memberi daftar dependency langsung jika lockfile tidak mencatatnya; tanpa file itu statusnya dilaporkan tidak diketahui, bukan ditebak. `Pipfile` di sebelah `Pipfile.lock` juga tetap dibaca: entri yang tidak tercatat di lock tetap dilaporkan. `pyproject.toml` juga dibaca sebagai manifest: versi yang di-pin persis menjadi paket, sisanya ditampilkan sebagai belum pasti versinya. Yang tidak ditampilkan adalah nama yang tercatat di `poetry.lock`, `uv.lock`, atau `pdm.lock` yang mencakupnya (di sebelahnya, atau di direktori atasnya dengan entri untuk direktori itu; `pylock.toml` hanya jika di sebelahnya), dependency yang tidak dikunci karena tidak ada versi Python yang didukung project yang membutuhkannya, dan nama tanpa pin yang sudah tercantum di file requirements atau Pipenv di sebelahnya. Jadi dependency yang belum masuk ke lockfile yang usang tetap dilaporkan. Yang dibaca adalah `[project]`, `[dependency-groups]`, `[tool.poetry]`, `[tool.pdm]`, dan `[tool.uv]`. Dependency yang dinyatakan `dynamic` dibaca dari lockfile yang dibuat untuk project itu atau dari file yang disebut di `[tool.setuptools.dynamic]` atau untuk plugin `hatch-requirements-txt`. Jika hanya kode yang mengetahuinya, laporan menampilkan `project.dependencies (dynamic)` sebagai belum pasti versinya bila ada file dependency lain di sebelahnya; jika tidak ada, file itu gagal di-parse (kode exit `3`).
+- PyPI: `requirements*.txt` dan [nama lain untuk file requirements](#file-requirements-pip) (pip), `poetry.lock`, `uv.lock` (schema versi 1), `Pipfile.lock` (beserta `Pipfile`), `pdm.lock`, `pylock.toml` dan `pylock.*.toml` (versi 1.0), `pyproject.toml`, `setup.cfg`, dan `setup.py`. `pyproject.toml` atau `Pipfile` di sebelah lockfile memberi daftar dependency langsung jika lockfile tidak mencatatnya; tanpa file itu statusnya dilaporkan tidak diketahui, bukan ditebak. `Pipfile` di sebelah `Pipfile.lock` juga tetap dibaca: entri yang tidak tercatat di lock tetap dilaporkan. `pyproject.toml` juga dibaca sebagai manifest: versi yang di-pin persis menjadi paket, sisanya ditampilkan sebagai belum pasti versinya. Yang tidak ditampilkan adalah nama yang tercatat di `poetry.lock`, `uv.lock`, atau `pdm.lock` yang mencakupnya (di sebelahnya, atau di direktori atasnya dengan entri untuk direktori itu; `pylock.toml` hanya jika di sebelahnya), dependency yang tidak dikunci karena tidak ada versi Python yang didukung project yang membutuhkannya, dan nama tanpa pin yang sudah tercantum di file requirements atau Pipenv di sebelahnya, atau di file requirements dalam direktori `requirements` di sebelahnya. Jadi dependency yang belum masuk ke lockfile yang usang tetap dilaporkan. Yang dibaca adalah `[project]`, `[dependency-groups]`, `[tool.poetry]`, `[tool.pdm]`, dan `[tool.uv]`. Dependency yang dinyatakan `dynamic` dibaca dari lockfile yang dibuat untuk project itu atau dari file yang disebut di `[tool.setuptools.dynamic]` atau untuk plugin `hatch-requirements-txt`. Jika hanya kode yang mengetahuinya, laporan menampilkan `project.dependencies (dynamic)` sebagai belum pasti versinya bila ada file dependency lain di sebelahnya; jika tidak ada, file itu gagal di-parse (kode exit `3`).
   - `[build-system] requires` (produksi) serta environment Hatch, Pixi, dan Rye dipasang terpisah dari project, jadi tetap dilaporkan walaupun lockfile project mencatat paket dengan nama yang sama. Kebanyakan project punya requirement build seperti ini tanpa pin; requirement itu ditampilkan sebagai belum pasti versinya dan tidak mengubah kode exit. Versi yang di-pin persis menjadi paket yang dicocokkan seperti paket lain. Paket conda milik Pixi bukan paket PyPI: ditampilkan sebagai satu entri yang belum pasti versinya untuk tiap tabel, misalnya `tool.pixi.dependencies (conda): numpy, python`, dan tidak diperiksa. `hatch.toml`, `pixi.toml`, `pixi.lock`, dan lockfile Rye tidak dibaca.
   - `setup.cfg` dibaca seperti `pyproject.toml`: `install_requires`, `extras_require`, `setup_requires`, dan `tests_require`, termasuk rujukan `file:`.
   - `setup.py` adalah kode dan tidak pernah dijalankan. Jika teksnya menetapkan dependency, laporan menampilkan `install_requires (set by code)` sebagai belum pasti versinya bila file lain di sebelahnya kemungkinan mencantumkannya; jika tidak ada, file itu gagal di-parse (kode exit `3`). Lihat [ADR-0046](adr/0046-python-build-and-setup-files.md).
@@ -377,6 +377,40 @@ Batas penjelajahan yang tercapai (lebih dari 64 tingkat direktori, lebih
 dari satu juta entri, direktori yang tidak bisa dibaca) juga dihitung
 sebagai celah, dengan alasan `SCAN_ERROR`. File yang tidak ditangani
 adapter dan bukan manifest yang dikenal diabaikan.
+
+### File requirements pip
+
+`requirements*.txt` selalu dibaca sebagai file requirements. Nama umum lain
+juga dipakai teks lain, jadi isinya yang menentukan:
+
+- nama yang memuat `requirement` dengan ekstensi `.txt`, seperti
+  `dev_requirements.txt`, `test-requirements.txt`, atau `Requirements.txt`;
+- setiap file `.txt` di bawah direktori bernama `requirements`, seperti
+  `requirements/prod.txt` atau `requirements/web/base.txt`.
+
+| Isi | Hasil |
+| --- | --- |
+| Requirements | Dibaca seperti `requirements.txt`. |
+| Tampak seperti requirements, tetapi tidak bisa dibaca | Gagal di-parse, exit code `3`. Satu pin persis (`nama==1.0`), opsi pip seperti `-r` atau `--hash`, atau sebuah repository sudah cukup untuk dianggap demikian, begitu juga file yang separuh barisnya bisa berupa requirement. |
+| Selain itu, misalnya prosa | Dicantumkan di `skipped` dengan alasan `not_dependency_file`. Exit code tidak berubah. |
+
+Jika sebuah teks dianggap requirements, kecualikan dengan
+[`scope.exclude`](#konfigurasi).
+
+- **Constraints.** File dengan `constraints` di namanya, atau di direktori
+  bernama demikian, hanya membatasi versi. Jika isinya yang menentukan seperti
+  di atas, file itu sendiri tidak menambah paket; file itu berlaku ketika file
+  lain menyebutnya dengan `-c`.
+- **Include.** File yang di-include file lain dengan `-r` juga dibaca
+  tersendiri. Paketnya dihitung sekali.
+- **Scope.** Nama file tidak menentukan scope: paket dari
+  `requirements/dev.txt` dilaporkan sebagai produksi, seperti yang dari
+  `requirements-dev.txt`.
+- **Tidak dibaca.** File `.in` milik pip-tools, kecuali di-include file lain,
+  dan file requirements dengan nama atau direktori lain, seperti
+  `deps/prod.txt`.
+
+Lihat [ADR-0051](adr/0051-names-of-requirements-files.md).
 
 ### GitHub Actions
 
@@ -642,7 +676,7 @@ by:sumberdev · https://sumberdev.com
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Setiap entri `scope.exclude` sesuai urutan konfigurasi; tidak ada bila tidak ada entri: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `public_mirrors[]` | Setiap entri `public_mirrors`; tidak ada bila tidak ada entri: `ecosystem`, `url`, `packages` (jumlah versi paket yang diambil sebuah file dari sana). |
-| `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
+| `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`, `not_dependency_file`), `incomplete`, `detail`. |
 | `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
 | `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`), dan `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Lihat [policy](policy.id.md). |
 | `exit` | `code` dan `reasons[]` (`code`, `exit_code`, `message` berisi nama file atau aturan policy). |

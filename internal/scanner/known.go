@@ -18,6 +18,11 @@ type Format struct {
 	// Label is a short English description such as "npm lockfile",
 	// used in diagnostics.
 	Label string
+	// Uncertain is set when files with such a name are often something
+	// else. Only an adapter can tell, from the content: without one the
+	// file is not reported, and the adapter may answer with
+	// [domain.ErrNotDependencyFile].
+	Uncertain bool
 }
 
 // knownRule matches a file by its base name, or by its full path when dir
@@ -31,6 +36,9 @@ type knownRule struct {
 	// dir, when set, is the required parent directory (the last path
 	// elements before the base name, for example ".github/workflows").
 	dir string
+	// under, when set, is the name of a directory that must be somewhere
+	// above the file. It is compared case-insensitively.
+	under string
 	// except lists base name suffixes (compared like base) that exclude a
 	// name the rule would otherwise match.
 	except []string
@@ -49,6 +57,8 @@ var notContainerfile = []string{
 	".php", ".swift", ".lua", ".pl", ".sh", ".ps1", ".md", ".rst", ".adoc",
 	".html", ".json", ".toml",
 }
+
+var maybeRequirements = Format{Ecosystem: domain.EcosystemPyPI, Label: "pip requirements file", Uncertain: true}
 
 func exact(base string, eco domain.Ecosystem, label string) knownRule {
 	return knownRule{base: base, format: Format{Ecosystem: eco, Label: label}}
@@ -79,6 +89,9 @@ var knownRules = []knownRule{
 
 	// Python.
 	glob("requirements*.txt", domain.EcosystemPyPI, "pip requirements file"),
+	// Requirements files with other names. Any text can be called that way.
+	{base: "*requirement*.txt", glob: true, fold: true, format: maybeRequirements},
+	{base: "*.txt", glob: true, fold: true, under: "requirements", format: maybeRequirements},
 	exact("poetry.lock", domain.EcosystemPyPI, "Poetry lockfile"),
 	exact("uv.lock", domain.EcosystemPyPI, "uv lockfile"),
 	exact("Pipfile", domain.EcosystemPyPI, "Pipenv manifest"),
@@ -176,6 +189,9 @@ func Classify(p string) (Format, bool) {
 		if r.dir != "" && dir != r.dir && !strings.HasSuffix(dir, "/"+r.dir) {
 			continue
 		}
+		if r.under != "" && !hasElement(dir, r.under) {
+			continue
+		}
 		name := base
 		if r.fold {
 			name = lower
@@ -194,6 +210,17 @@ func Classify(p string) (Format, bool) {
 		}
 	}
 	return Format{}, false
+}
+
+// hasElement reports whether an element of the directory path dir is name,
+// in any letter case.
+func hasElement(dir, name string) bool {
+	for e := range strings.SplitSeq(dir, "/") {
+		if strings.EqualFold(e, name) {
+			return true
+		}
+	}
+	return false
 }
 
 // excluded reports whether name ends with one of the suffixes.

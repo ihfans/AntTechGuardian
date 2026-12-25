@@ -4,6 +4,7 @@ package pypi
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io/fs"
 	"path"
@@ -515,23 +516,26 @@ func (m *manifestParser) locked(e *reqEntry) bool {
 }
 
 // siblings reads the names in the requirements files and Pipenv files next
-// to the pyproject.toml, which often are compiled from it, and reports
-// whether there are such files. One that cannot be parsed is reported by the
-// scan on its own.
+// to the pyproject.toml or in a "requirements" directory next to it, which
+// often are compiled from it, and reports whether there are such files. One
+// that cannot be parsed is reported by the scan on its own.
 func (m *manifestParser) siblings() (bool, error) {
-	entries, err := fs.ReadDir(m.fsys, path.Dir(m.path))
+	files, err := m.siblingFiles()
 	if err != nil {
-		return false, fmt.Errorf("list the directory of %s: %w", m.path, err)
+		return false, err
 	}
 	m.listed = map[string]bool{}
 	found := false
-	for _, d := range entries {
-		name := d.Name()
-		if ok, _ := path.Match(requirementsPattern, name); !ok && name != pipfile && name != pipfileLock {
-			continue
+	for _, p := range files {
+		kind := requirementsKindOf(p)
+		if kind == maybeConstraints {
+			continue // installs nothing
+		}
+		res, err := (Adapter{}).Parse(m.ctx, m.fsys, p)
+		if errors.Is(err, domain.ErrNotDependencyFile) || err == nil && kind == maybeRequirements && len(res.Requirements) == 0 {
+			continue // not a sign that it lists the dependencies
 		}
 		found = true
-		res, err := (Adapter{}).Parse(m.ctx, m.fsys, sibling(m.path, name))
 		if err != nil {
 			if m.ctx.Err() != nil {
 				return false, m.ctx.Err()
@@ -548,6 +552,37 @@ func (m *manifestParser) siblings() (bool, error) {
 		}
 	}
 	return found, nil
+}
+
+// siblingFiles returns the paths of the files that siblings looks at.
+func (m *manifestParser) siblingFiles() ([]string, error) {
+	var out []string
+	list := func(dir string) ([]fs.DirEntry, error) {
+		entries, err := fs.ReadDir(m.fsys, dir)
+		if err != nil {
+			return nil, fmt.Errorf("list the directory %s for %s: %w", dir, m.path, err)
+		}
+		for _, d := range entries {
+			p := path.Join(dir, d.Name())
+			if !d.IsDir() && (requirementsKindOf(p) != notRequirements || d.Name() == pipfile || d.Name() == pipfileLock) {
+				out = append(out, p)
+			}
+		}
+		return entries, nil
+	}
+	dir := path.Dir(m.path)
+	entries, err := list(dir)
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range entries {
+		if d.IsDir() && strings.EqualFold(d.Name(), "requirements") {
+			if _, err := list(path.Join(dir, d.Name())); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return out, nil
 }
 
 // dynamic handles the dependency fields that [project] leaves to the build
@@ -595,8 +630,20 @@ func (m *manifestParser) dynamic(x *pyprojectExtra, poetry map[string]any, elsew
 	return nil
 }
 
+// scanned reports whether the scan reports the requirements in p on its own.
+func (m *manifestParser) scanned(p string) bool {
+	switch requirementsKindOf(p) {
+	case isRequirements:
+		return true
+	case maybeRequirements:
+		data, err := readFile(m.fsys, p)
+		return err == nil && looksLikeRequirements(data)
+	}
+	return false
+}
+
 // requirementsFile reads a requirements file that setuptools takes the
-// dependencies from, unless its name makes the scan read it anyway. It
+// dependencies from, unless the scan reads it anyway. It
 // returns false for a file that does not exist when optional is set.
 func (m *manifestParser) requirementsFile(name string, scope domain.Scope, optional bool) (bool, error) {
 	p, err := includePath(m.path, name)
@@ -607,7 +654,7 @@ func (m *manifestParser) requirementsFile(name string, scope domain.Scope, optio
 	if !found && optional {
 		return false, nil
 	}
-	if ok, _ := path.Match(requirementsPattern, path.Base(p)); ok && found {
+	if found && m.scanned(p) {
 		return true, nil
 	}
 	n := len(m.entries)

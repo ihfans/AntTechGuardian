@@ -1,0 +1,2 @@
+antguard-fixture-limited==2.0
+antguard-fixture-not-installed==9.0

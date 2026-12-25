@@ -38,9 +38,6 @@ const (
 	setupCfg    = "setup.cfg"
 )
 
-// requirementsPattern matches pip requirements files by base name.
-const requirementsPattern = "requirements*.txt"
-
 // Adapter parses the manifests and lockfiles of the Python ecosystem. The
 // zero value is ready to use.
 type Adapter struct{}
@@ -55,13 +52,8 @@ func (Adapter) Ecosystem() domain.Ecosystem { return domain.EcosystemPyPI }
 
 // Handles implements [domain.EcosystemAdapter].
 func (Adapter) Handles(p string) bool {
-	switch base := path.Base(p); base {
-	case poetryLock, uvLock, pipfile, pipfileLock, pdmLock, pyproject, setupPy, setupCfg:
-		return true
-	default:
-		ok, err := path.Match(requirementsPattern, base)
-		return err == nil && ok || domain.IsPylock(base)
-	}
+	f, ok := scanner.Classify(p)
+	return ok && f.Ecosystem == domain.EcosystemPyPI
 }
 
 // Parse implements [domain.EcosystemAdapter].

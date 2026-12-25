@@ -158,7 +158,7 @@ func (x *exclusions) match(p string, dir bool) *ExclusionOutcome {
 func (e *ExclusionOutcome) add(adapters []domain.EcosystemAdapter, p string) {
 	adapter, _ := matchAdapter(adapters, p)
 	format, known := Classify(p)
-	if adapter == nil && !known {
+	if adapter == nil && (!known || format.Uncertain) {
 		return
 	}
 	eco := format.Ecosystem

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic requirements files with other names. One is read, one is prose and left out, and one looks like requirements but has a line that cannot be read, so the scan is incomplete.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "dev_requirements.txt",
+    "docs/system-requirements.txt",
+    "test-requirements.txt"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [
+    {
+      "name": "antguard-fixture-dev",
+      "version": "1.0",
+      "direct": true,
+      "source": "dev_requirements.txt"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [
+      "dev_requirements.txt"
+    ],
+    "failed": [
+      "test-requirements.txt"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "requirements",
+    "fail-closed"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

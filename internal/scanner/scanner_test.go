@@ -391,3 +391,37 @@ func TestScanAcknowledgements(t *testing.T) {
 		t.Errorf("Gaps() = %d, want 3: acknowledged files stay gaps", res.Gaps())
 	}
 }
+
+// TestScanSharedNames: a file whose name is no proof may turn out to be
+// something else. Every other failure, and the same answer for a certain
+// name, stays a gap.
+func TestScanSharedNames(t *testing.T) {
+	dir := temprepo.New(t, map[string]string{
+		"requirements/notes.txt": "", "requirements/broken.txt": "", "requirements/prod.txt": "", "requirements.txt": "",
+	}, temprepo.Options{})
+	adapter := &scannertest.Adapter{AdapterName: "py", HandlesFunc: func(p string) bool { return strings.HasSuffix(p, ".txt") },
+		ParseFunc: func(_ context.Context, _ fs.FS, p string) (*domain.ParseResult, error) {
+			switch p {
+			case "requirements/broken.txt":
+				return nil, errors.New("bad line")
+			case "requirements/prod.txt":
+				return &domain.ParseResult{Graph: domain.NewDependencyGraph()}, nil
+			}
+			return nil, fmt.Errorf("%s: %w", p, domain.ErrNotDependencyFile)
+		}}
+	res := scan(t, dir, scanner.Options{Registry: registry(t, adapter)})
+	want := map[string]domain.FileStatus{
+		"requirements/broken.txt": domain.FileParseError, "requirements/prod.txt": domain.FileScanned, "requirements.txt": domain.FileParseError,
+	}
+	if diff := cmp.Diff(want, statuses(res)); diff != "" {
+		t.Errorf("coverage (-want +got):\n%s", diff)
+	}
+	if len(res.Skipped) != 1 || res.Skipped[0].Path != "requirements/notes.txt" || res.Skipped[0].Reason != scanner.SkipNotDependencyFile || res.Skipped[0].Reason.Incomplete() {
+		t.Errorf("skipped = %+v, want requirements/notes.txt", res.Skipped)
+	}
+	// Without an adapter nobody can tell, and the name alone is no gap.
+	res = scan(t, dir, scanner.Options{})
+	if diff := cmp.Diff(map[string]domain.FileStatus{"requirements.txt": domain.FileUnsupported}, statuses(res)); diff != "" {
+		t.Errorf("coverage without an adapter (-want +got):\n%s", diff)
+	}
+}

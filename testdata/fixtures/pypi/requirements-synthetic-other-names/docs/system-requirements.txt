@@ -1,0 +1,4 @@
+What you need
+
+Any computer that is not too old.
+Python 3.8 or later must be installed first.

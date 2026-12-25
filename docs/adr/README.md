@@ -54,6 +54,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0048](0048-checkout-after-a-comment.md) | Pull request code checked out after a comment | Accepted |
 | [0049](0049-worktrees-and-submodules.md) | History of linked worktrees and submodules | Accepted |
 | [0050](0050-schemas-for-every-report.md) | Schemas for the output of the other commands | Accepted |
+| [0051](0051-names-of-requirements-files.md) | Names of pip requirements files | Accepted |
 
 ## Adding an ADR
 

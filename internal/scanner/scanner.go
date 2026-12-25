@@ -178,6 +178,9 @@ const (
 	// SkipUnreadable: the directory could not be read. This makes the scan
 	// incomplete.
 	SkipUnreadable SkipReason = "unreadable"
+	// SkipNotDependencyFile: the file has a name that dependency files
+	// share with other texts, and its content is something else.
+	SkipNotDependencyFile SkipReason = "not_dependency_file"
 )
 
 // Incomplete reports whether a skip of this kind leaves a coverage gap.
@@ -203,7 +206,8 @@ type Skipped struct {
 type Result struct {
 	// Coverage lists every candidate file with its status, ordered by path.
 	Coverage domain.Coverage
-	// Skipped lists the paths that were not walked or read, in walk order.
+	// Skipped lists the paths that were not walked or read, in walk order,
+	// followed by the files that turned out not to be dependency files.
 	Skipped []Skipped
 	// Graph is the dependency graph merged from every parsed file.
 	Graph *graph.Graph
@@ -356,6 +360,17 @@ feed:
 	if err != nil {
 		return nil, fmt.Errorf("merge dependency graphs: %w", err)
 	}
+	paths := make([]string, len(cands))
+	for i := range cands {
+		paths[i] = cands[i].path
+	}
+	files = slices.DeleteFunc(files, func(f domain.FileCoverage) bool {
+		if f.Status != notDependencyFile {
+			return false
+		}
+		skipped = append(skipped, Skipped{Path: f.Path, Reason: SkipNotDependencyFile, Detail: f.Detail})
+		return true
+	})
 	res := &Result{
 		Coverage:     domain.Coverage{Files: files, AllowPartial: opts.AllowPartial},
 		Skipped:      skipped,
@@ -363,16 +378,16 @@ feed:
 		Requirements: collectRequirements(parsed),
 		Registries:   collectRegistries(parsed),
 	}
-	paths := make([]string, len(cands))
-	for i := range cands {
-		paths[i] = cands[i].path
-	}
 	res.Exclusions = excl.finish(paths, uses)
 	if err := res.Coverage.Validate(); err != nil {
 		return nil, fmt.Errorf("invalid coverage: %w", err)
 	}
 	return res, nil
 }
+
+// notDependencyFile is the status of a candidate that is left out of the
+// coverage. It never leaves this package.
+const notDependencyFile domain.FileStatus = "not_dependency_file"
 
 // process parses one candidate and returns its coverage record and, on
 // success, its parse result.
@@ -403,6 +418,10 @@ func process(ctx context.Context, fsys fs.FS, c candidate, opts Options) (domain
 	}
 	res, err := parse(ctx, fsys, c, opts.ParseTimeout)
 	switch {
+	case c.format.Uncertain && errors.Is(err, domain.ErrNotDependencyFile):
+		fc.Status = notDependencyFile
+		fc.Detail = "the content is not that of a " + c.format.Label
+		return fc, nil
 	case err != nil:
 		fc.Detail = sanitize(err.Error())
 		return fc, nil
@@ -569,7 +588,7 @@ func walk(ctx context.Context, root *os.Root, adapters []domain.EcosystemAdapter
 			c := candidate{path: p, symlink: true}
 			c.adapter, _ = matchAdapter(adapters, p)
 			c.format, c.known = Classify(p)
-			if c.adapter != nil || c.known {
+			if c.adapter != nil || c.known && !c.format.Uncertain {
 				cands = append(cands, c)
 			}
 			return nil
@@ -591,7 +610,7 @@ func walk(ctx context.Context, root *os.Root, adapters []domain.EcosystemAdapter
 		c := candidate{path: p}
 		c.adapter, c.matchErr = matchAdapter(adapters, p)
 		c.format, c.known = Classify(p)
-		if c.adapter == nil && !c.known {
+		if c.adapter == nil && (!c.known || c.format.Uncertain) {
 			return nil
 		}
 		if c.adapter != nil {

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic requirements directory: a file included by another one, a constraints file that installs nothing by itself, prose that is left out, and a setup.py that reads one of the files.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "requirements/base.txt",
+    "requirements/constraints.txt",
+    "requirements/dev.txt",
+    "requirements/README.txt",
+    "setup.py"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-base",
+      "version": "1.0",
+      "direct": true,
+      "source": "requirements/base.txt"
+    },
+    {
+      "name": "antguard-fixture-limited",
+      "version": "2.0",
+      "direct": true,
+      "source": "requirements/base.txt"
+    },
+    {
+      "name": "antguard-fixture-dev",
+      "version": "3.0",
+      "direct": true,
+      "source": "requirements/dev.txt"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "requirements/base.txt",
+      "requirements/constraints.txt",
+      "requirements/dev.txt",
+      "setup.py"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "requirements",
+    "include",
+    "constraints",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

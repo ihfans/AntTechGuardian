@@ -340,7 +340,7 @@ See [ADR-0035](adr/0035-ci-hardening-rules.md) for the details and limits.
 - pnpm: `pnpm-lock.yaml` (lockfileVersion 5.4, 6.0 and 9.0, written by pnpm 7 to 10), reported as npm packages. Workspace members (`importers`), `link:` dependencies and `file:` directories are first-party; their dependencies are direct, with the scope of the declaration. A package installed with different peer dependencies is one package with the edges of every variant. Aliases are reported under the real name, git and tarball dependencies keep their origin and integrity, and a version that is not exact is kept as recorded and marked unresolved. A lockfile that starts with a separate document for the configuration dependencies and the package manager is read in full; those are dev dependencies. Other lockfile versions, duplicate keys, YAML anchors, aliases and tags, and unknown resolution kinds make the file fail to parse. A `package.json` in a directory that a `pnpm-lock.yaml` higher up lists as a workspace member or local directory adds nothing. See [ADR-0015](adr/0015-pnpm-lockfile.md).
 - Bun: `bun.lock` (lockfileVersion 0 to 3, the text lockfile written by Bun 1.1.39 and later), reported as npm packages. The root, workspace members, `file:` and `link:` directories are first-party; their dependencies are direct, with the scope of the declaration. Dependencies are resolved like Bun does: a copy nested under the dependent's install path (or under a member's name) wins over the hoisted one. Aliases are reported under the real name; git, GitHub and tarball dependencies keep their resolution as version, are marked unresolved and keep their origin (commit or URL) and integrity; packages shipped inside another package are marked bundled. Trailing commas are accepted; comments, other lockfile versions, unknown fields, duplicate keys, unknown resolution kinds and production or dev dependencies that no entry describes make the file fail to parse. A `package.json` in a directory that a `bun.lock` higher up lists as a workspace or `file:` directory adds nothing. The binary `bun.lockb` is not read: it is reported as unsupported (exit code 3); run `bun install --save-text-lockfile` to write a `bun.lock`. See [ADR-0019](adr/0019-bun-lockfile.md).
 - Rust (crates.io): `Cargo.lock` (versions 1, 2, 3 and 4) and `Cargo.toml`. Local path crates (the root package, workspace members, path dependencies) are first-party; the crates they depend on are direct. The `Cargo.toml` next to the lockfile, the workspace members and their path dependencies give the scopes: `[dev-dependencies]` is dev, an optional dependency is optional, `[dependencies]` and `[build-dependencies]` are production, also per target. Each package keeps its `source` and `checksum`; crates from git or another registry carry a `vcs_url` or `repository_url` qualifier. A `Cargo.toml` next to a `Cargo.lock` or inside a locked workspace adds nothing. Without a lockfile its dependencies are listed as unresolved; only an exact `=x.y.z` crates.io requirement counts as a package. Binaries built with `cargo-auditable` are not read yet.
-- PyPI: `requirements*.txt` (pip), `poetry.lock`, `uv.lock` (schema version 1), `Pipfile.lock` (with `Pipfile`), `pdm.lock`, `pylock.toml` and `pylock.*.toml` (version 1.0), `pyproject.toml`, `setup.cfg` and `setup.py`. A `pyproject.toml` or `Pipfile` next to a lockfile provides the direct dependencies where the lockfile does not record them; without it they are reported as unknown, not guessed. A `Pipfile` next to a `Pipfile.lock` is read the same way: entries the lockfile does not record are still reported. A `pyproject.toml` is also read as a manifest: exact pins are packages, everything else is listed as unresolved. Left out are names that a `poetry.lock`, `uv.lock` or `pdm.lock` covering it records (next to it, or above it with an entry for its directory; a `pylock.toml` only next to it), dependencies that such a lockfile omits because no supported Python version needs them, and unpinned names that a requirements or Pipenv file next to it lists. A dependency missing from a stale lockfile is therefore still reported. It covers `[project]`, `[dependency-groups]`, `[tool.poetry]`, `[tool.pdm]` and `[tool.uv]`. Dependencies declared as `dynamic` are read from a lockfile resolved for the project or from the files named under `[tool.setuptools.dynamic]` or for the `hatch-requirements-txt` plugin. If only code knows them, the report lists `project.dependencies (dynamic)` as unresolved when another dependency file is next to it, and otherwise the file fails to parse (exit code `3`).
+- PyPI: `requirements*.txt` and the other [names of requirements files](#pip-requirements-files) (pip), `poetry.lock`, `uv.lock` (schema version 1), `Pipfile.lock` (with `Pipfile`), `pdm.lock`, `pylock.toml` and `pylock.*.toml` (version 1.0), `pyproject.toml`, `setup.cfg` and `setup.py`. A `pyproject.toml` or `Pipfile` next to a lockfile provides the direct dependencies where the lockfile does not record them; without it they are reported as unknown, not guessed. A `Pipfile` next to a `Pipfile.lock` is read the same way: entries the lockfile does not record are still reported. A `pyproject.toml` is also read as a manifest: exact pins are packages, everything else is listed as unresolved. Left out are names that a `poetry.lock`, `uv.lock` or `pdm.lock` covering it records (next to it, or above it with an entry for its directory; a `pylock.toml` only next to it), dependencies that such a lockfile omits because no supported Python version needs them, and unpinned names that a requirements or Pipenv file next to it, or a requirements file in a `requirements` directory next to it, lists. A dependency missing from a stale lockfile is therefore still reported. It covers `[project]`, `[dependency-groups]`, `[tool.poetry]`, `[tool.pdm]` and `[tool.uv]`. Dependencies declared as `dynamic` are read from a lockfile resolved for the project or from the files named under `[tool.setuptools.dynamic]` or for the `hatch-requirements-txt` plugin. If only code knows them, the report lists `project.dependencies (dynamic)` as unresolved when another dependency file is next to it, and otherwise the file fails to parse (exit code `3`).
   - `[build-system] requires` (production) and the environments of Hatch, Pixi and Rye are installed separately from the project, so they are reported even when a lockfile of the project records a package of the same name. Most projects have such a build requirement without a pin; it is listed as unresolved and does not change the exit code. An exact pin is a package that is matched like any other. Conda packages of Pixi are not PyPI packages: they are listed as one unresolved entry for each table, such as `tool.pixi.dependencies (conda): numpy, python`, and are not checked. `hatch.toml`, `pixi.toml`, `pixi.lock` and the lockfiles of Rye are not read.
   - `setup.cfg` is read like a `pyproject.toml`: `install_requires`, `extras_require`, `setup_requires` and `tests_require`, with `file:` references.
   - `setup.py` is code and is never run. If its text sets dependencies, the report lists `install_requires (set by code)` as unresolved when another file next to it probably lists them, and otherwise the file fails to parse (exit code `3`). See [ADR-0046](adr/0046-python-build-and-setup-files.md).
@@ -367,6 +367,39 @@ A walk limit that was hit (more than 64 directory levels, more than one
 million entries, a directory that cannot be read) is also a gap, with
 reason `SCAN_ERROR`. Files that are neither handled by an adapter nor
 well-known manifests are ignored.
+
+### Pip requirements files
+
+`requirements*.txt` is always read as a requirements file. Other common names
+belong to other texts too, so their content decides:
+
+- names with `requirement` in them and the extension `.txt`, such as
+  `dev_requirements.txt`, `test-requirements.txt` or `Requirements.txt`;
+- every `.txt` file below a directory named `requirements`, such as
+  `requirements/prod.txt` or `requirements/web/base.txt`.
+
+| Content | Result |
+| --- | --- |
+| Requirements | Read like a `requirements.txt`. |
+| Looks like requirements, but cannot be read | Parse error, exit code `3`. A single exact pin (`name==1.0`), an option of pip such as `-r` or `--hash`, or a repository is enough to look like it, and so is a file of which half of the lines could be requirements. |
+| Anything else, for example prose | Listed under `skipped` with reason `not_dependency_file`. The exit code does not change. |
+
+If a text is taken for requirements, exclude it with
+[`scope.exclude`](#configuration).
+
+- **Constraints.** A file with `constraints` in its name, or in a directory of
+  that name, only limits versions. When its content decides as above, it adds
+  no packages by itself; it applies where another file names it with `-c`.
+- **Includes.** A file that another one includes with `-r` is read on its own
+  as well. Its packages are counted once.
+- **Scope.** The name of a file does not set the scope: packages from
+  `requirements/dev.txt` are reported as production, like those from
+  `requirements-dev.txt`.
+- **Not read.** `.in` files of pip-tools, unless another file includes them,
+  and requirements files with other names or in other directories, such as
+  `deps/prod.txt`.
+
+See [ADR-0051](adr/0051-names-of-requirements-files.md).
 
 ### GitHub Actions
 
@@ -624,7 +657,7 @@ by:sumberdev · https://sumberdev.com
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Every `scope.exclude` entry in configuration order; absent when there are none: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `public_mirrors[]` | Every `public_mirrors` entry; absent when there are none: `ecosystem`, `url`, `packages` (package versions that a file obtains from it). |
-| `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
+| `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`, `not_dependency_file`), `incomplete`, `detail`. |
 | `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
 | `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`) and `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). See [policy](policy.md). |
 | `exit` | `code` and `reasons[]` (`code`, `exit_code`, `message` naming the file or the policy rule). |

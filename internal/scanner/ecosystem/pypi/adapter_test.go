@@ -13,13 +13,17 @@ import (
 
 func parseMap(t *testing.T, files map[string]string, p string) (*domain.ParseResult, error) {
 	t.Helper()
+	res, err := Adapter{}.Parse(context.Background(), mapFS(files), p)
+	checkResult(t, res, err)
+	return res, err
+}
+
+func mapFS(files map[string]string) fstest.MapFS {
 	fsys := fstest.MapFS{}
 	for k, v := range files {
 		fsys[k] = &fstest.MapFile{Data: []byte(v)}
 	}
-	res, err := Adapter{}.Parse(context.Background(), fsys, p)
-	checkResult(t, res, err)
-	return res, err
+	return fsys
 }
 
 func mustParse(t *testing.T, files map[string]string, p string) *domain.ParseResult {
@@ -45,7 +49,7 @@ func TestHandles(t *testing.T) {
 	for p, want := range map[string]bool{
 		"requirements.txt": true, "a/requirements-dev.txt": true, "requirements_test.txt": true,
 		"poetry.lock": true, "x/uv.lock": true, "Pipfile": true, "Pipfile.lock": true, "pdm.lock": true,
-		"requirements.in": false, "dev-requirements.txt": false, "pyproject.toml": true,
+		"requirements.in": false, "dev-requirements.txt": true, "requirements/prod.txt": true, "prod.txt": false, "constraints.txt": false, "pyproject.toml": true,
 		"pipfile.lock": false, "requirements.txt.bak": false, "setup.py": true, "a/setup.cfg": true,
 		"pylock.toml": true, "a/pylock.dev.toml": true, "Pylock.toml": false, "pylock.txt": false,
 	} {

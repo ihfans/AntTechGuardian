@@ -294,6 +294,7 @@ func TestSchemaEnums(t *testing.T) {
 		"properties/skipped/items/properties/reason/enum": {
 			string(scanner.SkipSymlink), string(scanner.SkipIgnoredDir), string(scanner.SkipNotRegular),
 			string(scanner.SkipDepthLimit), string(scanner.SkipEntryLimit), string(scanner.SkipUnreadable),
+			string(scanner.SkipNotDependencyFile),
 		},
 		"properties/unresolved/items/properties/kind/enum": {
 			string(domain.RequirementRegistry), string(domain.RequirementVCS), string(domain.RequirementURL), string(domain.RequirementPath),

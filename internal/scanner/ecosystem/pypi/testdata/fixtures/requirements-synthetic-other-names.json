@@ -1,0 +1,36 @@
+{
+  "coverage": [
+    {
+      "path": "dev_requirements.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "test-requirements.txt",
+      "status": "parse_error",
+      "detail": "test-requirements.txt:2: invalid version specifier in \"antguard-fixture-broken==1.0 and more\": invalid PEP 440 version specifier: \"==1.0 and more\""
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-dev@1.0",
+      "name": "antguard-fixture-dev",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "dev_requirements.txt:1"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-dev",
+      "specifier": "==1.0",
+      "kind": "registry",
+      "location": "dev_requirements.txt:1",
+      "package": "pkg:pypi/antguard-fixture-dev@1.0"
+    }
+  ]
+}

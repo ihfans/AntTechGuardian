@@ -1,0 +1,3 @@
+-c constraints.txt
+antguard-fixture-base==1.0
+antguard-fixture-limited

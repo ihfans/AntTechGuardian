@@ -1,0 +1,2 @@
+antguard-fixture-test==2.0
+antguard-fixture-broken==1.0 and more

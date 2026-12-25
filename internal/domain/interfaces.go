@@ -4,10 +4,18 @@ package domain
 
 import (
 	"context"
+	"errors"
 	"io"
 	"io/fs"
 	"time"
 )
+
+// ErrNotDependencyFile is returned by [EcosystemAdapter.Parse] for a file
+// that only shares its name with dependency files, such as a text about
+// system requirements. A file that looks like a dependency file and cannot be
+// read must be another error. The scanner accepts this one only for names it
+// knows to be shared.
+var ErrNotDependencyFile = errors.New("not a dependency file")
 
 // EcosystemAdapter discovers and parses the manifests and lockfiles of one
 // ecosystem. Adapters never execute project code or package manager

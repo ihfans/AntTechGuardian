@@ -1,0 +1,85 @@
+{
+  "coverage": [
+    {
+      "path": "requirements/base.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "requirements/constraints.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "requirements/dev.txt",
+      "status": "scanned"
+    },
+    {
+      "path": "setup.py",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-base@1.0",
+      "name": "antguard-fixture-base",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements/base.txt:2"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-dev@3.0",
+      "name": "antguard-fixture-dev",
+      "version": "3.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements/dev.txt:2"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-limited@2.0",
+      "name": "antguard-fixture-limited",
+      "version": "2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements/base.txt:3",
+        "requirements/constraints.txt:1"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-base",
+      "specifier": "==1.0",
+      "kind": "registry",
+      "location": "requirements/base.txt:2",
+      "package": "pkg:pypi/antguard-fixture-base@1.0"
+    },
+    {
+      "name": "antguard-fixture-limited",
+      "kind": "registry",
+      "location": "requirements/base.txt:3",
+      "package": "pkg:pypi/antguard-fixture-limited@2.0"
+    },
+    {
+      "name": "antguard-fixture-dev",
+      "specifier": "==3.0",
+      "kind": "registry",
+      "location": "requirements/dev.txt:2",
+      "package": "pkg:pypi/antguard-fixture-dev@3.0"
+    },
+    {
+      "kind": "path",
+      "source": "install_requires (set by code)",
+      "scope": "prod",
+      "location": "setup.py:3"
+    }
+  ]
+}

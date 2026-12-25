@@ -74,6 +74,12 @@ func TestClassify(t *testing.T) {
 		{".github/workflows/nested/ci.yml", false, ""},
 		{"mcp.json", false, ""},
 		{"requirements.in", false, ""},
+		{"dev_requirements.txt", true, domain.EcosystemPyPI},
+		{"Test-Requirements.TXT", true, domain.EcosystemPyPI},
+		{"a/requirements/web/base.txt", true, domain.EcosystemPyPI},
+		{"requirements/base.in", false, ""},
+		{"requirements2/base.txt", false, ""},
+		{"base.txt", false, ""},
 		{"package-lock.json.bak", false, ""},
 		{"dir/", false, ""},
 	}

@@ -394,7 +394,8 @@
             "not_regular",
             "depth_limit",
             "entry_limit",
-            "unreadable"
+            "unreadable",
+            "not_dependency_file"
           ]
         },
         "incomplete": {

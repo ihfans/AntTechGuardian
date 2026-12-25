@@ -21,6 +21,11 @@
 //     annotations written by pip-compile and uv pip compile give the
 //     dependency edges and tell direct from transitive packages;
 //     without them every pinned line is direct.
+//   - *requirement*.txt and every .txt file below a "requirements"
+//     directory: the same, but only when the content looks like
+//     requirements (see looksLikeRequirements); other texts are
+//     [domain.ErrNotDependencyFile]. Files named after constraints are read
+//     as constraints and report nothing by themselves.
 //   - poetry.lock (lock-version 1.x and 2.x). Scope comes from "groups"
 //     (2.1) or "category" (older); "optional = true" packages of the main
 //     group are optional. Direct dependencies come from the pyproject.toml

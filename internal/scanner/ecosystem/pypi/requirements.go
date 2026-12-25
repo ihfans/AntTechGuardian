@@ -43,7 +43,10 @@ type reqEntry struct {
 type reqParser struct {
 	ctx     context.Context
 	fsys    fs.FS
-	visited map[string]bool
+	visited map[string]bool // files, for the coverage of the index options
+	// done has the files read as requirements (false) and as constraints
+	// (true). One file can be both.
+	done    map[string]map[bool]bool
 	entries []*reqEntry
 	regs    []domain.RegistryRef
 }
@@ -70,8 +73,18 @@ var (
 // parseRequirements parses a pip requirements file
 // (https://pip.pypa.io/en/stable/reference/requirements-file-format/).
 func parseRequirements(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
+	kind := requirementsKindOf(p)
+	if kind == maybeRequirements || kind == maybeConstraints {
+		data, err := readFile(fsys, p)
+		if err != nil {
+			return nil, err
+		}
+		if !looksLikeRequirements(data) {
+			return nil, fmt.Errorf("%s: %w", p, domain.ErrNotDependencyFile)
+		}
+	}
 	rp := &reqParser{ctx: ctx, fsys: fsys, visited: map[string]bool{}}
-	if err := rp.file(p, false, 0); err != nil {
+	if err := rp.file(p, kind == maybeConstraints, 0); err != nil {
 		return nil, err
 	}
 	return rp.build()
@@ -82,17 +95,24 @@ func (rp *reqParser) file(p string, constraint bool, depth int) error {
 	if err := rp.ctx.Err(); err != nil {
 		return err
 	}
-	if rp.visited[p] {
+	if rp.done[p][constraint] {
 		// Already parsed: a diamond or a cycle of includes.
 		return nil
 	}
 	if depth > maxIncludeDepth {
 		return fmt.Errorf("%s: includes are nested deeper than %d levels", p, maxIncludeDepth)
 	}
-	if len(rp.visited) >= maxIncludeFiles {
+	if !rp.visited[p] && len(rp.visited) >= maxIncludeFiles {
 		return fmt.Errorf("%s: more than %d requirements files are included", p, maxIncludeFiles)
 	}
 	rp.visited[p] = true
+	if rp.done == nil {
+		rp.done = map[string]map[bool]bool{}
+	}
+	if rp.done[p] == nil {
+		rp.done[p] = map[bool]bool{}
+	}
+	rp.done[p][constraint] = true
 	data, err := readFile(rp.fsys, p)
 	if err != nil {
 		return err
