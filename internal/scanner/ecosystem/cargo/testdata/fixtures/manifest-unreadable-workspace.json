@@ -8,7 +8,7 @@
     {
       "path": "broken/Cargo.toml",
       "status": "parse_error",
-      "detail": "broken/Cargo.toml: toml: line 3: expected '.' or ']' to end table name, but got '\\n' instead"
+      "detail": "broken/Cargo.toml: toml: line 2: expected '.' or ']' to end table name, but got 's' instead"
     },
     {
       "path": "broken/member/Cargo.toml",
