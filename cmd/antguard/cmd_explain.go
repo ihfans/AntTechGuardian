@@ -36,7 +36,8 @@ const (
 	// its ranges cannot be evaluated for the installed version.
 	explainUndetermined = "undetermined"
 	// explainNotChecked: the advisory names a dependency whose version the
-	// scanned files do not determine.
+	// scanned files do not determine, or that does not come from the public
+	// registry.
 	explainNotChecked = "not_checked"
 	// explainNoDatabase: there is no vulnerability database to look in.
 	explainNoDatabase = "no_database"
@@ -382,6 +383,9 @@ func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.G
 			if !slices.Contains(advisoryEcosystems, n.Package.Ecosystem) {
 				continue // Nothing was matched, so nothing was found unaffected.
 			}
+			if len(matching.ForeignSources(&n.Package)) > 0 {
+				continue // Not the published package: the matcher lists it as not checked.
+			}
 			if matching.Comparable(&n.Package) && !inGroup[n.Key] && slices.ContainsFunc(active, func(r *domain.Advisory) bool {
 				return namesPackage(r, &n.Package)
 			}) {
@@ -683,6 +687,9 @@ func (a *app) writeExplainText(w io.Writer, rep *explainReport, g *graph.Graph) 
 	if rep.Status == explainUnknown && rep.Query.Kind == queryFinding {
 		key = "explain_result_unknown_finding"
 	}
+	if unknown, _ := splitNotChecked(rep.NotChecked); rep.Status == explainNotChecked && len(unknown) == 0 {
+		key = "explain_result_other_source"
+	}
 	result := a.loc.T(key, map[string]any{"ID": quote(rep.Query.ID), "Count": len(groups)})
 	if a.colorOut && rep.Status == explainAffected {
 		result = console.Red(result)
@@ -785,16 +792,20 @@ func (a *app) writeOtherPackages(b *strings.Builder, rep *explainReport) {
 		}
 		a.writeMore(b, "  ", len(rep.Undetermined)-n)
 	}
-	if len(rep.NotChecked) > 0 {
-		b.WriteString("\n" + a.loc.T("explain_not_checked_heading") + "\n")
-		n := a.listLimit(len(rep.NotChecked))
-		for _, c := range rep.NotChecked[:n] {
+	unknown, foreign := splitNotChecked(rep.NotChecked)
+	for i, list := range [][]scanNotChecked{unknown, foreign} {
+		if len(list) == 0 {
+			continue
+		}
+		b.WriteString("\n" + a.loc.T([]string{"explain_not_checked_heading", "explain_other_source_heading"}[i]) + "\n")
+		n := a.listLimit(len(list))
+		for _, c := range list[:n] {
 			fmt.Fprintf(b, "  %s (%s) %s\n", quote(strings.TrimSpace(c.Name+" "+c.Declared)), c.Ecosystem, location(c.Path, c.Line))
 			if text := a.refText(c); text != "" {
 				b.WriteString("    " + text + "\n")
 			}
 		}
-		a.writeMore(b, "  ", len(rep.NotChecked)-n)
+		a.writeMore(b, "  ", len(list)-n)
 	}
 	if len(rep.NotAffected) > 0 {
 		b.WriteString("\n" + a.loc.T("explain_not_affected_heading") + "\n")
@@ -862,6 +873,11 @@ func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []
 		b.WriteString("    ✓ " + a.loc.T(key, map[string]any{
 			"File": location(x.Location.Path, x.Location.Line), "Finding": x.ID,
 		}) + "\n")
+		for _, e := range x.Evidence {
+			if kind := e.Facts["source_kind"]; domain.EvidenceKind(e.Kind) == domain.EvidenceVersionOrigin && kind != "" {
+				b.WriteString("      " + a.warn(a.loc.T("explain_other_source", map[string]any{"Source": a.sourceText(kind, e.Facts["source"])})) + "\n")
+			}
+		}
 	}
 	a.writeMore(b, "    ", len(grp)-n)
 

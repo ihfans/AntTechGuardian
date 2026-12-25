@@ -15,6 +15,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/dbupdate"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
 	"github.com/ihfans/AntTechGuardian/internal/freshness"
@@ -331,6 +332,11 @@ type scanNotChecked struct {
 	// VersionComment is what the comment next to a pinned commit says. It
 	// is not verified and decides nothing.
 	VersionComment string `json:"version_comment,omitempty"`
+	// SourceKind and Source are set when Declared is a known version outside
+	// of the affected ranges, but of a package that does not come from the
+	// public registry.
+	SourceKind string `json:"source_kind,omitempty"`
+	Source     string `json:"source,omitempty"`
 }
 
 func ids(xs []domain.AdvisoryID) []string {
@@ -383,7 +389,7 @@ func (rep *scanReport) addMatch(mo *matchOutcome) {
 		nc := scanNotChecked{
 			Ecosystem: string(n.Ecosystem), Name: n.Name, Declared: n.Declared,
 			Path: n.Location.Path, Line: n.Location.Line, Advisories: ids(n.Advisories),
-			VersionComment: n.VersionComment,
+			VersionComment: n.VersionComment, SourceKind: string(n.Source.Kind), Source: n.Source.Shown,
 		}
 		if n.Ecosystem == domain.EcosystemGitHubActions {
 			nc.RefKind = string(domain.ClassifyGitRef(n.Declared))
@@ -538,10 +544,14 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 		}
 		more(len(rep.NotMatched) - n)
 	}
-	if len(rep.NotChecked) > 0 {
-		b.WriteString("\n" + a.loc.T("scan_not_checked_heading") + "\n")
-		n := limit(len(rep.NotChecked))
-		for _, c := range rep.NotChecked[:n] {
+	unknown, foreign := splitNotChecked(rep.NotChecked)
+	for i, list := range [][]scanNotChecked{unknown, foreign} {
+		if len(list) == 0 {
+			continue
+		}
+		b.WriteString("\n" + a.loc.T([]string{"scan_not_checked_heading", "scan_other_source_heading"}[i]) + "\n")
+		n := limit(len(list))
+		for _, c := range list[:n] {
 			where := c.Path
 			if c.Line > 0 {
 				where += ":" + strconv.Itoa(c.Line)
@@ -550,26 +560,43 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 			if len(shown) > 3 {
 				shown = shown[:3]
 			}
-			list := strings.Join(shown, ", ")
+			names := strings.Join(shown, ", ")
 			if len(c.Advisories) > 3 {
-				list += ", ..."
+				names += ", ..."
 			}
 			fmt.Fprintf(b, "  %s %s (%s): %s\n", quote(c.Name), quote(c.Declared), quote(where),
-				a.loc.T("scan_not_checked_value", map[string]any{"Count": len(c.Advisories), "IDs": list}))
+				a.loc.T("scan_not_checked_value", map[string]any{"Count": len(c.Advisories), "IDs": names}))
 			if text := a.refText(c); text != "" {
 				b.WriteString("      " + text + "\n")
 			}
 		}
-		more(len(rep.NotChecked) - n)
+		more(len(list) - n)
 	}
 	if n := rep.unnamedActions; n > 0 {
 		b.WriteString("\n" + a.loc.T("scan_actions_not_compared", map[string]any{"Count": n}) + "\n")
 	}
 }
 
-// refText says why the version of a GitHub action is not known; empty for
-// other dependencies.
+// splitNotChecked separates the dependencies without a known version from
+// those that do not come from the public registry.
+func splitNotChecked(list []scanNotChecked) (unknown, foreign []scanNotChecked) {
+	for _, c := range list {
+		if c.SourceKind != "" {
+			foreign = append(foreign, c)
+		} else {
+			unknown = append(unknown, c)
+		}
+	}
+	return unknown, foreign
+}
+
+// refText says why the version of a GitHub action is not known, or where a
+// package comes from that is not the published one; empty for other
+// dependencies.
 func (a *app) refText(c scanNotChecked) string {
+	if c.SourceKind != "" {
+		return a.sourceText(c.SourceKind, c.Source)
+	}
 	switch domain.GitRefKind(c.RefKind) {
 	case "":
 		return ""
@@ -580,6 +607,14 @@ func (a *app) refText(c scanNotChecked) string {
 		return a.loc.T("scan_not_checked_commit")
 	}
 	return a.loc.T("scan_not_checked_ref")
+}
+
+// sourceText names a source that is not the public registry.
+func (a *app) sourceText(kind, source string) string {
+	return a.loc.T(map[string]string{
+		string(lockintegrity.SourceVCS): "scan_source_vcs", string(lockintegrity.SourceOtherHost): "scan_source_other_host",
+		string(lockintegrity.SourceLocal): "scan_source_local", string(lockintegrity.SourceUnreadable): "scan_source_unreadable",
+	}[kind], map[string]any{"Source": quote(source)})
 }
 
 // matchVerdict is the closing line about what vulnerability matching did

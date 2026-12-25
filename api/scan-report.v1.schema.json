@@ -298,7 +298,7 @@
       "items": {
         "$ref": "#/$defs/not_checked"
       },
-      "description": "Dependencies that were not compared with their advisories."
+      "description": "Dependencies whose advisories are open, because the version is not known or the package does not come from the public registry."
     },
     "not_matched": {
       "type": "array",
@@ -1240,7 +1240,7 @@
     },
     "not_checked": {
       "type": "object",
-      "description": "A dependency without a known version that has advisories.",
+      "description": "A dependency with advisories that are open: its version is not known, or it does not come from the public registry (source_kind is present).",
       "required": [
         "ecosystem",
         "name",
@@ -1255,7 +1255,7 @@
         },
         "declared": {
           "type": "string",
-          "description": "The declared requirement."
+          "description": "The declared requirement, or the installed version when source_kind is present."
         },
         "path": {
           "$ref": "#/$defs/path"
@@ -1280,8 +1280,23 @@
           "type": "string",
           "description": "For GitHub Actions pinned to a commit: the version a comment next to it names. It is not verified and was not used."
         },
+        "source_kind": {
+          "type": "string",
+          "description": "Present when the version is outside of the affected ranges, which proves nothing because the package does not come from the public registry. vcs: a version control repository. other_host: a host that is not known to serve the public registry, possibly a proxy of it. local: a path. unreadable: a source that cannot be read with certainty.",
+          "enum": [
+            "vcs",
+            "other_host",
+            "local",
+            "unreadable"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "The source, without credentials, query and fragment."
+        },
         "advisories": {
           "type": "array",
+          "description": "Advisories of the name that are open. Those with a finding or in undetermined are not repeated.",
           "items": {
             "type": "string"
           }

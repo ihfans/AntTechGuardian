@@ -1,0 +1,41 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 1 ditemukan (1 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 1 (direct 1, transitive 0)
+Cakupan        : lengkap
+Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+Pencocokan     : 1 paket dicocokkan dengan 1 advisory: 1 temuan, 0 tak bisa diputuskan
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 0 TIDAK DIPERIKSA
+
+Temuan (1):
+  [✖ KRITIS] RUSTSEC-2021-0003  smallvec 1.6.0 (crates.io)
+      di Cargo.lock:10
+      alias: CVE-2021-25900, GHSA-43w2-9j62-hq99
+      diperbaiki di: 0.6.14, 1.6.1
+      Rating CVSS: kritis; aturan risiko (risk-model/v0): base-cvss, kev-unavailable
+      policy: MENGGAGALKAN scan (severity-threshold)
+
+Cooldown rilis tidak berlaku untuk 1 dependency git, URL, atau path: itu bukan rilis registry.
+
+Integritas lockfile (entri diperiksa: 1, temuan: 1):
+  [● SEDANG] AG-LOCK-002  smallvec 1.6.0 (crates.io)
+      dipasang dari repositori version control, bukan dari registry
+      di Cargo.lock:10: https://github.com/acme/rust-smallvec
+      policy: peringatan (severity-threshold)
+
+Ringkasan:
+  ✖ kritis 1  ▲ tinggi 0  ● sedang 1  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 1
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Versi perbaikan ada       : 1 dari 1
+  Reachability              : tidak dianalisis
+  Rilis < 3d lalu           : 0
+  Integritas lockfile       : 1
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+✖ Temuan: 2 (1 menggagalkan policy, 1 peringatan, 0 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+✖ Policy: GAGAL (severity-threshold)
+
+by:sumberdev · https://sumberdev.com

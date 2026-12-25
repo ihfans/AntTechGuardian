@@ -99,6 +99,14 @@ selects another database file. The scan never uses the network.
   are not compared. Those with advisories are listed under `not_checked`.
   The same holds for GitHub Actions pinned to a commit or to a name that
   can move. This does not change the exit code.
+- **Packages from other sources.** Advisories are about the packages of the
+  public registry. When a lockfile or requirements file obtains a package
+  from git, another registry or a path, an affected version is still a
+  finding, with a lower confidence and the source in its evidence. A version
+  outside the affected ranges proves nothing for such a package, so its
+  advisories are listed under `not_checked` with the source; the exit code
+  does not change. Well-known public mirrors count as the public registry
+  ([ADR-0040](adr/0040-packages-from-other-sources.md)).
 - No finding does not prove that a package is safe: only known, published
   advisories are matched.
 - A scan without any package does not open the database.
@@ -518,7 +526,7 @@ by:sumberdev · https://sumberdev.com
 | `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems that are not matched with advisories: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
-| `not_checked[]` | Dependencies without a known version that have advisories: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, and for [GitHub Actions](#github-actions) `ref_kind` and `version_comment` (what a comment next to a commit claims, not verified). |
+| `not_checked[]` | Dependencies whose advisories are open, because their version is not known or they do not come from the public registry: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, and for [GitHub Actions](#github-actions) `ref_kind` and `version_comment` (what a comment next to a commit claims, not verified). For packages from other sources `source_kind` (`vcs`, `other_host`, `local`, `unreadable`) and `source`; `declared` is then the installed version. |
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Every `scope.exclude` entry in configuration order; absent when there are none: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
@@ -563,7 +571,7 @@ The JSON field `status` names the answer:
 | --- | --- | --- |
 | `affected` | At least one package version is affected. | `0` |
 | `undetermined` | A named package is installed, but the advisory cannot be evaluated for its version. | `3` |
-| `not_checked` | A named package is declared, but its installed version is not known. That includes GitHub Actions pinned to a commit or to a name that can move. | `3` |
+| `not_checked` | A named package is declared, but its installed version is not known. That includes GitHub Actions pinned to a commit or to a name that can move. Or it is installed from another source than the public registry, with a version outside the affected ranges. | `3` |
 | `no_database` | The vulnerability database does not exist. | `3` |
 | `unknown` | The identifier is neither in the database nor among the findings. It may still exist. | `3` |
 | `withdrawn` | The advisory was withdrawn by its publisher. | `0` |

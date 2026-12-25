@@ -1,0 +1,45 @@
+AntTechGuardian: explain RUSTSEC-2021-0003
+
+Target   : .
+Cakupan  : lengkap
+Database : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+
+Advisory RUSTSEC-2021-0003 (alias: CVE-2021-25900, GHSA-43w2-9j62-hq99)
+  Ringkasan : Buffer overflow in SmallVec::insert_many
+  Sumber    : osv-direct/test (diambil 2026-12-24 11:00 UTC)
+
+[✖ KRITIS] smallvec 1.6.0 (crates.io)
+  Kerentanan  : RUSTSEC-2021-0003 (alias: CVE-2021-25900, GHSA-43w2-9j62-hq99)
+  Package URL : pkg:cargo/smallvec@1.6.0?vcs_url=git%2Bhttps:%2F%2Fgithub.com%2Facme%2Frust-smallvec%400123456789abcdef0123456789abcdef01234567
+  Hubungan    : direct, scope prod, kedalaman 1
+  Versi aman  : 1.6.1 (minimum); semua yang dipublikasikan: 0.6.14, 1.6.1
+
+  Kenapa terdeteksi:
+    ✓ Versi terpasang 1.6.0 berada di range terdampak ">=0.6.3, <0.6.14 || >=1.0.0, <1.6.1" (RUSTSEC-2021-0003)
+    ✓ Paket cocok dengan nama smallvec dan ekosistem crates.io di advisory (RUSTSEC-2021-0003)
+    ✓ Sumber advisory: osv-direct/test, RUSTSEC-2021-0003 (diambil 2026-12-24 11:00 UTC)
+    ✓ Versi berasal dari Cargo.lock:10 (pasti), temuan agf1-6a66c1c7615329e9f8150453acf40273
+      Bukan paket publik: dari repository version control: https://github.com/acme/rust-smallvec. Bisa jadi fork atau paket lain, jadi confidence-nya lebih rendah.
+
+  Dependency path (1 dari 1):
+    . (project yang di-scan)
+    └─ smallvec@1.6.0 (direct, prod)
+
+  Konteks risiko:
+    Level risiko : kritis (risk-model/v0, aturan: base-cvss, kev-unavailable)
+    CVSS         : 9.8 (v3.1, RUSTSEC-2021-0003; dihitung antguard dari CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H)
+    EPSS         : tidak tersedia (antguard belum punya data EPSS)
+    CISA KEV     : tidak bisa dicek (tidak ada katalog di database; jalankan antguard db update --source cisa-kev)
+    Reachability : tidak tersedia (belum ada analisis reachability)
+    Provenance   : tidak tersedia (provenance belum dicek)
+
+  Confidence:
+    Identifikasi paket : rendah
+    Kecocokan advisory : tinggi
+    Versi terdampak    : rendah
+    Bukti reachability : tidak tersedia
+    Remediation        : tidak tersedia
+
+RUSTSEC-2021-0003 berdampak pada project ini (versi paket terdampak: 1). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini.
+
+by:sumberdev · https://sumberdev.com

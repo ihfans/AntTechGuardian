@@ -50,6 +50,15 @@
 // where a wrong bound would hide malware. [BoundedOut] tells which entries no
 // longer match a version because of it.
 //
+// # Packages from other sources
+//
+// Advisories are about the packages of the public registry. A package that a
+// file obtains from git, another registry or a file (see [ForeignSources])
+// has the same name, but it can be a fork, a build of its own or an unrelated
+// package. A version that is affected is still a finding, with a lower
+// confidence and the source in its evidence. A version that is not affected
+// proves nothing, so the advisories are listed in [Result.NotChecked].
+//
 // # Unresolved versions
 //
 // Packages whose version is not determined by the scanned files (a range
@@ -73,6 +82,7 @@ import (
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/risk"
 	"github.com/ihfans/AntTechGuardian/internal/engine/severity"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
@@ -144,8 +154,9 @@ type Undetermined struct {
 	Issues []string
 }
 
-// NotChecked is a dependency whose version is unknown, so it was not
-// compared with the advisories that exist for its name.
+// NotChecked is a dependency for which the advisories that exist for its name
+// are open: its version is unknown, or it is not the published package (see
+// Source).
 type NotChecked struct {
 	// Ecosystem and Name identify the package.
 	Ecosystem domain.Ecosystem
@@ -157,8 +168,13 @@ type NotChecked struct {
 	// VersionComment is what a comment next to a pinned commit claims the
 	// version to be. It is information only: nothing verified it.
 	VersionComment string
+	// Source is set when the version is known and outside of the affected
+	// ranges, but the package does not come from the public registry.
+	Source lockintegrity.Source
 	// Advisories lists the identifiers of the advisories (not withdrawn)
-	// that exist for the name, sorted. Empty when there are none.
+	// that exist for the name, sorted. Empty when there are none. With a
+	// Source, those that yielded a finding or could not be evaluated are
+	// left out.
 	Advisories []domain.AdvisoryID
 }
 
@@ -211,7 +227,7 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 	type outcome struct {
 		findings     []domain.Finding
 		undetermined []Undetermined
-		notChecked   *NotChecked
+		notChecked   []NotChecked
 		notMatched   *domain.Package
 		compared     bool
 		ids          []domain.AdvisoryID
@@ -236,14 +252,24 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 					continue
 				}
 				if !Comparable(&n.Package) {
-					o.notChecked = notCheckedPackage(n, advs)
+					o.notChecked = []NotChecked{*notCheckedPackage(n, advs)}
 					continue
 				}
 				o.compared = true
 				for _, a := range advs {
 					o.ids = append(o.ids, a.ID)
 				}
-				o.findings, o.undetermined, o.err = matchPackage(ctx, n, advs, g, opts.KEV, now)
+				var clear []domain.AdvisoryID
+				o.findings, o.undetermined, clear, o.err = matchPackage(ctx, n, advs, g, opts.KEV, now)
+				if len(clear) == 0 {
+					continue
+				}
+				for _, f := range ForeignSources(&n.Package) {
+					o.notChecked = append(o.notChecked, NotChecked{
+						Ecosystem: n.Package.Ecosystem, Name: n.Package.Name, Declared: n.Package.Version,
+						Location: f.Location, Source: f.Source, Advisories: clear,
+					})
+				}
 			}
 		})
 	}
@@ -271,9 +297,7 @@ feed:
 		}
 		res.Findings = append(res.Findings, o.findings...)
 		res.Undetermined = append(res.Undetermined, o.undetermined...)
-		if o.notChecked != nil {
-			res.NotChecked = append(res.NotChecked, *o.notChecked)
-		}
+		res.NotChecked = append(res.NotChecked, o.notChecked...)
 		if o.notMatched != nil {
 			res.NotMatched = append(res.NotMatched, *o.notMatched)
 		}
@@ -407,11 +431,10 @@ func evaluateGroups(advs []*domain.Advisory, p *domain.Package) [][]record {
 	return groups
 }
 
-// matchPackage evaluates the advisories of one resolved package.
-func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, kev KEVSource, now time.Time) ([]domain.Finding, []Undetermined, error) {
+// matchPackage evaluates the advisories of one resolved package. clear lists
+// the records that do not affect its version.
+func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, kev KEVSource, now time.Time) (findings []domain.Finding, undetermined []Undetermined, clear []domain.AdvisoryID, _ error) {
 	p := n.Package
-	var findings []domain.Finding
-	var undetermined []Undetermined
 	for _, grp := range evaluateGroups(advs, &p) {
 		ids := groupIDs(grp)
 		var affected, open []record
@@ -429,12 +452,12 @@ func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g 
 			if kev != nil {
 				var err error
 				if kevs, err = lookupKEV(ctx, kev, ids); err != nil {
-					return nil, nil, err
+					return nil, nil, nil, err
 				}
 			}
 			fs, err := buildFindings(n, affected, ids, g, kev != nil, kevs, now)
 			if err != nil {
-				return nil, nil, err
+				return nil, nil, nil, err
 			}
 			findings = append(findings, fs...)
 		case len(open) > 0:
@@ -449,9 +472,13 @@ func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g 
 				}
 			}
 			undetermined = append(undetermined, u)
+		default:
+			for _, r := range grp {
+				clear = append(clear, r.adv.ID)
+			}
 		}
 	}
-	return findings, undetermined, nil
+	return findings, undetermined, domain.SortAdvisoryIDs(clear), nil
 }
 
 // groupByAlias partitions records into groups of records that share an
@@ -580,6 +607,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 	}
 	riskResult := risk.Evaluate(in, now)
 	paths := g.Paths(n.Key, MaxPaths)
+	foreign := ForeignSources(&p)
 
 	var out []domain.Finding
 	seenPath := map[string]bool{}
@@ -593,12 +621,16 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 		ev := slices.Clone(evidence)
 		l := loc
 		origin := map[string]string{"certainty": "exact", "version": p.Version}
-		version := domain.ConfidenceHigh
+		identity, version := domain.ConfidenceHigh, domain.ConfidenceHigh
 		if p.Ecosystem == domain.EcosystemGitHubActions {
 			// The version is the name of a tag, which can be moved to
 			// other code. Nothing here looked at the code.
 			origin["ref_kind"] = string(domain.ClassifyGitRef(p.Version))
 			version = domain.ConfidenceMedium
+		}
+		if i := slices.IndexFunc(foreign, func(f ForeignSource) bool { return f.Location.Path == loc.Path }); i >= 0 {
+			identity, version = foreign[i].confidence()
+			origin["source_kind"], origin["source"] = string(foreign[i].Kind), foreign[i].Shown
 		}
 		ev = append(ev, domain.Evidence{
 			Kind:     domain.EvidenceVersionOrigin,
@@ -630,8 +662,9 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 			Risk:          riskResult,
 			Confidence: domain.Confidence{
 				// The version comes from a lockfile or an exact pin, and
-				// the advisory names this ecosystem and package.
-				PackageIdentification: domain.ConfidenceHigh,
+				// the advisory names this ecosystem and package. Whether
+				// it is that package depends on its source.
+				PackageIdentification: identity,
 				VulnerabilityMatch:    domain.ConfidenceHigh,
 				// The version was evaluated against the published ranges.
 				AffectedVersion: version,

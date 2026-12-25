@@ -1,0 +1,36 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 1 ditemukan (1 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 1 (direct 1, transitive 0)
+Cakupan        : lengkap
+Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+Pencocokan     : 1 paket dicocokkan dengan 1 advisory: 0 temuan, 0 tak bisa diputuskan
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 0 TIDAK DIPERIKSA
+
+Ada advisory untuk paket publik dengan nama ini. Paket di bawah berasal dari tempat lain, jadi versi di luar range terdampak tidak menunjukkan bahwa paketnya tidak terdampak:
+  smallvec 1.6.1 (Cargo.lock:10): 1 advisory (RUSTSEC-2021-0003)
+      dari repository version control: https://github.com/acme/rust-smallvec
+
+Cooldown rilis tidak berlaku untuk 1 dependency git, URL, atau path: itu bukan rilis registry.
+
+Integritas lockfile (entri diperiksa: 1, temuan: 1):
+  [● SEDANG] AG-LOCK-002  smallvec 1.6.1 (crates.io)
+      dipasang dari repositori version control, bukan dari registry
+      di Cargo.lock:10: https://github.com/acme/rust-smallvec
+      policy: peringatan (severity-threshold)
+
+Ringkasan:
+  ✖ kritis 0  ▲ tinggi 0  ● sedang 1  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 0
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0
+  Integritas lockfile       : 1
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+! Temuan: 1 (0 menggagalkan policy, 1 peringatan, 0 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+  Tidak ada advisory yang diketahui cocok dengan 1 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+! Policy: lolos dengan peringatan (1). Temuan di atas tetap perlu ditinjau.
+
+by:sumberdev · https://sumberdev.com

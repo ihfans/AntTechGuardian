@@ -312,8 +312,8 @@ type scanReport struct {
 	// Undetermined lists advisories for which the scan could not decide
 	// whether the installed version is affected (exit code 3).
 	Undetermined []scanUndetermined `json:"undetermined"`
-	// NotChecked lists dependencies without a known version for which
-	// advisories exist; they were not compared.
+	// NotChecked lists dependencies whose advisories are open: the version
+	// is not known, or the package is not from the public registry.
 	NotChecked []scanNotChecked `json:"not_checked"`
 	// NotMatched lists packages of ecosystems that are not matched with
 	// advisories: container image references.
@@ -386,8 +386,7 @@ type scanSummary struct {
 	Advisories int `json:"advisories"`
 	// Undetermined counts advisories that could not be decided.
 	Undetermined int `json:"undetermined"`
-	// NotChecked counts dependencies without a known version that have
-	// advisories.
+	// NotChecked counts the entries of not_checked.
 	NotChecked int `json:"not_checked"`
 	// NotMatched counts packages of ecosystems without advisory data.
 	NotMatched int `json:"not_matched"`

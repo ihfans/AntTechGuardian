@@ -1,0 +1,36 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 1 found (1 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 1 (direct 1, transitive 0)
+Coverage         : complete
+Database         : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
+Matching         : 1 packages compared with 1 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 0 NOT CHECKED
+
+Advisories exist for the public packages with these names. These packages come from elsewhere, so a version outside of the affected ranges does not show that they are unaffected:
+  smallvec 1.6.1 (Cargo.lock:10): 1 advisories (RUSTSEC-2021-0003)
+      from a version control repository: https://github.com/acme/rust-smallvec
+
+Release cooldown does not apply to 1 git, URL or path dependencies: they are not registry releases.
+
+Lockfile integrity (entries examined: 1, findings: 1):
+  [● MEDIUM] AG-LOCK-002  smallvec 1.6.1 (crates.io)
+      installed from a version control repository, not from a registry
+      in Cargo.lock:10: https://github.com/acme/rust-smallvec
+      policy: warning (severity-threshold)
+
+Summary:
+  ✖ critical 0  ▲ high 0  ● medium 1  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 0
+  Lockfile integrity    : 1
+
+✔ Scan completed: every file found was parsed.
+! Findings: 1 (0 fail the policy, 1 warnings, 0 accepted by exceptions). This is not a clean result.
+  No known advisory matched the 1 packages compared. This does not prove that they are safe.
+! Policy: passed with warnings (1). The findings above still need a review.
+
+by:sumberdev · https://sumberdev.com

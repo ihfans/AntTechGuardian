@@ -78,6 +78,9 @@ explain_confidence_medium = "medium"
 explain_confidence_high = "high"
 
 explain_not_checked_heading = "Named by the advisory, but not compared (the installed version is not known):"
+explain_other_source_heading = "Named by the advisory, but not the public package (a version outside of the affected ranges does not show that it is unaffected):"
+explain_other_source = "Not the public package: {{.Source}}. It may be a fork or an unrelated package, so the confidence is lower."
+explain_result_other_source = "UNDETERMINED: a package with a name from {{.ID}} is installed, but it does not come from the public registry. Its version is outside of the affected ranges, which proves nothing for such a package. It may be affected."
 explain_upper_bound = "Only because of an upper bound outside of the range: {{.Advisory}} ({{.Source}}) publishes {{.Range}} without an end and states \"{{.Bound}}\" in {{.Field}}."
 explain_not_affected_heading = "Installed versions outside the affected ranges:"
 

@@ -100,6 +100,14 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   dicocokkan. Yang punya advisory dicantumkan di `not_checked`. Begitu juga
   GitHub Actions yang di-pin ke commit atau ke nama yang bisa dipindah. Ini
   tidak mengubah exit code.
+- **Paket dari sumber lain.** Advisory membahas paket di registry publik.
+  Bila lockfile atau file requirements mengambil paket dari git, registry
+  lain, atau path, versi yang terdampak tetap menjadi temuan, dengan
+  confidence lebih rendah dan sumbernya di bukti. Versi di luar range
+  terdampak tidak membuktikan apa pun untuk paket seperti ini, jadi
+  advisory-nya dicantumkan di `not_checked` beserta sumbernya; exit code
+  tidak berubah. Mirror publik yang dikenal dianggap registry publik
+  ([ADR-0040](adr/0040-packages-from-other-sources.md)).
 - Tidak ada temuan bukan bukti bahwa paket aman: hanya advisory yang
   diketahui dan sudah dipublikasikan yang dicocokkan.
 - Scan tanpa paket sama sekali tidak membuka database.
@@ -538,7 +546,7 @@ by:sumberdev · https://sumberdev.com
 | `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`), `general_secrets[]`, `search`, `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem yang tidak dicocokkan dengan advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
-| `not_checked[]` | Dependency tanpa versi pasti yang punya advisory: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, dan untuk [GitHub Actions](#github-actions) `ref_kind` serta `version_comment` (klaim komentar di samping commit, tidak diverifikasi). |
+| `not_checked[]` | Dependency yang advisory-nya belum terjawab, karena versinya tidak diketahui atau paketnya tidak berasal dari registry publik: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, dan untuk [GitHub Actions](#github-actions) `ref_kind` serta `version_comment` (klaim komentar di samping commit, tidak diverifikasi). Untuk paket dari sumber lain `source_kind` (`vcs`, `other_host`, `local`, `unreadable`) dan `source`; `declared` lalu berisi versi terpasang. |
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Setiap entri `scope.exclude` sesuai urutan konfigurasi; tidak ada bila tidak ada entri: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
@@ -582,7 +590,7 @@ Field JSON `status` menyebut jawabannya:
 | --- | --- | --- |
 | `affected` | Setidaknya satu versi paket terdampak. | `0` |
 | `undetermined` | Paket yang disebut terpasang, tetapi advisory-nya tidak bisa dievaluasi untuk versinya. | `3` |
-| `not_checked` | Paket yang disebut dideklarasikan, tetapi versi terpasangnya tidak diketahui. Termasuk GitHub Actions yang di-pin ke commit atau ke nama yang bisa dipindah. | `3` |
+| `not_checked` | Paket yang disebut dideklarasikan, tetapi versi terpasangnya tidak diketahui. Termasuk GitHub Actions yang di-pin ke commit atau ke nama yang bisa dipindah. Atau paket itu dipasang dari sumber selain registry publik, dengan versi di luar range terdampak. | `3` |
 | `no_database` | Database kerentanan tidak ada. | `3` |
 | `unknown` | ID tidak ada di database maupun di antara temuan. Kerentanannya tetap mungkin ada. | `3` |
 | `withdrawn` | Advisory ditarik oleh penerbitnya. | `0` |

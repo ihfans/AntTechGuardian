@@ -44,6 +44,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0036](0036-scope-exclusions.md) | Paths excluded from a scan | Accepted |
 | [0038](0038-github-actions-advisories.md) | Matching GitHub Actions with advisories | Accepted |
 | [0039](0039-upper-bound-outside-the-range.md) | Upper bounds that GitHub states outside of the range | Accepted |
+| [0040](0040-packages-from-other-sources.md) | Packages that do not come from the public registry | Accepted |
 
 ## Adding an ADR
 

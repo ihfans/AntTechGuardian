@@ -1,0 +1,19 @@
+AntTechGuardian: explain RUSTSEC-2021-0003
+
+Target   : .
+Coverage : complete
+Database : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
+
+Advisory RUSTSEC-2021-0003 (aliases: CVE-2021-25900, GHSA-43w2-9j62-hq99)
+  Summary : Buffer overflow in SmallVec::insert_many
+  Source  : osv-direct/test (fetched 2026-12-24 11:00 UTC)
+  Packages named by the advisory:
+    smallvec (crates.io), fixed in: 0.6.14, 1.6.1
+
+Named by the advisory, but not the public package (a version outside of the affected ranges does not show that it is unaffected):
+  smallvec 1.6.1 (crates.io) Cargo.lock:10
+    from a version control repository: https://github.com/acme/rust-smallvec
+
+UNDETERMINED: a package with a name from RUSTSEC-2021-0003 is installed, but it does not come from the public registry. Its version is outside of the affected ranges, which proves nothing for such a package. It may be affected.
+
+by:sumberdev · https://sumberdev.com

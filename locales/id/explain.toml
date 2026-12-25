@@ -78,6 +78,9 @@ explain_confidence_medium = "sedang"
 explain_confidence_high = "tinggi"
 
 explain_not_checked_heading = "Disebut advisory, tetapi tidak dicocokkan (versi terpasangnya tidak diketahui):"
+explain_other_source_heading = "Disebut advisory, tetapi bukan paket publik (versi di luar range terdampak tidak menunjukkan bahwa paketnya tidak terdampak):"
+explain_other_source = "Bukan paket publik: {{.Source}}. Bisa jadi fork atau paket lain, jadi confidence-nya lebih rendah."
+explain_result_other_source = "TIDAK BISA DIPUTUSKAN: paket dengan nama dari {{.ID}} terpasang, tetapi tidak berasal dari registry publik. Versinya di luar range terdampak, dan itu tidak membuktikan apa pun untuk paket seperti ini. Paket itu mungkin terdampak."
 explain_upper_bound = "Hanya karena batas atas di luar range: {{.Advisory}} ({{.Source}}) menerbitkan {{.Range}} tanpa akhir dan menyebut \"{{.Bound}}\" di {{.Field}}."
 explain_not_affected_heading = "Versi terpasang di luar range terdampak:"
 
