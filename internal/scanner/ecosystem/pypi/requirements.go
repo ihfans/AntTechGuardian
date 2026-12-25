@@ -28,6 +28,8 @@ type reqEntry struct {
 	set        pep440.SpecifierSet
 	version    string // pinned version, empty when unresolved
 	constraint bool
+	// python is the "python" constraint of a Poetry dependency.
+	python string
 	// via lists the "# via" annotations written by pip-compile and
 	// uv pip compile; hasVia is set when the line has any.
 	via    []string

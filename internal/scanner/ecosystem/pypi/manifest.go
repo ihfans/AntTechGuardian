@@ -3,7 +3,6 @@
 package pypi
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"io/fs"
@@ -18,16 +17,16 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/version/pep440"
 )
 
-// pyprojectLocks are the lockfiles that record what a pyproject.toml
-// declares.
-var pyprojectLocks = []string{poetryLock, uvLock, pdmLock}
-
-// pyprojectExtra holds the fields of a pyproject.toml that only matter when
-// there is no lockfile, next to those of [pyprojectFile].
+// pyprojectExtra holds the fields of a pyproject.toml that the lockfile
+// parsers do not need, next to those of [pyprojectFile].
 type pyprojectExtra struct {
+	BuildSystem struct {
+		Backend string `toml:"build-backend"`
+	} `toml:"build-system"`
 	Project struct {
-		Name    string   `toml:"name"`
-		Dynamic []string `toml:"dynamic"`
+		Name           string   `toml:"name"`
+		RequiresPython string   `toml:"requires-python"`
+		Dynamic        []string `toml:"dynamic"`
 	} `toml:"project"`
 	Tool struct {
 		UV struct {
@@ -144,12 +143,17 @@ type manifestParser struct {
 	// listed holds the names that other files next to this one resolve or
 	// report.
 	listed map[string]bool
+	// lock is what the lockfiles that cover the project record.
+	lock *lockRecord
+	// pythons holds the Python versions the project supports, nil when it
+	// does not say.
+	pythons []string
 }
 
-// parsePyproject parses a pyproject.toml. With a lockfile that covers it, it
-// contributes nothing: the lockfile is the source of truth, and its parser
-// reads the direct dependencies. Otherwise every declaration is reported as
-// a requirement, like those of a requirements file.
+// parsePyproject parses a pyproject.toml. Every declaration is reported as a
+// requirement, like those of a requirements file, except for what a lockfile
+// that covers the project records: that is the source of truth, and its
+// parser reports it.
 func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
 	data, err := readFile(fsys, p)
 	if err != nil {
@@ -159,11 +163,6 @@ func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRes
 	var raw map[string]any
 	if _, err := toml.Decode(string(data), &raw); err != nil {
 		return fail(err)
-	}
-	if locked, err := coveredByLock(ctx, fsys, path.Dir(p)); err != nil {
-		return nil, err
-	} else if locked {
-		return newBuilder(ctx).result()
 	}
 	var f pyprojectFile
 	if _, err := toml.Decode(string(data), &f); err != nil {
@@ -177,6 +176,14 @@ func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRes
 		reqParser: reqParser{ctx: ctx, fsys: fsys, visited: map[string]bool{}},
 		path:      p, self: normalizeName(x.Project.Name), sources: map[string][]*depSource{},
 	}
+	if m.lock, err = readLocks(ctx, fsys, path.Dir(p)); err != nil {
+		return nil, err
+	}
+	python := x.Project.RequiresPython
+	if python == "" {
+		python, _ = f.Tool.Poetry.Dependencies["python"].(string)
+	}
+	m.pythons = supportedPythons(python)
 	others, err := m.siblings()
 	if err != nil {
 		return nil, err
@@ -188,8 +195,11 @@ func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRes
 		return fail(err)
 	}
 	tool, _ := raw["tool"].(map[string]any)
-	_, poetry := tool["poetry"]
-	if err := m.dynamic(&x, poetry || others); err != nil {
+	poetry, isPoetry := tool["poetry"].(map[string]any)
+	if b := x.BuildSystem.Backend; b != "" && !strings.Contains(b, "poetry") {
+		poetry = nil // the table is not what the build uses
+	}
+	if err := m.dynamic(&x, poetry, isPoetry || others || m.lock.found); err != nil {
 		return fail(err)
 	}
 	return m.build()
@@ -327,6 +337,7 @@ func (m *manifestParser) poetry(deps map[string]any, scope domain.Scope, skip ma
 				return err
 			}
 			e.req.Marker, _ = t["markers"].(string)
+			e.python, _ = t["python"].(string)
 			extras, _ := t["extras"].([]any)
 			for _, x := range extras {
 				if s, ok := x.(string); ok {
@@ -402,8 +413,11 @@ func fromSource(e *reqEntry, s *depSource) *reqEntry {
 // add records one declaration.
 func (m *manifestParser) add(e *reqEntry, scope domain.Scope) {
 	name := normalizeName(e.req.Name)
-	if name != "" && name == m.self {
+	if name != "" && name == m.self && e.req.Specifier == "" && e.req.Kind == domain.RequirementRegistry {
 		return // the project's own extras, which are read as well
+	}
+	if m.locked(e) {
+		return
 	}
 	e.req.Scope, e.req.Location = scope, domain.Location{Path: m.path}
 	if e.req.Kind == domain.RequirementRegistry && len(m.sources[name]) > 0 {
@@ -422,6 +436,20 @@ func (m *manifestParser) add(e *reqEntry, scope domain.Scope) {
 		return // the other file says more about it
 	}
 	m.entries = append(m.entries, e)
+}
+
+// locked reports whether a lockfile accounts for the declaration e: it
+// records the package, or the package is left out because no Python version
+// the project supports needs it. A declaration that is missing for another
+// reason (a stale lockfile, a group that was not locked) is not accounted
+// for.
+func (m *manifestParser) locked(e *reqEntry) bool {
+	name := normalizeName(e.req.Name)
+	if !m.lock.found || name == "" {
+		return false
+	}
+	return m.lock.names[name] || (e.req.Marker != "" && m.lock.conditional[name]) ||
+		neverApplies(append(markerClauses(e.req.Marker), specClauses(e.python)...), m.pythons)
 }
 
 // siblings reads the names in the requirements files and Pipenv files next
@@ -461,122 +489,84 @@ func (m *manifestParser) siblings() (bool, error) {
 }
 
 // dynamic handles the dependency fields that [project] leaves to the build
-// backend. elsewhere is set when another table or file lists them.
-// Otherwise only the files named for setuptools can be read; what code or a
-// plugin computes is unknown, and an empty list would hide that.
-func (m *manifestParser) dynamic(x *pyprojectExtra, elsewhere bool) error {
+// backend. They are known when a lockfile was resolved with them, when
+// Poetry's own table (nil when the build does not use it) lists them, or
+// when they are in files named for setuptools. What code or a plugin
+// computes is unknown, and an empty list would hide that: it is an error, or
+// an unresolved entry when elsewhere is set, because then another file
+// probably lists them.
+func (m *manifestParser) dynamic(x *pyprojectExtra, poetry map[string]any, elsewhere bool) error {
 	st := x.Tool.Setuptools.Dynamic
 	for _, field := range []string{"dependencies", "optional-dependencies"} {
 		if !slices.Contains(x.Project.Dynamic, field) {
 			continue
 		}
-		sets, scope := []setuptoolsFiles{st.Dependencies}, domain.ScopeProd
+		sets, scope, table := []setuptoolsFiles{st.Dependencies}, domain.ScopeProd, "dependencies"
 		if field == "optional-dependencies" {
-			sets, scope = nil, domain.ScopeOptional
+			sets, scope, table = nil, domain.ScopeOptional, "extras"
 			for _, g := range sortedKeys(st.OptionalDependencies) {
 				sets = append(sets, st.OptionalDependencies[g])
 			}
 		}
-		read := 0
+		read, missing := 0, 0
 		for _, s := range sets {
 			files, err := s.paths()
 			if err != nil {
 				return err
 			}
 			for _, name := range files {
-				if err := m.requirementsFile(name, scope); err != nil {
+				ok, err := m.requirementsFile(name, scope, elsewhere)
+				if err != nil {
 					return err
 				}
-				read++
+				if ok {
+					read++
+				} else {
+					missing++
+				}
 			}
 		}
-		if read == 0 && !elsewhere {
+		if _, ok := poetry[table]; ok || m.lock.project || (m.lock.defaults && field == "dependencies") || (read > 0 && missing == 0) {
+			continue
+		}
+		if !elsewhere {
 			return fmt.Errorf("project.%s is dynamic: the list comes from code or a build plugin, which is never run; add a lockfile or a requirements file next to it", field)
 		}
+		m.entries = append(m.entries, &reqEntry{req: domain.Requirement{
+			Kind: domain.RequirementPath, Source: "project." + field + " (dynamic)",
+			Scope: scope, Location: domain.Location{Path: m.path},
+		}})
 	}
 	return nil
 }
 
 // requirementsFile reads a requirements file that setuptools takes the
-// dependencies from, unless its name makes the scan read it anyway.
-func (m *manifestParser) requirementsFile(name string, scope domain.Scope) error {
+// dependencies from, unless its name makes the scan read it anyway. It
+// returns false for a file that does not exist when optional is set.
+func (m *manifestParser) requirementsFile(name string, scope domain.Scope, optional bool) (bool, error) {
 	p, err := includePath(m.path, name)
 	if err != nil {
-		return err
+		return false, err
 	}
-	if ok, _ := path.Match(requirementsPattern, path.Base(p)); ok && exists(m.fsys, p) {
-		return nil
+	found := exists(m.fsys, p)
+	if !found && optional {
+		return false, nil
+	}
+	if ok, _ := path.Match(requirementsPattern, path.Base(p)); ok && found {
+		return true, nil
 	}
 	n := len(m.entries)
 	if err := m.file(p, false, 0); err != nil {
-		return err
+		return false, err
 	}
+	kept := m.entries[:n]
 	for _, e := range m.entries[n:] {
+		if !e.constraint && m.locked(e) {
+			continue
+		}
 		e.req.Scope = scope
+		kept = append(kept, e)
 	}
-	return nil
-}
-
-// coveredByLock reports whether a lockfile records the dependencies of the
-// pyproject.toml in dir: one next to it, or one in a directory above that
-// lists dir as a workspace member or path dependency.
-func coveredByLock(ctx context.Context, fsys fs.FS, dir string) (bool, error) {
-	for _, name := range pyprojectLocks {
-		if exists(fsys, path.Join(dir, name)) {
-			return true, nil
-		}
-	}
-	for anc := dir; anc != "."; {
-		anc = path.Dir(anc)
-		for _, name := range pyprojectLocks {
-			if err := ctx.Err(); err != nil {
-				return false, err
-			}
-			data, err := readFile(fsys, path.Join(anc, name))
-			if err != nil {
-				continue // missing, or reported by the scan on its own
-			}
-			if lockListsDir(data, anc, dir) {
-				return true, nil
-			}
-		}
-	}
-	return false, nil
-}
-
-// lockListsDir reports whether a lockfile in the directory anc has a package
-// that is installed from the directory dir. Only the package entries that
-// mention its path are decoded, because a large workspace asks this for each
-// of its members.
-func lockListsDir(data []byte, anc, dir string) bool {
-	const header = "[[package]]"
-	rel := strings.TrimPrefix(dir, anc+"/")
-	blocks := bytes.Split(append([]byte("\n"), data...), []byte("\n"+header))
-	for _, block := range blocks[1:] {
-		if !bytes.Contains(block, []byte(rel)) {
-			continue
-		}
-		var f struct {
-			Package []struct {
-				Source struct {
-					uvSource
-					Type string `toml:"type"`
-				} `toml:"source"`
-				Path string `toml:"path"` // PDM
-			} `toml:"package"`
-		}
-		if _, err := toml.Decode(header+string(block), &f); err != nil || len(f.Package) == 0 {
-			continue
-		}
-		local := f.Package[0].Path
-		if s := f.Package[0].Source; s.Type == "directory" {
-			local = s.URL
-		} else if s.local() {
-			local = s.localPath()
-		}
-		if local != "" && path.Join(anc, local) == dir {
-			return true
-		}
-	}
-	return false
+	m.entries = kept
+	return true, nil
 }

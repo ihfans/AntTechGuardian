@@ -40,16 +40,20 @@
 //     groups together with the pyproject.toml groups; direct dependencies
 //     come from the pyproject.toml ([project], [dependency-groups],
 //     [tool.pdm.dev-dependencies]).
-//   - pyproject.toml, only when no poetry.lock, uv.lock or pdm.lock covers
-//     it (next to it, or above it with an entry for its directory): the
-//     entries of [project], [dependency-groups], [tool.poetry],
-//     [tool.pdm.dev-dependencies] and [tool.uv] are reported like
-//     requirements. [tool.uv.sources] and Poetry tables tell which of them
-//     come from a repository, URL or path. An unpinned name that a
-//     requirements file or Pipenv file next to it lists is left to that
-//     file. A file that only configures tools declares nothing. Dynamic
-//     dependencies are read from the files named for setuptools; when only
-//     code or a plugin knows them, the file is a parse error.
+//   - pyproject.toml: the entries of [project], [dependency-groups],
+//     [tool.poetry], [tool.pdm.dev-dependencies] and [tool.uv] are reported
+//     like requirements, except for names that a poetry.lock, uv.lock or
+//     pdm.lock records that covers the file (next to it, or above it with an
+//     entry for its directory). An entry that is not locked because its
+//     marker excludes every supported Python version, or that uv recorded
+//     with a marker that never applies, is left out as well.
+//     [tool.uv.sources] and Poetry tables tell which entries come from a
+//     repository, URL or path. An unpinned name that a requirements file or
+//     Pipenv file next to it lists is left to that file. A file that only
+//     configures tools declares nothing. Dynamic dependencies are read from
+//     a lockfile resolved with them or from the files named for setuptools.
+//     When only code or a plugin knows them, they are an unresolved entry if
+//     another dependency file is next to it, and a parse error otherwise.
 //     [build-system] requirements and the environments of other tools
 //     (Hatch, Pixi, Rye) are not reported.
 //

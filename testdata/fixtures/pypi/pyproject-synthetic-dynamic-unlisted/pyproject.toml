@@ -1,0 +1,10 @@
+# A build plugin computes the dependencies, and the requirements file next to
+# this one is for development. All names are fictitious.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "antguard-fixture-app"
+version = "0.1.0"
+dynamic = ["dependencies"]

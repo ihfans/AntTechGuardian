@@ -1,0 +1,41 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-test@4.1",
+      "name": "antguard-fixture-test",
+      "version": "4.1",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "requirements-dev.txt:1"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "kind": "path",
+      "source": "project.dependencies (dynamic)",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "specifier": "==4.1",
+      "kind": "registry",
+      "location": "requirements-dev.txt:1",
+      "package": "pkg:pypi/antguard-fixture-test@4.1"
+    }
+  ]
+}

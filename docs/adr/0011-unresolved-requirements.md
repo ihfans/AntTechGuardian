@@ -53,11 +53,24 @@ VCS or URL source keep their locked version and carry a `vcs_url` or
 `download_url` Package URL qualifier, so they never merge with the registry
 release of the same name.
 
-A `pyproject.toml` without a lockfile is reported the same way. Dependencies
-it declares as `dynamic` and that only code or a build plugin knows are a
-gap: an empty list would look like a project without dependencies. Next to a
-requirements file they are taken to be listed there, which is a common setup
-but not verified.
+A `pyproject.toml` is reported the same way. A lockfile that covers it only
+replaces the declarations whose normalized name it records. Everything else
+is reported as without a lockfile, because a stale or partial lockfile would
+otherwise hide it. Two kinds of missing names are not reported, since the
+lockfile is right to leave them out: a marker (or Poetry `python` constraint)
+that excludes every Python version the project supports, and a declaration
+that `uv.lock` lists with a marker in its project metadata. Only the bounds
+on the Python version in a plain `and` marker are compared; any other marker
+is not evaluated, so the declaration stays visible.
+
+Dependencies declared as `dynamic` are known when they are in files named for
+setuptools, in the Poetry table the build uses, or in a lockfile that was
+resolved for the project. Otherwise only code or a build plugin knows them.
+With another dependency file next to it, such as `requirements-dev.txt`, the
+report has an unresolved entry `project.dependencies (dynamic)`: that file
+often holds the list, but nothing says so. Without one the file is a gap
+(`PARSE_ERROR`), because an empty list would look like a project without
+dependencies.
 
 ## Consequences
 

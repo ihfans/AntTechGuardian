@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic pyproject.toml whose dependencies are computed by a build plugin, next to a requirements file for development: an unresolved entry says that the list is unknown.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pyproject.toml",
+    "requirements-dev.txt"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-test",
+      "version": "4.1",
+      "direct": true,
+      "source": "requirements-dev.txt"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pyproject.toml",
+      "requirements-dev.txt"
+    ],
+    "failed": []
+  },
+  "tags": [
+    "synthetic",
+    "pyproject",
+    "manifest",
+    "dynamic"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

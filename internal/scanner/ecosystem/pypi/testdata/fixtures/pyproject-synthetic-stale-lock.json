@@ -1,0 +1,80 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "uv.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-locked@1.5.0",
+      "name": "antguard-fixture-locked",
+      "version": "1.5.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "uv.lock:16"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-missing@2.0",
+      "name": "antguard-fixture-missing",
+      "version": "2.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-win@1.0",
+      "name": "antguard-fixture-win",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-missing",
+      "specifier": "==2.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-missing@2.0"
+    },
+    {
+      "name": "antguard-fixture-missing-dev",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-missing-range",
+      "specifier": ">=2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-win",
+      "specifier": "==1.0",
+      "marker": "sys_platform == 'win32'",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-win@1.0"
+    }
+  ]
+}

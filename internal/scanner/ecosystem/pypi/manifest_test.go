@@ -17,6 +17,9 @@ func declared(res *domain.ParseResult) string {
 	var out []string
 	for _, r := range res.Requirements {
 		s := r.Name
+		if s == "" {
+			s = r.Source
+		}
 		if r.Kind != domain.RequirementRegistry {
 			s += ":" + string(r.Kind)
 		}
@@ -29,6 +32,15 @@ func declared(res *domain.ParseResult) string {
 	return strings.Join(out, " ")
 }
 
+// lockOf returns the package entries that all lockfile formats share.
+func lockOf(names ...string) string {
+	var b strings.Builder
+	for _, n := range names {
+		fmt.Fprintf(&b, "[[package]]\nname = %q\nversion = \"1\"\n\n", n)
+	}
+	return b.String()
+}
+
 func TestPyprojectSiblings(t *testing.T) {
 	const project = "[project]\nname = \"app\"\ndependencies = [\"a>=1\", \"b\", \"c==1.0\"]\n"
 	tests := map[string]struct {
@@ -36,16 +48,23 @@ func TestPyprojectSiblings(t *testing.T) {
 		want  string
 	}{
 		"alone":               {nil, "a b c="},
-		"poetry.lock":         {map[string]string{"poetry.lock": "x"}, ""},
-		"uv.lock":             {map[string]string{"uv.lock": "x"}, ""},
-		"pdm.lock":            {map[string]string{"pdm.lock": "x"}, ""},
+		"poetry.lock":         {map[string]string{"poetry.lock": lockOf("A", "b", "c")}, ""},
+		"uv.lock":             {map[string]string{"uv.lock": lockOf("a", "b", "c")}, ""},
+		"pdm.lock":            {map[string]string{"pdm.lock": lockOf("a", "b", "c")}, ""},
+		"two locks":           {map[string]string{"uv.lock": lockOf("a"), "poetry.lock": lockOf("b")}, "c="},
+		"empty uv.lock":       {map[string]string{"uv.lock": "version = 1\nrequires-python = \">=3.10\"\n"}, "a b c="},
+		"empty poetry.lock":   {map[string]string{"poetry.lock": "package = []\n"}, "a b c="},
+		"empty pdm.lock":      {map[string]string{"pdm.lock": ""}, "a b c="},
+		"stale lock":          {map[string]string{"uv.lock": lockOf("b", "other")}, "a c="},
+		"lock and file":       {map[string]string{"uv.lock": lockOf("b"), "requirements.txt": "a==1.5\n"}, "c="},
+		"unreadable lock":     {map[string]string{"uv.lock": "x"}, "a b c="},
 		"requirements":        {map[string]string{"requirements.txt": "A==1.5\nc==1.0\n"}, "b c="},
 		"other pin":           {map[string]string{"requirements.txt": "c==2.0\n"}, "a b c="},
 		"broken file":         {map[string]string{"requirements.txt": "-r https://h.example/x\na==1\n"}, "a b c="},
 		"Pipfile":             {map[string]string{"Pipfile": "[packages]\nb = \"*\"\n"}, "a c="},
 		"Pipfile.lock":        {map[string]string{"Pipfile.lock": `{"_meta":{"pipfile-spec":6},"default":{"a":{"version":"==1.1"}}}`}, "b c="},
 		"other directory":     {map[string]string{"docs/requirements.txt": "a==1.5\n"}, "a b c="},
-		"lock below":          {map[string]string{"sub/uv.lock": "x"}, "a b c="},
+		"lock below":          {map[string]string{"sub/uv.lock": lockOf("a", "b", "c")}, "a b c="},
 		"unrelated file":      {map[string]string{"requirements.in": "a==1.5\n"}, "a b c="},
 		"setup.py is ignored": {map[string]string{"setup.py": "raise SystemExit(1)\n"}, "a b c="},
 	}
@@ -70,7 +89,7 @@ func TestPyprojectWorkspace(t *testing.T) {
 		file, lock string
 		covered    bool
 	}{
-		"uv editable":      {"uv.lock", "version = 1\n\n[[package]]\nname = \"a\"\nsource = { editable = \"packages/a\" }\n\n[[package]]\nname = \"x\"\n", true},
+		"uv editable":      {"uv.lock", "version = 1\n\n[[package]]\nname = \"a\"\nsource = { editable = \"packages/a\" }\n", true},
 		"uv virtual":       {"uv.lock", "[[package]]\nname = \"a\"\nsource = { virtual = \"packages/a\" }\n", true},
 		"uv other member":  {"uv.lock", "version = 1\n[[package]]\nname = \"a\"\nsource = { editable = \"packages/a-b\" }\n", false},
 		"uv registry":      {"uv.lock", "version = 1\n[[package]]\nname = \"a\"\nsource = { registry = \"packages/a\" }\n", false},
@@ -81,6 +100,7 @@ func TestPyprojectWorkspace(t *testing.T) {
 		"broken":           {"uv.lock", "version = 1\n[[package]]\npackages/a\n", false},
 	} {
 		t.Run(name, func(t *testing.T) {
+			tt.lock += "\n" + lockOf("x")
 			res := mustParse(t, map[string]string{"packages/a/pyproject.toml": project, tt.file: tt.lock}, "packages/a/pyproject.toml")
 			if got := len(res.Requirements) == 0; got != tt.covered {
 				t.Errorf("covered = %v, want %v", got, tt.covered)
@@ -89,6 +109,13 @@ func TestPyprojectWorkspace(t *testing.T) {
 			res = mustParse(t, map[string]string{"r/packages/a/pyproject.toml": project, "r/" + tt.file: tt.lock}, "r/packages/a/pyproject.toml")
 			if got := len(res.Requirements) == 0; got != tt.covered {
 				t.Errorf("nested: covered = %v, want %v", got, tt.covered)
+			}
+			// What the lockfile does not record is reported in any case.
+			res = mustParse(t, map[string]string{
+				"packages/a/pyproject.toml": strings.Replace(project, "x>=1", "y==1", 1), tt.file: tt.lock,
+			}, "packages/a/pyproject.toml")
+			if got := declared(res); got != "y=" {
+				t.Errorf("not locked: declared %q", got)
 			}
 		})
 	}
@@ -130,6 +157,8 @@ func TestPyprojectSources(t *testing.T) {
 
 func TestPyprojectDynamic(t *testing.T) {
 	const head = "[project]\nname = \"app\"\ndynamic = [\"dependencies\"]\n"
+	const gap, extrasGap = "project.dependencies (dynamic):path", "project.optional-dependencies (dynamic):path"
+	extras := strings.Replace(head, "dependencies", "optional-dependencies", 1)
 	setuptools := func(v string) string {
 		return head + "[tool.setuptools.dynamic]\ndependencies = { file = " + v + " }\n"
 	}
@@ -139,8 +168,20 @@ func TestPyprojectDynamic(t *testing.T) {
 		want    string // "error: ..." for a failure
 	}{
 		"code":           {head, nil, "error: project.dependencies is dynamic"},
-		"requirements":   {head, map[string]string{"requirements.txt": "a==1\n"}, ""},
-		"lockfile":       {head, map[string]string{"uv.lock": ""}, ""},
+		"requirements":   {head, map[string]string{"requirements.txt": "a==1\n"}, gap},
+		"other file":     {head, map[string]string{"requirements-dev.txt": "a==1\n"}, gap},
+		"Pipfile":        {head, map[string]string{"Pipfile": ""}, gap},
+		"empty lock":     {head, map[string]string{"uv.lock": "version = 1\n"}, gap},
+		"uv.lock":        {head, map[string]string{"uv.lock": "[[package]]\nname = \"app\"\nsource = { editable = \".\" }\n"}, ""},
+		"other project":  {head, map[string]string{"uv.lock": "[[package]]\nname = \"b\"\nsource = { editable = \"b\" }\n"}, gap},
+		"poetry.lock":    {head, map[string]string{"poetry.lock": lockOf("a")}, gap},
+		"pdm.lock":       {head, map[string]string{"pdm.lock": "[metadata]\ngroups = [\"default\"]\n\n" + lockOf("a")}, ""},
+		"pdm.lock dev":   {head, map[string]string{"pdm.lock": "[metadata]\ngroups = [\"dev\"]\n\n" + lockOf("a")}, gap},
+		"pdm extras":     {extras, map[string]string{"pdm.lock": "[metadata]\ngroups = [\"default\"]\n\n" + lockOf("a")}, extrasGap},
+		"poetry no list": {head + "[tool.poetry]\nname = \"app\"\n", nil, gap},
+		"poetry unused":  {"[build-system]\nbuild-backend = \"hatchling.build\"\n" + head + "[tool.poetry.dependencies]\na = \"^1\"\n", nil, "a " + gap},
+		"file and lock":  {setuptools(`"base.in"`), map[string]string{"base.in": "a==1\nb\n", "uv.lock": lockOf("a")}, "b"},
+		"gone, own list": {setuptools(`"base.in"`), map[string]string{"requirements.txt": "a==1\n"}, gap},
 		"poetry":         {head + "[tool.poetry.dependencies]\na = \"^1\"\n", nil, "a"},
 		"file":           {setuptools(`"reqs/base.in"`), map[string]string{"reqs/base.in": "a==1\n-r more.in\n", "reqs/more.in": "b\n"}, "a= b"},
 		"files":          {setuptools(`["base.txt", "requirements.txt"]`), map[string]string{"base.txt": "a==1\n", "requirements.txt": "b\n"}, "a="},
@@ -194,7 +235,9 @@ func FuzzManifest(f *testing.F) {
 	f.Fuzz(func(t *testing.T, data []byte) {
 		fuzzFile(t, pyproject, data, "b.txt", []byte("a==1\nb>=2\n"))
 		// As a lockfile above the project, any input is safe to read.
-		_ = lockListsDir(data, ".", "packages/a")
+		rec := &lockRecord{names: map[string]bool{}, conditional: map[string]bool{}}
+		rec.read(data, ".", "packages/a")
+		_ = neverApplies(markerClauses(string(data)), supportedPythons(string(data)))
 	})
 }
 
@@ -206,8 +249,121 @@ func BenchmarkPyprojectInWorkspace(b *testing.B) {
 	lock.WriteString("[[package]]\nname = \"a\"\nsource = { editable = \"packages/a\" }\n")
 	data := []byte(lock.String())
 	for b.Loop() {
-		if !lockListsDir(data, ".", "packages/a") {
+		rec := &lockRecord{names: map[string]bool{}, conditional: map[string]bool{}}
+		if rec.read(data, ".", "packages/a"); len(rec.names) != 5001 {
 			b.Fatal("not covered")
+		}
+	}
+}
+
+// TestPyprojectNotLocked: a declaration that a lockfile leaves out is only
+// dropped when no supported Python version needs it.
+func TestPyprojectNotLocked(t *testing.T) {
+	const poetryLockText = "[metadata]\nlock-version = \"2.1\"\n"
+	for name, tt := range map[string]struct {
+		python, dep string
+		want        string
+	}{
+		"old python":         {">=3.10", "a==1; python_version < '3.8'", ""},
+		"old full version":   {"~=3.10", "a==1; python_full_version <= '3.9.7'", ""},
+		"exact old":          {"^3.10", "a==1; python_version == '2.7'", ""},
+		"new python":         {">=3.8,<3.12", "a==1; python_version >= '3.12'", ""},
+		"with another":       {">=3.10", "a==1; sys_platform == 'win32' and python_version < '3'", ""},
+		"supported":          {">=3.8", "a==1; python_version < '3.9'", "a="},
+		"same minor":         {">=3.10.5", "a==1; python_full_version < '3.10.7'", "a="},
+		"future":             {">=3.10", "a==1; python_version >= '4'", "a="},
+		"no lower bound":     {"", "a==1; python_version < '3'", "a="},
+		"alternative python": {">=3.10 || 2.7.*", "a==1; python_version < '3'", "a="},
+		"or":                 {">=3.10", "a==1; python_version < '3' or os_name == 'nt'", "a="},
+		"and in a string":    {">=3.10", "a==1; os_name == \"x and python_version < '3' and y\"", "a="},
+		"platform":           {">=3.10", "a>1; sys_platform == 'win32'", "a"},
+		"not equal":          {">=3.10", "a==1; python_version != '3.10'", "a="},
+		"no marker":          {">=3.10", "a==1", "a="},
+		"impossible python":  {">=99", "a==1; python_version < '3'", "a="},
+	} {
+		t.Run(name, func(t *testing.T) {
+			project := fmt.Sprintf("[project]\nrequires-python = %q\ndependencies = [%q]\n", tt.python, tt.dep)
+			got := declared(mustParse(t, map[string]string{"pyproject.toml": project, "poetry.lock": poetryLockText}, "pyproject.toml"))
+			if got != tt.want {
+				t.Errorf("declared %q, want %q", got, tt.want)
+			}
+			// Without a lockfile the declaration is always reported.
+			if got := declared(mustParse(t, map[string]string{"pyproject.toml": project}, "pyproject.toml")); got == "" {
+				t.Error("not reported without a lockfile")
+			}
+		})
+	}
+
+	const poetry = `[tool.poetry.dependencies]
+python = "^3.10"
+a = { version = "1", python = "<3.8" }
+b = { version = "1", python = ">=3.11" }
+c = [{ version = "1", python = "<3" }, { version = "2", python = ">=3" }]
+`
+	if got := declared(mustParse(t, map[string]string{"pyproject.toml": poetry, "poetry.lock": poetryLockText}, "pyproject.toml")); got != "b= c=" {
+		t.Errorf("poetry: declared %q", got)
+	}
+}
+
+// TestPyprojectUVMetadata: uv records declarations that it did not lock
+// because their marker never applies. The lockfile has the form uv writes.
+func TestPyprojectUVMetadata(t *testing.T) {
+	const project = `[project]
+name = "app"
+dependencies = ["a; sys_platform == 'win32'", "b==1; sys_platform == 'win32'", "c==1", "m", "app[x]", "App==9"]
+[project.optional-dependencies]
+x = ["d==1; python_version < '3'"]
+[dependency-groups]
+dev = ["e==1; python_version < '3'"]
+[tool.uv.sources]
+m = { workspace = true }
+`
+	const lock = `version = 1
+
+[[package]]
+name = "app"
+source = { virtual = "." }
+dependencies = [
+    { name = "m" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "a", marker = "sys_platform == 'win32'" },
+    { name = "c" },
+    { name = "d", marker = "python_full_version < '3' and extra == 'x'" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "e", marker = "python_full_version < '3'" }]
+
+[[package]]
+name = "m"
+source = { editable = "packages/m" }
+`
+	files := map[string]string{"pyproject.toml": project, "uv.lock": lock}
+	if got := declared(mustParse(t, files, "pyproject.toml")); got != "b= c=" {
+		t.Errorf("declared %q", got)
+	}
+	// The name of the project itself with a version is a dependency.
+	files["uv.lock"] = "version = 1\n"
+	if got := declared(mustParse(t, files, "pyproject.toml")); got != "App= a b= c= d= e= m:path" {
+		t.Errorf("empty lock: declared %q", got)
+	}
+}
+
+func TestLockedNames(t *testing.T) {
+	for in, want := range map[string]string{
+		"[[package]]\r\nname = \"a\"\r\n\r\n[[package]]\r\nname='b' # c\r\n":         "a b",
+		"[[package]]\nversion = \"1\"\n[package.source]\nname = \"a\"\n":             "",
+		"# [[package]]\nname = \"a\"\n":                                              "",
+		"[[package]]\nname = \"a\"\nx = \"\"\"\n[[package]]\nname = \"b\"\n\"\"\"\n": "a",
+		"[[package]]\n\"name\" = \"a\"\n":                                            "",
+	} {
+		rec := &lockRecord{names: map[string]bool{}, conditional: map[string]bool{}}
+		rec.read([]byte(in), ".", ".")
+		if got := strings.Join(sortedKeys(rec.names), " "); got != want {
+			t.Errorf("%q: names %q, want %q", in, got, want)
 		}
 	}
 }

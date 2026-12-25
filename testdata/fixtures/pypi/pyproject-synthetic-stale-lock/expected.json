@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic pyproject.toml whose uv.lock misses some of its dependencies: they are reported as without a lockfile, except for one that no supported Python version needs.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pyproject.toml",
+    "uv.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-locked",
+      "version": "1.5.0",
+      "direct": true,
+      "source": "uv.lock"
+    },
+    {
+      "name": "antguard-fixture-missing",
+      "version": "2.0",
+      "direct": true,
+      "source": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-win",
+      "version": "1.0",
+      "direct": true,
+      "source": "pyproject.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "failed": []
+  },
+  "tags": [
+    "synthetic",
+    "pyproject",
+    "manifest",
+    "lockfile"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}
