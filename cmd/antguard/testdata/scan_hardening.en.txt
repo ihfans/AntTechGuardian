@@ -1,44 +1,49 @@
-CI hardening (workflows examined: 26, action files: 3, findings: 106). These are settings to tighten, not known vulnerabilities:
+CI hardening (workflows examined: 26, action files: 3, findings: 107). These are settings to tighten, not known vulnerabilities:
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
-      in .github/workflows/checkout-between.yml:86: job one-of-two-builds, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:92: job one-of-two-builds, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:23: job file-permissions, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:29: job file-permissions, event pull_request_target, runs the code
       fix: build the pull request in a workflow with the event "pull_request", or do not check out its code here
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
-      in .github/workflows/checkout-between.yml:97: job after-the-build, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:101: job after-the-build, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:97: job one-of-two-builds, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:103: job one-of-two-builds, event pull_request_target, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
-      in .github/workflows/checkout-between.yml:107: job in-the-same-step, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:111: job in-the-same-step, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:108: job after-the-build, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:112: job after-the-build, event pull_request_target, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
-      in .github/workflows/checkout-between.yml:119: job check-of-the-pull-request, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:123: job check-of-the-pull-request, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:118: job in-the-same-step, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:122: job in-the-same-step, event pull_request_target, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
-      in .github/workflows/checkout-between.yml:129: job runs-anyway, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:134: job runs-anyway, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:130: job check-of-the-pull-request, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:134: job check-of-the-pull-request, event pull_request_target, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
-      in .github/workflows/checkout-between.yml:140: job skips-one-step, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:146: job skips-one-step, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:140: job runs-anyway, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:145: job runs-anyway, event pull_request_target, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
-      in .github/workflows/checkout-between.yml:151: job cache, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:160: job cache, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:151: job skips-one-step, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:157: job skips-one-step, event pull_request_target, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
-      in .github/workflows/checkout-between.yml:165: job not-a-bot, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:169: job not-a-bot, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:162: job cache, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:171: job cache, event pull_request_target, runs the code
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-003
+      code of a pull request is checked out and run in a job that has access to secrets or a writable token
+      in .github/workflows/checkout-between.yml:176: job not-a-bot, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:180: job not-a-bot, event pull_request_target, runs the code
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
@@ -228,33 +233,33 @@ CI hardening (workflows examined: 26, action files: 3, findings: 106). These are
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-003
       code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
-      in .github/workflows/checkout-between.yml:23: job permission-action, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:30: job permission-action, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:34: job permission-action, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:41: job permission-action, event pull_request_target, runs the code
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-003
       code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
-      in .github/workflows/checkout-between.yml:34: job label, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:38: job label, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:45: job label, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:49: job label, event pull_request_target, runs the code
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-003
       code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
-      in .github/workflows/checkout-between.yml:43: job stops-without-label, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:49: job stops-without-label, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:54: job stops-without-label, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:60: job stops-without-label, event pull_request_target, runs the code
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-003
       code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
-      in .github/workflows/checkout-between.yml:53: job script-stops, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:61: job script-stops, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:64: job script-stops, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:72: job script-stops, event pull_request_target, runs the code
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-003
       code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
-      in .github/workflows/checkout-between.yml:65: job author, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:69: job author, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:76: job author, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:80: job author, event pull_request_target, runs the code
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-003
       code of a pull request is checked out in a job that has access to secrets or a writable token: a condition, an environment or an earlier check may keep outsiders out; check that it does
-      in .github/workflows/checkout-between.yml:74: job result-of-a-check, event pull_request_target, github.event.pull_request.head.sha
-      in .github/workflows/checkout-between.yml:80: job result-of-a-check, event pull_request_target, runs the code
+      in .github/workflows/checkout-between.yml:85: job result-of-a-check, event pull_request_target, github.event.pull_request.head.sha
+      in .github/workflows/checkout-between.yml:91: job result-of-a-check, event pull_request_target, runs the code
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-003
       code of a pull request is checked out in a job that has access to secrets or a writable token: whether a later step runs it is not clear from the file
@@ -494,7 +499,7 @@ CI hardening (workflows examined: 26, action files: 3, findings: 106). These are
       in .github/workflows/permissions-not-set.yml:6: job second
       policy: warning (severity-threshold)
   Not checked (this is not a pass):
-    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 64)
+    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 65)
     AG-CI-003: a reusable workflow or an action checks out a pull request; its caller decides whether secrets are within reach (places: 6)
     AG-CI-003: which code is checked out is only known when the workflow runs (places: 3)
     AG-CI-003: the commit of a pull request is passed to another workflow or a local action, which is not followed (places: 3)

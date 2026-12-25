@@ -16,6 +16,17 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
       - run: make # want 003 medium guarded
+  # The permissions of files say nothing about who opened the pull request.
+  file-permissions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Fix permissions
+        run: chmod -R u+rwX .
+      - run: make # want 003 high
   # The action might also use the files, which is not certain.
   permission-action:
     runs-on: ubuntu-latest

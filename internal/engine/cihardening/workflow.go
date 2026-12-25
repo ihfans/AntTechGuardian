@@ -135,6 +135,13 @@ func (w *workflow) access(j *githubactions.Job) bool {
 // checkRe matches words of steps that look up who caused an event.
 var checkRe = regexp.MustCompile(`(?i)\bpermissions?\b|\bcollaborators?\b|author_association|\bmemberships?\b|safe.to.test|\bis[-_]?(?:org[-_]?|team[-_]?)?member`)
 
+var (
+	// permissionRe matches the one of these words that is also used for files.
+	permissionRe = regexp.MustCompile(`(?i)\bpermissions?\b`)
+	// fileModeRe matches commands that change the permissions of files.
+	fileModeRe = regexp.MustCompile(`(?i)\b(?:chmod|chown|chgrp|setfacl|icacls)\b`)
+)
+
 // isCheck reports whether a step may stop the job for outsiders. With
 // checkout, the view of [scope.checkout], the condition of the step itself
 // does not count as one: it only skips this step.
@@ -142,8 +149,15 @@ func (w *workflow) isCheck(s *githubactions.Step, checkout bool) bool {
 	k := guardKey{s, checkout}
 	found, ok := w.guard[k]
 	if !ok {
+		files := checkout && fileModeRe.MatchString(s.Run.Text) && !strings.Contains(s.Run.Text, "exit")
 		found = slices.ContainsFunc(s.Strings, func(t string) bool {
-			return (!checkout || t != s.If.Text) && checkRe.MatchString(t)
+			if checkout && t == s.If.Text {
+				return false
+			}
+			if files {
+				t = permissionRe.ReplaceAllString(t, "")
+			}
+			return checkRe.MatchString(t)
 		}) || (strings.Contains(s.Run.Text, "exit") || checkout && strings.Contains(with(s, "script"), "setFailed")) &&
 			parseCondition(s.If.Text).guards(scope{})
 		w.guard[k] = found

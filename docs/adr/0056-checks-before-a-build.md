@@ -28,7 +28,7 @@ The rule about script injection (`AG-CI-005`) keeps its own, wider definition.
 - Findings go from high to medium for a check between checkout and build. They go from medium to high where the old definition took something for a check that outsiders pass, such as `github.actor != 'dependabot[bot]'`. The default policy fails on high.
 - Finding IDs do not change.
 - The workflows of 71 public repositories (2026-12-25) gave the same results before and after. They show no side effect, but no case of the changed patterns either; the evidence for those are the fixtures.
-- Whether a step is a check is still decided by words such as `permission` in its values. An unrelated step with such a word lowers a finding.
+- Whether a step is a check is still decided by words such as `permission` in its values. An unrelated step with such a word lowers a finding. In a step that changes the mode or owner of files, such as `chmod`, the word `permission` does not count.
 - A job that needs a job with a check counts as behind it, also with `always()`.
 - Not detected: a `git fetch` in one step with the `git checkout` in another, and checkouts in scripts.
 
