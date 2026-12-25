@@ -9,7 +9,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -48,44 +50,101 @@ func progressRepo(t *testing.T) string {
 	return temprepo.New(t, files, temprepo.Options{})
 }
 
-func TestScanProgressOnlyOnTerminal(t *testing.T) {
+// progressCommands are the commands that scan a project.
+var progressCommands = map[string][]string{
+	"scan":    {"scan", "--allow-partial"},
+	"explain": {"explain", "CVE-2022-25883"},
+	"why":     {"why", "semver"},
+}
+
+// withProgressDB adds the database to the arguments; why reads none.
+func withProgressDB(command string, args []string, db string) []string {
+	args = slices.Clone(args)
+	if command != "why" {
+		args = append(args, "--db-path", db)
+	}
+	return args
+}
+
+func TestProgressOnlyOnTerminal(t *testing.T) {
 	setClock(t, textNow)
 	dir, db := progressRepo(t), newTestDB(t, textNow, testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
-	for _, output := range []string{"text", "json"} {
-		args := []string{"scan", "--allow-partial", "--db-path", db, "--output", output}
-		piped := execIn(t, t.Context(), dir, nil, args...)
-		if strings.ContainsRune(piped.stderr, '\r') || strings.Contains(piped.stderr, "manifests") {
-			t.Errorf("progress without a terminal: %q", piped.stderr)
+	for command, args := range progressCommands {
+		for _, output := range []string{"text", "json"} {
+			testProgress(t, command+" "+output, dir, append(withProgressDB(command, args, db), "--output", output))
 		}
-		t.Run(output, func(t *testing.T) {
-			fakeTerminal(t)
-			r := execIn(t, t.Context(), dir, nil, args...)
-			if !strings.Contains(r.stderr, "Looking for manifests and lockfiles") {
-				t.Errorf("no progress on a terminal: %q", r.stderr)
+	}
+}
+
+func testProgress(t *testing.T, name, dir string, args []string) {
+	t.Helper()
+	piped := execIn(t, t.Context(), dir, nil, args...)
+	if piped.stdout == "" {
+		t.Fatalf("%s: no report: %s", name, piped.stderr)
+	}
+	if strings.ContainsRune(piped.stderr, '\r') || strings.Contains(piped.stderr, "manifests") {
+		t.Errorf("%s: progress without a terminal: %q", name, piped.stderr)
+	}
+	t.Run(name, func(t *testing.T) {
+		fakeTerminal(t)
+		r := execIn(t, t.Context(), dir, nil, args...)
+		if !strings.Contains(r.stderr, "Looking for manifests and lockfiles") {
+			t.Errorf("no progress on a terminal: %q", r.stderr)
+		}
+		// The risk assessment has the time of the run.
+		at := regexp.MustCompile(`"evaluated_at": "[^"]*"`)
+		if at.ReplaceAllString(r.stdout, "") != at.ReplaceAllString(piped.stdout, "") || r.code != piped.code {
+			t.Errorf("exit %d, want %d; the report changed:\n%s", r.code, piped.code, r.stdout)
+		}
+		if got := visible(r.stderr); got != strings.TrimSuffix(piped.stderr, "\n") {
+			t.Errorf("left on the terminal: %q, want %q", got, piped.stderr)
+		}
+		for name, tt := range map[string]struct {
+			env, args []string
+		}{
+			"--ci":          {nil, []string{"--ci"}},
+			"CI=true":       {[]string{"CI=true"}, nil},
+			"--quiet":       {nil, []string{"--quiet"}},
+			"TERM=dumb":     {[]string{"TERM=dumb"}, nil},
+			"log_level env": {[]string{"ANTGUARD_LOG_LEVEL=error"}, nil},
+		} {
+			r := execIn(t, t.Context(), dir, tt.env, append(slices.Clone(args), tt.args...)...)
+			if strings.ContainsRune(r.stderr, '\r') || strings.Contains(r.stderr, "manifests") {
+				t.Errorf("%s shows progress: %q", name, r.stderr)
 			}
-			// The risk assessment has the time of the run.
-			at := regexp.MustCompile(`"evaluated_at": "[^"]*"`)
-			if at.ReplaceAllString(r.stdout, "") != at.ReplaceAllString(piped.stdout, "") || r.code != piped.code {
-				t.Errorf("exit %d, want %d; the report changed:\n%s", r.code, piped.code, r.stdout)
-			}
-			if got := visible(r.stderr); got != strings.TrimSuffix(piped.stderr, "\n") {
-				t.Errorf("left on the terminal: %q, want %q", got, piped.stderr)
-			}
-			for name, tt := range map[string]struct {
-				env, args []string
-			}{
-				"--ci":          {nil, []string{"--ci"}},
-				"CI=true":       {[]string{"CI=true"}, nil},
-				"--quiet":       {nil, []string{"--quiet"}},
-				"TERM=dumb":     {[]string{"TERM=dumb"}, nil},
-				"log_level env": {[]string{"ANTGUARD_LOG_LEVEL=error"}, nil},
-			} {
-				r := execIn(t, t.Context(), dir, tt.env, append(args, tt.args...)...)
-				if strings.ContainsRune(r.stderr, '\r') || strings.Contains(r.stderr, "manifests") {
-					t.Errorf("%s shows progress: %q", name, r.stderr)
-				}
-			}
-		})
+		}
+	})
+}
+
+// sharedTerminal receives stdout and stderr in the order of the writes.
+type sharedTerminal struct {
+	mu  sync.Mutex
+	out strings.Builder
+}
+
+func (s *sharedTerminal) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.out.Write(p)
+}
+
+// TestProgressEndsBeforeReport: the line is gone when the report starts, and
+// does not come back.
+func TestProgressEndsBeforeReport(t *testing.T) {
+	fakeTerminal(t)
+	setClock(t, textNow)
+	dir, db := progressRepo(t), newTestDB(t, textNow, testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
+	for command, args := range progressCommands {
+		var term sharedTerminal
+		run(t.Context(), invocation{args: withProgressDB(command, args, db), workdir: dir, stdout: &term, stderr: &term})
+		out := term.out.String()
+		progress, report := strings.LastIndex(out, "\r"), strings.Index(out, "\n")
+		if progress < 0 || report < 0 || progress > report {
+			t.Errorf("%s: progress at %d, first line of the report ends at %d:\n%q", command, progress, report, out)
+		}
+		if first, _, _ := strings.Cut(visible(out), "\n"); strings.Contains(first, "manifests") {
+			t.Errorf("%s: the report starts behind the progress line: %q", command, first)
+		}
 	}
 }
 
@@ -111,16 +170,20 @@ func TestScanProgressAndMessages(t *testing.T) {
 		}
 	}
 
-	r := scanIn(t, dir, "scan", "no-such-dir")
-	if got := visible(r.stderr); r.code != domain.ExitUsage || !strings.HasPrefix(got, "Error: ") {
-		t.Errorf("exit %d, stderr %q", r.code, got)
-	}
+	db := filepath.Join(t.TempDir(), "none.sqlite")
+	for command, args := range progressCommands {
+		args = withProgressDB(command, args, db)
+		r := execIn(t, t.Context(), dir, nil, append(slices.Clone(args), "no-such-dir")...)
+		if got := visible(r.stderr); r.code != domain.ExitUsage || !strings.HasPrefix(got, "Error: ") {
+			t.Errorf("%s: exit %d, stderr %q", command, r.code, got)
+		}
 
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
-	r = execIn(t, ctx, dir, nil, "scan")
-	if got := visible(r.stderr); r.code != domain.ExitIncomplete || !strings.HasPrefix(got, "Error: ") || strings.Contains(got, "\n") {
-		t.Errorf("cancelled: exit %d, stderr %q", r.code, got)
+		ctx, cancel := context.WithCancel(t.Context())
+		cancel()
+		r = execIn(t, ctx, dir, nil, args...)
+		if got := visible(r.stderr); r.code != domain.ExitIncomplete || !strings.HasPrefix(got, "Error: ") || strings.Contains(got, "\n") {
+			t.Errorf("%s cancelled: exit %d, stderr %q", command, r.code, got)
+		}
 	}
 }
 
@@ -141,9 +204,12 @@ func TestScanProgressHidesNames(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	r := scanIn(t, dir, "scan", "--allow-partial")
-	if strings.Contains(r.stderr, "EVIL") || strings.ContainsAny(r.stderr, "\x1b\u202e") {
-		t.Errorf("stderr = %q", r.stderr)
+	db := filepath.Join(t.TempDir(), "none.sqlite")
+	for command, args := range progressCommands {
+		r := execIn(t, t.Context(), dir, nil, withProgressDB(command, args, db)...)
+		if !strings.ContainsRune(r.stderr, '\r') || strings.Contains(r.stderr, "EVIL") || strings.ContainsAny(r.stderr, "\x1b\u202e") {
+			t.Errorf("%s: stderr = %q", command, r.stderr)
+		}
 	}
 }
 

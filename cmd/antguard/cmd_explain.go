@@ -485,14 +485,18 @@ func (e *explanation) reasons(res *scanner.Result, mo *matchOutcome, q explainQu
 }
 
 func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q explainQuery, target, dbFlag, output string) error {
-	res, err := a.scanTarget(ctx, cmdPath, target, scanner.Options{})
+	progress := a.startProgress(ctx)
+	defer a.status.Stop() // Before any error is printed.
+	res, err := a.scanTarget(ctx, cmdPath, target, scanner.Options{Progress: &progress.files})
 	if err != nil {
 		return err
 	}
+	progress.packages.Store(int64(res.Graph.Len()))
 	mo, err := a.matchScan(ctx, res, dbFlag)
 	if err != nil {
 		return err
 	}
+	progress.checking.Store(true)
 	file, err := dbPath(dbFlag)
 	if err != nil {
 		return err
@@ -520,6 +524,7 @@ func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q exp
 	if rep.Compromise, err = a.explainCompromise(ctx, target, res, st, e); err != nil {
 		return err
 	}
+	a.status.Stop() // The report may go to the same terminal.
 	if output == outputJSON {
 		rep.Target = a.reportTarget(target)
 		hideCompromisePaths(rep.Compromise, a.targetDir(target), file)

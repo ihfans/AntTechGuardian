@@ -1333,12 +1333,13 @@ di-pipe atau dialihkan, saat `NO_COLOR` diset, saat `TERM=dumb`, dengan
 
 ### Progres
 
-Selama `antguard scan` berjalan, satu baris di stderr menyebutkan apa yang
-sedang dikerjakan: berapa file dan direktori yang sudah dilihat, berapa dari
-manifest dan lockfile yang sudah dibaca, atau berapa paket yang sedang
-dibandingkan, serta waktu sejak mulai. Tidak ada persentase dan tidak ada
-perkiraan sisa waktu. Baris itu muncul setelah setengah detik dan dihapus
-sebelum laporan, pesan, atau error dicetak, dan saat proses dibatalkan.
+Selama `antguard scan`, `explain`, atau `why` berjalan, satu baris di stderr
+menyebutkan apa yang sedang dikerjakan: berapa file dan direktori yang sudah
+dilihat, berapa dari manifest dan lockfile yang sudah dibaca, atau berapa
+paket yang sedang dibandingkan, serta waktu sejak mulai. Tidak ada persentase
+dan tidak ada perkiraan sisa waktu. Baris itu muncul setelah setengah detik
+dan dihapus sebelum laporan, pesan, atau error dicetak, dan saat proses
+dibatalkan.
 
 Baris itu hanya tampil jika stderr adalah terminal dengan lebar minimal 20
 kolom. Baris itu mati dalam mode CI, dengan `--quiet` atau

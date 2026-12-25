@@ -88,9 +88,8 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 		return err
 	}
 	started := clock()
-	progress := new(scanProgress)
+	progress := a.startProgress(ctx)
 	opts.Progress = &progress.files
-	a.showProgress(ctx, progress)
 	defer a.status.Stop() // Before any error is printed.
 	res, err := a.scanTarget(ctx, "antguard scan", target, opts)
 	if err != nil {

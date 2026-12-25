@@ -1293,12 +1293,12 @@ output is piped or redirected, when `NO_COLOR` is set, when `TERM=dumb`, with
 
 ### Progress
 
-While `antguard scan` runs, a line on stderr says what it is doing: how many
-files and directories it has seen, how many of the manifests and lockfiles
-it has read, or how many packages it is comparing, and the time since the
-start. There is no percentage and no estimate of the time left. The line
-appears after half a second and is removed before the report, a message or an
-error is printed, and when the run is interrupted.
+While `antguard scan`, `explain` or `why` runs, a line on stderr says what it
+is doing: how many files and directories it has seen, how many of the
+manifests and lockfiles it has read, or how many packages it is comparing,
+and the time since the start. There is no percentage and no estimate of the
+time left. The line appears after half a second and is removed before the
+report, a message or an error is printed, and when the run is interrupted.
 
 It is only shown when stderr is a terminal of at least 20 columns. It is off
 in CI mode, with `--quiet` or `log_level: error`, and when `TERM=dumb`. The

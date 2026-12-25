@@ -174,7 +174,9 @@ type whyPackage struct {
 }
 
 func (a *app) runWhy(ctx context.Context, w io.Writer, cmdPath string, q packageQuery, target, output string) error {
-	res, err := a.scanTarget(ctx, cmdPath, target, scanner.Options{})
+	progress := a.startProgress(ctx)
+	defer a.status.Stop() // Before any error is printed.
+	res, err := a.scanTarget(ctx, cmdPath, target, scanner.Options{Progress: &progress.files})
 	if err != nil {
 		return err
 	}
@@ -225,6 +227,7 @@ func (a *app) runWhy(ctx context.Context, w io.Writer, cmdPath string, q package
 		rep.Status = whyNotFound
 	}
 
+	a.status.Stop() // The report may go to the same terminal.
 	if output == outputJSON {
 		rep.Target = a.reportTarget(target)
 		err = writeSafeJSON(w, rep)

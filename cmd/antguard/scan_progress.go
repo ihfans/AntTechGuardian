@@ -21,9 +21,9 @@ var (
 	progressEvery = 100 * time.Millisecond
 )
 
-// scanProgress is what "antguard scan" is doing, for the status line. It
-// holds counts only: names from the scanned project are untrusted and do
-// not appear in it.
+// scanProgress is what a scan is doing, for the status line of "antguard
+// scan", "explain" and "why". It holds counts only: names from the scanned
+// project are untrusted and do not appear in it.
 type scanProgress struct {
 	files scanner.Progress
 	// packages is the number of packages to compare, 0 before matching.
@@ -37,6 +37,16 @@ func newStatus(stderr io.Writer) *console.Status {
 	s := console.NewStatus(stderr, func() (int, bool) { return terminalWidth(stderr) })
 	s.Delay, s.Interval = progressDelay, progressEvery
 	return s
+}
+
+// startProgress shows the progress of a scan on stderr. The caller passes
+// files to the scanner, defers a.status.Stop, so that the line is gone before
+// an error is printed, and stops it before it writes a report, which may go
+// to the same terminal.
+func (a *app) startProgress(ctx context.Context) *scanProgress {
+	p := new(scanProgress)
+	a.showProgress(ctx, p)
+	return p
 }
 
 // showProgress shows p on stderr until a.status is stopped or ctx is done.
