@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "description": "The workflow does not limit the permissions of its token.",
+  "ecosystem": "github-actions",
+  "kind": "positive",
+  "covers": [
+    "AG-CI-004"
+  ],
+  "counterpart": "github-actions/ci-pinned",
+  "origin": {
+    "type": "generated",
+    "detail": "Workflow written by hand from the documentation"
+  },
+  "packages": [],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-CI-004",
+      "path": ".github/workflows/ci.yml"
+    }
+  ],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions",
+    "https://docs.github.com/en/actions/reference/security/secure-use"
+  ]
+}

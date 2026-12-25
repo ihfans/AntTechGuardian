@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "description": "The remedy of the documentation: the title is passed in an environment variable.",
+  "ecosystem": "github-actions",
+  "kind": "negative",
+  "covers": [
+    "AG-CI-005"
+  ],
+  "counterpart": "github-actions/ci-script-injection",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "The example of the GitHub documentation (github/docs, MIT for code) with the event pull_request_target"
+  },
+  "packages": [],
+  "vulnerabilities": [],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://docs.github.com/en/actions/reference/security/secure-use#use-an-intermediate-environment-variable"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "The same project after the cooldown of three days.",
+  "ecosystem": "pypi",
+  "kind": "negative",
+  "covers": [
+    "AG-REL-001",
+    "release-cooldown"
+  ],
+  "counterpart": "pypi/cooldown-h11-one-day",
+  "now": "2025-04-28T04:00:00Z",
+  "origin": {
+    "type": "generated",
+    "detail": "uv.lock written by uv 0.13.6"
+  },
+  "packages": [
+    {
+      "name": "h11",
+      "version": "0.16.0"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "h11",
+      "version": "0.16.0",
+      "ids": [
+        "GHSA-vqfr-h8mv-ghfj",
+        "PYSEC-2026-348"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/release-cooldown.md",
+    "https://pypi.org/pypi/h11/0.16.0/json"
+  ]
+}

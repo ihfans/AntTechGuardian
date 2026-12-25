@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "description": "A Dockerfile and a compose file. Images are listed; there is no advisory data for them, and the report must not claim that they were compared.",
+  "ecosystem": "docker",
+  "kind": "negative",
+  "covers": [
+    "inventory"
+  ],
+  "origin": {
+    "type": "generated",
+    "detail": "Written by hand; the images are real and the digest is that of nginx:1.27.5 on 2026-12-25"
+  },
+  "packages": [
+    {
+      "name": "docker.io/library/nginx",
+      "version": "sha256:6784fb0834aa7dbbe12e3d7471e69c290df3e6ba810dc38b34ae33d3c1c05f7d"
+    },
+    {
+      "name": "docker.io/library/postgres",
+      "version": "17.5"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://hub.docker.com/_/nginx",
+    "https://hub.docker.com/_/postgres",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0020-container-image-references.md"
+  ],
+  "not_matched": [
+    "docker.io/library/nginx",
+    "docker.io/library/postgres"
+  ]
+}

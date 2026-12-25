@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "description": "An exception that ended accepts nothing.",
+  "ecosystem": "pypi",
+  "kind": "positive",
+  "covers": [
+    "release-cooldown"
+  ],
+  "counterpart": "pypi/cooldown-h11-exception",
+  "now": "2025-04-25T04:00:00Z",
+  "origin": {
+    "type": "generated",
+    "detail": "uv.lock written by uv 0.13.6"
+  },
+  "packages": [
+    {
+      "name": "h11",
+      "version": "0.16.0"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "h11",
+      "version": "0.16.0",
+      "ids": [
+        "GHSA-vqfr-h8mv-ghfj",
+        "PYSEC-2026-348"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [
+    {
+      "rule": "AG-REL-001",
+      "package": "h11",
+      "path": "uv.lock",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "release-cooldown"
+        ]
+      }
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL release-cooldown"
+  ],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/release-cooldown.md",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/policy.md"
+  ]
+}

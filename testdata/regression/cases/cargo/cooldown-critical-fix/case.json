@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "description": "The fix of a critical vulnerability one day after its release. Its provenance is not known, so the emergency exemption does not apply.",
+  "ecosystem": "cargo",
+  "kind": "positive",
+  "covers": [
+    "AG-REL-001",
+    "release-cooldown"
+  ],
+  "counterpart": "cargo/smallvec-patched",
+  "now": "2021-01-09T18:00:00Z",
+  "origin": {
+    "type": "generated",
+    "detail": "Cargo.lock written by cargo 1.98.0"
+  },
+  "packages": [
+    {
+      "name": "smallvec",
+      "version": "1.6.1"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "smallvec",
+      "version": "1.6.1",
+      "ids": [
+        "GHSA-rxr4-x558-x7hw",
+        "RUSTSEC-2018-0003"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "smallvec",
+      "version": "1.6.1",
+      "ids": [
+        "GHSA-55m5-whcv-c49c",
+        "GHSA-66p5-j55p-32r9",
+        "RUSTSEC-2018-0018"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "smallvec",
+      "version": "1.6.1",
+      "ids": [
+        "GHSA-mm7v-vpv8-xfc3",
+        "RUSTSEC-2019-0009"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "smallvec",
+      "version": "1.6.1",
+      "ids": [
+        "GHSA-69gw-hgj3-45m7",
+        "RUSTSEC-2019-0012"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "smallvec",
+      "version": "1.6.1",
+      "ids": [
+        "GHSA-43w2-9j62-hq99",
+        "RUSTSEC-2021-0003"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [
+    {
+      "rule": "AG-REL-001",
+      "package": "smallvec",
+      "path": "Cargo.lock",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "release-cooldown"
+        ]
+      }
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL release-cooldown"
+  ],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/release-cooldown.md",
+    "https://crates.io/api/v1/crates/smallvec/1.6.1"
+  ]
+}

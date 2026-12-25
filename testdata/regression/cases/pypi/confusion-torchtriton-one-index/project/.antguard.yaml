@@ -1,0 +1,6 @@
+registries:
+  pypi:
+    - https://download.pytorch.org/whl/nightly/cpu
+internal_packages:
+  pypi:
+    - torchtriton

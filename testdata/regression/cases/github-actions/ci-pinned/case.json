@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "description": "The same action pinned to a full commit SHA, with limited permissions.",
+  "ecosystem": "github-actions",
+  "kind": "negative",
+  "covers": [
+    "AG-CI-001",
+    "AG-CI-004"
+  ],
+  "counterpart": "github-actions/ci-unpinned",
+  "origin": {
+    "type": "generated",
+    "detail": "Workflow written by hand; the action references are real"
+  },
+  "packages": [
+    {
+      "name": "docker/setup-buildx-action",
+      "version": "e468171a9de216ec08956ac3ada2f0791b6bd435"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions"
+  ]
+}

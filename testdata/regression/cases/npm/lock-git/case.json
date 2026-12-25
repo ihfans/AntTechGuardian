@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "A dependency from a git repository, pinned to a commit.",
+  "ecosystem": "npm",
+  "kind": "positive",
+  "covers": [
+    "AG-LOCK-002"
+  ],
+  "counterpart": "npm/lock-clean",
+  "origin": {
+    "type": "generated",
+    "detail": "package-lock.json written by npm 11.20.0 with --package-lock-only"
+  },
+  "packages": [
+    {
+      "name": "yallist",
+      "version": "5.0.0"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-LOCK-002",
+      "package": "yallist",
+      "path": "package-lock.json",
+      "level": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0023-lockfile-integrity.md"
+  ]
+}

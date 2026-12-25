@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "description": "The first fixed version of zipp.",
+  "ecosystem": "pypi",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pypi/zipp-poetry-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "poetry.lock written by Poetry 2.2.1"
+  },
+  "packages": [
+    {
+      "name": "zipp",
+      "version": "3.19.1"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "zipp",
+      "version": "3.19.1",
+      "ids": [
+        "GHSA-jfmj-5v4g-7637",
+        "PYSEC-2026-2074"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-jfmj-5v4g-7637"
+  ]
+}

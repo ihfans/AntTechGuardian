@@ -1,0 +1,7 @@
+[package]
+name = "corpus-app"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+smallvec = "=1.6.1"

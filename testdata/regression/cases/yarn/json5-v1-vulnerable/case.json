@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "description": "A vulnerability of high severity in a Yarn 1 lockfile.",
+  "ecosystem": "yarn",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "yarn/json5-v1-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "yarn.lock written by Yarn 1.22.22"
+  },
+  "packages": [
+    {
+      "name": "json5",
+      "version": "2.2.1"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "json5",
+      "version": "2.2.1",
+      "ids": [
+        "GHSA-9c47-m6qq-7p4h"
+      ],
+      "status": "affected",
+      "fixed_in": "2.2.2",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-9c47-m6qq-7p4h"
+  ]
+}

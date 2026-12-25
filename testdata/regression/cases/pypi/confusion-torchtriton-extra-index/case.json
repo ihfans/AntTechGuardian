@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "description": "The setup behind the torchtriton incident of December 2022: a private index next to PyPI, where anybody could register the name.",
+  "ecosystem": "pypi",
+  "kind": "positive",
+  "covers": [
+    "AG-DEPCONF-002"
+  ],
+  "counterpart": "pypi/confusion-torchtriton-one-index",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "Follows the install command and the description in the report of the incident"
+  },
+  "packages": [
+    {
+      "name": "torchtriton",
+      "version": "2.0.0+0d7e753227"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-DEPCONF-002",
+      "package": "torchtriton",
+      "path": "requirements.txt",
+      "level": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://pytorch.org/blog/compromised-nightly-dependency/",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0027-dependency-confusion.md"
+  ]
+}

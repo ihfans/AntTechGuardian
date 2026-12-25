@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "description": "Two vulnerabilities of medium severity with different fixed versions; two later ones start at a newer version.",
+  "ecosystem": "bun",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "bun/follow-redirects-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "bun.lock written by Bun 1 (@oven/bun-darwin-aarch64)"
+  },
+  "packages": [
+    {
+      "name": "follow-redirects",
+      "version": "1.15.5"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "follow-redirects",
+      "version": "1.15.5",
+      "ids": [
+        "GHSA-74fj-2j2h-c42q"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "follow-redirects",
+      "version": "1.15.5",
+      "ids": [
+        "GHSA-8r9p-f939-6h3c"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "follow-redirects",
+      "version": "1.15.5",
+      "ids": [
+        "GHSA-cxjh-pqwp-8mfp"
+      ],
+      "status": "affected",
+      "fixed_in": "1.15.6",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "follow-redirects",
+      "version": "1.15.5",
+      "ids": [
+        "GHSA-jchw-25xp-jwwc"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "follow-redirects",
+      "version": "1.15.5",
+      "ids": [
+        "GHSA-mrwp-f3q8-3g9p"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "follow-redirects",
+      "version": "1.15.5",
+      "ids": [
+        "GHSA-pw2r-vq6v-hr8c"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "follow-redirects",
+      "version": "1.15.5",
+      "ids": [
+        "GHSA-q3jh-wrc6-jgq8"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "follow-redirects",
+      "version": "1.15.5",
+      "ids": [
+        "GHSA-r4q5-vmmm-2653"
+      ],
+      "status": "affected",
+      "fixed_in": "1.16.0",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-cxjh-pqwp-8mfp",
+    "https://github.com/advisories/GHSA-r4q5-vmmm-2653"
+  ]
+}

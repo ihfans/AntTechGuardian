@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "description": "An action of somebody else, named by a tag that can move.",
+  "ecosystem": "github-actions",
+  "kind": "positive",
+  "covers": [
+    "AG-CI-001"
+  ],
+  "counterpart": "github-actions/ci-pinned",
+  "origin": {
+    "type": "generated",
+    "detail": "Workflow written by hand; the action references are real"
+  },
+  "packages": [
+    {
+      "name": "docker/setup-buildx-action",
+      "version": "v3.11.1"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-CI-001",
+      "path": ".github/workflows/ci.yml",
+      "package": "docker/setup-buildx-action"
+    }
+  ],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions"
+  ]
+}

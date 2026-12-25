@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "description": "The first fixed version of path-parse.",
+  "ecosystem": "pnpm",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pnpm/path-parse-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "pnpm-lock.yaml written by pnpm 12.25.1"
+  },
+  "packages": [
+    {
+      "name": "path-parse",
+      "version": "1.0.7"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "path-parse",
+      "version": "1.0.7",
+      "ids": [
+        "GHSA-hj48-42vr-x3v9"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-hj48-42vr-x3v9"
+  ]
+}

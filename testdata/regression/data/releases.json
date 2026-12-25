@@ -1,0 +1,23 @@
+[
+ {
+  "ecosystem": "PyPI",
+  "name": "h11",
+  "version": "0.16.0",
+  "published": "2025-04-24T03:35:24Z",
+  "url": "https://pypi.org/pypi/h11/0.16.0/json"
+ },
+ {
+  "ecosystem": "Go",
+  "name": "github.com/golang-jwt/jwt/v5",
+  "version": "v5.2.2",
+  "published": "2025-03-21T20:51:22Z",
+  "url": "https://index.golang.org/index?since=2025-03-21T20:51:22Z"
+ },
+ {
+  "ecosystem": "crates.io",
+  "name": "smallvec",
+  "version": "1.6.1",
+  "published": "2021-01-08T17:34:20Z",
+  "url": "https://crates.io/api/v1/crates/smallvec/1.6.1"
+ }
+]

@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "description": "Packages installed under an alias, as many projects have them through @isaacs/cliui. The name in the URL differs from the directory, which is correct.",
+  "ecosystem": "npm",
+  "kind": "negative",
+  "covers": [
+    "AG-LOCK-001",
+    "AG-LOCK-002",
+    "AG-LOCK-003",
+    "AG-LOCK-004",
+    "AG-LOCK-006"
+  ],
+  "origin": {
+    "type": "generated",
+    "detail": "package-lock.json written by npm 11.20.0 with --package-lock-only"
+  },
+  "packages": [
+    {
+      "name": "@isaacs/cliui",
+      "version": "8.0.2"
+    },
+    {
+      "name": "ansi-regex",
+      "version": "5.0.1"
+    },
+    {
+      "name": "ansi-regex",
+      "version": "6.6.0"
+    },
+    {
+      "name": "ansi-styles",
+      "version": "4.3.0"
+    },
+    {
+      "name": "ansi-styles",
+      "version": "6.2.3"
+    },
+    {
+      "name": "color-convert",
+      "version": "2.0.1"
+    },
+    {
+      "name": "color-name",
+      "version": "1.1.4"
+    },
+    {
+      "name": "eastasianwidth",
+      "version": "0.2.0"
+    },
+    {
+      "name": "emoji-regex",
+      "version": "8.0.0"
+    },
+    {
+      "name": "emoji-regex",
+      "version": "9.2.2"
+    },
+    {
+      "name": "is-fullwidth-code-point",
+      "version": "3.0.0"
+    },
+    {
+      "name": "string-width",
+      "version": "4.2.3"
+    },
+    {
+      "name": "string-width",
+      "version": "5.1.2"
+    },
+    {
+      "name": "strip-ansi",
+      "version": "6.0.1"
+    },
+    {
+      "name": "strip-ansi",
+      "version": "7.2.0"
+    },
+    {
+      "name": "wrap-ansi",
+      "version": "7.0.0"
+    },
+    {
+      "name": "wrap-ansi",
+      "version": "8.1.0"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "ansi-regex",
+      "version": "5.0.1",
+      "ids": [
+        "GHSA-93q8-gq69-wqmw"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "ansi-regex",
+      "version": "5.0.1",
+      "ids": [
+        "MAL-2025-46966"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "ansi-regex",
+      "version": "6.6.0",
+      "ids": [
+        "GHSA-93q8-gq69-wqmw"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "ansi-regex",
+      "version": "6.6.0",
+      "ids": [
+        "MAL-2025-46966"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "ansi-styles",
+      "version": "4.3.0",
+      "ids": [
+        "MAL-2025-46967"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "ansi-styles",
+      "version": "6.2.3",
+      "ids": [
+        "MAL-2025-46967"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "color-convert",
+      "version": "2.0.1",
+      "ids": [
+        "GHSA-pxx3-g568-hxr4",
+        "MAL-2025-46971"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "color-name",
+      "version": "1.1.4",
+      "ids": [
+        "GHSA-5fvm-p68v-5wmh",
+        "MAL-2025-46972"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "strip-ansi",
+      "version": "6.0.1",
+      "ids": [
+        "MAL-2025-46980"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "strip-ansi",
+      "version": "7.2.0",
+      "ids": [
+        "MAL-2025-46980"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "wrap-ansi",
+      "version": "7.0.0",
+      "ids": [
+        "MAL-2025-46983"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "wrap-ansi",
+      "version": "8.1.0",
+      "ids": [
+        "MAL-2025-46983"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0023-lockfile-integrity.md",
+    "https://docs.npmjs.com/cli/v11/commands/npm-install"
+  ]
+}

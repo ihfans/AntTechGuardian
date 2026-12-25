@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "description": "A vulnerability of medium severity: reported, but below the default threshold.",
+  "ecosystem": "pnpm",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pnpm/path-parse-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "pnpm-lock.yaml written by pnpm 12.25.1"
+  },
+  "packages": [
+    {
+      "name": "path-parse",
+      "version": "1.0.6"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "path-parse",
+      "version": "1.0.6",
+      "ids": [
+        "GHSA-hj48-42vr-x3v9"
+      ],
+      "status": "affected",
+      "fixed_in": "1.0.7",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-hj48-42vr-x3v9"
+  ]
+}

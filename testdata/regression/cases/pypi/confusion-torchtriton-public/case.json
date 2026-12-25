@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "description": "A lockfile that took the internal name from PyPI.",
+  "ecosystem": "pypi",
+  "kind": "positive",
+  "covers": [
+    "AG-DEPCONF-001"
+  ],
+  "counterpart": "pypi/confusion-torchtriton-private",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "PyPI removed the package. Version, file name and hash are placeholders; the name and the registry are those of the incident"
+  },
+  "packages": [
+    {
+      "name": "torchtriton",
+      "version": "3.0.0"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-DEPCONF-001",
+      "package": "torchtriton",
+      "path": "uv.lock",
+      "level": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://pytorch.org/blog/compromised-nightly-dependency/",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0027-dependency-confusion.md"
+  ]
+}

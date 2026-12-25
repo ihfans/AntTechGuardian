@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "description": "The fixed version of Jinja2, which no advisory affects.",
+  "ecosystem": "pypi",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pypi/jinja2-git-ranges-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "requirements.txt with exact versions, written by hand"
+  },
+  "packages": [
+    {
+      "name": "jinja2",
+      "version": "3.1.6"
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.2"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-8r7q-cvjq-x353",
+        "PYSEC-2014-8"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-fqh9-2qgg-h84h",
+        "PYSEC-2014-82"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-462w-v97r-4m45",
+        "PYSEC-2019-217"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-hj2j-77xm-mc5v",
+        "PYSEC-2019-220"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-g3rq-g295-4j3m",
+        "PYSEC-2021-66"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-cpwx-vrp4-4pq7",
+        "PYSEC-2026-1471"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-gmj6-6f8f-6699",
+        "PYSEC-2026-1472"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-h5c8-rqwp-cp95",
+        "PYSEC-2026-1473"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-h75v-3vvj-5mfj",
+        "PYSEC-2026-1474"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "jinja2",
+      "version": "3.1.6",
+      "ids": [
+        "GHSA-q2x7-8rv6-6q7h",
+        "PYSEC-2026-1475"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-cpwx-vrp4-4pq7",
+    "https://osv.dev/vulnerability/PYSEC-2014-82",
+    "https://osv.dev/vulnerability/PYSEC-2019-220"
+  ]
+}

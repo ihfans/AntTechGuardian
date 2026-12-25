@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "description": "The remedy of the same article: the pull_request event, without secrets.",
+  "ecosystem": "github-actions",
+  "kind": "negative",
+  "covers": [
+    "AG-CI-003"
+  ],
+  "counterpart": "github-actions/ci-untrusted-checkout",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "The published example after the recommended change"
+  },
+  "packages": [
+    {
+      "name": "actions/checkout",
+      "version": "11bd71901bbe5b1630ceea73d27597364c9af683"
+    },
+    {
+      "name": "actions/setup-node",
+      "version": "49933ea5288caeca8642d1e84afbd3f7d6820020"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/"
+  ]
+}

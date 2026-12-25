@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "description": "The first fixed version of golang-jwt 5.x.",
+  "ecosystem": "go",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "go/jwt-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "go.mod and go.sum written by go 1.27.5 mod tidy"
+  },
+  "packages": [
+    {
+      "name": "github.com/golang-jwt/jwt/v5",
+      "version": "v5.2.2"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "github.com/golang-jwt/jwt/v5",
+      "version": "v5.2.2",
+      "ids": [
+        "GHSA-mh63-6h87-95cp",
+        "GO-2025-3553"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-mh63-6h87-95cp"
+  ]
+}

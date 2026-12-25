@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "description": "The tarball comes from another host whose name starts like the registry.",
+  "ecosystem": "npm",
+  "kind": "positive",
+  "covers": [
+    "AG-LOCK-001"
+  ],
+  "counterpart": "npm/lock-clean",
+  "origin": {
+    "type": "edited",
+    "detail": "lock-clean with another host in \"resolved\""
+  },
+  "packages": [
+    {
+      "name": "ms",
+      "version": "2.1.3"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "ms",
+      "version": "2.1.3",
+      "ids": [
+        "GHSA-3fx5-fwvr-xrjg"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "ms",
+      "version": "2.1.3",
+      "ids": [
+        "GHSA-w9mr-4mfr-499f"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [
+    {
+      "rule": "AG-LOCK-001",
+      "package": "ms",
+      "path": "package-lock.json",
+      "level": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0023-lockfile-integrity.md",
+    "https://snyk.io/blog/why-npm-lockfiles-can-be-a-security-blindspot-for-injecting-malicious-modules/"
+  ]
+}

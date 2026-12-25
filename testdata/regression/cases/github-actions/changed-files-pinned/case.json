@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "description": "The action pinned to a commit. Only the repository knows the release of a commit, so the advisories are listed as not checked.",
+  "ecosystem": "github-actions",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "AG-CI-001"
+  ],
+  "origin": {
+    "type": "generated",
+    "detail": "Workflow written by hand; the action references are real"
+  },
+  "packages": [
+    {
+      "name": "tj-actions/changed-files",
+      "version": "2f7c5bfce28377bc069a65ba478de0a74aa0ca32"
+    }
+  ],
+  "vulnerabilities": [],
+  "not_checked": [
+    {
+      "package": "tj-actions/changed-files",
+      "version": "2f7c5bfce28377bc069a65ba478de0a74aa0ca32",
+      "ids": [
+        "GHSA-mcph-m25j-8j63",
+        "GHSA-mrrh-fwg8-r2c3"
+      ]
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0038-github-actions-advisories.md",
+    "https://docs.github.com/en/actions/reference/security/secure-use"
+  ]
+}

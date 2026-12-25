@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "description": "A crate from crates.io with its checksum.",
+  "ecosystem": "cargo",
+  "kind": "negative",
+  "covers": [
+    "AG-LOCK-001",
+    "AG-LOCK-004",
+    "AG-LOCK-005"
+  ],
+  "origin": {
+    "type": "generated",
+    "detail": "Cargo.lock written by cargo 1.98.0"
+  },
+  "packages": [
+    {
+      "name": "itoa",
+      "version": "1.0.11"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0023-lockfile-integrity.md"
+  ]
+}

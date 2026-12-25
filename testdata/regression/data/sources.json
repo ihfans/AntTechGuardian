@@ -1,0 +1,2004 @@
+{
+ "retrieved": "2026-12-25",
+ "records": [
+  {
+   "file": "osv/github-actions/GHSA-cxww-7g56-2vh6.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/GitHub%20Actions/GHSA-cxww-7g56-2vh6.json",
+   "modified": "2025-01-22T17:31:55Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-cxww-7g56-2vh6",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "actions/download-artifact",
+      "range": ">= 4.0.0, < 4.1.3",
+      "first_patched": "4.1.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/github-actions/GHSA-mcph-m25j-8j63.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/GitHub%20Actions/GHSA-mcph-m25j-8j63.json",
+   "modified": "2026-09-10T03:50:09.380087536Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-mcph-m25j-8j63",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "tj-actions/changed-files",
+      "range": "< 41",
+      "first_patched": "41"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/github-actions/GHSA-mrrh-fwg8-r2c3.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/GitHub%20Actions/GHSA-mrrh-fwg8-r2c3.json",
+   "modified": "2025-10-22T19:29:00Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-mrrh-fwg8-r2c3",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "tj-actions/changed-files",
+      "range": "<= 45.0.7",
+      "first_patched": "46.0.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/go/GHSA-5rcv-m4m3-hfh7.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GHSA-5rcv-m4m3-hfh7.json",
+   "modified": "2026-09-10T03:49:04.603920760Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-5rcv-m4m3-hfh7",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "golang.org/x/text",
+      "range": "< 0.3.3",
+      "first_patched": "0.3.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/go/GHSA-69ch-w2m2-3vjp.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GHSA-69ch-w2m2-3vjp.json",
+   "modified": "2026-09-10T03:49:46.240531909Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-69ch-w2m2-3vjp",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "golang.org/x/text",
+      "range": "< 0.3.8",
+      "first_patched": "0.3.8"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/go/GHSA-mh63-6h87-95cp.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GHSA-mh63-6h87-95cp.json",
+   "modified": "2026-09-10T03:50:56.801646453Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-mh63-6h87-95cp",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "github.com/golang-jwt/jwt/v5",
+      "range": ">= 5.0.0-rc.1, < 5.2.2",
+      "first_patched": "5.2.2"
+     },
+     {
+      "package": "github.com/golang-jwt/jwt/v4",
+      "range": "< 4.5.2",
+      "first_patched": "4.5.2"
+     },
+     {
+      "package": "github.com/golang-jwt/jwt",
+      "range": ">= 3.2.0, <= 3.2.2",
+      "first_patched": null
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/go/GHSA-ppp9-7jff-5vj2.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GHSA-ppp9-7jff-5vj2.json",
+   "modified": "2026-09-10T03:49:50.331764985Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-ppp9-7jff-5vj2",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "golang.org/x/text",
+      "range": "< 0.3.7",
+      "first_patched": "0.3.7"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/go/GO-2020-0015.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GO-2020-0015.json",
+   "modified": "2026-02-04T03:02:32.031255Z",
+   "source": "Go Vulnerability Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/go/GO-2021-0113.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GO-2021-0113.json",
+   "modified": "2026-02-04T02:31:07.297346Z",
+   "source": "Go Vulnerability Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/go/GO-2022-1059.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GO-2022-1059.json",
+   "modified": "2026-02-04T03:39:03.311488Z",
+   "source": "Go Vulnerability Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/go/GO-2025-3451.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GO-2025-3451.json",
+   "modified": "2026-02-04T03:22:54.017909Z",
+   "source": "Go Vulnerability Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/go/GO-2025-3553.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GO-2025-3553.json",
+   "modified": "2026-11-23T21:12:29.361195970Z",
+   "source": "Go Vulnerability Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/go/GO-2026-5970.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GO-2026-5970.json",
+   "modified": "2026-12-19T13:12:48.073289301Z",
+   "source": "Go Vulnerability Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/go/GO-2026-6629.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GO-2026-6629.json",
+   "modified": "2026-12-21T18:40:51.491559377Z",
+   "source": "Go Vulnerability Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/go/MAL-2025-2545.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/MAL-2025-2545.json",
+   "modified": "2026-02-04T02:19:23.919246Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/pypi/GHSA-462w-v97r-4m45.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-462w-v97r-4m45.json",
+   "modified": "2024-09-24T21:03:59.802687Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-462w-v97r-4m45",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "Jinja2",
+      "range": "< 2.10.1",
+      "first_patched": "2.10.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-65pc-fj4g-8rjx.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-65pc-fj4g-8rjx.json",
+   "modified": "2026-09-10T03:50:45.700124422Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-65pc-fj4g-8rjx",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "idna",
+      "range": "< 3.15",
+      "first_patched": "3.15"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-8r7q-cvjq-x353.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-8r7q-cvjq-x353.json",
+   "modified": "2024-09-24T18:48:44.375484Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-8r7q-cvjq-x353",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "Jinja2",
+      "range": "< 2.7.2",
+      "first_patched": "2.7.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-cpwx-vrp4-4pq7.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-cpwx-vrp4-4pq7.json",
+   "modified": "2026-11-18T00:45:13.756181700Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-cpwx-vrp4-4pq7",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "Jinja2",
+      "range": "<= 3.1.5",
+      "first_patched": "3.1.6"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-fqh9-2qgg-h84h.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-fqh9-2qgg-h84h.json",
+   "modified": "2024-09-23T20:03:14.751414Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-fqh9-2qgg-h84h",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "Jinja2",
+      "range": "< 2.7.2",
+      "first_patched": "2.7.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-g3rq-g295-4j3m.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-g3rq-g295-4j3m.json",
+   "modified": "2025-02-14T05:26:14.565160Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-g3rq-g295-4j3m",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jinja2",
+      "range": "< 2.11.3",
+      "first_patched": "2.11.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-gmj6-6f8f-6699.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-gmj6-6f8f-6699.json",
+   "modified": "2026-09-10T03:50:56.152882717Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-gmj6-6f8f-6699",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jinja2",
+      "range": ">= 3.0.0, <= 3.1.4",
+      "first_patched": "3.1.5"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-h5c8-rqwp-cp95.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-h5c8-rqwp-cp95.json",
+   "modified": "2026-09-10T03:50:00.236017440Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-h5c8-rqwp-cp95",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jinja2",
+      "range": "< 3.1.3",
+      "first_patched": "3.1.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-h75v-3vvj-5mfj.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-h75v-3vvj-5mfj.json",
+   "modified": "2026-09-10T03:50:13.786450101Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-h75v-3vvj-5mfj",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "Jinja2",
+      "range": "< 3.1.4",
+      "first_patched": "3.1.4"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-hj2j-77xm-mc5v.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-hj2j-77xm-mc5v.json",
+   "modified": "2024-09-24T21:04:16.963502Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-hj2j-77xm-mc5v",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "Jinja2",
+      "range": "< 2.8.1",
+      "first_patched": "2.8.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-jfmj-5v4g-7637.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-jfmj-5v4g-7637.json",
+   "modified": "2026-09-10T03:49:18.747455573Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-jfmj-5v4g-7637",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "zipp",
+      "range": "< 3.19.1",
+      "first_patched": "3.19.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-jjg7-2v4v-x38h.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-jjg7-2v4v-x38h.json",
+   "modified": "2026-09-10T03:50:12.774088619Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-jjg7-2v4v-x38h",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "idna",
+      "range": "< 3.7",
+      "first_patched": "3.7"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-jxr6-qrxx-2ph2.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-jxr6-qrxx-2ph2.json",
+   "modified": "2026-07-30T05:15:37.523417714Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-jxr6-qrxx-2ph2",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "num2words",
+      "range": ">= 0.5.15, <= 0.5.16",
+      "first_patched": null
+     },
+     {
+      "package": "num2words",
+      "range": "= 0.5.15",
+      "first_patched": null
+     },
+     {
+      "package": "num2words",
+      "range": "= 0.5.16",
+      "first_patched": null
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-q2x7-8rv6-6q7h.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-q2x7-8rv6-6q7h.json",
+   "modified": "2026-09-10T03:50:21.662855250Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-q2x7-8rv6-6q7h",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jinja2",
+      "range": "<= 3.1.4",
+      "first_patched": "3.1.5"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/GHSA-vqfr-h8mv-ghfj.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/GHSA-vqfr-h8mv-ghfj.json",
+   "modified": "2026-10-27T16:45:03.535584040Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-vqfr-h8mv-ghfj",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "h11",
+      "range": "< 0.16.0",
+      "first_patched": "0.16.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/pypi/MAL-2025-6794.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/MAL-2025-6794.json",
+   "modified": "2026-07-23T07:53:03.562857918Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2014-8.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2014-8.json",
+   "modified": "2023-11-08T03:57:34.512953Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2014-82.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2014-82.json",
+   "modified": "2026-06-10T17:01:55.953302840Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2019-217.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2019-217.json",
+   "modified": "2023-11-08T04:00:58.644982Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2019-220.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2019-220.json",
+   "modified": "2023-11-08T03:58:21.453618Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2021-66.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2021-66.json",
+   "modified": "2023-11-08T04:03:28.543308Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2024-60.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2024-60.json",
+   "modified": "2026-06-10T17:01:21.102419358Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2025-72.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2025-72.json",
+   "modified": "2025-08-06T04:27:26.046626Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2026-1471.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2026-1471.json",
+   "modified": "2026-07-07T17:46:43.358335981Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2026-1472.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2026-1472.json",
+   "modified": "2026-07-07T17:46:46.013371684Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2026-1473.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2026-1473.json",
+   "modified": "2026-07-07T17:46:13.853151947Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2026-1474.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2026-1474.json",
+   "modified": "2026-07-07T17:46:13.832160246Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2026-1475.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2026-1475.json",
+   "modified": "2026-07-07T17:46:13.842466429Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2026-2074.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2026-2074.json",
+   "modified": "2026-07-07T17:48:17.171146333Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2026-215.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2026-215.json",
+   "modified": "2026-06-16T16:15:04.639265054Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/pypi/PYSEC-2026-348.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/PYSEC-2026-348.json",
+   "modified": "2026-07-01T20:22:54.082067Z",
+   "source": "PyPA Advisory Database",
+   "license": "CC-BY-4.0"
+  },
+  {
+   "file": "osv/crates.io/GHSA-43w2-9j62-hq99.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/GHSA-43w2-9j62-hq99.json",
+   "modified": "2023-11-08T04:05:16.493284Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-43w2-9j62-hq99",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "smallvec",
+      "range": ">= 0.6.3, < 0.6.14",
+      "first_patched": "0.6.14"
+     },
+     {
+      "package": "smallvec",
+      "range": ">= 1.0.0, < 1.6.1",
+      "first_patched": "1.6.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/crates.io/GHSA-55m5-whcv-c49c.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/GHSA-55m5-whcv-c49c.json",
+   "modified": "2023-11-08T04:00:14.788260Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-55m5-whcv-c49c",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "smallvec",
+      "range": "< 0.6.13",
+      "first_patched": "0.6.13"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/crates.io/GHSA-66p5-j55p-32r9.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/GHSA-66p5-j55p-32r9.json",
+   "modified": "2023-11-08T04:00:14.788260Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-66p5-j55p-32r9",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "smallvec",
+      "range": "< 0.6.13",
+      "first_patched": "0.6.13"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/crates.io/GHSA-69gw-hgj3-45m7.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/GHSA-69gw-hgj3-45m7.json",
+   "modified": "2023-11-08T04:01:14.344753Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-69gw-hgj3-45m7",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "smallvec",
+      "range": ">= 0.6.3, < 0.6.10",
+      "first_patched": "0.6.10"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/crates.io/GHSA-mm7v-vpv8-xfc3.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/GHSA-mm7v-vpv8-xfc3.json",
+   "modified": "2023-11-08T04:01:14.162214Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-mm7v-vpv8-xfc3",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "smallvec",
+      "range": ">= 0.6.5, < 0.6.10",
+      "first_patched": "0.6.10"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/crates.io/GHSA-rxr4-x558-x7hw.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/GHSA-rxr4-x558-x7hw.json",
+   "modified": "2023-11-08T04:00:13.368337Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-rxr4-x558-x7hw",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "smallvec",
+      "range": ">= 0.3.2, < 0.6.3",
+      "first_patched": "0.6.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/crates.io/RUSTSEC-2018-0003.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/RUSTSEC-2018-0003.json",
+   "modified": "2026-07-17T16:00:03.239783240Z",
+   "source": "RustSec Advisory Database",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "osv/crates.io/RUSTSEC-2018-0018.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/RUSTSEC-2018-0018.json",
+   "modified": "2023-11-08T04:00:14.788260Z",
+   "source": "RustSec Advisory Database",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "osv/crates.io/RUSTSEC-2019-0009.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/RUSTSEC-2019-0009.json",
+   "modified": "2026-07-17T16:00:03.204193636Z",
+   "source": "RustSec Advisory Database",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "osv/crates.io/RUSTSEC-2019-0012.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/RUSTSEC-2019-0012.json",
+   "modified": "2026-07-17T16:00:03.225430317Z",
+   "source": "RustSec Advisory Database",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "osv/crates.io/RUSTSEC-2021-0003.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/RUSTSEC-2021-0003.json",
+   "modified": "2026-07-17T16:00:03.208176448Z",
+   "source": "RustSec Advisory Database",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "osv/npm/GHSA-2m3v-v2m8-q956.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-2m3v-v2m8-q956.json",
+   "modified": "2025-12-11T22:56:16.875215Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-2m3v-v2m8-q956",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.0.0, < 19.0.2",
+      "first_patched": "19.0.2"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.0.0, < 19.0.2",
+      "first_patched": "19.0.2"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.0.0, < 19.0.2",
+      "first_patched": "19.0.2"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.0, < 19.1.3",
+      "first_patched": "19.1.3"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.2.0, < 19.2.2",
+      "first_patched": "19.2.2"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.0, < 19.1.3",
+      "first_patched": "19.1.3"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.2.0, < 19.2.2",
+      "first_patched": "19.2.2"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.0, < 19.1.3",
+      "first_patched": "19.1.3"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.2.0, < 19.2.2",
+      "first_patched": "19.2.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-2pqj-h3vj-pqgw.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-2pqj-h3vj-pqgw.json",
+   "modified": "2024-03-08T05:20:14.907785Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-2pqj-h3vj-pqgw",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jquery",
+      "range": "<= 1.8.3",
+      "first_patched": "1.9.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-3fx5-fwvr-xrjg.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-3fx5-fwvr-xrjg.json",
+   "modified": "2024-08-01T16:44:35Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-3fx5-fwvr-xrjg",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "ms",
+      "range": "< 0.7.1",
+      "first_patched": "0.7.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-479c-33wc-g2pg.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-479c-33wc-g2pg.json",
+   "modified": "2026-04-10T15:57:10.364539Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-479c-33wc-g2pg",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.0.0, < 19.0.5",
+      "first_patched": "19.0.5"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.0, < 19.1.6",
+      "first_patched": "19.1.6"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.2.0, < 19.2.5",
+      "first_patched": "19.2.5"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.0.0, < 19.0.5",
+      "first_patched": "19.0.5"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.0, < 19.1.6",
+      "first_patched": "19.1.6"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.2.0, < 19.2.5",
+      "first_patched": "19.2.5"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.0.0, < 19.0.5",
+      "first_patched": "19.0.5"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.0, < 19.1.6",
+      "first_patched": "19.1.6"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.2.0, < 19.2.5",
+      "first_patched": "19.2.5"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-4x49-vf9v-38px.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-4x49-vf9v-38px.json",
+   "modified": "2025-09-16T06:44:36.384185Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-4x49-vf9v-38px",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "debug",
+      "range": "= 4.4.2",
+      "first_patched": "4.4.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-579v-mp3v-rrw5.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-579v-mp3v-rrw5.json",
+   "modified": "2026-02-03T02:56:26.437604Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-579v-mp3v-rrw5",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jquery",
+      "range": "< 1.6.3",
+      "first_patched": "1.6.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-5fvm-p68v-5wmh.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-5fvm-p68v-5wmh.json",
+   "modified": "2025-09-16T06:44:30.196915Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-5fvm-p68v-5wmh",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "color-name",
+      "range": "= 2.0.1",
+      "first_patched": "2.0.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-6c3j-c64m-qhgq.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-6c3j-c64m-qhgq.json",
+   "modified": "2026-07-08T05:56:09.047237467Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-6c3j-c64m-qhgq",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jquery",
+      "range": ">= 1.1.4, < 3.4.0",
+      "first_patched": "3.4.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-6chw-6frg-f759.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-6chw-6frg-f759.json",
+   "modified": "2021-08-23T15:10:32Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-6chw-6frg-f759",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "acorn",
+      "range": ">= 6.0.0, < 6.4.1",
+      "first_patched": "6.4.1"
+     },
+     {
+      "package": "acorn",
+      "range": ">= 7.0.0, < 7.1.1",
+      "first_patched": "7.1.1"
+     },
+     {
+      "package": "acorn",
+      "range": ">= 5.5.0, < 5.7.4",
+      "first_patched": "5.7.4"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-74fj-2j2h-c42q.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-74fj-2j2h-c42q.json",
+   "modified": "2026-09-10T03:49:10.642592133Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-74fj-2j2h-c42q",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "follow-redirects",
+      "range": "< 1.14.7",
+      "first_patched": "1.14.7"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-7gmr-mq3h-m5h9.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-7gmr-mq3h-m5h9.json",
+   "modified": "2025-12-12T16:56:15.116931Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-7gmr-mq3h-m5h9",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.0.2, < 19.0.3",
+      "first_patched": "19.0.3"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.3, < 19.1.4",
+      "first_patched": "19.1.4"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.2.2, < 19.2.3",
+      "first_patched": "19.2.3"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.0.2, < 19.0.3",
+      "first_patched": "19.0.3"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.3, < 19.1.4",
+      "first_patched": "19.1.4"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.2.2, < 19.2.3",
+      "first_patched": "19.2.3"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.0.2, < 19.0.3",
+      "first_patched": "19.0.3"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.3, < 19.1.4",
+      "first_patched": "19.1.4"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.2.2, < 19.2.3",
+      "first_patched": "19.2.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-83fc-fqcc-2hmg.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-83fc-fqcc-2hmg.json",
+   "modified": "2026-02-03T03:04:05.946880Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-83fc-fqcc-2hmg",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.0.0, < 19.0.4",
+      "first_patched": "19.0.4"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.0-canary-7130d0c6-20241212, < 19.1.5",
+      "first_patched": "19.1.5"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.2.0-canary-63779030-20250328, < 19.2.4",
+      "first_patched": "19.2.4"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.0.0, < 19.0.4",
+      "first_patched": "19.0.4"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.0-canary-7130d0c6-20241212, < 19.1.5",
+      "first_patched": "19.1.5"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.2.0-canary-63779030-20250328, < 19.2.4",
+      "first_patched": "19.2.4"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.0-canary-7130d0c6-20241212, < 19.1.5",
+      "first_patched": "19.1.5"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.0.0, < 19.0.4",
+      "first_patched": "19.0.4"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.2.0-canary-63779030-20250328, < 19.2.4",
+      "first_patched": "19.2.4"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-8r9p-f939-6h3c.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-8r9p-f939-6h3c.json",
+   "modified": "2026-10-20T18:00:04.701467015Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-8r9p-f939-6h3c",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "follow-redirects",
+      "range": ">= 1.16.0, < 1.16.1",
+      "first_patched": "1.16.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-925w-6v3x-g4j4.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-925w-6v3x-g4j4.json",
+   "modified": "2025-12-11T22:56:16.798408Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-925w-6v3x-g4j4",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.0.0, < 19.0.2",
+      "first_patched": "19.0.2"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.0.0, < 19.0.2",
+      "first_patched": "19.0.2"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.0.0, < 19.0.2",
+      "first_patched": "19.0.2"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.0, < 19.1.3",
+      "first_patched": "19.1.3"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.2.0, < 19.2.2",
+      "first_patched": "19.2.2"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.0, < 19.1.3",
+      "first_patched": "19.1.3"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.2.0, < 19.2.2",
+      "first_patched": "19.2.2"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.0, < 19.1.3",
+      "first_patched": "19.1.3"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.2.0, < 19.2.2",
+      "first_patched": "19.2.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-93q8-gq69-wqmw.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-93q8-gq69-wqmw.json",
+   "modified": "2026-09-10T03:49:08.570265604Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-93q8-gq69-wqmw",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "ansi-regex",
+      "range": ">= 6.0.0, < 6.0.1",
+      "first_patched": "6.0.1"
+     },
+     {
+      "package": "ansi-regex",
+      "range": ">= 5.0.0, < 5.0.1",
+      "first_patched": "5.0.1"
+     },
+     {
+      "package": "ansi-regex",
+      "range": ">= 4.0.0, < 4.1.1",
+      "first_patched": "4.1.1"
+     },
+     {
+      "package": "ansi-regex",
+      "range": ">= 3.0.0, < 3.0.1",
+      "first_patched": "3.0.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-9c47-m6qq-7p4h.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-9c47-m6qq-7p4h.json",
+   "modified": "2026-09-10T03:49:56.250129993Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-9c47-m6qq-7p4h",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "json5",
+      "range": ">= 2.0.0, < 2.2.2",
+      "first_patched": "2.2.2"
+     },
+     {
+      "package": "json5",
+      "range": "< 1.0.2",
+      "first_patched": "1.0.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-9vvw-cc9w-f27h.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-9vvw-cc9w-f27h.json",
+   "modified": "2023-11-08T03:59:17.780578Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-9vvw-cc9w-f27h",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "debug",
+      "range": "< 2.6.9",
+      "first_patched": "2.6.9"
+     },
+     {
+      "package": "debug",
+      "range": ">= 3.0.0, < 3.1.0",
+      "first_patched": "3.1.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-c2qf-rxjj-qqgw.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-c2qf-rxjj-qqgw.json",
+   "modified": "2026-09-10T03:50:02.224637541Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-c2qf-rxjj-qqgw",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "semver",
+      "range": ">= 7.0.0, < 7.5.2",
+      "first_patched": "7.5.2"
+     },
+     {
+      "package": "semver",
+      "range": ">= 6.0.0, < 6.3.1",
+      "first_patched": "6.3.1"
+     },
+     {
+      "package": "semver",
+      "range": ">= 2.0.0-alpha, < 5.7.2",
+      "first_patched": "5.7.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-cxjh-pqwp-8mfp.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-cxjh-pqwp-8mfp.json",
+   "modified": "2026-09-10T03:50:10.249526628Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-cxjh-pqwp-8mfp",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "follow-redirects",
+      "range": "<= 1.15.5",
+      "first_patched": "1.15.6"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-fv66-9v8q-g76r.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-fv66-9v8q-g76r.json",
+   "modified": "2025-12-09T17:46:07.154758Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-fv66-9v8q-g76r",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.0, < 19.1.2",
+      "first_patched": "19.1.2"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": "= 19.2.0",
+      "first_patched": "19.2.1"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.0, < 19.1.2",
+      "first_patched": "19.1.2"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": "= 19.2.0",
+      "first_patched": "19.2.1"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.0, < 19.1.2",
+      "first_patched": "19.1.2"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": "= 19.2.0",
+      "first_patched": "19.2.1"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": "= 19.0.0",
+      "first_patched": "19.0.1"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": "= 19.0.0",
+      "first_patched": "19.0.1"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": "= 19.0.0",
+      "first_patched": "19.0.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-gxpj-cx7g-858c.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-gxpj-cx7g-858c.json",
+   "modified": "2026-09-10T03:47:07.070123052Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-gxpj-cx7g-858c",
+    "severity": "low",
+    "vulnerabilities": [
+     {
+      "package": "debug",
+      "range": "< 2.6.9",
+      "first_patched": "2.6.9"
+     },
+     {
+      "package": "debug",
+      "range": ">= 3.0.0, < 3.1.0",
+      "first_patched": "3.1.0"
+     },
+     {
+      "package": "debug",
+      "range": ">= 3.2.0, < 3.2.7",
+      "first_patched": "3.2.7"
+     },
+     {
+      "package": "debug",
+      "range": ">= 4.0.0, < 4.3.1",
+      "first_patched": "4.3.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-gxr4-xjj5-5px2.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-gxr4-xjj5-5px2.json",
+   "modified": "2026-09-10T03:48:45.850954196Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-gxr4-xjj5-5px2",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jquery",
+      "range": ">= 1.12.0, < 3.5.0",
+      "first_patched": "3.5.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-hj48-42vr-x3v9.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-hj48-42vr-x3v9.json",
+   "modified": "2025-01-14T08:57:22.791123Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-hj48-42vr-x3v9",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "path-parse",
+      "range": "< 1.0.7",
+      "first_patched": "1.0.7"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-jchw-25xp-jwwc.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-jchw-25xp-jwwc.json",
+   "modified": "2026-09-10T03:50:04.950374112Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-jchw-25xp-jwwc",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "follow-redirects",
+      "range": "< 1.15.4",
+      "first_patched": "1.15.4"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-jpcq-cgw6-v4j6.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-jpcq-cgw6-v4j6.json",
+   "modified": "2026-09-10T03:48:45.809517754Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-jpcq-cgw6-v4j6",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jquery",
+      "range": ">= 1.0.3, < 3.5.0",
+      "first_patched": "3.5.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-mhpp-875w-9cpv.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-mhpp-875w-9cpv.json",
+   "modified": "2025-09-02T22:35:01Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-mhpp-875w-9cpv",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "jquery",
+      "range": "= 3.0.0-rc.1",
+      "first_patched": "3.0.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-mrwp-f3q8-3g9p.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-mrwp-f3q8-3g9p.json",
+   "modified": "2026-10-30T23:15:06.315251750Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-mrwp-f3q8-3g9p",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "follow-redirects",
+      "range": ">= 1.16.0, <= 1.16.1",
+      "first_patched": "1.16.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-pw2r-vq6v-hr8c.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-pw2r-vq6v-hr8c.json",
+   "modified": "2026-09-10T03:49:12.815908091Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-pw2r-vq6v-hr8c",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "follow-redirects",
+      "range": "< 1.14.8",
+      "first_patched": "1.14.8"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-pxx3-g568-hxr4.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-pxx3-g568-hxr4.json",
+   "modified": "2025-09-16T06:44:36.975424Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-pxx3-g568-hxr4",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "color-convert",
+      "range": "= 3.1.1",
+      "first_patched": "3.1.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-q3jh-wrc6-jgq8.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-q3jh-wrc6-jgq8.json",
+   "modified": "2026-10-20T18:15:04.527852751Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-q3jh-wrc6-jgq8",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "follow-redirects",
+      "range": ">= 1.16.0, < 1.16.1",
+      "first_patched": "1.16.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-q4m3-2j7h-f7xw.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-q4m3-2j7h-f7xw.json",
+   "modified": "2026-07-08T06:49:51.784220278Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-q4m3-2j7h-f7xw",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jquery",
+      "range": ">= 1.2.1, < 1.9.0",
+      "first_patched": "1.9.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-qqgx-2p2h-9c37.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-qqgx-2p2h-9c37.json",
+   "modified": "2026-09-10T03:49:13.836088947Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-qqgx-2p2h-9c37",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "ini",
+      "range": "< 1.3.6",
+      "first_patched": "1.3.6"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-r4q5-vmmm-2653.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-r4q5-vmmm-2653.json",
+   "modified": "2026-11-02T23:30:04.262099247Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-r4q5-vmmm-2653",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "follow-redirects",
+      "range": "<= 1.15.11",
+      "first_patched": "1.16.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-rfgr-cjwv-66j6.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-rfgr-cjwv-66j6.json",
+   "modified": "2026-12-15T21:30:07.545424294Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "semver",
+      "range": "< 5.7.3",
+      "first_patched": "5.7.3"
+     },
+     {
+      "package": "semver",
+      "range": ">= 6.0.0, < 6.3.2",
+      "first_patched": "6.3.2"
+     },
+     {
+      "package": "semver",
+      "range": ">= 7.0.0, < 7.8.6",
+      "first_patched": "7.8.6"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-rmxg-73gg-4p98.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-rmxg-73gg-4p98.json",
+   "modified": "2024-03-10T05:18:22.438189Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-rmxg-73gg-4p98",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "jquery",
+      "range": "< 1.12.2",
+      "first_patched": "1.12.2"
+     },
+     {
+      "package": "jquery",
+      "range": ">= 1.12.3, < 3.0.0",
+      "first_patched": "3.0.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-rv78-f8rc-xrxh.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-rv78-f8rc-xrxh.json",
+   "modified": "2026-05-11T15:11:34.985907Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-rv78-f8rc-xrxh",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.0.0, < 19.0.6",
+      "first_patched": "19.0.6"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.0.0, < 19.0.6",
+      "first_patched": "19.0.6"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.0.0, < 19.0.6",
+      "first_patched": "19.0.6"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.0, < 19.1.7",
+      "first_patched": "19.1.7"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.0, < 19.1.7",
+      "first_patched": "19.1.7"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.0, < 19.1.7",
+      "first_patched": "19.1.7"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.2.0, < 19.2.6",
+      "first_patched": "19.2.6"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.2.0, < 19.2.6",
+      "first_patched": "19.2.6"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.2.0, < 19.2.6",
+      "first_patched": "19.2.6"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-vh95-rmgr-6w4m.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-vh95-rmgr-6w4m.json",
+   "modified": "2026-03-13T22:11:31.390433Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-vh95-rmgr-6w4m",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "minimist",
+      "range": "< 0.2.1",
+      "first_patched": "0.2.1"
+     },
+     {
+      "package": "minimist",
+      "range": ">= 1.0.0, < 1.2.3",
+      "first_patched": "1.2.3"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-w9mr-4mfr-499f.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-w9mr-4mfr-499f.json",
+   "modified": "2025-11-04T16:42:14Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-w9mr-4mfr-499f",
+    "severity": "medium",
+    "vulnerabilities": [
+     {
+      "package": "ms",
+      "range": "< 2.0.0",
+      "first_patched": "2.0.0"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-wx67-qw84-cm4g.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-wx67-qw84-cm4g.json",
+   "modified": "2026-07-24T21:16:20.069345400Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-wx67-qw84-cm4g",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.0.0, < 19.0.8",
+      "first_patched": "19.0.8"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.0.0, < 19.0.8",
+      "first_patched": "19.0.8"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.0, < 19.1.9",
+      "first_patched": "19.1.9"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.0, < 19.1.9",
+      "first_patched": "19.1.9"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.0, < 19.1.9",
+      "first_patched": "19.1.9"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.2.0, < 19.2.8",
+      "first_patched": "19.2.8"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.2.0, < 19.2.8",
+      "first_patched": "19.2.8"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.2.0, < 19.2.8",
+      "first_patched": "19.2.8"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-x6fg-f45m-jf5q.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-x6fg-f45m-jf5q.json",
+   "modified": "2026-03-04T15:06:31.969299Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-x6fg-f45m-jf5q",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "semver",
+      "range": ">= 1.0.4, < 4.3.2",
+      "first_patched": "4.3.2"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-xqc2-xf4c-x3h3.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-xqc2-xf4c-x3h3.json",
+   "modified": "2026-11-10T23:00:03.366767332Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-xqc2-xf4c-x3h3",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.0.0, < 19.0.9",
+      "first_patched": "19.0.9"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.1.0, < 19.1.10",
+      "first_patched": "19.1.10"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.2.0, < 19.2.9",
+      "first_patched": "19.2.9"
+     },
+     {
+      "package": "react-server-dom-parcel",
+      "range": ">= 19.3.0, < 19.3.1",
+      "first_patched": "19.3.1"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.0.0, < 19.0.9",
+      "first_patched": "19.0.9"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.1.0, < 19.1.10",
+      "first_patched": "19.1.10"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.2.0, < 19.2.9",
+      "first_patched": "19.2.9"
+     },
+     {
+      "package": "react-server-dom-turbopack",
+      "range": ">= 19.3.0, < 19.3.1",
+      "first_patched": "19.3.1"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.0.0, < 19.0.9",
+      "first_patched": "19.0.9"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.1.0, < 19.1.10",
+      "first_patched": "19.1.10"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.2.0, < 19.2.9",
+      "first_patched": "19.2.9"
+     },
+     {
+      "package": "react-server-dom-webpack",
+      "range": ">= 19.3.0, < 19.3.1",
+      "first_patched": "19.3.1"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/GHSA-xvch-5gv4-984h.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/GHSA-xvch-5gv4-984h.json",
+   "modified": "2026-03-13T22:11:59.523514Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-xvch-5gv4-984h",
+    "severity": "critical",
+    "vulnerabilities": [
+     {
+      "package": "minimist",
+      "range": ">= 1.0.0, < 1.2.6",
+      "first_patched": "1.2.6"
+     },
+     {
+      "package": "minimist",
+      "range": "< 0.2.4",
+      "first_patched": "0.2.4"
+     }
+    ]
+   }
+  },
+  {
+   "file": "osv/npm/MAL-2025-46966.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/MAL-2025-46966.json",
+   "modified": "2025-09-12T01:13:34Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/npm/MAL-2025-46967.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/MAL-2025-46967.json",
+   "modified": "2025-09-12T01:13:34Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/npm/MAL-2025-46969.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/MAL-2025-46969.json",
+   "modified": "2025-09-12T01:13:34Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/npm/MAL-2025-46971.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/MAL-2025-46971.json",
+   "modified": "2025-09-16T06:44:36.975424Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/npm/MAL-2025-46972.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/MAL-2025-46972.json",
+   "modified": "2025-09-16T06:44:30.196915Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/npm/MAL-2025-46974.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/MAL-2025-46974.json",
+   "modified": "2025-09-16T06:44:36.384185Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/npm/MAL-2025-46980.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/MAL-2025-46980.json",
+   "modified": "2025-09-12T01:13:35Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  },
+  {
+   "file": "osv/npm/MAL-2025-46983.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/MAL-2025-46983.json",
+   "modified": "2025-09-12T01:13:35Z",
+   "source": "OpenSSF Malicious Packages",
+   "license": "Apache-2.0"
+  }
+ ]
+}

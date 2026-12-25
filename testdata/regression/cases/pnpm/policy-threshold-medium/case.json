@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "description": "The same project with fail_severity: medium.",
+  "ecosystem": "pnpm",
+  "kind": "positive",
+  "covers": [
+    "severity-threshold"
+  ],
+  "counterpart": "pnpm/path-parse-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "pnpm-lock.yaml written by pnpm 12.25.1"
+  },
+  "packages": [
+    {
+      "name": "path-parse",
+      "version": "1.0.6"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "path-parse",
+      "version": "1.0.6",
+      "ids": [
+        "GHSA-hj48-42vr-x3v9"
+      ],
+      "status": "affected",
+      "fixed_in": "1.0.7",
+      "severity": "medium",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/policy.md"
+  ]
+}

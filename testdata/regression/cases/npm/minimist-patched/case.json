@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "description": "The first fixed version of minimist.",
+  "ecosystem": "npm",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "npm/minimist-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "package-lock.json written by npm 11.20.0 with --package-lock-only"
+  },
+  "packages": [
+    {
+      "name": "minimist",
+      "version": "1.2.6"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "minimist",
+      "version": "1.2.6",
+      "ids": [
+        "GHSA-vh95-rmgr-6w4m"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "minimist",
+      "version": "1.2.6",
+      "ids": [
+        "GHSA-xvch-5gv4-984h"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-xvch-5gv4-984h"
+  ]
+}

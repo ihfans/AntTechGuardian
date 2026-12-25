@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "description": "The first fixed version of json5 2.x.",
+  "ecosystem": "yarn",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "yarn/json5-v1-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "yarn.lock written by Yarn 1.22.22"
+  },
+  "packages": [
+    {
+      "name": "json5",
+      "version": "2.2.2"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "json5",
+      "version": "2.2.2",
+      "ids": [
+        "GHSA-9c47-m6qq-7p4h"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-9c47-m6qq-7p4h"
+  ]
+}

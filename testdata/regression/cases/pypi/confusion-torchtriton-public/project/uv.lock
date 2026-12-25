@@ -1,0 +1,22 @@
+version = 1
+revision = 3
+requires-python = ">=3.9"
+
+[[package]]
+name = "corpus-app"
+version = "1.0.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "torchtriton" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "torchtriton" }]
+
+[[package]]
+name = "torchtriton"
+version = "3.0.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/00/000000000000000000000000000000000000000000000000000000000000/torchtriton-3.0.0-cp310-cp310-linux_x86_64.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000" },
+]

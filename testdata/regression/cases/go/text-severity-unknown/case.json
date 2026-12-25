@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "description": "Vulnerabilities whose records have no CVSS vector. Missing data is not low risk.",
+  "ecosystem": "go",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-unknown"
+  ],
+  "counterpart": "go/text-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "go.mod and go.sum written by go 1.27.5 mod tidy"
+  },
+  "packages": [
+    {
+      "name": "golang.org/x/text",
+      "version": "v0.3.8"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "golang.org/x/text",
+      "version": "v0.3.8",
+      "ids": [
+        "GHSA-5rcv-m4m3-hfh7",
+        "GO-2020-0015"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "golang.org/x/text",
+      "version": "v0.3.8",
+      "ids": [
+        "GHSA-ppp9-7jff-5vj2",
+        "GO-2021-0113"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "golang.org/x/text",
+      "version": "v0.3.8",
+      "ids": [
+        "GHSA-69ch-w2m2-3vjp",
+        "GO-2022-1059"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "golang.org/x/text",
+      "version": "v0.3.8",
+      "ids": [
+        "GO-2026-5970"
+      ],
+      "status": "affected",
+      "fixed_in": "0.39.0",
+      "severity": "unknown",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-unknown"
+        ]
+      }
+    },
+    {
+      "package": "golang.org/x/text",
+      "version": "v0.3.8",
+      "ids": [
+        "GO-2026-6629"
+      ],
+      "status": "affected",
+      "fixed_in": "0.41.0",
+      "severity": "unknown",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-unknown"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-unknown"
+  ],
+  "references": [
+    "https://pkg.go.dev/vuln/GO-2026-5970",
+    "https://pkg.go.dev/vuln/GO-2026-6629",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/policy.md"
+  ]
+}

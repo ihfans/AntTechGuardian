@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "description": "The first fixed release of the action.",
+  "ecosystem": "github-actions",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "kev-block",
+    "AG-CI-002"
+  ],
+  "counterpart": "github-actions/changed-files-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "Workflow written by hand; the action references are real"
+  },
+  "packages": [
+    {
+      "name": "tj-actions/changed-files",
+      "version": "v46.0.1"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "tj-actions/changed-files",
+      "version": "v46.0.1",
+      "ids": [
+        "GHSA-mcph-m25j-8j63"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "tj-actions/changed-files",
+      "version": "v46.0.1",
+      "ids": [
+        "GHSA-mrrh-fwg8-r2c3"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [
+    {
+      "rule": "AG-CI-001",
+      "path": ".github/workflows/ci.yml",
+      "package": "tj-actions/changed-files"
+    }
+  ],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-mrrh-fwg8-r2c3"
+  ]
+}

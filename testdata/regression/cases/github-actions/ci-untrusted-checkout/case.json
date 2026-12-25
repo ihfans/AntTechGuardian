@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "description": "The insecure example of GitHub Security Lab: pull_request_target builds the code of the pull request with a secret in reach.",
+  "ecosystem": "github-actions",
+  "kind": "positive",
+  "covers": [
+    "AG-CI-003"
+  ],
+  "counterpart": "github-actions/ci-trusted-checkout",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "The published example with current, pinned actions and limited permissions, so that only this weakness remains"
+  },
+  "packages": [
+    {
+      "name": "actions/checkout",
+      "version": "11bd71901bbe5b1630ceea73d27597364c9af683"
+    },
+    {
+      "name": "actions/setup-node",
+      "version": "49933ea5288caeca8642d1e84afbd3f7d6820020"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-CI-003",
+      "path": ".github/workflows/ci.yml"
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/"
+  ]
+}

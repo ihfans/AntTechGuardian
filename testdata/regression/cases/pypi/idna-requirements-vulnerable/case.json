@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "description": "Two vulnerabilities in a requirements file with hashes.",
+  "ecosystem": "pypi",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pypi/idna-requirements-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "requirements.txt written by uv 0.13.6 pip compile --generate-hashes"
+  },
+  "packages": [
+    {
+      "name": "idna",
+      "version": "3.6"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "idna",
+      "version": "3.6",
+      "ids": [
+        "GHSA-jjg7-2v4v-x38h",
+        "PYSEC-2024-60"
+      ],
+      "status": "affected",
+      "fixed_in": "3.7",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "idna",
+      "version": "3.6",
+      "ids": [
+        "GHSA-65pc-fj4g-8rjx",
+        "PYSEC-2026-215"
+      ],
+      "status": "affected",
+      "fixed_in": "3.15",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-jjg7-2v4v-x38h"
+  ]
+}

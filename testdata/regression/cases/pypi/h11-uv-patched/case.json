@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "description": "The first fixed version of h11.",
+  "ecosystem": "pypi",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pypi/h11-uv-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "uv.lock written by uv 0.13.6"
+  },
+  "packages": [
+    {
+      "name": "h11",
+      "version": "0.16.0"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "h11",
+      "version": "0.16.0",
+      "ids": [
+        "GHSA-vqfr-h8mv-ghfj",
+        "PYSEC-2026-348"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-vqfr-h8mv-ghfj"
+  ]
+}

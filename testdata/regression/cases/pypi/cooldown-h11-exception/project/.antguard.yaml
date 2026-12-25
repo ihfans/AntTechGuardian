@@ -1,0 +1,6 @@
+policy:
+  exceptions:
+    - rule: release-cooldown
+      package: pkg:pypi/h11@0.16.0
+      reason: Fixes a critical vulnerability, release reviewed by hand
+      expires: 2025-05-01

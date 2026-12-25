@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "description": "The script injection example of the GitHub documentation: the title of the pull request is pasted into the script.",
+  "ecosystem": "github-actions",
+  "kind": "positive",
+  "covers": [
+    "AG-CI-005"
+  ],
+  "counterpart": "github-actions/ci-script-environment",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "The example of the GitHub documentation (github/docs, MIT for code) with the event pull_request_target"
+  },
+  "packages": [],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-CI-005",
+      "path": ".github/workflows/ci.yml"
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://docs.github.com/en/actions/concepts/security/script-injections"
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "description": "Three release branches of semver in one lockfile. An advisory with one range per branch applies to only one of them, another to all.",
+  "ecosystem": "npm",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "npm/semver-branches-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "package-lock.json written by npm 11.20.0 with --package-lock-only"
+  },
+  "packages": [
+    {
+      "name": "lru-cache",
+      "version": "6.0.0"
+    },
+    {
+      "name": "semver",
+      "version": "5.7.1"
+    },
+    {
+      "name": "semver",
+      "version": "6.3.1"
+    },
+    {
+      "name": "semver",
+      "version": "7.5.2"
+    },
+    {
+      "name": "yallist",
+      "version": "4.0.0"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "semver",
+      "version": "5.7.1",
+      "ids": [
+        "GHSA-c2qf-rxjj-qqgw"
+      ],
+      "status": "affected",
+      "fixed_in": "5.7.2",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "semver",
+      "version": "5.7.1",
+      "ids": [
+        "GHSA-rfgr-cjwv-66j6"
+      ],
+      "status": "affected",
+      "fixed_in": "5.7.3",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "semver",
+      "version": "5.7.1",
+      "ids": [
+        "GHSA-x6fg-f45m-jf5q"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "6.3.1",
+      "ids": [
+        "GHSA-c2qf-rxjj-qqgw"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "6.3.1",
+      "ids": [
+        "GHSA-rfgr-cjwv-66j6"
+      ],
+      "status": "affected",
+      "fixed_in": "6.3.2",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "semver",
+      "version": "6.3.1",
+      "ids": [
+        "GHSA-x6fg-f45m-jf5q"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "7.5.2",
+      "ids": [
+        "GHSA-c2qf-rxjj-qqgw"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "7.5.2",
+      "ids": [
+        "GHSA-rfgr-cjwv-66j6"
+      ],
+      "status": "affected",
+      "fixed_in": "7.8.6",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "semver",
+      "version": "7.5.2",
+      "ids": [
+        "GHSA-x6fg-f45m-jf5q"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-c2qf-rxjj-qqgw",
+    "https://github.com/advisories/GHSA-rfgr-cjwv-66j6"
+  ]
+}

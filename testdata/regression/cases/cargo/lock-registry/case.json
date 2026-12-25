@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "The lockfile names a registry that the project did not configure.",
+  "ecosystem": "cargo",
+  "kind": "positive",
+  "covers": [
+    "AG-LOCK-005"
+  ],
+  "counterpart": "cargo/lock-clean",
+  "origin": {
+    "type": "edited",
+    "detail": "lock-clean with another registry in \"source\""
+  },
+  "packages": [
+    {
+      "name": "itoa",
+      "version": "1.0.11"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [
+    {
+      "rule": "AG-LOCK-005",
+      "package": "itoa",
+      "path": "Cargo.lock",
+      "level": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0023-lockfile-integrity.md"
+  ]
+}

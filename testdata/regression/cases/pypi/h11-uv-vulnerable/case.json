@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "description": "A critical vulnerability in a uv lockfile, described by two databases.",
+  "ecosystem": "pypi",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pypi/h11-uv-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "uv.lock written by uv 0.13.6"
+  },
+  "packages": [
+    {
+      "name": "h11",
+      "version": "0.14.0"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "h11",
+      "version": "0.14.0",
+      "ids": [
+        "GHSA-vqfr-h8mv-ghfj",
+        "PYSEC-2026-348"
+      ],
+      "status": "affected",
+      "fixed_in": "0.16.0",
+      "severity": "critical",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-vqfr-h8mv-ghfj"
+  ]
+}

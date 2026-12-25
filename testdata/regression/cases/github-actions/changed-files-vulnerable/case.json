@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "description": "An action version in the KEV catalog: the attack on tj-actions/changed-files.",
+  "ecosystem": "github-actions",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "kev-block",
+    "AG-CI-002"
+  ],
+  "counterpart": "github-actions/changed-files-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "Workflow written by hand; the action references are real"
+  },
+  "packages": [
+    {
+      "name": "tj-actions/changed-files",
+      "version": "v45.0.7"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "tj-actions/changed-files",
+      "version": "v45.0.7",
+      "ids": [
+        "GHSA-mcph-m25j-8j63"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "tj-actions/changed-files",
+      "version": "v45.0.7",
+      "ids": [
+        "GHSA-mrrh-fwg8-r2c3"
+      ],
+      "status": "affected",
+      "fixed_in": "46.0.1",
+      "severity": "high",
+      "kev": "listed",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "kev-block",
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    {
+      "rule": "AG-CI-001",
+      "path": ".github/workflows/ci.yml",
+      "package": "tj-actions/changed-files"
+    }
+  ],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL kev-block",
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-mrrh-fwg8-r2c3",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-30066"
+  ]
+}

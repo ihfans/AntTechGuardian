@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "description": "A critical vulnerability in a direct npm dependency; an older one is already fixed in this version.",
+  "ecosystem": "npm",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "npm/minimist-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "package-lock.json written by npm 11.20.0 with --package-lock-only"
+  },
+  "packages": [
+    {
+      "name": "minimist",
+      "version": "1.2.5"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "minimist",
+      "version": "1.2.5",
+      "ids": [
+        "GHSA-vh95-rmgr-6w4m"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "minimist",
+      "version": "1.2.5",
+      "ids": [
+        "GHSA-xvch-5gv4-984h"
+      ],
+      "status": "affected",
+      "fixed_in": "1.2.6",
+      "severity": "critical",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-xvch-5gv4-984h"
+  ]
+}

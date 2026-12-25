@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "description": "A vulnerability of high severity in a Go module with a major version suffix.",
+  "ecosystem": "go",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "go/jwt-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "go.mod and go.sum written by go 1.27.5 mod tidy"
+  },
+  "packages": [
+    {
+      "name": "github.com/golang-jwt/jwt/v5",
+      "version": "v5.2.1"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "github.com/golang-jwt/jwt/v5",
+      "version": "v5.2.1",
+      "ids": [
+        "GHSA-mh63-6h87-95cp",
+        "GO-2025-3553"
+      ],
+      "status": "affected",
+      "fixed_in": "5.2.2",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-mh63-6h87-95cp",
+    "https://pkg.go.dev/vuln/GO-2025-3553"
+  ]
+}

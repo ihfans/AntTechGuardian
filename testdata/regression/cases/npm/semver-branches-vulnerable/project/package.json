@@ -1,0 +1,1 @@
+{"name":"corpus-app","version":"1.0.0","private":true,"dependencies":{"semver":"7.5.2","semver-five":"npm:semver@5.7.1","semver-six":"npm:semver@6.3.1"}}

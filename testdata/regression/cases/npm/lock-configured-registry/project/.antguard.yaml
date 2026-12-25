@@ -1,0 +1,3 @@
+registries:
+  npm:
+    - https://npm.corpus.invalid/

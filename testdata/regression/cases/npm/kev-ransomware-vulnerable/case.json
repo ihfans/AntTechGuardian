@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "description": "React Server Components with CVE-2025-55182, which the KEV catalog lists with known ransomware use.",
+  "ecosystem": "npm",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "kev-block",
+    "kev-ransomware"
+  ],
+  "counterpart": "npm/kev-ransomware-patched",
+  "origin": {
+    "type": "generated",
+    "detail": "package-lock.json written by npm 11.20.0 with --package-lock-only"
+  },
+  "packages": [
+    {
+      "name": "acorn",
+      "version": "8.19.2"
+    },
+    {
+      "name": "acorn-loose",
+      "version": "8.5.2"
+    },
+    {
+      "name": "neo-async",
+      "version": "2.6.2"
+    },
+    {
+      "name": "react-server-dom-webpack",
+      "version": "19.2.0"
+    },
+    {
+      "name": "webpack-sources",
+      "version": "3.8.1"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "acorn",
+      "version": "8.19.2",
+      "ids": [
+        "GHSA-6chw-6frg-f759"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-2m3v-v2m8-q956"
+      ],
+      "status": "affected",
+      "fixed_in": "19.2.2",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-479c-33wc-g2pg"
+      ],
+      "status": "affected",
+      "fixed_in": "19.2.5",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-7gmr-mq3h-m5h9"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-83fc-fqcc-2hmg"
+      ],
+      "status": "affected",
+      "fixed_in": "19.2.4",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-925w-6v3x-g4j4"
+      ],
+      "status": "affected",
+      "fixed_in": "19.2.2",
+      "severity": "medium",
+      "policy": {
+        "action": "warn",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-fv66-9v8q-g76r"
+      ],
+      "status": "affected",
+      "fixed_in": "19.2.1",
+      "severity": "critical",
+      "kev": "ransomware",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "kev-block",
+          "kev-ransomware",
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-rv78-f8rc-xrxh"
+      ],
+      "status": "affected",
+      "fixed_in": "19.2.6",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-wx67-qw84-cm4g"
+      ],
+      "status": "affected",
+      "fixed_in": "19.2.8",
+      "severity": "high",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    },
+    {
+      "package": "react-server-dom-webpack",
+      "version": "19.2.0",
+      "ids": [
+        "GHSA-xqc2-xf4c-x3h3"
+      ],
+      "status": "affected",
+      "fixed_in": "19.2.9",
+      "severity": "critical",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL kev-block",
+    "POLICY_FAIL kev-ransomware",
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-fv66-9v8q-g76r",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2025-55182"
+  ]
+}

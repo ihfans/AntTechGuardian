@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "description": "A lockfile that took the internal name from the private index.",
+  "ecosystem": "pypi",
+  "kind": "negative",
+  "covers": [
+    "AG-DEPCONF-001"
+  ],
+  "counterpart": "pypi/confusion-torchtriton-public",
+  "origin": {
+    "type": "reconstructed",
+    "detail": "The file name is from the index of PyTorch; the hash is a placeholder"
+  },
+  "packages": [
+    {
+      "name": "torchtriton",
+      "version": "2.0.0+0d7e753227"
+    }
+  ],
+  "vulnerabilities": [],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://pytorch.org/blog/compromised-nightly-dependency/",
+    "https://github.com/ihfans/AntTechGuardian/blob/main/docs/adr/0027-dependency-confusion.md",
+    "https://download.pytorch.org/whl/nightly/torchtriton/"
+  ]
+}

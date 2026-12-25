@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "description": "The version that fixes every known vulnerability of idna.",
+  "ecosystem": "pypi",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "pypi/idna-requirements-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "requirements.txt written by uv 0.13.6 pip compile --generate-hashes"
+  },
+  "packages": [
+    {
+      "name": "idna",
+      "version": "3.15"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "idna",
+      "version": "3.15",
+      "ids": [
+        "GHSA-jjg7-2v4v-x38h",
+        "PYSEC-2024-60"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "idna",
+      "version": "3.15",
+      "ids": [
+        "GHSA-65pc-fj4g-8rjx",
+        "PYSEC-2026-215"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-65pc-fj4g-8rjx"
+  ]
+}

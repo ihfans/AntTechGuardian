@@ -1,0 +1,22 @@
+version = 1
+revision = 3
+requires-python = ">=3.9"
+
+[[package]]
+name = "corpus-app"
+version = "1.0.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "torchtriton" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "torchtriton" }]
+
+[[package]]
+name = "torchtriton"
+version = "2.0.0+0d7e753227"
+source = { registry = "https://download.pytorch.org/whl/nightly/cpu" }
+wheels = [
+    { url = "https://download.pytorch.org/whl/nightly/torchtriton-2.0.0%2B0d7e753227-cp310-cp310-linux_x86_64.whl", hash = "sha256:0000000000000000000000000000000000000000000000000000000000000000" },
+]

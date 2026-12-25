@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "corpus-app",
+      "dependencies": {
+        "follow-redirects": "1.15.5",
+      },
+    },
+  },
+  "packages": {
+    "follow-redirects": ["follow-redirects@1.15.5", "", { "peerDependencies": { "debug": "*" }, "optionalPeers": ["debug"] }, "sha512-vSFWUON1B+yAw1VN4xMfxgn5fTUiaOzAJCKBwIIgT/+7CuGy9+r+5gITvP62j3RmaD5Ph65UaERdOSRGUzZtgw=="],
+  }
+}

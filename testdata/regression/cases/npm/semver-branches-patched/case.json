@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "description": "The first fixed version of every release branch of semver.",
+  "ecosystem": "npm",
+  "kind": "negative",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "npm/semver-branches-vulnerable",
+  "origin": {
+    "type": "generated",
+    "detail": "package-lock.json written by npm 11.20.0 with --package-lock-only"
+  },
+  "packages": [
+    {
+      "name": "semver",
+      "version": "5.7.3"
+    },
+    {
+      "name": "semver",
+      "version": "6.3.2"
+    },
+    {
+      "name": "semver",
+      "version": "7.8.6"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "semver",
+      "version": "5.7.3",
+      "ids": [
+        "GHSA-c2qf-rxjj-qqgw"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "5.7.3",
+      "ids": [
+        "GHSA-rfgr-cjwv-66j6"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "5.7.3",
+      "ids": [
+        "GHSA-x6fg-f45m-jf5q"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "6.3.2",
+      "ids": [
+        "GHSA-c2qf-rxjj-qqgw"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "6.3.2",
+      "ids": [
+        "GHSA-rfgr-cjwv-66j6"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "6.3.2",
+      "ids": [
+        "GHSA-x6fg-f45m-jf5q"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "7.8.6",
+      "ids": [
+        "GHSA-c2qf-rxjj-qqgw"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "7.8.6",
+      "ids": [
+        "GHSA-rfgr-cjwv-66j6"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "semver",
+      "version": "7.8.6",
+      "ids": [
+        "GHSA-x6fg-f45m-jf5q"
+      ],
+      "status": "not_affected"
+    }
+  ],
+  "rules": [],
+  "exit_code": 0,
+  "exit_reasons": [],
+  "references": [
+    "https://github.com/advisories/GHSA-rfgr-cjwv-66j6"
+  ]
+}
