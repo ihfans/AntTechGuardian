@@ -184,7 +184,9 @@ Untuk setiap paket berbahaya (`MAL-...`) laporan memuat panduan:
 
 - sejak kapan versinya ada di lockfile yang di-commit, dibaca dari riwayat
   git tanpa menjalankan git, atau "tidak diketahui" beserta alasannya
-  (shallow clone, linked worktree, file belum di-commit, batas tercapai);
+  (shallow clone, file belum di-commit, batas tercapai). Riwayat linked
+  worktree atau submodule dibaca bila direktori git-nya menunjuk balik ke sana
+  ([ADR-0049](adr/0049-worktrees-and-submodules.md));
 - lingkungan yang mungkin terdampak;
 - jenis secret yang perlu diganti, disimpulkan dari teks advisory, atau
   daftar yang diberi label umum bila teksnya tidak menyebutkannya;

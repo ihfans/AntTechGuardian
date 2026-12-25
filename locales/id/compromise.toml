@@ -16,7 +16,7 @@ compromise_since_unknown = "Ada di {{.Path}} sejak: tidak diketahui ({{.Reason}}
 compromise_present_by = "sudah ada pada {{.Date}} (commit {{.Commit}}), mungkin lebih awal"
 
 compromise_reason_no_repository = "bukan di dalam repository git"
-compromise_reason_git_file = "linked worktree atau submodule: riwayatnya disimpan di direktori lain, yang tidak dibaca"
+compromise_reason_git_file = "\".git\" adalah file, dan direktori yang ditunjuknya tidak membenarkan bahwa ia milik direktori ini, misalnya setelah worktree atau submodule dipindahkan atau disalin"
 compromise_reason_unsupported = "format repository ini tidak didukung"
 compromise_reason_no_commits = "repository belum punya commit"
 compromise_reason_untracked = "file ini tidak ada di commit terakhir"

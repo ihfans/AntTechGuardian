@@ -207,8 +207,8 @@ func TestExposureNearestRepository(t *testing.T) {
 	}
 }
 
-// TestRealGitClones checks a linked worktree, a shallow clone and a partial
-// history as the real git makes them.
+// TestRealGitClones checks a linked worktree, a submodule, a shallow clone and
+// a partial history as the real git makes them.
 func TestRealGitClones(t *testing.T) {
 	if !temprepo.GitAvailable() {
 		t.Skip("git is not installed")
@@ -222,6 +222,9 @@ func TestRealGitClones(t *testing.T) {
 	for _, args := range [][]string{
 		{"repack", "-adq"},
 		{"worktree", "add", "-q", "--detach", filepath.Join(base, "worktree")},
+		{"worktree", "add", "-q", "--detach", filepath.Join(base, "to-be-moved")},
+		{"init", "-q", filepath.Join(base, "super")},
+		{"-C", filepath.Join(base, "super"), "-c", "protocol.file.allow=always", "submodule", "add", "-q", src, "sub"},
 		{"clone", "-q", "--no-local", ".", filepath.Join(base, "full")},
 		{"clone", "-q", "--no-local", "--depth=1", ".", filepath.Join(base, "shallow")},
 	} {
@@ -229,7 +232,13 @@ func TestRealGitClones(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for name, want := range map[string]string{"full": "", "shallow": ReasonShallow, "worktree": ReasonGitFile} {
+	// Without "git worktree repair" the repository still names the old place.
+	if err := os.Rename(filepath.Join(base, "to-be-moved"), filepath.Join(base, "moved")); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{
+		"full": "", "shallow": ReasonShallow, "worktree": "", "super/sub": "", "moved": ReasonGitFile,
+	} {
 		if e := exposure(t, filepath.Join(base, name), "package-lock.json"); e.Reason != want ||
 			(want == "") != (e.Introduced != nil && e.Introduced.Commit == b) {
 			t.Errorf("%s: %+v", name, e)

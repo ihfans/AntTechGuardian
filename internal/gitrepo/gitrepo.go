@@ -5,12 +5,14 @@
 //
 // # Safety
 //
-// It never starts a process and never reads the repository configuration,
-// hooks, attributes or replacement refs, so nothing in the repository can
-// choose a program to run or a server to contact. All reads are confined to
-// the .git directory with [os.Root] and refuse symbolic links and special
-// files. A .git file (linked worktree, submodule) and object alternates name
-// directories elsewhere and are not followed. Object sizes, delta chains,
+// It never starts a process and never reads hooks, attributes or
+// replacement refs, so nothing in the repository can choose a program to run
+// or a server to contact. All reads are confined to one git directory with
+// [os.Root] and refuse symbolic links and special files. Object alternates
+// name directories elsewhere and are not followed. A .git file (linked
+// worktree, submodule) is followed only when the directory it names points
+// back to it, see link.go; core.worktree is the only setting that is ever
+// read from a configuration, and only for that. Object sizes, delta chains,
 // the number of packs and the total amount of inflated data are bounded, and
 // every object is compared with its hash.
 //
@@ -44,9 +46,10 @@ import (
 var (
 	// ErrNotRepository: the directory has no .git entry.
 	ErrNotRepository = errors.New("not a git repository")
-	// ErrGitFile: .git is a file that points to another directory, as in a
-	// linked worktree or a submodule.
-	ErrGitFile = errors.New(".git is a file that points to another directory")
+	// ErrGitFile: .git is a file that names another directory, as in a
+	// linked worktree or a submodule, and that directory does not confirm
+	// that it belongs to this one.
+	ErrGitFile = errors.New(".git is a file whose target does not point back to it")
 	// ErrUnsupported: the repository uses a format this package does not
 	// read.
 	ErrUnsupported = errors.New("unsupported repository format")
@@ -121,8 +124,11 @@ type cacheKey struct {
 
 // Repo is an open repository. It is safe for concurrent use.
 type Repo struct {
-	mu        sync.Mutex
-	root      *os.Root
+	mu   sync.Mutex
+	root *os.Root
+	// linked is the directory of a linked worktree below root, such as
+	// "worktrees/name"; empty for the main work tree.
+	linked    string
 	closed    bool
 	maxObject int64
 	budget    int64
@@ -132,6 +138,10 @@ type Repo struct {
 	shallow   map[Hash]bool
 	cache     map[cacheKey]object
 	cacheSize int64
+}
+
+func newRepo(root *os.Root) *Repo {
+	return &Repo{root: root, maxObject: DefaultMaxObject, budget: DefaultMaxTotal, cache: map[cacheKey]object{}, shallow: map[Hash]bool{}}
 }
 
 // Open opens the repository whose work tree is dir. It looks only at
@@ -145,7 +155,7 @@ func Open(dir string) (*Repo, error) {
 	case err != nil:
 		return nil, err
 	case fi.Mode().IsRegular():
-		return nil, ErrGitFile
+		return openLink(dir)
 	case !fi.IsDir():
 		return nil, fmt.Errorf("%w: .git is not a directory", ErrUnsupported)
 	}
@@ -153,18 +163,20 @@ func Open(dir string) (*Repo, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &Repo{root: root, maxObject: DefaultMaxObject, budget: DefaultMaxTotal, cache: map[cacheKey]object{}, shallow: map[Hash]bool{}}
-	if err := r.init(fi); err != nil {
+	r := newRepo(root)
+	if got, err := root.Stat("."); err != nil || !os.SameFile(fi, got) {
+		err = errors.New(".git changed while it was opened")
+		_ = root.Close()
+		return nil, err
+	}
+	if err := r.init(); err != nil {
 		_ = root.Close()
 		return nil, err
 	}
 	return r, nil
 }
 
-func (r *Repo) init(want fs.FileInfo) error {
-	if got, err := r.root.Stat("."); err != nil || !os.SameFile(want, got) {
-		return errors.New(".git changed while it was opened")
-	}
+func (r *Repo) init() error {
 	for _, name := range []string{"commondir", "reftable"} {
 		if _, err := r.root.Lstat(name); err == nil {
 			return fmt.Errorf("%w: %s", ErrUnsupported, name)
@@ -264,7 +276,16 @@ func (r *Repo) Head() (Hash, error) {
 	defer r.mu.Unlock()
 	name := "HEAD"
 	for range 6 {
-		data, err := r.readFile(name, 4096)
+		file := name
+		if r.linked != "" {
+			switch {
+			case name == "HEAD":
+				file = r.linked + "/HEAD"
+			case strings.HasPrefix(name, "refs/worktree/"), strings.HasPrefix(name, "refs/bisect/"), strings.HasPrefix(name, "refs/rewritten/"):
+				return Hash{}, fmt.Errorf("%w: reference of a single worktree", ErrUnsupported)
+			}
+		}
+		data, err := r.readFile(file, 4096)
 		if errors.Is(err, fs.ErrNotExist) && name != "HEAD" {
 			return r.packedRef(name)
 		}

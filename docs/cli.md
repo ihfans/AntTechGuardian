@@ -184,7 +184,9 @@ For every malicious package (`MAL-...`) the report adds guidance:
 
 - since when the version is in the committed lockfile, read from the git
   history without running git, or "unknown" with the reason (shallow clone,
-  linked worktree, uncommitted file, limit reached);
+  uncommitted file, limit reached). The history of a linked worktree or
+  submodule is read when its git directory points back to it
+  ([ADR-0049](adr/0049-worktrees-and-submodules.md));
 - the environments that may be affected;
 - the kinds of secrets to rotate, concluded from the advisory text, or a
   list labelled as general when the text names none;

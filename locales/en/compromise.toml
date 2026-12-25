@@ -16,7 +16,7 @@ compromise_since_unknown = "In {{.Path}} since: unknown ({{.Reason}})"
 compromise_present_by = "already present on {{.Date}} (commit {{.Commit}}), possibly earlier"
 
 compromise_reason_no_repository = "not in a git repository"
-compromise_reason_git_file = "linked worktree or submodule: its history is stored in another directory, which is not read"
+compromise_reason_git_file = "\".git\" is a file, and the directory it names does not confirm that it belongs to this one, as after moving or copying a worktree or submodule"
 compromise_reason_unsupported = "this repository format is not supported"
 compromise_reason_no_commits = "the repository has no commits"
 compromise_reason_untracked = "the file is not in the last commit"

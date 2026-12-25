@@ -12,9 +12,9 @@ Of the 238,777 records evaluated from a local OSV database, about 85 % do not na
 ## Decision
 
 1. **Information only.** The guidance creates no findings and no exit reasons. The package fails the scan through `block-malware` ([ADR-0026](0026-built-in-policy.md)). Errors, limits and panics in the guidance are shown in it and change nothing else. Only a cancelled run stops.
-2. **Own read-only git reader** (`internal/gitrepo`), in Go, without starting a process. It reads `HEAD`, refs, loose objects and version 2 packs, and checks the hash of every object. It never reads the repository's config, hooks, attributes or replace refs. All access is confined to `.git` with `os.Root`; symbolic links and special files are refused. Objects (64 MiB each, 4 GiB in total), packs (200) and delta chains (4096) are limited.
+2. **Own read-only git reader** (`internal/gitrepo`), in Go, without starting a process. It reads `HEAD`, refs, loose objects and version 2 packs, and checks the hash of every object. It never reads the repository's config (since [ADR-0049](0049-worktrees-and-submodules.md) one setting, for submodules), hooks, attributes or replace refs. All access is confined to `.git` with `os.Root`; symbolic links and special files are refused. Objects (64 MiB each, 4 GiB in total), packs (200) and delta chains (4096) are limited.
 3. **Date of introduction.** All ancestors of `HEAD` are examined (at most 20,000 commits and 10 seconds), and each distinct version of the lockfile is parsed with the same adapter as the scan. A commit introduced the version when it contains it and none of its parents does. The oldest such commit is reported with the date recorded in git.
-4. **Unknown instead of a wrong date.** If a commit contains the version and one of its parents cannot be examined, the version may be older. The answer is then "unknown" with a reason, plus the oldest commit known to contain it. This covers shallow and partial clones, damaged objects and limits. Directories without a repository, linked worktrees and submodules (`.git` is a file), uncommitted or untracked lockfiles, unsupported formats and implausible dates are unknown as well. In a shallow clone that does show the introduction, the date is given with a note that older history is missing.
+4. **Unknown instead of a wrong date.** If a commit contains the version and one of its parents cannot be examined, the version may be older. The answer is then "unknown" with a reason, plus the oldest commit known to contain it. This covers shallow and partial clones, damaged objects and limits. Directories without a repository, linked worktrees and submodules (`.git` is a file; see [ADR-0049](0049-worktrees-and-submodules.md) for those that are read by now), uncommitted or untracked lockfiles, unsupported formats and implausible dates are unknown as well. In a shallow clone that does show the introduction, the date is given with a note that older history is missing.
 5. **Every statement names its basis.**
 
    | Basis | Meaning |
@@ -38,7 +38,7 @@ Of the 238,777 records evaluated from a local OSV database, about 85 % do not na
 ## Consequences
 
 - We maintain a git object reader. It is fuzzed, tested against packs written by git and against hostile repositories.
-- Linked worktrees, submodules, alternates, reftable, SHA-256 repositories and version 1 pack indexes are reported as unknown. Renames of a lockfile are not followed: the date is then that of the rename, with a note that the commit added the file.
+- Alternates, reftable, SHA-256 repositories and version 1 pack indexes are reported as unknown. Renames of a lockfile are not followed: the date is then that of the rename, with a note that the commit added the file.
 - The text rules are English patterns. They can miss a secret or name one that the advisory only mentions, which is why the sentence is shown.
 - A committer can forge dates. The output says where the date comes from.
 - Only the scan target is searched. When a subdirectory is scanned, workflows in the root of the repository are not seen.
