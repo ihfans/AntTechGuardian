@@ -241,6 +241,67 @@ func TestTransitive(t *testing.T) {
 	}
 }
 
+// TestRelationshipPerFile: the same version is direct in one file, transitive
+// in another and not explained by a third. Each gets what fits it.
+func TestRelationshipPerFile(t *testing.T) {
+	const direct, transitive, unknown = domain.RelationshipDirect, domain.RelationshipTransitive, domain.RelationshipUnknown
+	for _, tt := range []struct {
+		name, purl, top, lock string
+		fsys                  fstest.MapFS
+		command               string
+	}{
+		{"npm", "pkg:npm/acme@1.0.0", "pkg:npm/top@1.0.0", "package-lock.json",
+			files("a/package.json", npmManifest, "b/package.json", `{"dependencies":{"top":"1.0.0"}}`, "c/package.json", `{}`),
+			"npm install acme@1.0.1 --ignore-scripts"},
+		{"uv", "pkg:pypi/acme@1.0.0", "pkg:pypi/top@1.0.0", "uv.lock", files(), "uv lock --upgrade-package acme==1.0.1 --no-build"},
+		{"cargo", "pkg:cargo/acme@1.0.0", "pkg:cargo/top@1.0.0", "Cargo.lock", files(), "cargo update acme@1.0.0 --precise 1.0.1"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			in := func(dir string, rel domain.Relationship) spec {
+				return spec{purl: tt.purl, name: "acme", rel: rel, files: []string{dir + "/" + tt.lock}}
+			}
+			g := merge(t,
+				[]spec{in("a", direct)},
+				[]spec{in("b", unknown), {purl: tt.top, name: "top", rel: direct, files: []string{"b/" + tt.lock}, deps: []int{0}}},
+				[]spec{in("c", unknown)},
+			)
+			for dir, want := range map[string]Advice{
+				"a": {Relationship: direct, Command: tt.command},
+				"b": {Relationship: transitive, NoCommand: Transitive, IntroducedBy: []string{"top@1.0.0"}},
+				"c": {Relationship: unknown, NoCommand: RelationshipUnknown},
+			} {
+				a := advise(t, g, "acme", "1.0.0", dir+"/"+tt.lock, "1.0.1")
+				a.SetCommand(tt.fsys, g)
+				if a.Relationship != want.Relationship || a.Command != want.Command || a.NoCommand != want.NoCommand || !slices.Equal(a.IntroducedBy, want.IntroducedBy) {
+					t.Errorf("%s: %q command %q none %q by %v", dir, a.Relationship, a.Command, a.NoCommand, a.IntroducedBy)
+				}
+				if a.Package.Relationship != direct {
+					t.Errorf("%s: the package of the project is %q", dir, a.Package.Relationship)
+				}
+			}
+		})
+	}
+}
+
+// TestIntroducersPerFile: a package that another file declares is not called
+// a direct dependency of this one.
+func TestIntroducersPerFile(t *testing.T) {
+	const lock = "Cargo.lock"
+	g := merge(t,
+		[]spec{
+			{purl: "pkg:cargo/deep@1.0.0", name: "deep", files: []string{lock}},
+			{purl: "pkg:cargo/middle@1.0.0", name: "middle", files: []string{lock}, deps: []int{0}},
+			{purl: "pkg:cargo/top@1.0.0", name: "top", rel: domain.RelationshipDirect, files: []string{lock}, deps: []int{1}},
+		},
+		[]spec{{purl: "pkg:cargo/middle@1.0.0", name: "middle", rel: domain.RelationshipDirect, files: []string{"other/" + lock}}},
+	)
+	a := advise(t, g, "deep", "1.0.0", lock, "1.0.1")
+	a.SetCommand(files(), g)
+	if !slices.Equal(a.IntroducedBy, []string{"top@1.0.0"}) {
+		t.Errorf("by %v", a.IntroducedBy)
+	}
+}
+
 // hostile are names and versions that a shell, a terminal or a package
 // manager could read as something else.
 var hostile = []string{

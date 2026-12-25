@@ -87,7 +87,8 @@ Upgrade (paket dengan temuan: 3):
       tanpa perintah: ini bukan dependency milik project sendiri; upgrade paket yang membawanya
       dibawa oleh: make-dir@3.1.0, tool@1.0.0
   Umur rilis TIDAK DIPERIKSA untuk 3 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
-  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah registry masih menyediakannya, provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
+  TIDAK DIPERIKSA apakah registry memiliki 3 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
+  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah versinya sudah ditarik (yanked), provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
 
 CVE-2022-25883 berdampak pada project ini (versi paket terdampak: 2). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini.
 

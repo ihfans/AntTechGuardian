@@ -59,6 +59,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0053](0053-packages-under-another-name.md) | Packages installed under another name | Accepted |
 | [0054](0054-package-manager-registries-and-missing-hashes.md) | Registries of package manager settings, and files without hashes | Accepted |
 | [0056](0056-checks-before-a-build.md) | Checks before a privileged build of a pull request | Accepted |
+| [0057](0057-upgrade-suggestions-per-file.md) | Upgrade suggestions per file, and whether the version exists | Accepted |
 
 ## Adding an ADR
 

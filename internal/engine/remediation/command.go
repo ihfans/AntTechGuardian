@@ -41,7 +41,7 @@ type NoCommand string
 const (
 	// Transitive: another dependency brings the package in.
 	Transitive NoCommand = "transitive"
-	// RelationshipUnknown: the files do not say whether the project itself
+	// RelationshipUnknown: the file does not say whether the project itself
 	// declares the package.
 	RelationshipUnknown NoCommand = "relationship_unknown"
 	// NotDeclared: the manifest next to the lockfile does not declare the
@@ -103,11 +103,13 @@ const (
 // written. They are only used when they consist of characters that have no
 // special meaning to a shell or to the package manager (see [safeName] and
 // [safeVersion]); they are never escaped. A command is only given for a
-// package that the project itself declares, as far as the files show, and
+// package that the project itself declares, as far as the file of the advice
+// shows (another file of the scan may differ), and
 // always keeps the install scripts of packages from running where the
 // package manager has such an option.
 func (a *Advice) SetCommand(fsys fs.FS, g *graph.Graph) {
 	a.Command, a.Notes, a.NoCommand, a.IntroducedBy = "", nil, "", nil
+	a.Relationship = g.FileRelationship(a.Package.Key(), a.Location.Path)
 	file := path.Base(a.Location.Path)
 	a.Manager = managerOf(a.Package.Ecosystem, file)
 	if a.Manager == YarnBerry {
@@ -118,7 +120,7 @@ func (a *Advice) SetCommand(fsys fs.FS, g *graph.Graph) {
 	if a.Target != "" {
 		a.Command, a.Notes, a.NoCommand = a.command(fsys, g, file)
 	}
-	if a.Package.Relationship == domain.RelationshipTransitive || a.NoCommand == NotDeclared {
+	if a.Relationship == domain.RelationshipTransitive || a.NoCommand == NotDeclared {
 		a.IntroducedBy = introducers(g, a.Package.Key(), a.Location.Path)
 	}
 }
@@ -164,11 +166,11 @@ func (a *Advice) command(fsys fs.FS, g *graph.Graph, file string) (string, []Not
 		return none(UpgradeGo)
 	case a.Age.Status == cooldown.NotApplicable || fromElsewhere(p):
 		return none(NotARelease)
-	case p.Relationship == domain.RelationshipTransitive:
+	case a.Relationship == domain.RelationshipTransitive:
 		return none(Transitive)
 	case a.Manager == "":
 		return none(UnsupportedManager)
-	case p.Relationship != domain.RelationshipDirect:
+	case a.Relationship != domain.RelationshipDirect:
 		return none(RelationshipUnknown)
 	case !safeName(p.Ecosystem, p.Name) || !safeVersion(p.Ecosystem, p.Version) || !safeVersion(p.Ecosystem, a.Target):
 		return none(UnsafeText)
@@ -269,7 +271,7 @@ func severalVersions(g *graph.Graph, p *domain.Package, path string, directOnly 
 	key := domain.PackageNameKey(p.Ecosystem, p.Name)
 	return slices.ContainsFunc(g.Nodes(), func(n graph.Node) bool {
 		return n.Package.Ecosystem == p.Ecosystem && n.Package.Version != p.Version &&
-			(!directOnly || n.Package.Relationship == domain.RelationshipDirect) &&
+			(!directOnly || g.FileRelationship(n.Key, path) == domain.RelationshipDirect) &&
 			domain.PackageNameKey(n.Package.Ecosystem, n.Package.Name) == key &&
 			slices.ContainsFunc(n.Package.Locations, func(l domain.Location) bool { return l.Path == path })
 	})

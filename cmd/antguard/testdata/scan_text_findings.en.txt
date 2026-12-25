@@ -20,7 +20,8 @@ Upgrades (packages with findings: 1):
   semver 7.5.1 -> 7.5.2 (npm) package-lock.json:4
       settles advisories (1): GHSA-c2qf-rxjj-qqgw
       run: npm install semver@7.5.2 --ignore-scripts
-  Suggested versions were compared with every advisory in the database for the package. NOT CHECKED: whether the registry still offers them, their provenance and their compatibility. Test the upgrade and scan again.
+  NOT CHECKED whether the registry has 1 of the suggested versions: the release index lists only recent releases
+  Suggested versions were compared with every advisory in the database for the package. NOT CHECKED: whether they were yanked, their provenance and their compatibility. Test the upgrade and scan again.
 
 Release cooldown: versions published less than 3d ago (each one fails the scan):
   [TOO NEW] AG-REL-001  acme-utils 1.0.0 (npm)

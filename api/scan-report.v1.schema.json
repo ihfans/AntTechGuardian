@@ -1272,6 +1272,14 @@
         "location": {
           "$ref": "#/$defs/location"
         },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship in the file at location. The one in package is for all files of the project together, where direct wins. Absent when the file does not say.",
+          "enum": [
+            "direct",
+            "transitive"
+          ]
+        },
         "status": {
           "type": "string",
           "description": "recommended: the target passed the advisory and release age checks. age_unknown: no advisory affects the target, but its release age was not checked. waiting: the only safe versions are inside the release cooldown. no_fix: no fixed version above the installed one is published. commits_only: only commits with the fix are published. none_usable: every fixed version was rejected. advisory_data_incomplete: the database lacks advisories of the ecosystem. other_source: the package comes from git, a local path or an unreadable source, so its version number does not tell whether it is fixed. undecided: the versions cannot be ordered. malicious: the installed version is malicious, and an upgrade does not repair that.",
@@ -1408,6 +1416,8 @@
       "required": [
         "advisories",
         "release_age",
+        "exists",
+        "yanked",
         "provenance",
         "compatibility"
       ],
@@ -1432,6 +1442,36 @@
         "release_age_reason": {
           "type": "string",
           "description": "Why release_age is not_checked, with the values of release_cooldown.not_checked."
+        },
+        "exists": {
+          "type": "string",
+          "description": "Whether the registry has the version, as far as the release index in the database shows. passed: it had it at exists_as_of; a later removal is not known.",
+          "enum": [
+            "passed",
+            "not_checked"
+          ]
+        },
+        "exists_as_of": {
+          "type": "string",
+          "description": "Present when exists is passed: when the index was taken from the registry, or when the version was published if the index only lists recent releases.",
+          "format": "date-time"
+        },
+        "exists_reason": {
+          "type": "string",
+          "description": "Why exists is not_checked. no_index: the database has no release index for the ecosystem. only_recent_releases: the index lists recent releases only, and this version is not among them. out_of_scope: the index leaves out this kind of version. other_registry: the file takes the package from another registry.",
+          "enum": [
+            "no_index",
+            "only_recent_releases",
+            "out_of_scope",
+            "other_registry"
+          ]
+        },
+        "yanked": {
+          "type": "string",
+          "description": "Always not_checked for now: the database does not record whether a version was yanked.",
+          "enum": [
+            "not_checked"
+          ]
         },
         "provenance": {
           "type": "string",

@@ -174,9 +174,24 @@ install script paket berjalan bila package manager punya opsinya:
   diganti, GitHub Actions, PDM, serta nama atau versi dengan karakter yang
   bisa dibaca lain oleh shell atau package manager.
 
-**Tidak diperiksa:** apakah registry masih menyediakan versi itu, apakah
-versi itu sudah ditarik, provenance-nya, dan kompatibilitasnya dengan
-project. Uji upgrade ini lalu scan ulang.
+- Paket yang sama bisa menjadi dependency langsung di satu file dan transitif
+  di file lain. Setiap file mendapat sarannya sendiri, dan perintahnya
+  mengikuti `relationship` di file itu.
+
+**Apakah versinya ada** diperiksa dengan indeks rilis di database, tidak
+pernah lewat jaringan (`checks.exists`):
+
+- crates.io: indeksnya memuat semua versi. Versi yang tidak tercantum tidak
+  disarankan (`not_listed`).
+- Go dan PyPI: indeksnya hanya memuat rilis terbaru. Versi yang tercantum
+  memang ada; untuk versi lain, laporan menyebut hal ini tidak diperiksa.
+- npm dan ekosistem lain tidak punya indeks: tidak diperiksa.
+
+`exists_as_of` menunjukkan seberapa lama pengetahuan itu.
+
+**Tidak diperiksa:** apakah versi itu sudah ditarik (yanked), karena database
+tidak mencatatnya, provenance-nya, dan kompatibilitasnya dengan project. Uji
+upgrade ini lalu scan ulang.
 
 ### Paket berbahaya
 
@@ -714,7 +729,7 @@ by:sumberdev · https://sumberdev.com
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
 | `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `compared` (`true` bila versinya dicocokkan dengan advisory; `false` bukan berarti lolos), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
 | `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS, atau dengan tipe `publisher_rating` untuk rating berupa kata, dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `publisher_rating` (dinyatakan dengan kata untuk record tanpa vector CVSS, bukan skor), `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
-| `remediations[]` | [Saran upgrade](#saran-upgrade), satu per versi paket dan file: `package`, `location`, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` untuk versi tujuan (`advisories`, `release_age`, `release_age_reason`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` atau `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]`, dan `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
+| `remediations[]` | [Saran upgrade](#saran-upgrade), satu per versi paket dan file: `package`, `location`, `relationship` di file itu, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` untuk versi tujuan (`advisories`, `release_age`, `release_age_reason`, `exists`, `exists_as_of`, `exists_reason`, `yanked`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` atau `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]`, dan `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
 | `release_cooldown` | Yang diperiksa oleh [cooldown rilis](release-cooldown.id.md): setelannya, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source`, dan `not_checked[]`. |

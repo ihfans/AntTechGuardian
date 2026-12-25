@@ -12,7 +12,9 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
+	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 )
 
@@ -84,6 +86,25 @@ type spec struct {
 
 func build(t testing.TB, specs ...spec) *graph.Graph {
 	t.Helper()
+	return merge(t, specs)
+}
+
+// merge builds the graph of several files, each parsed on its own.
+func merge(t testing.TB, files ...[]spec) *graph.Graph {
+	t.Helper()
+	var results []*domain.ParseResult
+	for _, specs := range files {
+		results = append(results, parsed(t, specs))
+	}
+	g, err := graph.Build(results...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
+func parsed(t testing.TB, specs []spec) *domain.ParseResult {
+	t.Helper()
 	dg := domain.NewDependencyGraph()
 	keys := make([]string, len(specs))
 	for i, s := range specs {
@@ -111,11 +132,7 @@ func build(t testing.TB, specs ...spec) *graph.Graph {
 			}
 		}
 	}
-	g, err := graph.Build(&domain.ParseResult{Graph: dg})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return g
+	return &domain.ParseResult{Graph: dg}
 }
 
 func plan(t *testing.T, g *graph.Graph, opts Options, advs ...*domain.Advisory) []Advice {
@@ -398,5 +415,93 @@ func TestPlanErrors(t *testing.T) {
 	cancel()
 	if _, err := Plan(ctx, src, m, Options{}); !errors.Is(err, context.Canceled) {
 		t.Errorf("cancelled: %v", err)
+	}
+}
+
+// TestPlanExistence: a version that a complete list of the registry lacks is
+// not suggested, also without a cooldown. Anything less stays unknown.
+func TestPlanExistence(t *testing.T) {
+	crate := func(files ...string) *graph.Graph {
+		return build(t, spec{purl: "pkg:cargo/acme@1.0.0", name: "acme", rel: domain.RelationshipDirect, files: files})
+	}
+	advisory := adv("TEST-1", domain.EcosystemCratesIO, "acme", "0,1.0.1", "2.0.0,2.0.1")
+	listed := func(versions ...string) func(context.Context, domain.Ecosystem, string, string) (releaseindex.Existence, error) {
+		return func(_ context.Context, _ domain.Ecosystem, _, v string) (releaseindex.Existence, error) {
+			if slices.Contains(versions, v) {
+				return releaseindex.Existence{Presence: releaseindex.Present, AsOf: now}, nil
+			}
+			return releaseindex.Existence{Presence: releaseindex.Absent, AsOf: now}, nil
+		}
+	}
+	for name, cooled := range map[string]bool{"cooldown": true, "no cooldown": false} {
+		opts, status := Options{}, AgeUnknown
+		if cooled {
+			opts, status = ages(nil, nil), Recommended
+		}
+		opts.Find = listed("1.0.1", "2.0.1")
+		if a := plan(t, crate("Cargo.lock"), opts, advisory)[0]; a.Status != status || a.Target != "1.0.1" || a.Existence.Presence != releaseindex.Present || !a.Existence.AsOf.Equal(now) {
+			t.Errorf("%s, listed: %+v", name, a)
+		}
+		opts.Find = listed("2.0.1")
+		if a := plan(t, crate("Cargo.lock"), opts, advisory)[0]; a.Status != status || a.Target != "2.0.1" || rejections(&a) != "1.0.1 not_listed" {
+			t.Errorf("%s, lowest missing: %+v", name, a)
+		}
+		opts.Find = listed()
+		if a := plan(t, crate("Cargo.lock"), opts, advisory)[0]; a.Status != NoneUsable || a.Target != "" || a.Existence != (releaseindex.Existence{}) || rejections(&a) != "1.0.1 not_listed, 2.0.1 not_listed" {
+			t.Errorf("%s, none listed: %+v", name, a)
+		}
+		opts.Find = nil
+		if a := plan(t, crate("Cargo.lock"), opts, advisory)[0]; a.Target != "1.0.1" || a.Existence.Presence != releaseindex.NotKnown || a.Existence.Reason != releaseindex.NoIndex {
+			t.Errorf("%s, no index: %+v", name, a)
+		}
+	}
+
+	boom := errors.New("boom")
+	m, err := matching.Match(t.Context(), source{advs: []*domain.Advisory{advisory}}, crate("Cargo.lock"), nil, matching.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Plan(t.Context(), source{advs: []*domain.Advisory{advisory}}, m, Options{Find: func(context.Context, domain.Ecosystem, string, string) (releaseindex.Existence, error) {
+		return releaseindex.Existence{}, boom
+	}}); !errors.Is(err, boom) {
+		t.Errorf("error: %v", err)
+	}
+}
+
+// TestPlanExistenceOtherRegistry: the index of the public registry says
+// nothing about a file that uses another one.
+func TestPlanExistenceOtherRegistry(t *testing.T) {
+	dg := domain.NewDependencyGraph()
+	for path, host := range map[string]string{"a/package-lock.json": "registry.npmjs.org", "b/package-lock.json": "npm.example.com"} {
+		p, err := domain.NewPackage("pkg:npm/acme@1.0.0", "acme", domain.ScopeProd, domain.RelationshipDirect, domain.Location{Path: path, Line: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		p.Resolved = "https://" + host + "/acme/-/acme-1.0.0.tgz"
+		if _, err := dg.AddPackage(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	g, err := graph.Build(&domain.ParseResult{Graph: dg})
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts := ages(nil, nil)
+	opts.Sources = &lockintegrity.Sources{}
+	opts.Find = func(context.Context, domain.Ecosystem, string, string) (releaseindex.Existence, error) {
+		return releaseindex.Existence{Presence: releaseindex.Present, AsOf: now}, nil
+	}
+	out := plan(t, g, opts, adv("TEST-1", domain.EcosystemNPM, "acme", "0,1.0.1"))
+	if len(out) != 2 {
+		t.Fatalf("%+v", out)
+	}
+	for _, a := range out {
+		want := releaseindex.Existence{Presence: releaseindex.Present, AsOf: now}
+		if strings.HasPrefix(a.Location.Path, "b/") {
+			want = releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: OtherRegistry}
+		}
+		if a.Target != "1.0.1" || a.Existence != want {
+			t.Errorf("%s: %+v", a.Location.Path, a.Existence)
+		}
 	}
 }

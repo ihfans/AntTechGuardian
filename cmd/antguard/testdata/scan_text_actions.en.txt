@@ -53,7 +53,8 @@ Upgrades (packages with findings: 3):
       no command: change the ref in .github/workflows/affected.yml, preferably to the full commit SHA of this release
       this changes the major version: expect incompatible changes
   Release age NOT CHECKED for 3 of the suggested versions: no release index for this ecosystem in the database
-  Suggested versions were compared with every advisory in the database for the package. NOT CHECKED: whether the registry still offers them, their provenance and their compatibility. Test the upgrade and scan again.
+  NOT CHECKED whether the registry has 3 of the suggested versions: no release index for this ecosystem in the database
+  Suggested versions were compared with every advisory in the database for the package. NOT CHECKED: whether they were yanked, their provenance and their compatibility. Test the upgrade and scan again.
 
 Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
   GitHub Actions: 8, no release index for this ecosystem in the database

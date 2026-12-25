@@ -20,7 +20,8 @@ Upgrade (paket dengan temuan: 1):
   semver 7.5.1 -> 7.5.2 (npm) package-lock.json:4
       menyelesaikan advisory (1): GHSA-c2qf-rxjj-qqgw
       jalankan: npm install semver@7.5.2 --ignore-scripts
-  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah registry masih menyediakannya, provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
+  TIDAK DIPERIKSA apakah registry memiliki 1 versi yang disarankan: indeks rilis hanya memuat rilis terbaru
+  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah versinya sudah ditarik (yanked), provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
 
 Cooldown rilis: versi yang dipublikasikan kurang dari 3d lalu (masing-masing menggagalkan scan):
   [TERLALU BARU] AG-REL-001  acme-utils 1.0.0 (npm)

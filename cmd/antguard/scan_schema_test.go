@@ -21,6 +21,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/remediation"
+	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
 )
@@ -319,9 +320,12 @@ func TestSchemaEnums(t *testing.T) {
 		}),
 		"$defs/remediation/properties/no_command_reason/enum": texts(slices.Collect(maps.Keys(remediationNoCommandKeys))),
 		"$defs/remediation/properties/notes/items/enum":       texts(slices.Collect(maps.Keys(remediationNoteKeys))),
-		"$defs/rejected_version/properties/reason/enum":       texts(slices.Collect(maps.Keys(remediationRejectKeys))),
-		"$defs/target_checks/properties/advisories/enum":      {checkPassed, checkPassedStale},
-		"$defs/target_checks/properties/release_age/enum":     {checkPassed, checkNotChecked, checkDisabled},
+		"$defs/target_checks/properties/exists_reason/enum": texts([]releaseindex.Reason{
+			releaseindex.NoIndex, releaseindex.OnlyRecent, releaseindex.OutOfScope, remediation.OtherRegistry,
+		}),
+		"$defs/rejected_version/properties/reason/enum":   texts(slices.Collect(maps.Keys(remediationRejectKeys))),
+		"$defs/target_checks/properties/advisories/enum":  {checkPassed, checkPassedStale},
+		"$defs/target_checks/properties/release_age/enum": {checkPassed, checkNotChecked, checkDisabled},
 
 		"$defs/policy/properties/exceptions/items/properties/rule/enum": config.ExceptionRules(),
 	})

@@ -157,3 +157,80 @@ func TestNodeIsCopy(t *testing.T) {
 		t.Error("Node exposes internal state")
 	}
 }
+
+// TestFileRelationship: the relationship in one file does not depend on what
+// other files declare, and with one file it is the merged one.
+func TestFileRelationship(t *testing.T) {
+	results := graphtest.Results()
+	g := build(t, results...)
+	const (
+		root, web  = "package-lock.json", "web/package-lock.json"
+		direct     = domain.RelationshipDirect
+		transitive = domain.RelationshipTransitive
+	)
+	for _, tc := range []struct {
+		name, path string
+		want       domain.Relationship
+	}{
+		{"app-a", root, direct},
+		{"app-a", web, domain.RelationshipUnknown}, // not in that file
+		{"app-b", root, direct},
+		{"app-b", web, direct},
+		{"extra", web, direct},
+		{"left", root, transitive},
+		{"left", web, transitive}, // not reached there, but the adapter says so
+		{"opt", web, transitive},
+		{"cyc1", root, transitive},
+		{"missing", root, domain.RelationshipUnknown},
+	} {
+		if got := g.FileRelationship(graphtest.Key(tc.name, "1.0.0"), tc.path); got != tc.want {
+			t.Errorf("%s in %s = %q, want %q", tc.name, tc.path, got, tc.want)
+		}
+	}
+	for _, r := range results {
+		one := build(t, r)
+		for _, n := range one.Nodes() {
+			for _, l := range n.Package.Locations {
+				if got := one.FileRelationship(n.Key, l.Path); got != n.Package.Relationship {
+					t.Errorf("%s: %q in the file, %q merged", n.Key, got, n.Package.Relationship)
+				}
+			}
+		}
+	}
+
+	// Direct in one file, transitive in the second, not known in the third.
+	file := func(path string, rel domain.Relationship, viaTop bool) *domain.ParseResult {
+		dg := domain.NewDependencyGraph()
+		add := func(name string, rel domain.Relationship) string {
+			p, err := domain.NewPackage(graphtest.Key(name, "1.0.0"), name, domain.ScopeProd, rel, domain.Location{Path: path})
+			if err != nil {
+				t.Fatal(err)
+			}
+			key, err := dg.AddPackage(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return key
+		}
+		key := add("shared", rel)
+		if viaTop {
+			top := add("top", direct)
+			if err := dg.AddEdge(top, key); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return &domain.ParseResult{Graph: dg}
+	}
+	files := []*domain.ParseResult{file("a", direct, false), file("b", domain.RelationshipUnknown, true), file("c", domain.RelationshipUnknown, false)}
+	for range 2 {
+		g = build(t, files...)
+		key := graphtest.Key("shared", "1.0.0")
+		if a, b, c := g.FileRelationship(key, "a"), g.FileRelationship(key, "b"), g.FileRelationship(key, "c"); a != direct || b != transitive || c != domain.RelationshipUnknown {
+			t.Errorf("a %q, b %q, c %q", a, b, c)
+		}
+		if n, _ := g.Node(key); n.Package.Relationship != direct || n.Depth != 1 {
+			t.Errorf("merged %+v", n)
+		}
+		slices.Reverse(files)
+	}
+}

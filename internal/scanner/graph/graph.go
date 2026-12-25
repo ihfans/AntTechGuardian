@@ -41,6 +41,10 @@
 //     A reachable package whose best path is production is reported as
 //     [domain.ScopeProd]. Packages not reachable from any root keep their
 //     declared scope.
+//
+// The merged relationship says whether any file declares a package. One file
+// can declare it while it is only a dependency of a dependency in another;
+// [Graph.FileRelationship] answers for a single file.
 package graph
 
 import (
@@ -56,7 +60,11 @@ import (
 type Graph struct {
 	g     *domain.DependencyGraph
 	depth map[string]int
+	files map[fileKey]domain.Relationship
 }
+
+// fileKey is a package in one file.
+type fileKey struct{ key, path string }
 
 // Node is one package of a [Graph] with its classification.
 type Node struct {
@@ -89,6 +97,7 @@ type Edge struct {
 // result that declares one.
 func Build(results ...*domain.ParseResult) (*Graph, error) {
 	merged := domain.NewDependencyGraph()
+	files := map[fileKey]domain.Relationship{}
 	var roots []string
 	for i, r := range results {
 		if r == nil || r.Graph == nil {
@@ -105,6 +114,7 @@ func Build(results ...*domain.ParseResult) (*Graph, error) {
 			}
 		}
 		roots = append(roots, src.Roots()...)
+		addFileRelationships(files, src)
 		for _, from := range src.Keys() {
 			for _, to := range src.Dependencies(from) {
 				if err := merged.AddScopedEdge(from, to, src.EdgeScope(from, to)); err != nil {
@@ -118,9 +128,54 @@ func Build(results ...*domain.ParseResult) (*Graph, error) {
 			return nil, err
 		}
 	}
-	g := &Graph{g: merged}
+	g := &Graph{g: merged, files: files}
 	g.classify()
 	return g, nil
+}
+
+// addFileRelationships records the relationship of every package of src, the
+// result of one file, for the files it was found in. The rules are those for
+// the merged graph, applied to src alone.
+func addFileRelationships(files map[fileKey]domain.Relationship, src *domain.DependencyGraph) {
+	queue := src.Roots()
+	for _, key := range src.Keys() {
+		if p, _ := src.Package(key); p.Relationship == domain.RelationshipDirect && !src.IsRoot(key) {
+			queue = append(queue, key)
+		}
+	}
+	direct := make(map[string]bool, len(queue))
+	for _, key := range queue {
+		direct[key] = true
+	}
+	reached := make(map[string]bool, src.Len())
+	for len(queue) > 0 {
+		key := queue[0]
+		queue = queue[1:]
+		for _, d := range src.Dependencies(key) {
+			if !reached[d] && !direct[d] {
+				reached[d] = true
+				queue = append(queue, d)
+			}
+		}
+	}
+	for _, key := range src.Keys() {
+		p, _ := src.Package(key)
+		rel := p.Relationship
+		switch {
+		case direct[key]:
+			rel = domain.RelationshipDirect
+		case reached[key]:
+			rel = domain.RelationshipTransitive
+		}
+		for _, l := range p.Locations {
+			// Several results can describe the same file, for example one
+			// that others include.
+			k := fileKey{key, l.Path}
+			if old := files[k]; old == domain.RelationshipUnknown || rel == domain.RelationshipDirect {
+				files[k] = rel
+			}
+		}
+	}
 }
 
 // scopeLevels lists the scope levels from most to least important.
@@ -220,6 +275,13 @@ func (g *Graph) Roots() []string { return g.g.Roots() }
 func (g *Graph) Depth(key string) (int, bool) {
 	d, ok := g.depth[key]
 	return d, ok
+}
+
+// FileRelationship returns the relationship of the package in the file at
+// path alone. It is [domain.RelationshipUnknown] when the file does not say,
+// or does not contain the package.
+func (g *Graph) FileRelationship(key, path string) domain.Relationship {
+	return g.files[fileKey{key, path}]
 }
 
 // Node returns the classified package with the given key.

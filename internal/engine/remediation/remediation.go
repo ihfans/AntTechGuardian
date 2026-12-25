@@ -12,7 +12,9 @@
 // finding, with the same rules as the scan (see [matching.Judge]). The
 // lowest candidate that no advisory affects, and for which every advisory
 // could be evaluated, is the minimum safe version. The target is the lowest
-// of those that also passed the release cooldown.
+// of those that also passed the release cooldown. A version that a complete
+// list of the registry does not contain is never the target; without such a
+// list, whether it exists stays unknown.
 //
 // Whatever could not be established stays visible in the [Advice]: the
 // status, the outcome of the release age check, and the reason why each
@@ -37,6 +39,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
+	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 	"github.com/ihfans/AntTechGuardian/internal/version"
 	"github.com/ihfans/AntTechGuardian/internal/version/golang"
@@ -144,6 +147,9 @@ type Advice struct {
 	// Age is the release age check of the target. Its status is empty when
 	// there is no target or the cooldown is turned off.
 	Age cooldown.Check
+	// Existence says whether the registry has the target, as far as the
+	// release index knows. It is the zero value when there is no target.
+	Existence releaseindex.Existence
 	// AvailableAfter is when the first safe version leaves the cooldown,
 	// set for [Waiting].
 	AvailableAfter time.Time
@@ -155,8 +161,13 @@ type Advice struct {
 	Advisories []domain.AdvisoryID
 	Findings   []domain.FindingID
 
-	// Manager, Command, Notes and NoCommand are set by [Advice.SetCommand].
-	Manager Manager
+	// Relationship, Manager, Command, Notes and NoCommand are set by
+	// [Advice.SetCommand].
+
+	// Relationship is that of the package in the file at Location. The one
+	// in Package is for all files of the scan together.
+	Relationship domain.Relationship
+	Manager      Manager
 	// Command is ready to be pasted into a shell in the directory of the
 	// file; empty when NoCommand says why there is none.
 	Command   string
@@ -172,6 +183,9 @@ type Options struct {
 	// CheckAge applies the release cooldown to a version; nil means that it
 	// is turned off.
 	CheckAge func(ctx context.Context, p domain.Package) (cooldown.Check, error)
+	// Find looks a version up in the release index; nil means that there is
+	// none.
+	Find func(ctx context.Context, eco domain.Ecosystem, name, version string) (releaseindex.Existence, error)
 	// MinAge is the release cooldown.
 	MinAge time.Duration
 	// Incomplete reports whether the database lacks advisories of an
@@ -233,6 +247,9 @@ func Plan(ctx context.Context, src matching.Source, m *matching.Result, opts Opt
 				if a.Status != Malicious && ownCopy(opts.Sources, g.pkg, f.Location.Path) {
 					a = Advice{Package: *g.pkg, Location: f.Location, Status: OtherSource}
 				}
+				if a.Target != "" && foreign(opts.Sources, g.pkg, f.Location.Path) {
+					a.Existence = releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: OtherRegistry}
+				}
 				out = append(out, a)
 				i = len(out) - 1
 			}
@@ -244,6 +261,33 @@ func Plan(ctx context.Context, src matching.Source, m *matching.Result, opts Opt
 		out[i].Advisories = domain.SortAdvisoryIDs(out[i].Advisories)
 	}
 	return out, nil
+}
+
+// OtherRegistry is the reason of an unknown [Advice.Existence] when the file
+// takes the package from another registry than the one the index describes.
+const OtherRegistry = releaseindex.Reason(cooldown.OtherRegistry)
+
+// foreign reports whether the file at path takes p from somewhere else than
+// the public registry.
+func foreign(sources *lockintegrity.Sources, p *domain.Package, path string) bool {
+	return slices.ContainsFunc(matching.ForeignSources(sources, p), func(s matching.ForeignSource) bool { return s.Location.Path == path })
+}
+
+// find looks a candidate up in the release index.
+func find(ctx context.Context, p *domain.Package, opts Options) (releaseindex.Existence, error) {
+	switch {
+	case !slices.ContainsFunc(p.Locations, func(l domain.Location) bool { return !foreign(opts.Sources, p, l.Path) }) && len(p.Locations) > 0:
+		return releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: OtherRegistry}, nil
+	case p.Ecosystem == domain.EcosystemGo && goRelease(p.Name):
+		return releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: releaseindex.OutOfScope}, nil
+	case opts.Find == nil:
+		return releaseindex.Existence{Presence: releaseindex.NotKnown, Reason: releaseindex.NoIndex}, nil
+	}
+	e, err := opts.Find(ctx, p.Ecosystem, p.Name, p.Version)
+	if err != nil {
+		return e, fmt.Errorf("look up release %s: %w", p.Key(), err)
+	}
+	return e, nil
 }
 
 // ownCopy reports whether the file at path takes p from a source whose
@@ -273,6 +317,7 @@ func (a *Advice) choose(ctx context.Context, advs []*domain.Advisory, opts Optio
 	// held is the lowest safe version whose age is unknown, with the number
 	// of candidates rejected before it.
 	var held *cooldown.Check
+	var heldExistence releaseindex.Existence
 	heldRejected := 0
 versions:
 	for _, v := range cands {
@@ -284,8 +329,16 @@ versions:
 		if a.MinimumSafe == "" {
 			a.MinimumSafe = p.Version
 		}
+		ex, err := find(ctx, &p, opts)
+		if err != nil {
+			return err
+		}
+		if ex.Presence == releaseindex.Absent {
+			a.Rejected = append(a.Rejected, Rejected{Version: p.Version, Reason: RejectNotListed})
+			continue
+		}
 		if opts.CheckAge == nil {
-			a.setTarget(AgeUnknown, cooldown.Check{Version: p.Version})
+			a.setTarget(AgeUnknown, cooldown.Check{Version: p.Version}, ex)
 			return nil
 		}
 		c, err := opts.CheckAge(ctx, p)
@@ -294,7 +347,7 @@ versions:
 		}
 		switch {
 		case c.Status == cooldown.Older:
-			a.setTarget(Recommended, c)
+			a.setTarget(Recommended, c, ex)
 			return nil
 		case c.Status == cooldown.Violation:
 			a.Rejected = append(a.Rejected, Rejected{Version: p.Version, Reason: RejectCooldown, Published: c.Published})
@@ -305,7 +358,7 @@ versions:
 			a.Rejected = append(a.Rejected, Rejected{Version: p.Version, Reason: RejectNotListed})
 		default:
 			if held == nil {
-				held, heldRejected = &c, len(a.Rejected)
+				held, heldExistence, heldRejected = &c, ex, len(a.Rejected)
 			}
 			switch c.Reason {
 			case cooldown.NoIndex, cooldown.OtherRegistry, cooldown.NotARelease:
@@ -316,7 +369,7 @@ versions:
 	}
 	if held != nil {
 		a.Rejected = a.Rejected[:heldRejected]
-		a.setTarget(AgeUnknown, *held)
+		a.setTarget(AgeUnknown, *held, heldExistence)
 		return nil
 	}
 	if !a.AvailableAfter.IsZero() {
@@ -325,8 +378,8 @@ versions:
 	return nil
 }
 
-func (a *Advice) setTarget(s Status, c cooldown.Check) {
-	a.Status, a.Target, a.Age = s, c.Version, c
+func (a *Advice) setTarget(s Status, c cooldown.Check, ex releaseindex.Existence) {
+	a.Status, a.Target, a.Age, a.Existence = s, c.Version, c, ex
 	a.AvailableAfter = time.Time{}
 	a.Change = change(a.Package.Ecosystem, a.Package.Version, a.Target)
 }
@@ -491,7 +544,7 @@ func introducers(g *graph.Graph, key, path string) []string {
 				continue
 			}
 			seen[d] = true
-			if n.Package.Relationship == domain.RelationshipDirect {
+			if g.FileRelationship(d, path) == domain.RelationshipDirect {
 				roots = append(roots, d)
 			}
 			queue = append(queue, d)

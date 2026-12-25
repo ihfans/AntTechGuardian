@@ -100,6 +100,9 @@ const (
 	// Result.Coverage.To, and this one is not among them. It was published
 	// later, was removed from the registry, or never existed there.
 	NotListed Reason = "not_listed"
+	// OnlyRecent: the index lists only the versions of its window, and this
+	// one is not among them. Only [Find] gives this reason.
+	OnlyRecent Reason = "only_recent_releases"
 )
 
 // Result is the answer for one version.
@@ -111,6 +114,66 @@ type Result struct {
 	Reason Reason
 	// Coverage is the stored coverage of the ecosystem, when there is one.
 	Coverage *storage.ReleaseCoverage
+}
+
+// Presence is what the index knows about whether a version exists.
+type Presence string
+
+// Presences.
+const (
+	// Present: the registry had the version at Existence.AsOf.
+	Present Presence = "present"
+	// Absent: the registry did not have the version at Existence.AsOf. It
+	// was published later, was removed, or never existed.
+	Absent Presence = "absent"
+	// NotKnown: the index cannot tell; Existence.Reason says why.
+	NotKnown Presence = "unknown"
+)
+
+// Existence is the answer of [Find].
+type Existence struct {
+	Presence Presence
+	// AsOf is when the registry was last known to have, or not to have, the
+	// version: the time of the snapshot, or the publication of the version
+	// when the index has no snapshot. Later changes are not known.
+	AsOf time.Time
+	// Reason is set for [NotKnown].
+	Reason Reason
+}
+
+// Find tells whether the registry has a version, whatever its age. The index
+// does not record whether a version was yanked.
+func Find(ctx context.Context, st *storage.Store, eco domain.Ecosystem, name, version string) (Existence, error) {
+	cov, ok, err := st.ReleaseCoverage(ctx, string(eco))
+	if err != nil {
+		return Existence{}, err
+	}
+	if !ok {
+		return Existence{Presence: NotKnown, Reason: NoIndex}, nil
+	}
+	n, v := Key(eco, name, version)
+	if cov.Listed {
+		// The listing replaces what earlier snapshots said, also for a
+		// version that was removed since.
+		listed, err := st.ReleaseListed(ctx, string(eco), n, v)
+		if err != nil {
+			return Existence{}, err
+		}
+		if !listed {
+			return Existence{Presence: Absent, AsOf: cov.To}, nil
+		}
+		return Existence{Presence: Present, AsOf: cov.To}, nil
+	}
+	published, found, err := st.Release(ctx, string(eco), n, v)
+	switch {
+	case err != nil:
+		return Existence{}, err
+	case found:
+		return Existence{Presence: Present, AsOf: published}, nil
+	case cov.Scope == storage.ScopeTagged && eco == domain.EcosystemGo && golang.IsPseudoVersion(version):
+		return Existence{Presence: NotKnown, Reason: OutOfScope}, nil
+	}
+	return Existence{Presence: NotKnown, Reason: OnlyRecent}, nil
 }
 
 // Lookup tells whether a version was published at or after since (for a

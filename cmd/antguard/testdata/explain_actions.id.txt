@@ -45,7 +45,8 @@ Upgrade (paket dengan temuan: 1):
       tanpa perintah: ubah ref di .github/workflows/affected.yml, sebaiknya ke SHA commit lengkap rilis ini
       ini mengubah versi mayor: perubahan yang tidak kompatibel mungkin terjadi
   Umur rilis TIDAK DIPERIKSA untuk 1 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
-  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah registry masih menyediakannya, provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
+  TIDAK DIPERIKSA apakah registry memiliki 1 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
+  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah versinya sudah ditarik (yanked), provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
 
 Disebut advisory, tetapi tidak dicocokkan (versi terpasangnya tidak diketahui):
   tj-actions/changed-files 0123456789abcdef0123456789abcdef01234567 (GitHub Actions) .github/workflows/unknown.yml:6

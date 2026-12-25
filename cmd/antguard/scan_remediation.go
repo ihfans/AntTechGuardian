@@ -18,6 +18,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/engine/remediation"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
+	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 )
@@ -36,7 +37,10 @@ const (
 type scanRemediation struct {
 	Package  scanPackage  `json:"package"`
 	Location scanLocation `json:"location"`
-	Status   string       `json:"status"`
+	// Relationship is that of the package in the file at Location; the one
+	// in Package is for the whole project.
+	Relationship string `json:"relationship,omitempty"`
+	Status       string `json:"status"`
 	// MinimumSafe is the lowest published fixed version that no advisory in
 	// the database affects.
 	MinimumSafe string `json:"minimum_safe_version,omitempty"`
@@ -70,8 +74,15 @@ type scanTargetChecks struct {
 	ReleaseAge string `json:"release_age"`
 	// ReleaseAgeReason says why the age was not checked.
 	ReleaseAgeReason string `json:"release_age_reason,omitempty"`
-	Provenance       string `json:"provenance"`
-	Compatibility    string `json:"compatibility"`
+	// Exists says whether the registry has the version, as of ExistsAsOf.
+	Exists     string     `json:"exists"`
+	ExistsAsOf *time.Time `json:"exists_as_of,omitempty"`
+	// ExistsReason says why that was not checked.
+	ExistsReason string `json:"exists_reason,omitempty"`
+	// Yanked is never checked: the database does not record it.
+	Yanked        string `json:"yanked"`
+	Provenance    string `json:"provenance"`
+	Compatibility string `json:"compatibility"`
 }
 
 type scanRejected struct {
@@ -87,6 +98,9 @@ func planRemediation(ctx context.Context, mo *matchOutcome, st *storage.Store) e
 	var err error
 	mo.remediation, err = remediation.Plan(ctx, st, mo.result, remediation.Options{
 		CheckAge: mo.cooldown.check, MinAge: mo.cooldown.setting.Age, Sources: mo.sources,
+		Find: func(ctx context.Context, eco domain.Ecosystem, name, version string) (releaseindex.Existence, error) {
+			return releaseindex.Find(ctx, st, eco, name, version)
+		},
 		Incomplete: func(e domain.Ecosystem) bool { return slices.Contains(mo.db.MissingEcosystems, string(e)) },
 	})
 	return err
@@ -153,7 +167,7 @@ func remediationsJSON(mo *matchOutcome, findings []domain.Finding) []scanRemedia
 		}
 		j := scanRemediation{
 			Package: packageJSON(&r.Package), Location: scanLocation{Path: r.Location.Path, Line: r.Location.Line},
-			Status: string(r.Status), MinimumSafe: r.MinimumSafe, Target: r.Target, Change: string(r.Change),
+			Relationship: string(r.Relationship), Status: string(r.Status), MinimumSafe: r.MinimumSafe, Target: r.Target, Change: string(r.Change),
 			AvailableAfter: optTime(r.AvailableAfter), Manager: string(r.Manager), Directory: path.Dir(r.Location.Path),
 			Command: r.Command, NoCommand: string(r.NoCommand), Notes: []string{},
 			IntroducedBy: append([]string{}, r.IntroducedBy...), Advisories: ids(r.Advisories), Findings: []string{},
@@ -173,7 +187,11 @@ func remediationsJSON(mo *matchOutcome, findings []domain.Finding) []scanRemedia
 		if r.Target != "" {
 			c := &scanTargetChecks{
 				Advisories: checkPassed, ReleaseAge: checkNotChecked, ReleaseAgeReason: string(r.Age.Reason),
-				Provenance: checkNotChecked, Compatibility: checkNotChecked,
+				Exists: checkNotChecked, ExistsReason: string(r.Existence.Reason),
+				Yanked: checkNotChecked, Provenance: checkNotChecked, Compatibility: checkNotChecked,
+			}
+			if r.Existence.Presence == releaseindex.Present {
+				c.Exists, c.ExistsAsOf = checkPassed, optTime(r.Existence.AsOf)
 			}
 			if slices.ContainsFunc(mo.db.Sources, func(s scanDBSource) bool { return s.Stale }) {
 				c.Advisories = checkPassedStale
@@ -225,7 +243,7 @@ func (a *app) writeRemediationText(b *strings.Builder, rs []scanRemediation, min
 	// What was not checked is the same for most packages, so the reasons are
 	// given once, also for the packages that the list leaves out.
 	suggested, stale := false, false
-	unknown := map[string]int{}
+	unknown, unseen := map[string]int{}, map[string]int{}
 	for i := range rs {
 		c := rs[i].Checks
 		if c == nil {
@@ -233,6 +251,13 @@ func (a *app) writeRemediationText(b *strings.Builder, rs []scanRemediation, min
 		}
 		suggested = true
 		stale = stale || c.Advisories == checkPassedStale
+		if c.Exists == checkNotChecked {
+			key, ok := cooldownReasonKeys[cooldown.Reason(c.ExistsReason)]
+			if !ok {
+				key = "remediation_exists_only_recent"
+			}
+			unseen[a.loc.T(key)]++
+		}
 		switch c.ReleaseAge {
 		case checkDisabled:
 			unknown[a.loc.T("remediation_age_disabled")]++
@@ -246,6 +271,9 @@ func (a *app) writeRemediationText(b *strings.Builder, rs []scanRemediation, min
 	}
 	for _, reason := range slices.Sorted(maps.Keys(unknown)) {
 		b.WriteString("  " + a.warn(a.loc.T("remediation_age_unknown", map[string]any{"Count": unknown[reason], "Reason": reason})) + "\n")
+	}
+	for _, reason := range slices.Sorted(maps.Keys(unseen)) {
+		b.WriteString("  " + a.warn(a.loc.T("remediation_exists_unknown", map[string]any{"Count": unseen[reason], "Reason": reason})) + "\n")
 	}
 	if stale {
 		b.WriteString("  " + a.warn(a.loc.T("remediation_stale")) + "\n")

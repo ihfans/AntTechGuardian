@@ -53,7 +53,8 @@ Upgrade (paket dengan temuan: 3):
       tanpa perintah: ubah ref di .github/workflows/affected.yml, sebaiknya ke SHA commit lengkap rilis ini
       ini mengubah versi mayor: perubahan yang tidak kompatibel mungkin terjadi
   Umur rilis TIDAK DIPERIKSA untuk 3 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
-  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah registry masih menyediakannya, provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
+  TIDAK DIPERIKSA apakah registry memiliki 3 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
+  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah versinya sudah ditarik (yanked), provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
 
 Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
   GitHub Actions: 8, tidak ada indeks rilis untuk ekosistem ini di database

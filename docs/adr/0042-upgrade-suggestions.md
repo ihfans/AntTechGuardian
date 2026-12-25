@@ -4,6 +4,7 @@
 
 - Status: Accepted
 - Date: 2026-12-25
+- Extended by: [ADR-0057](0057-upgrade-suggestions-per-file.md)
 
 This replaces the part of decision 5 of [ADR-0024](0024-explain-and-why.md) that calls the upgrade command unavailable.
 

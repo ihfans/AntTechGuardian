@@ -45,7 +45,8 @@ Upgrade (paket dengan temuan: 1):
       tanpa perintah: ubah ref di .github/workflows/ci.yml, sebaiknya ke SHA commit lengkap rilis ini
       ini mengubah versi mayor: perubahan yang tidak kompatibel mungkin terjadi
   Umur rilis TIDAK DIPERIKSA untuk 1 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
-  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah registry masih menyediakannya, provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
+  TIDAK DIPERIKSA apakah registry memiliki 1 versi yang disarankan: tidak ada indeks rilis untuk ekosistem ini di database
+  Versi yang disarankan sudah dibandingkan dengan semua advisory paket itu di database. TIDAK DIPERIKSA: apakah versinya sudah ditarik (yanked), provenance, dan kompatibilitasnya. Uji upgrade ini lalu scan ulang.
 
 CVE-2025-24362 berdampak pada project ini (versi paket terdampak: 1). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini.
 

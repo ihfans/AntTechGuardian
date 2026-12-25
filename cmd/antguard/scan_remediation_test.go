@@ -4,6 +4,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -71,6 +72,90 @@ func TestScanRemediation(t *testing.T) {
 	}
 	if !strings.Contains(text, "passes on 2026-12-26 12:00 UTC") || strings.Contains(text, "npm install") {
 		t.Errorf("too new:\n%s", text)
+	}
+}
+
+// TestScanRemediationPerFile: one version that is direct in one project of a
+// repository and transitive in the other, with a list of the registry.
+func TestScanRemediationPerFile(t *testing.T) {
+	setClock(t, textNow)
+	const crates = domain.EcosystemCratesIO
+	entry := func(name, deps string) string {
+		return "\n[[package]]\nname = \"" + name + "\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"" +
+			strings.Repeat("0", 64) + "\"\n" + deps
+	}
+	manifest := func(dep string) string {
+		return "[package]\nname = \"app\"\nversion = \"0.1.0\"\n\n[dependencies]\n" + dep + " = \"1\"\n"
+	}
+	lock := func(dep string) string {
+		return "version = 4\n\n[[package]]\nname = \"app\"\nversion = \"0.1.0\"\ndependencies = [\"" + dep + "\"]\n"
+	}
+	dir := temprepo.New(t, map[string]string{
+		"a/Cargo.toml": manifest("syn-leaf"), "a/Cargo.lock": lock("syn-leaf") + entry("syn-leaf", ""),
+		"b/Cargo.toml": manifest("syn-top"), "b/Cargo.lock": lock("syn-top") + entry("syn-leaf", "") + entry("syn-top", "dependencies = [\"syn-leaf\"]\n"),
+	}, temprepo.Options{})
+	advisory := &domain.Advisory{
+		ID: "RUSTSEC-0000-0002", Modified: textNow, Provenance: domain.Provenance{Source: "osv-direct/crates.io", FetchedAt: textNow},
+		Affected: []domain.Affected{{Ecosystem: crates, Name: "syn-leaf", Ranges: []domain.Range{
+			{Type: domain.RangeSemver, Events: []domain.RangeEvent{{Introduced: "0"}, {Fixed: "1.0.1"}, {Introduced: "2.0.0"}, {Fixed: "2.0.1"}}},
+		}}},
+	}
+	snapshot := textNow.Add(-20 * time.Hour)
+	scan := func(versions ...string) (scanReport, string) {
+		t.Helper()
+		db := newTestDB(t, textNow.Add(-time.Hour), []domain.Ecosystem{crates}, advisory)
+		st, err := storage.Open(t.Context(), db, storage.Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		src := "release-index/crates.io"
+		err = st.Update(t.Context(), func(tx *storage.Tx) error {
+			if err := tx.ReplaceReleaseListings(t.Context(), string(crates), func(yield func(string, []string) bool) {
+				_ = yield("syn-leaf", versions) && yield("syn-top", []string{"1.0.0"})
+			}); err != nil {
+				return err
+			}
+			if err := tx.ApplyReleases(t.Context(), storage.ReleaseCoverage{
+				Ecosystem: string(crates), Source: src, From: textNow.Add(-30 * 24 * time.Hour), To: snapshot, Cursor: "x", Listed: true,
+			}, nil); err != nil {
+				return err
+			}
+			return tx.SetSourceFreshness(t.Context(), storage.SourceFreshness{Source: src, FetchedAt: textNow.Add(-time.Hour), Origin: "test"})
+		})
+		if err := errors.Join(err, st.Close()); err != nil {
+			t.Fatal(err)
+		}
+		r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+		rep := decodeScan(t, r)
+		if r.code != domain.ExitPolicyFail || len(rep.Remediations) != 2 {
+			t.Fatalf("exit %d, %d remediations; stderr: %s", r.code, len(rep.Remediations), r.stderr)
+		}
+		return rep, scanIn(t, dir, "scan", "--db-path", db).stdout
+	}
+
+	rep, text := scan("1.0.0", "1.0.1", "2.0.1")
+	a, b := rep.Remediations[0], rep.Remediations[1]
+	if a.Location.Path != "a/Cargo.lock" || a.Relationship != "direct" || a.Command != "cargo update syn-leaf@1.0.0 --precise 1.0.1" {
+		t.Errorf("a: %+v", a)
+	}
+	if b.Location.Path != "b/Cargo.lock" || b.Relationship != "transitive" || b.Command != "" || b.NoCommand != string(remediation.Transitive) ||
+		!slices.Equal(b.IntroducedBy, []string{"syn-top@1.0.0"}) || b.Package.Relationship != "direct" {
+		t.Errorf("b: %+v", b)
+	}
+	for _, m := range rep.Remediations {
+		if c := m.Checks; c == nil || c.Exists != checkPassed || c.ExistsAsOf == nil || !c.ExistsAsOf.Equal(snapshot) || c.ExistsReason != "" || c.Yanked != checkNotChecked {
+			t.Errorf("checks %+v", c)
+		}
+	}
+	if strings.Contains(text, "NOT CHECKED whether the registry") || !strings.Contains(text, "NOT CHECKED: whether they were yanked") {
+		t.Errorf("text:\n%s", text)
+	}
+
+	rep, _ = scan("1.0.0", "2.0.1")
+	for _, m := range rep.Remediations {
+		if m.Target != "2.0.1" || len(m.Rejected) != 1 || m.Rejected[0].Reason != string(remediation.RejectNotListed) {
+			t.Errorf("not listed: %+v", m)
+		}
 	}
 }
 
