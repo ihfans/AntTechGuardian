@@ -85,6 +85,10 @@ var knownRules = []knownRule{
 	exact("Pipfile.lock", domain.EcosystemPyPI, "Pipenv lockfile"),
 	exact("pdm.lock", domain.EcosystemPyPI, "PDM lockfile"),
 	exact("pyproject.toml", domain.EcosystemPyPI, "Python project file"),
+	exact("pylock.toml", domain.EcosystemPyPI, "Python lockfile"),
+	glob("pylock.*.toml", domain.EcosystemPyPI, "Python lockfile"),
+	exact("setup.py", domain.EcosystemPyPI, "setuptools build script"),
+	exact("setup.cfg", domain.EcosystemPyPI, "setuptools configuration"),
 
 	// Rust.
 	exact("Cargo.toml", domain.EcosystemCratesIO, "Cargo manifest"),

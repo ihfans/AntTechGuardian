@@ -46,7 +46,8 @@ func TestHandles(t *testing.T) {
 		"requirements.txt": true, "a/requirements-dev.txt": true, "requirements_test.txt": true,
 		"poetry.lock": true, "x/uv.lock": true, "Pipfile": true, "Pipfile.lock": true, "pdm.lock": true,
 		"requirements.in": false, "dev-requirements.txt": false, "pyproject.toml": true,
-		"pipfile.lock": false, "requirements.txt.bak": false, "setup.py": false,
+		"pipfile.lock": false, "requirements.txt.bak": false, "setup.py": true, "a/setup.cfg": true,
+		"pylock.toml": true, "a/pylock.dev.toml": true, "Pylock.toml": false, "pylock.txt": false,
 	} {
 		if got := (Adapter{}).Handles(p); got != want {
 			t.Errorf("Handles(%q) = %v, want %v", p, got, want)

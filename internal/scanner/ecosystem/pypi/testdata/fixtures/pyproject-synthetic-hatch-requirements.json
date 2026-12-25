@@ -1,0 +1,70 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-base@1.0",
+      "name": "antguard-fixture-base",
+      "version": "1.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "deps/base.txt:1"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-extra@3.0",
+      "name": "antguard-fixture-extra",
+      "version": "3.0",
+      "scope": "optional",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "deps/extra.txt:1"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-base",
+      "specifier": "==1.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "deps/base.txt:1",
+      "package": "pkg:pypi/antguard-fixture-base@1.0"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": ">=2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "deps/base.txt:2"
+    },
+    {
+      "name": "antguard-fixture-extra",
+      "specifier": "==3.0",
+      "kind": "registry",
+      "scope": "optional",
+      "location": "deps/extra.txt:1",
+      "package": "pkg:pypi/antguard-fixture-extra@3.0"
+    },
+    {
+      "name": "hatch-requirements-txt",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "hatchling",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    }
+  ]
+}

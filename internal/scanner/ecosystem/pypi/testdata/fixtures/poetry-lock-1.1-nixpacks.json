@@ -249,5 +249,13 @@
       "to": "pkg:pypi/wcwidth@0.2.5"
     }
   ],
-  "requirements": []
+  "requirements": [
+    {
+      "name": "poetry-core",
+      "specifier": ">=1.0.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    }
+  ]
 }

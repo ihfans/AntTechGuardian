@@ -51,11 +51,22 @@
 //     repository, URL or path. An unpinned name that a requirements file or
 //     Pipenv file next to it lists is left to that file. A file that only
 //     configures tools declares nothing. Dynamic dependencies are read from
-//     a lockfile resolved with them or from the files named for setuptools.
+//     a lockfile resolved with them or from the files named for setuptools
+//     or the hatch-requirements-txt plugin.
 //     When only code or a plugin knows them, they are an unresolved entry if
 //     another dependency file is next to it, and a parse error otherwise.
-//     [build-system] requirements and the environments of other tools
-//     (Hatch, Pixi, Rye) are not reported.
+//     [build-system] requirements and the environments of Hatch, Pixi and
+//     Rye are installed on their own, so no lockfile stands for them: they
+//     are always reported. Conda packages of Pixi are not PyPI packages;
+//     they are one entry without a name for each table.
+//   - pylock.toml and pylock.NAME.toml (lock-version 1.0). Direct
+//     dependencies come from the pyproject.toml next to it. Only the file
+//     without a NAME stands for the declarations of that pyproject.toml.
+//   - setup.cfg: the requirements of setuptools, reported like those of a
+//     pyproject.toml.
+//   - setup.py is searched as text and never run. When it sets
+//     dependencies, they are an unresolved entry if another file next to it
+//     probably lists them, and a parse error otherwise.
 //
 // When a lockfile needs a pyproject.toml or Pipfile for its direct
 // dependencies and there is none, the relationship of every package is

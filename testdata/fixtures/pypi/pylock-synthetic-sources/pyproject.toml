@@ -1,0 +1,7 @@
+[project]
+name = "antguard-fixture-app"
+version = "1.0.0"
+dependencies = ["antguard-fixture-wheel>=1", "antguard-fixture-missing>=2"]
+
+[dependency-groups]
+test = ["antguard-fixture-test"]

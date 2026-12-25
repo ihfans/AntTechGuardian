@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "description": "Real pylock.toml written by pip, with the pyproject.toml whose dependency group it locks.",
+  "ecosystem": "pypi",
+  "inputs": [
+    "pylock.toml",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "build",
+      "version": "1.6.1",
+      "direct": true,
+      "source": "pylock.toml"
+    },
+    {
+      "name": "flit-core",
+      "version": "4.2.0",
+      "direct": true,
+      "source": "pylock.toml"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "direct": false,
+      "source": "pylock.toml"
+    },
+    {
+      "name": "pyproject-hooks",
+      "version": "1.3.3",
+      "direct": false,
+      "source": "pylock.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pylock.toml",
+      "pyproject.toml"
+    ]
+  },
+  "tags": [
+    "pylock",
+    "lockfile"
+  ]
+}

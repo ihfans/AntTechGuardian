@@ -28,6 +28,9 @@ type reqEntry struct {
 	set        pep440.SpecifierSet
 	version    string // pinned version, empty when unresolved
 	constraint bool
+	// separate is set for a dependency of another environment than that of
+	// the project, such as the build. Constraints do not apply to it.
+	separate bool
 	// python is the "python" constraint of a Poetry dependency.
 	python string
 	// via lists the "# via" annotations written by pip-compile and
@@ -553,7 +556,7 @@ func (rp *reqParser) build() (*domain.ParseResult, error) {
 		}
 		version := e.version
 		locs := []domain.Location{e.req.Location}
-		if version == "" {
+		if version == "" && !e.separate {
 			if c := constraintPin(pins[normalizeName(e.req.Name)], e.set); c != nil {
 				version = c.version
 				locs = append(locs, c.req.Location)

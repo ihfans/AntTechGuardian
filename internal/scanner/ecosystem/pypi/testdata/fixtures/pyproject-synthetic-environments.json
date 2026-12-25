@@ -1,0 +1,160 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "uv.lock",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-hatch@3.1",
+      "name": "antguard-fixture-hatch",
+      "version": "3.1",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-locked@1.5.0",
+      "name": "antguard-fixture-locked",
+      "version": "1.5.0",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml",
+        "uv.lock:16"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-pixi@2.2",
+      "name": "antguard-fixture-pixi",
+      "version": "2.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "kind": "path",
+      "source": "tool.pixi.dependencies (conda): antguard-fixture-conda, python",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-backend",
+      "specifier": ">=1",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-env-plugin",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-gpu",
+      "extras": [
+        "cuda"
+      ],
+      "kind": "registry",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-hatch",
+      "specifier": "==3.1",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-hatch@3.1"
+    },
+    {
+      "name": "antguard-fixture-hook",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-locked",
+      "specifier": "==1.5.0",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-locked@1.5.0"
+    },
+    {
+      "name": "antguard-fixture-locked",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-locked",
+      "kind": "vcs",
+      "source": "https://git.example.invalid/org/locked.git@0123456",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-matrix",
+      "specifier": "~={matrix:version}",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-member",
+      "kind": "path",
+      "source": "{root:uri}/member",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-override",
+      "specifier": ">=2",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-pixi",
+      "specifier": "==2.2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-pixi@2.2"
+    },
+    {
+      "name": "antguard-fixture-rye",
+      "specifier": ">=6",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-target",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-windows",
+      "kind": "registry",
+      "scope": "dev",
+      "location": "pyproject.toml"
+    }
+  ]
+}

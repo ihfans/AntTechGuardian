@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic setup.py whose dependencies only its code knows, and no file that lists them: the scan is incomplete.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "setup.py",
+    "pyproject.toml",
+    "deps.in"
+  ],
+  "exit_code": 3,
+  "exit_reasons": [
+    "PARSE_ERROR"
+  ],
+  "packages": [],
+  "findings": [],
+  "coverage": {
+    "status": "partial",
+    "parsed": [
+      "pyproject.toml"
+    ],
+    "failed": [
+      "setup.py"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "setuptools",
+    "fail-closed"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

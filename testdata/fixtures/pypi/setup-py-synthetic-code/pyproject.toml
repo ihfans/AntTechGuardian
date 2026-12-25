@@ -1,0 +1,7 @@
+# Only the backend: this says nothing about the dependencies.
+[build-system]
+requires = ["antguard-fixture-backend"]
+build-backend = "setuptools.build_meta"
+
+[tool.black]
+line-length = 100

@@ -31,6 +31,12 @@
       "location": "pyproject.toml"
     },
     {
+      "name": "hatchling",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
       "name": "antguard-fixture-test",
       "specifier": "==4.1",
       "kind": "registry",

@@ -304,5 +304,12 @@
       "to": "pkg:pypi/typing-extensions@4.13.2"
     }
   ],
-  "requirements": []
+  "requirements": [
+    {
+      "name": "poetry-core",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    }
+  ]
 }

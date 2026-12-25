@@ -1,0 +1,90 @@
+{
+  "coverage": [
+    {
+      "path": "pylock.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-archive@4.0?download_url=https:%2F%2Ffiles.example.invalid%2Fantguard_fixture_archive-4.0.zip",
+      "name": "antguard-fixture-archive",
+      "version": "4.0",
+      "depth": 0,
+      "locations": [
+        "pylock.toml:36"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-sdist@2.0?repository_url=https:%2F%2Findex.example.invalid%2Fsimple",
+      "name": "antguard-fixture-sdist",
+      "version": "2.0",
+      "scope": "prod",
+      "relationship": "transitive",
+      "depth": 2,
+      "locations": [
+        "pylock.toml:20"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-test@3.0",
+      "name": "antguard-fixture-test",
+      "version": "3.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pylock.toml:26"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-wheel@1.5",
+      "name": "antguard-fixture-wheel",
+      "version": "1.5",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pylock.toml:13"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "pkg:pypi/antguard-fixture-wheel@1.5",
+      "to": "pkg:pypi/antguard-fixture-sdist@2.0?repository_url=https:%2F%2Findex.example.invalid%2Fsimple"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "antguard-fixture-app",
+      "kind": "path",
+      "source": ".",
+      "editable": true,
+      "location": "pylock.toml:9"
+    },
+    {
+      "name": "antguard-fixture-git",
+      "kind": "vcs",
+      "source": "git+https://git.example.invalid/org/repo.git@0123456789abcdef0123456789abcdef01234567",
+      "location": "pylock.toml:32"
+    },
+    {
+      "name": "antguard-fixture-local",
+      "kind": "path",
+      "source": "vendor/local.zip",
+      "location": "pylock.toml:41"
+    },
+    {
+      "name": "antguard-fixture-missing",
+      "specifier": ">=2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    }
+  ]
+}

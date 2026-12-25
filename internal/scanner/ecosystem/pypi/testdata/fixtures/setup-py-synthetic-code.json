@@ -1,0 +1,23 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "setup.py",
+      "status": "parse_error",
+      "detail": "setup.py:8: the dependencies are set by code, which is never run; add a lockfile or a requirements file next to it"
+    }
+  ],
+  "packages": [],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-backend",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    }
+  ]
+}

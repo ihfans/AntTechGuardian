@@ -1,0 +1,4 @@
+[project]
+name = "antguard-fixture-app"
+version = "1.0.0"
+dependencies = ["antguard-fixture-pinned==1.2"]

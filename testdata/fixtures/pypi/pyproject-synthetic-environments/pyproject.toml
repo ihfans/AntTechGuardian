@@ -1,0 +1,58 @@
+# Synthetic project with a good lockfile. The build and the environments of
+# Hatch, Pixi and Rye are not in it. Package names are fictitious.
+[build-system]
+requires = ["antguard-fixture-backend>=1", "antguard-fixture-locked==1.5.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "antguard-fixture-app"
+version = "1.0.0"
+dependencies = ["antguard-fixture-locked>=1"]
+
+[tool.hatch.env]
+requires = ["antguard-fixture-env-plugin"]
+
+[tool.hatch.sources]
+antguard-fixture-locked = { git = "https://deploy:token@git.example.invalid/org/locked.git", rev = "0123456" }
+
+[tool.hatch.envs.default]
+dependencies = ["antguard-fixture-locked", "antguard-fixture-hatch==3.1"]
+
+[tool.hatch.envs.test]
+extra-dependencies = ["antguard-fixture-matrix~={matrix:version}", "antguard-fixture-member @ {root:uri}/member"]
+dependency-groups = ["test"]
+
+[[tool.hatch.envs.test.matrix]]
+version = ["4.0", "5.0"]
+
+[tool.hatch.envs.test.overrides]
+matrix.version.dependencies = [{ value = "antguard-fixture-override>=2", if = ["5.0"] }]
+platform.windows.set-extra-dependencies = ["antguard-fixture-windows"]
+
+[tool.hatch.build.hooks.antguard]
+dependencies = ["antguard-fixture-hook"]
+
+[tool.hatch.build.targets.wheel]
+dependencies = ["antguard-fixture-target"]
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.dependencies]
+antguard-fixture-conda = "1.0.*"
+python = ">=3.12"
+
+[tool.pixi.pypi-dependencies]
+antguard-fixture-app = { path = ".", editable = true }
+antguard-fixture-pixi = "==2.2"
+
+[tool.pixi.feature.gpu.target.linux-64.pypi-dependencies]
+antguard-fixture-gpu = { version = "*", extras = ["cuda"] }
+
+[tool.pixi.environments]
+gpu = ["gpu"]
+
+[tool.rye]
+dev-dependencies = ["antguard-fixture-rye>=6"]
+excluded-dependencies = ["antguard-fixture-never"]

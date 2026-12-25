@@ -1,0 +1,43 @@
+# Synthetic standard lockfile with every kind of source. Package names are
+# fictitious.
+lock-version = "1.0"
+created-by = "antguard-fixture"
+requires-python = ">=3.12"
+extras = []
+dependency-groups = ["test"]
+
+[[packages]]
+name = "antguard-fixture-app"
+directory = { path = ".", editable = true }
+
+[[packages]]
+name = "antguard-fixture-wheel"
+version = "1.5"
+index = "https://pypi.org/simple/"
+dependencies = [{ name = "antguard-fixture-sdist", version = "2.0" }]
+wheels = [{ url = "https://files.pythonhosted.org/packages/antguard_fixture_wheel-1.5-py3-none-any.whl", hashes = { sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" } }]
+
+[[packages]]
+name = "antguard-fixture-sdist"
+version = "2.0"
+index = "https://user:token@index.example.invalid/simple"
+sdist = { url = "https://index.example.invalid/files/antguard_fixture_sdist-2.0.tar.gz", hashes = { sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" } }
+
+[[packages]]
+name = "antguard-fixture-test"
+version = "3.0"
+marker = "'test' in dependency_groups"
+sdist = { name = "antguard_fixture_test-3.0.tar.gz", path = "vendor/t.tar.gz", hashes = { sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" } }
+
+[[packages]]
+name = "antguard-fixture-git"
+vcs = { type = "git", url = "https://user:token@git.example.invalid/org/repo.git", requested-revision = "main", commit-id = "0123456789abcdef0123456789abcdef01234567" }
+
+[[packages]]
+name = "antguard-fixture-archive"
+version = "4.0"
+archive = { url = "https://files.example.invalid/antguard_fixture_archive-4.0.zip", hashes = { sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" } }
+
+[[packages]]
+name = "antguard-fixture-local"
+archive = { path = "vendor/local.zip", hashes = { sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" } }

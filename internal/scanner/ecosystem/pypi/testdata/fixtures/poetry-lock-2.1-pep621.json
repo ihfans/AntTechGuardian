@@ -34,5 +34,12 @@
     }
   ],
   "edges": [],
-  "requirements": []
+  "requirements": [
+    {
+      "name": "poetry-core",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    }
+  ]
 }

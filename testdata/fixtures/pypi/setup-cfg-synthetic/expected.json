@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic setup.cfg with lists on one and several lines, comments, a marker, extras and a file directive, next to a setup.py that declares nothing.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "setup.cfg",
+    "setup.py",
+    "docs/reqs.in"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-pinned",
+      "version": "1.2",
+      "direct": true,
+      "source": "setup.cfg"
+    },
+    {
+      "name": "antguard-fixture-plugin",
+      "version": "0.3",
+      "direct": true,
+      "source": "setup.cfg"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "version": "4.1",
+      "direct": true,
+      "source": "setup.cfg"
+    },
+    {
+      "name": "antguard-fixture-docs",
+      "version": "5.0",
+      "direct": true,
+      "source": "docs/reqs.in"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "setup.cfg",
+      "setup.py"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "setuptools",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

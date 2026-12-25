@@ -33,7 +33,14 @@ const (
 	pipfileLock = "Pipfile.lock"
 	pdmLock     = "pdm.lock"
 	pyproject   = "pyproject.toml"
+	pylock      = "pylock.toml"
+	setupPy     = "setup.py"
+	setupCfg    = "setup.cfg"
 )
+
+// pylockPattern matches the lockfiles of the standard format that have a
+// name, such as pylock.dev.toml.
+const pylockPattern = "pylock.*.toml"
 
 // requirementsPattern matches pip requirements files by base name.
 const requirementsPattern = "requirements*.txt"
@@ -53,12 +60,18 @@ func (Adapter) Ecosystem() domain.Ecosystem { return domain.EcosystemPyPI }
 // Handles implements [domain.EcosystemAdapter].
 func (Adapter) Handles(p string) bool {
 	switch base := path.Base(p); base {
-	case poetryLock, uvLock, pipfile, pipfileLock, pdmLock, pyproject:
+	case poetryLock, uvLock, pipfile, pipfileLock, pdmLock, pyproject, setupPy, setupCfg:
 		return true
 	default:
 		ok, err := path.Match(requirementsPattern, base)
-		return err == nil && ok
+		return err == nil && ok || isPylock(base)
 	}
+}
+
+// isPylock reports whether base is the name of a standard lockfile.
+func isPylock(base string) bool {
+	ok, err := path.Match(pylockPattern, base)
+	return base == pylock || err == nil && ok
 }
 
 // Parse implements [domain.EcosystemAdapter].
@@ -66,7 +79,15 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	switch path.Base(p) {
+	base := path.Base(p)
+	if isPylock(base) {
+		return parsePylock(ctx, fsys, p)
+	}
+	switch base {
+	case setupPy:
+		return parseSetupPy(ctx, fsys, p)
+	case setupCfg:
+		return parseSetupCfg(ctx, fsys, p)
 	case poetryLock:
 		return parsePoetry(ctx, fsys, p)
 	case uvLock:

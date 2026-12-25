@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic project with a complete uv.lock. The requirements of the build and of the Hatch, Pixi and Rye environments are reported all the same, because no lockfile covers them; conda packages are listed without a PyPI name.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pyproject.toml",
+    "uv.lock"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-locked",
+      "version": "1.5.0",
+      "direct": true,
+      "source": "uv.lock"
+    },
+    {
+      "name": "antguard-fixture-hatch",
+      "version": "3.1",
+      "direct": true,
+      "source": "pyproject.toml"
+    },
+    {
+      "name": "antguard-fixture-pixi",
+      "version": "2.2",
+      "direct": true,
+      "source": "pyproject.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pyproject.toml",
+      "uv.lock"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "pyproject",
+    "build-system",
+    "hatch",
+    "pixi",
+    "rye",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

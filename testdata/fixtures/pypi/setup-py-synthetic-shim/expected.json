@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic setup.py that deals with no dependencies, next to a pyproject.toml that lists them.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "setup.py",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-pinned",
+      "version": "1.2",
+      "direct": true,
+      "source": "pyproject.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pyproject.toml",
+      "setup.py"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "setuptools"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

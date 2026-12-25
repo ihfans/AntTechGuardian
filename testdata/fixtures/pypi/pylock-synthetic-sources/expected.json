@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic pylock.toml with every kind of source, next to a pyproject.toml that declares one dependency the lockfile lacks. Local files and a commit without a version stay unresolved; credentials are removed.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pylock.toml",
+    "pyproject.toml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-wheel",
+      "version": "1.5",
+      "direct": true,
+      "source": "pylock.toml"
+    },
+    {
+      "name": "antguard-fixture-sdist",
+      "version": "2.0",
+      "direct": false,
+      "source": "pylock.toml"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "version": "3.0",
+      "direct": true,
+      "source": "pylock.toml"
+    },
+    {
+      "name": "antguard-fixture-archive",
+      "version": "4.0",
+      "direct": false,
+      "source": "pylock.toml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pylock.toml",
+      "pyproject.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "pylock",
+    "lockfile",
+    "unresolved"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

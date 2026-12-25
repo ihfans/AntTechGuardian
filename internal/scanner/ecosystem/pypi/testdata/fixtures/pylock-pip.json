@@ -1,0 +1,56 @@
+{
+  "coverage": [
+    {
+      "path": "pylock.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/build@1.6.1",
+      "name": "build",
+      "version": "1.6.1",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pylock.toml:4"
+      ]
+    },
+    {
+      "key": "pkg:pypi/flit-core@4.2.0",
+      "name": "flit-core",
+      "version": "4.2.0",
+      "scope": "dev",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pylock.toml:15"
+      ]
+    },
+    {
+      "key": "pkg:pypi/packaging@26.4",
+      "name": "packaging",
+      "version": "26.4",
+      "depth": 0,
+      "locations": [
+        "pylock.toml:26"
+      ]
+    },
+    {
+      "key": "pkg:pypi/pyproject-hooks@1.3.3",
+      "name": "pyproject-hooks",
+      "version": "1.3.3",
+      "depth": 0,
+      "locations": [
+        "pylock.toml:37"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": []
+}

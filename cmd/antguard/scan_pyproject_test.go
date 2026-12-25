@@ -24,6 +24,20 @@ func TestScanPyprojectGaps(t *testing.T) {
 			"pyproject.toml":       "[build-system]\nbuild-backend = \"hatchling.build\"\n[project]\nname = \"app\"\ndynamic = [\"dependencies\"]\n",
 			"requirements-dev.txt": "antguard-fixture-test==1\n",
 		}, "project.dependencies (dynamic)"},
+		"build requirement next to a lockfile": {map[string]string{
+			"pyproject.toml": "[build-system]\nrequires = [\"antguard-fixture-backend~=1.0\"]\n",
+			"uv.lock":        "version = 1\n\n[[package]]\nname = \"antguard-fixture-backend\"\nversion = \"1.0\"\nsource = { registry = \"https://pypi.org/simple\" }\n",
+		}, "~=1.0"},
+		"conda packages": {map[string]string{
+			"pyproject.toml": "[tool.pixi.dependencies]\nantguard-fixture-conda = \"==1.0\"\n",
+		}, "tool.pixi.dependencies (conda): antguard-fixture-conda"},
+		"setup.py next to a file": {map[string]string{
+			"setup.py":         "from setuptools import setup\nsetup(install_requires=read())\n",
+			"requirements.txt": "antguard-fixture-test==1\n",
+		}, "install_requires (set by code)"},
+		"setup.py alone": {map[string]string{
+			"setup.py": "from setuptools import setup\nsetup(install_requires=read())\n",
+		}, "setup.py:2: the dependencies are set by code"},
 	} {
 		dir := temprepo.New(t, tt.files, temprepo.Options{})
 		for _, output := range []string{"text", "json"} {

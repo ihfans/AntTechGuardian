@@ -1,0 +1,20 @@
+version = 1
+revision = 3
+requires-python = ">=3.12"
+
+[[package]]
+name = "antguard-fixture-app"
+version = "1.0.0"
+source = { editable = "." }
+dependencies = [
+    { name = "antguard-fixture-locked" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "antguard-fixture-locked", specifier = ">=1" }]
+
+[[package]]
+name = "antguard-fixture-locked"
+version = "1.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/antguard_fixture_locked-1.5.0.tar.gz", hash = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", size = 1 }

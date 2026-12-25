@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic pyproject.toml with dynamic dependencies that the hatch-requirements-txt plugin reads from files.",
+  "ecosystem": "pypi",
+  "synthetic": true,
+  "inputs": [
+    "pyproject.toml",
+    "deps/base.txt",
+    "deps/extra.txt"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "antguard-fixture-base",
+      "version": "1.0",
+      "direct": true,
+      "source": "deps/base.txt"
+    },
+    {
+      "name": "antguard-fixture-extra",
+      "version": "3.0",
+      "direct": true,
+      "source": "deps/extra.txt"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "pyproject.toml"
+    ]
+  },
+  "tags": [
+    "synthetic",
+    "pyproject",
+    "dynamic",
+    "hatch"
+  ],
+  "notes": "Package names are fictitious (antguard-fixture-*) and must never match a real advisory."
+}

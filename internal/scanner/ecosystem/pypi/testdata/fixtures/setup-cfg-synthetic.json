@@ -1,0 +1,113 @@
+{
+  "coverage": [
+    {
+      "path": "setup.cfg",
+      "status": "scanned"
+    },
+    {
+      "path": "setup.py",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-docs@5.0",
+      "name": "antguard-fixture-docs",
+      "version": "5.0",
+      "scope": "optional",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "docs/reqs.in:1"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-pinned@1.2",
+      "name": "antguard-fixture-pinned",
+      "version": "1.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "setup.cfg:11"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-plugin@0.3",
+      "name": "antguard-fixture-plugin",
+      "version": "0.3",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "setup.cfg:9"
+      ]
+    },
+    {
+      "key": "pkg:pypi/antguard-fixture-test@4.1",
+      "name": "antguard-fixture-test",
+      "version": "4.1",
+      "scope": "optional",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "setup.cfg:20"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-docs",
+      "specifier": "==5.0",
+      "kind": "registry",
+      "scope": "optional",
+      "location": "docs/reqs.in:1",
+      "package": "pkg:pypi/antguard-fixture-docs@5.0"
+    },
+    {
+      "name": "antguard-fixture-plugin",
+      "specifier": "==0.3",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "setup.cfg:9",
+      "package": "pkg:pypi/antguard-fixture-plugin@0.3"
+    },
+    {
+      "name": "antguard-fixture-setup",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "setup.cfg:9"
+    },
+    {
+      "name": "antguard-fixture-pinned",
+      "specifier": "==1.2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "setup.cfg:11",
+      "package": "pkg:pypi/antguard-fixture-pinned@1.2"
+    },
+    {
+      "name": "antguard-fixture-range",
+      "specifier": ">=1.0,<2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "setup.cfg:12"
+    },
+    {
+      "name": "antguard-fixture-marker",
+      "marker": "python_version<\"3.12\"",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "setup.cfg:15"
+    },
+    {
+      "name": "antguard-fixture-test",
+      "specifier": "==4.1",
+      "kind": "registry",
+      "scope": "optional",
+      "location": "setup.cfg:20",
+      "package": "pkg:pypi/antguard-fixture-test@4.1"
+    }
+  ]
+}

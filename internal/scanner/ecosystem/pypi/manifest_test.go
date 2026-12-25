@@ -66,7 +66,7 @@ func TestPyprojectSiblings(t *testing.T) {
 		"other directory":     {map[string]string{"docs/requirements.txt": "a==1.5\n"}, "a b c="},
 		"lock below":          {map[string]string{"sub/uv.lock": lockOf("a", "b", "c")}, "a b c="},
 		"unrelated file":      {map[string]string{"requirements.in": "a==1.5\n"}, "a b c="},
-		"setup.py is ignored": {map[string]string{"setup.py": "raise SystemExit(1)\n"}, "a b c="},
+		"setup.py is not run": {map[string]string{"setup.py": "raise SystemExit(1)\n"}, "a b c="},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -134,7 +134,7 @@ func TestPyprojectSources(t *testing.T) {
 		"[tool.poetry.dependencies]\na = { source = \"internal\" }\nb = \"^1\"\n":                  "a= b",
 		"[tool.pdm.dev-dependencies]\ndev = [\"-e file:///${PROJECT_ROOT}/b#egg=b\", \"d==1\"]\n":  "a= b:path d=",
 		"[project.optional-dependencies]\nx = [\"app[y]\", \"d>1\"]\n":                             "a= d",
-		"[tool.hatch.envs.default]\ndependencies = [\"h\"]\n":                                      "a=",
+		"[tool.hatch.envs.default]\ndependencies = [\"h\"]\n":                                      "a= h",
 	} {
 		if got := declared(mustParse(t, map[string]string{"pyproject.toml": head + in}, "pyproject.toml")); got != want {
 			t.Errorf("%s: declared %q, want %q", in, got, want)

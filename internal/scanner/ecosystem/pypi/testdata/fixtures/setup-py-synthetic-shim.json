@@ -1,0 +1,36 @@
+{
+  "coverage": [
+    {
+      "path": "pyproject.toml",
+      "status": "scanned"
+    },
+    {
+      "path": "setup.py",
+      "status": "scanned"
+    }
+  ],
+  "packages": [
+    {
+      "key": "pkg:pypi/antguard-fixture-pinned@1.2",
+      "name": "antguard-fixture-pinned",
+      "version": "1.2",
+      "scope": "prod",
+      "relationship": "direct",
+      "depth": 1,
+      "locations": [
+        "pyproject.toml"
+      ]
+    }
+  ],
+  "edges": [],
+  "requirements": [
+    {
+      "name": "antguard-fixture-pinned",
+      "specifier": "==1.2",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml",
+      "package": "pkg:pypi/antguard-fixture-pinned@1.2"
+    }
+  ]
+}

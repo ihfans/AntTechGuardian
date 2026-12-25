@@ -21,7 +21,8 @@ import (
 // parsers do not need, next to those of [pyprojectFile].
 type pyprojectExtra struct {
 	BuildSystem struct {
-		Backend string `toml:"build-backend"`
+		Backend  string   `toml:"build-backend"`
+		Requires []string `toml:"requires"`
 	} `toml:"build-system"`
 	Project struct {
 		Name           string   `toml:"name"`
@@ -39,6 +40,31 @@ type pyprojectExtra struct {
 			} `toml:"dynamic"`
 		} `toml:"setuptools"`
 	} `toml:"tool"`
+
+	files dynamicFiles
+}
+
+// dynamicFiles are the files that the build backend takes dynamic
+// dependencies from.
+type dynamicFiles struct {
+	dependencies, extras []string
+	// partial is set when code can add to what the files hold.
+	partial bool
+}
+
+func (x *pyprojectExtra) setuptoolsFiles() (err error) {
+	st := x.Tool.Setuptools.Dynamic
+	if x.files.dependencies, err = st.Dependencies.paths(); err != nil {
+		return err
+	}
+	for _, g := range sortedKeys(st.OptionalDependencies) {
+		files, err := st.OptionalDependencies[g].paths()
+		if err != nil {
+			return err
+		}
+		x.files.extras = append(x.files.extras, files...)
+	}
+	return nil
 }
 
 // setuptoolsFiles is a "{file = ...}" value of [tool.setuptools.dynamic]:
@@ -47,7 +73,10 @@ type setuptoolsFiles struct {
 	File any `toml:"file"`
 }
 
-func (s setuptoolsFiles) paths() ([]string, error) {
+func (s setuptoolsFiles) paths() ([]string, error) { return s.pathsOf("tool.setuptools.dynamic: file") }
+
+// pathsOf is like paths; at names the value in errors.
+func (s setuptoolsFiles) pathsOf(at string) ([]string, error) {
 	switch v := s.File.(type) {
 	case nil:
 		return nil, nil
@@ -58,13 +87,13 @@ func (s setuptoolsFiles) paths() ([]string, error) {
 		for _, e := range v {
 			f, ok := e.(string)
 			if !ok {
-				return nil, fmt.Errorf("tool.setuptools.dynamic: file has an entry of type %T", e)
+				return nil, fmt.Errorf("%s has an entry of type %T", at, e)
 			}
 			out = append(out, f)
 		}
 		return out, nil
 	}
-	return nil, fmt.Errorf("tool.setuptools.dynamic: file has type %T", s.File)
+	return nil, fmt.Errorf("%s has type %T", at, s.File)
 }
 
 // depSource says that a declared dependency comes from somewhere else than
@@ -191,13 +220,29 @@ func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRes
 	if err := m.uvSources(x.Tool.UV.Sources); err != nil {
 		return fail(err)
 	}
+	// Before the declarations, which add sources of Poetry. Those do not
+	// apply to the build.
+	if err := m.buildRequires(x.BuildSystem.Requires); err != nil {
+		return fail(err)
+	}
 	if err := m.declarations(&f); err != nil {
 		return fail(err)
 	}
 	tool, _ := raw["tool"].(map[string]any)
+	if err := m.toolEnvironments(tool); err != nil {
+		return fail(err)
+	}
 	poetry, isPoetry := tool["poetry"].(map[string]any)
 	if b := x.BuildSystem.Backend; b != "" && !strings.Contains(b, "poetry") {
 		poetry = nil // the table is not what the build uses
+	}
+	if strings.Contains(x.BuildSystem.Backend, "hatchling") {
+		// Only the table of the backend in use says what is installed.
+		if x.files, err = hatchRequirementsFiles(tool); err != nil {
+			return fail(err)
+		}
+	} else if err := x.setuptoolsFiles(); err != nil {
+		return fail(err)
 	}
 	if err := m.dynamic(&x, poetry, isPoetry || others || m.lock.found); err != nil {
 		return fail(err)
@@ -419,23 +464,40 @@ func (m *manifestParser) add(e *reqEntry, scope domain.Scope) {
 	if m.locked(e) {
 		return
 	}
-	e.req.Scope, e.req.Location = scope, domain.Location{Path: m.path}
-	if e.req.Kind == domain.RequirementRegistry && len(m.sources[name]) > 0 {
-		index := false
-		for _, s := range m.sources[name] {
-			if s != nil {
-				m.entries = append(m.entries, fromSource(e, s))
-			}
-			index = index || s == nil || s.conditional
-		}
-		if !index {
-			return
-		}
+	m.place(e, scope)
+	if e.req.Kind != domain.RequirementRegistry {
+		m.entries = append(m.entries, e)
+		return
 	}
-	if e.req.Kind == domain.RequirementRegistry && e.version == "" && m.listed[name] {
+	if !m.fromSources(e) {
+		return
+	}
+	if e.version == "" && m.listed[name] {
 		return // the other file says more about it
 	}
 	m.entries = append(m.entries, e)
+}
+
+// place sets the scope of e, and its location unless it is known better.
+func (m *manifestParser) place(e *reqEntry, scope domain.Scope) {
+	e.req.Scope = scope
+	if e.req.Location.Path == "" {
+		e.req.Location.Path = m.path
+	}
+}
+
+// fromSources records e once for each other source it is taken from, and
+// reports whether an index is one as well.
+func (m *manifestParser) fromSources(e *reqEntry) bool {
+	list := m.sources[normalizeName(e.req.Name)]
+	index := len(list) == 0
+	for _, s := range list {
+		if s != nil {
+			m.entries = append(m.entries, fromSource(e, s))
+		}
+		index = index || s == nil || s.conditional
+	}
+	return index
 }
 
 // locked reports whether a lockfile accounts for the declaration e: it
@@ -491,42 +553,35 @@ func (m *manifestParser) siblings() (bool, error) {
 // dynamic handles the dependency fields that [project] leaves to the build
 // backend. They are known when a lockfile was resolved with them, when
 // Poetry's own table (nil when the build does not use it) lists them, or
-// when they are in files named for setuptools. What code or a plugin
-// computes is unknown, and an empty list would hide that: it is an error, or
-// an unresolved entry when elsewhere is set, because then another file
-// probably lists them.
+// when they are in files named for setuptools or hatch-requirements-txt. What
+// code or a plugin computes is unknown, and an empty list would hide that: it
+// is an error, or an unresolved entry when elsewhere is set or a setup.cfg
+// declares some, because then another file probably lists them.
 func (m *manifestParser) dynamic(x *pyprojectExtra, poetry map[string]any, elsewhere bool) error {
-	st := x.Tool.Setuptools.Dynamic
+	cfg := m.setupCfg()
 	for _, field := range []string{"dependencies", "optional-dependencies"} {
 		if !slices.Contains(x.Project.Dynamic, field) {
 			continue
 		}
-		sets, scope, table := []setuptoolsFiles{st.Dependencies}, domain.ScopeProd, "dependencies"
+		files, scope, table, inCfg := x.files.dependencies, domain.ScopeProd, "dependencies", len(cfg.install) > 0
 		if field == "optional-dependencies" {
-			sets, scope, table = nil, domain.ScopeOptional, "extras"
-			for _, g := range sortedKeys(st.OptionalDependencies) {
-				sets = append(sets, st.OptionalDependencies[g])
-			}
+			files, scope, table, inCfg = x.files.extras, domain.ScopeOptional, "extras", len(cfg.extras) > 0
 		}
+		elsewhere := elsewhere || inCfg
 		read, missing := 0, 0
-		for _, s := range sets {
-			files, err := s.paths()
+		for _, name := range files {
+			ok, err := m.requirementsFile(name, scope, elsewhere)
 			if err != nil {
 				return err
 			}
-			for _, name := range files {
-				ok, err := m.requirementsFile(name, scope, elsewhere)
-				if err != nil {
-					return err
-				}
-				if ok {
-					read++
-				} else {
-					missing++
-				}
+			if ok {
+				read++
+			} else {
+				missing++
 			}
 		}
-		if _, ok := poetry[table]; ok || m.lock.project || (m.lock.defaults && field == "dependencies") || (read > 0 && missing == 0) {
+		known := read > 0 && missing == 0 && !x.files.partial
+		if _, ok := poetry[table]; ok || known || m.lock.project || (m.lock.defaults && field == "dependencies") {
 			continue
 		}
 		if !elsewhere {

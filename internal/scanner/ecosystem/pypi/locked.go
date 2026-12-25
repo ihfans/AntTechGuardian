@@ -81,8 +81,37 @@ func readLocks(ctx context.Context, fsys fs.FS, dir string) (*lockRecord, error)
 			}
 			rec.read(data, at, dir)
 		}
+		if at == dir {
+			rec.readPylock(fsys, path.Join(dir, pylock))
+		}
 		if at == "." {
 			return rec, nil
+		}
+	}
+}
+
+// readPylock adds the pylock.toml of the project. Only the file without a
+// name in its name counts: the others are for a part of the project or for
+// another purpose. One above the project is not looked at either, which can
+// only report more.
+func (rec *lockRecord) readPylock(fsys fs.FS, p string) {
+	data, err := readFile(fsys, p)
+	if err != nil {
+		rec.found = rec.found || exists(fsys, p)
+		return
+	}
+	rec.found = true
+	f, err := decodePylock(data)
+	if err != nil {
+		return
+	}
+	for i := range f.Packages {
+		pk := &f.Packages[i]
+		rec.names[normalizeName(pk.Name)] = true
+		if pk.Directory != nil && path.Clean(pk.Directory.Path) == "." {
+			// Installers add nothing to the file, so it holds the
+			// dependencies of the project. Extras may be left out.
+			rec.defaults = true
 		}
 	}
 }

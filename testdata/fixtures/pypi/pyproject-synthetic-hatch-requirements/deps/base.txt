@@ -1,0 +1,2 @@
+antguard-fixture-base==1.0
+antguard-fixture-range>=2

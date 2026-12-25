@@ -49,6 +49,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0042](0042-upgrade-suggestions.md) | Upgrade suggestions | Accepted |
 | [0044](0044-publisher-severity-rating.md) | Severity ratings that a publisher states in words | Accepted |
 | [0045](0045-declared-public-mirrors.md) | Declared mirrors of the public registry | Accepted |
+| [0046](0046-python-build-and-setup-files.md) | Python build requirements, tool environments and setup files | Accepted |
 | [0048](0048-checkout-after-a-comment.md) | Pull request code checked out after a comment | Accepted |
 | [0049](0049-worktrees-and-submodules.md) | History of linked worktrees and submodules | Accepted |
 | [0050](0050-schemas-for-every-report.md) | Schemas for the output of the other commands | Accepted |

@@ -1,0 +1,16 @@
+# Synthetic project that takes its dependencies from files, with the
+# hatch-requirements-txt plugin. Package names are fictitious.
+[build-system]
+requires = ["hatchling", "hatch-requirements-txt"]
+build-backend = "hatchling.build"
+
+[project]
+name = "antguard-fixture-app"
+version = "1.0.0"
+dynamic = ["dependencies", "optional-dependencies"]
+
+[tool.hatch.metadata.hooks.requirements_txt]
+files = ["deps/base.txt"]
+
+[tool.hatch.metadata.hooks.requirements_txt.optional-dependencies]
+extra = ["deps/extra.txt"]

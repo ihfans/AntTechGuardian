@@ -57,6 +57,13 @@
       "location": "pyproject.toml"
     },
     {
+      "name": "antguard-fixture-backend",
+      "specifier": ">=1",
+      "kind": "registry",
+      "scope": "prod",
+      "location": "pyproject.toml"
+    },
+    {
       "name": "antguard-fixture-extra",
       "specifier": "==2.0.0",
       "kind": "registry",
