@@ -1,0 +1,599 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/why-report.v1.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "AntTechGuardian report on why a package is present, version 1",
+  "type": "object",
+  "description": "Output of \"antguard why --output json\". Unknown fields must be ignored: a new version of antguard can add fields and values.",
+  "required": [
+    "tool",
+    "target",
+    "query",
+    "status",
+    "packages",
+    "other_versions",
+    "declared",
+    "unnamed_dependencies",
+    "coverage",
+    "exit",
+    "attribution"
+  ],
+  "properties": {
+    "tool": {
+      "$ref": "#/$defs/tool"
+    },
+    "target": {
+      "type": "string",
+      "description": "The scanned directory relative to the working directory, or only its name when it is elsewhere.",
+      "minLength": 1,
+      "examples": [
+        ".",
+        "web"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "description": "What was asked.",
+      "required": [
+        "input",
+        "name"
+      ],
+      "properties": {
+        "input": {
+          "type": "string",
+          "description": "The argument as given."
+        },
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem",
+          "description": "Present when the argument is a Package URL."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "description": "Absent when every version was asked for."
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "description": "other_versions: present, but not in the version asked for. declared_only: declared without a version that the files determine.",
+      "enum": [
+        "found",
+        "other_versions",
+        "declared_only",
+        "not_found"
+      ]
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/present_package"
+      },
+      "description": "The versions that match."
+    },
+    "other_versions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^pkg:"
+      },
+      "description": "Package URLs of the versions that are present when another one was asked for."
+    },
+    "declared": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unresolved"
+      },
+      "description": "Declarations of the package that determine no version."
+    },
+    "unnamed_dependencies": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Declared dependencies without a name, such as a bare URL. Any of them could be the package."
+    },
+    "coverage": {
+      "$ref": "#/$defs/coverage"
+    },
+    "exit": {
+      "type": "object",
+      "description": "The exit code and its reasons.",
+      "required": [
+        "code",
+        "reasons"
+      ],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "enum": [
+            0,
+            3
+          ],
+          "description": "0: the question was answered, also when the package was not found. 3: a file was not read, so the answer is not complete."
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reason"
+          },
+          "description": "Empty when the code is 0."
+        }
+      }
+    },
+    "attribution": {
+      "$ref": "#/$defs/attribution"
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "description": "Path relative to the target, with forward slashes.",
+      "minLength": 1,
+      "examples": [
+        "web/package-lock.json"
+      ]
+    },
+    "ecosystem": {
+      "type": "string",
+      "description": "Ecosystem name as used by OSV, or container-image. More can be added.",
+      "minLength": 1,
+      "examples": [
+        "npm",
+        "PyPI",
+        "Go",
+        "crates.io",
+        "GitHub Actions",
+        "container-image"
+      ]
+    },
+    "location": {
+      "type": "object",
+      "description": "Where something was read.",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Absent when it is not known."
+        }
+      }
+    },
+    "file_acknowledgement": {
+      "type": "object",
+      "description": "Acceptance of an unsupported file.",
+      "required": [
+        "reason",
+        "expires",
+        "expired"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expired": {
+          "type": "boolean"
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "description": "A manifest or lockfile found in the target.",
+      "required": [
+        "path",
+        "status"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "scanned",
+            "unsupported",
+            "parse_error"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "description": "Diagnostic, in English."
+        },
+        "acknowledgement": {
+          "$ref": "#/$defs/file_acknowledgement"
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "description": "A path left out of the scan by the configuration, and its outcome.",
+      "required": [
+        "path",
+        "reason",
+        "expires",
+        "status",
+        "files",
+        "files_complete",
+        "used_by"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path",
+          "description": "As configured: a directory ends with a slash."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "applied",
+            "expired",
+            "not_found",
+            "wrong_type",
+            "no_effect"
+          ],
+          "description": "Only applied means that something was left out. With expired, not_found and wrong_type nothing was excluded."
+        },
+        "files": {
+          "type": "array",
+          "description": "The manifests and lockfiles that were not read.",
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "ecosystem": {
+                "$ref": "#/$defs/ecosystem"
+              }
+            }
+          }
+        },
+        "files_complete": {
+          "type": "boolean",
+          "description": "False when a part of the directory could not be listed, so files may lack some."
+        },
+        "used_by": {
+          "type": "array",
+          "description": "Scanned files that refer to the path. Their result can be less precise.",
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "similar_path": {
+          "$ref": "#/$defs/path",
+          "description": "With not_found: a path that differs only in letter case or Unicode normalization."
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "required": [
+        "code",
+        "exit_code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code. More can be added.",
+          "pattern": "^[A-Z][A-Z_]*$",
+          "examples": [
+            "POLICY_FAIL",
+            "COVERAGE_UNSUPPORTED",
+            "PARSE_ERROR",
+            "DB_MISSING",
+            "DB_STALE",
+            "MATCH_INCOMPLETE"
+          ]
+        },
+        "exit_code": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "What the reason is about, such as a file or a policy rule."
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "description": "The program that wrote the report.",
+      "required": [
+        "name",
+        "version",
+        "organization",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "const": "AntTechGuardian",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Attribution notice.",
+      "required": [
+        "organization",
+        "url",
+        "text"
+      ],
+      "properties": {
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        },
+        "text": {
+          "const": "by:sumberdev",
+          "type": "string"
+        }
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "required": [
+        "path",
+        "reason",
+        "incomplete"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "symlink",
+            "ignored_dir",
+            "not_regular",
+            "depth_limit",
+            "entry_limit",
+            "unreadable"
+          ]
+        },
+        "incomplete": {
+          "type": "boolean",
+          "description": "True when this is a coverage gap."
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "unresolved": {
+      "type": "object",
+      "description": "A declared dependency whose version the files do not determine.",
+      "required": [
+        "ecosystem",
+        "kind",
+        "path",
+        "confidence"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "name": {
+          "type": "string"
+        },
+        "specifier": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "registry",
+            "vcs",
+            "url",
+            "path"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "Credentials are removed."
+        },
+        "editable": {
+          "type": "boolean"
+        },
+        "marker": {
+          "type": "string"
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confidence": {
+          "const": "low",
+          "type": "string"
+        }
+      }
+    },
+    "present_package": {
+      "type": "object",
+      "description": "A version of the package in the project.",
+      "required": [
+        "ecosystem",
+        "name",
+        "version",
+        "purl",
+        "depth",
+        "unresolved",
+        "locations",
+        "paths",
+        "paths_total",
+        "paths_total_exact"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name in the spelling of the ecosystem.",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "description": "Version as resolved. When unresolved it can be a range or a source."
+        },
+        "purl": {
+          "type": "string",
+          "description": "Package URL with version.",
+          "pattern": "^pkg:",
+          "examples": [
+            "pkg:npm/semver@7.5.1"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "description": "Absent when it is not known; treat that as prod.",
+          "enum": [
+            "prod",
+            "dev",
+            "optional",
+            "peer"
+          ]
+        },
+        "relationship": {
+          "type": "string",
+          "description": "Absent when it is not known.",
+          "enum": [
+            "direct",
+            "transitive"
+          ]
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Length of the shortest dependency path: 1 for a direct dependency, 0 when no path is recorded."
+        },
+        "unresolved": {
+          "type": "boolean",
+          "description": "True when version is a declaration, not an installed version."
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Dependency paths from a direct dependency to the package, as Package URLs. The list is limited."
+        },
+        "paths_total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of dependency paths, or a lower bound when paths_total_exact is false."
+        },
+        "paths_total_exact": {
+          "type": "boolean",
+          "description": "False when there are too many paths to count."
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "description": "What the answer is based on.",
+      "required": [
+        "complete",
+        "files",
+        "scanned",
+        "gaps",
+        "skipped"
+      ],
+      "properties": {
+        "complete": {
+          "type": "boolean",
+          "description": "False when there is any gap, and when an exclusion left something out."
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Manifests and lockfiles found."
+        },
+        "scanned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Those that were read."
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          },
+          "description": "The files that were not read. They may hold more of the answer."
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skipped"
+          },
+          "description": "Paths that were not walked and are a coverage gap."
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exclusion"
+          },
+          "description": "Every configured exclusion with its outcome; absent when there are none."
+        }
+      }
+    }
+  }
+}

@@ -428,6 +428,8 @@ type licenseJSON struct {
 	URL         string `json:"url"`
 }
 
+// statusJSON is the JSON form of "antguard db status". The published schema
+// in api/ describes every field; a change here needs the same change there.
 type statusJSON struct {
 	Path          string        `json:"path"`
 	SchemaVersion int64         `json:"schema_version"`

@@ -15,7 +15,7 @@
 | `antguard scan [path]` | Menemukan manifest dan lockfile project lalu melaporkan cakupannya, fail-closed. Lihat [antguard scan](#antguard-scan). |
 | `antguard explain <id> [path]` | Menjelaskan kaitan suatu advisory atau temuan dengan project. Lihat [antguard explain](#antguard-explain). |
 | `antguard why <paket> [path]` | Menampilkan kenapa suatu paket ada di project. Lihat [antguard why](#antguard-why). |
-| `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
+| `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`) ([skema](../api/version.v1.schema.json)). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
 | `antguard db update --source ghsa` | Mengunduh advisory yang sudah ditinjau GitHub, untuk semua ekosistem. `--source ghsa-malware` membaca advisory paket berbahaya terbaru dari GitHub. Lihat [GitHub Advisory Database](#github-advisory-database). |
 | `antguard db update --source cisa-kev` | Mengunduh katalog CISA Known Exploited Vulnerabilities ke database lokal dan mencetak berapa CVE KEV yang terpetakan ke advisory. Lihat [CISA KEV](#cisa-kev). |
@@ -690,7 +690,8 @@ konfigurasi diterima seperti pada `scan`.
 `not_affected[]` (dengan `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
 (hanya paket berbahaya, seperti pada `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`,
-dan `attribution`.
+dan `attribution`. Formatnya dijelaskan oleh sebuah
+[JSON Schema](../api/explain-report.v1.schema.json).
 
 ## antguard why
 
@@ -715,7 +716,8 @@ code-nya `3` bila ada file yang tidak dibaca. `--output json` mencetak
 `tool`, `target`, `query`, `status`, `packages[]` (seperti `scan`, ditambah
 `depth`, `unresolved`, `locations[]`, `paths`, `paths_total`,
 `paths_total_exact`), `other_versions[]`, `declared[]`,
-`unnamed_dependencies`, `coverage`, `exit`, dan `attribution`.
+`unnamed_dependencies`, `coverage`, `exit`, dan `attribution`. Formatnya dijelaskan oleh sebuah
+[JSON Schema](../api/why-report.v1.schema.json).
 
 Pada kedua perintah, dependency path berasal dari graph gabungan semua file
 project. `paths_total_exact` bernilai `false` bila path terlalu banyak untuk
@@ -1154,7 +1156,9 @@ JSON stabil dengan objek `freshness` (`state`: `fresh`, `stale`, atau
 tidak ada bila belum ada katalog yang tersimpan), array `release_index` (per
 ekosistem `covered_from`, `covered_to`, `scope` `all` atau `tagged`,
 `releases`; kosong bila belum ada), objek `exit` dengan `code` dan
-`reasons[]`, serta objek `attribution`.
+`reasons[]`, serta objek `attribution`. Formatnya dijelaskan oleh sebuah
+[JSON Schema](../api/db-status.v1.schema.json). Tanpa database yang bisa
+dibaca tidak ada objek JSON, hanya pesan error di stderr dan exit code.
 
 Exit code: database yang tidak ada keluar dengan `3` (`DB_MISSING`),
 database yang rusak dengan `3` (`DB_UNVERIFIED`). Database yang basi keluar

@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/db-status.v1.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "AntTechGuardian vulnerability database status, version 1",
+  "type": "object",
+  "description": "Output of \"antguard db status --output json\". Nothing is printed when the database does not exist or cannot be read: see the exit code. Unknown fields must be ignored: a new version of antguard can add fields and values.",
+  "required": [
+    "path",
+    "schema_version",
+    "advisories",
+    "size_bytes",
+    "freshness",
+    "sources",
+    "release_index",
+    "data_licenses",
+    "exit",
+    "attribution"
+  ],
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "The database file on this machine. Remove it before sharing the output.",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Version of the database layout. It is not the version of this format."
+    },
+    "built_at": {
+      "type": "string",
+      "description": "Time of the last update. Absent when it is not known.",
+      "format": "date-time"
+    },
+    "advisories": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Stored advisory records."
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "freshness": {
+      "type": "object",
+      "description": "Verdict on the age of the data and the policy behind it.",
+      "required": [
+        "state",
+        "evaluated_at",
+        "mode",
+        "ci",
+        "enforced",
+        "relaxed"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "description": "missing: the database holds no source.",
+          "enum": [
+            "fresh",
+            "stale",
+            "missing"
+          ]
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "mode": {
+          "type": "string",
+          "description": "Configured db.mode.",
+          "enum": [
+            "online",
+            "airgapped"
+          ]
+        },
+        "ci": {
+          "type": "boolean",
+          "description": "True in CI mode."
+        },
+        "enforced": {
+          "type": "boolean",
+          "description": "True when a stale database makes the exit code 3."
+        },
+        "max_age_override": {
+          "type": "string",
+          "description": "The configured db.max_age, which replaces the built-in limits.",
+          "examples": [
+            "3d"
+          ]
+        },
+        "relaxed": {
+          "type": "boolean",
+          "description": "True when db.max_age allows data older than a built-in limit."
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "kev": {
+      "type": "object",
+      "description": "The stored KEV catalog. Absent when none is stored.",
+      "required": [
+        "catalog",
+        "coverage"
+      ],
+      "properties": {
+        "catalog": {
+          "type": "object",
+          "required": [
+            "version",
+            "released",
+            "entries",
+            "url",
+            "fetched_at"
+          ],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "released": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "entries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "url": {
+              "type": "string"
+            },
+            "fetched_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "description": "How many entries match an advisory in the database.",
+          "required": [
+            "entries",
+            "mapped",
+            "unmapped",
+            "ratio",
+            "ransomware_known",
+            "by_ecosystem"
+          ],
+          "properties": {
+            "entries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mapped": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Entries with at least one advisory in the database."
+            },
+            "unmapped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ratio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "mapped divided by entries; 0 when there are no entries."
+            },
+            "ransomware_known": {
+              "type": "object",
+              "description": "The entries with known use in ransomware campaigns.",
+              "required": [
+                "entries",
+                "mapped",
+                "unmapped"
+              ],
+              "properties": {
+                "entries": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mapped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Entries with at least one advisory in the database."
+                },
+                "unmapped": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "by_ecosystem": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "ecosystem",
+                  "mapped"
+                ],
+                "properties": {
+                  "ecosystem": {
+                    "$ref": "#/$defs/ecosystem"
+                  },
+                  "mapped": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "release_index": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ecosystem",
+          "source",
+          "covered_from",
+          "covered_to",
+          "scope",
+          "all_versions_listed",
+          "releases"
+        ],
+        "properties": {
+          "ecosystem": {
+            "$ref": "#/$defs/ecosystem"
+          },
+          "source": {
+            "type": "string"
+          },
+          "covered_from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "covered_to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "type": "string",
+            "description": "tagged: versions without a tag, such as Go pseudo-versions, are not indexed.",
+            "enum": [
+              "all",
+              "tagged"
+            ]
+          },
+          "all_versions_listed": {
+            "type": "boolean",
+            "description": "True when the index also lists every version that existed at covered_to."
+          },
+          "releases": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "description": "The release index per ecosystem. Empty when none is stored."
+    },
+    "data_licenses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/license"
+      },
+      "description": "Licenses of the stored data."
+    },
+    "exit": {
+      "type": "object",
+      "description": "The exit code and its reasons.",
+      "required": [
+        "code",
+        "reasons"
+      ],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "enum": [
+            0,
+            3
+          ],
+          "description": "0: the database can be used. 3: it holds no source, or it is stale and that is enforced."
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reason"
+          },
+          "description": "Empty when the code is 0."
+        }
+      }
+    },
+    "attribution": {
+      "$ref": "#/$defs/attribution"
+    }
+  },
+  "$defs": {
+    "ecosystem": {
+      "type": "string",
+      "description": "Ecosystem name as used by OSV, or container-image. More can be added.",
+      "minLength": 1,
+      "examples": [
+        "npm",
+        "PyPI",
+        "Go",
+        "crates.io",
+        "GitHub Actions",
+        "container-image"
+      ]
+    },
+    "license": {
+      "type": "object",
+      "description": "License of the data of a source.",
+      "required": [
+        "source",
+        "license",
+        "attribution",
+        "url"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Name of the source."
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX identifier, or NOASSERTION.",
+          "examples": [
+            "CC-BY-4.0"
+          ]
+        },
+        "attribution": {
+          "type": "string",
+          "description": "Name to credit."
+        },
+        "url": {
+          "type": "string",
+          "description": "Page about the license."
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "required": [
+        "code",
+        "exit_code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code. More can be added.",
+          "pattern": "^[A-Z][A-Z_]*$",
+          "examples": [
+            "POLICY_FAIL",
+            "COVERAGE_UNSUPPORTED",
+            "PARSE_ERROR",
+            "DB_MISSING",
+            "DB_STALE",
+            "MATCH_INCOMPLETE"
+          ]
+        },
+        "exit_code": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "What the reason is about, such as a file or a policy rule."
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Attribution notice.",
+      "required": [
+        "organization",
+        "url",
+        "text"
+      ],
+      "properties": {
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        },
+        "text": {
+          "const": "by:sumberdev",
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "Freshness of a source.",
+      "required": [
+        "source",
+        "fetched_at",
+        "origin",
+        "age_seconds",
+        "max_age_seconds",
+        "limit_feed",
+        "feeds",
+        "stale",
+        "clock_skew"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "examples": [
+            "osv-direct/npm",
+            "ghsa",
+            "cisa-kev",
+            "release-index/go"
+          ]
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "upstream_modified": {
+          "type": "string",
+          "description": "Absent when the source does not say it.",
+          "format": "date-time"
+        },
+        "origin": {
+          "type": "string",
+          "description": "Where the data was downloaded from."
+        },
+        "age_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Time from fetched_at to evaluated_at; 0 with clock_skew."
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The limit that applies."
+        },
+        "limit_feed": {
+          "type": "string",
+          "description": "The feed whose limit applies. More can be added.",
+          "examples": [
+            "advisories",
+            "malware",
+            "kev",
+            "releases"
+          ]
+        },
+        "feeds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The kinds of data that the source delivers."
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "clock_skew": {
+          "type": "boolean",
+          "description": "True when fetched_at is in the future."
+        }
+      }
+    }
+  }
+}

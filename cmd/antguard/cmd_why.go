@@ -137,7 +137,9 @@ func (q packageQuery) matchesRequirement(r *domain.Requirement) bool {
 	return r.Name != "" && domain.PackageNameKey(r.Ecosystem, r.Name) == domain.PackageNameKey(r.Ecosystem, q.Name)
 }
 
-// whyReport is the JSON form of "antguard why".
+// whyReport is the JSON form of "antguard why". The
+// published schema in api/ describes every field; a change here needs the
+// same change there.
 type whyReport struct {
 	Tool   scanTool     `json:"tool"`
 	Target string       `json:"target"`

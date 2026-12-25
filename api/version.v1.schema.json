@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/version.v1.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "AntTechGuardian version information, version 1",
+  "type": "object",
+  "description": "Output of \"antguard version --output json\". Unknown fields must be ignored: a new version of antguard can add fields and values.",
+  "required": [
+    "version",
+    "go_version",
+    "platform",
+    "attribution"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Version of antguard.",
+      "examples": [
+        "0.3.0",
+        "0.0.0-dev"
+      ]
+    },
+    "commit": {
+      "type": "string",
+      "description": "Source commit, when it is known."
+    },
+    "date": {
+      "type": "string",
+      "description": "Build or commit time, when it is known.",
+      "examples": [
+        "2026-12-25T00:00:00Z"
+      ]
+    },
+    "go_version": {
+      "type": "string",
+      "examples": [
+        "go1.26.0"
+      ]
+    },
+    "platform": {
+      "type": "string",
+      "description": "Operating system and architecture.",
+      "pattern": "^[^/]+/[^/]+$",
+      "examples": [
+        "linux/amd64"
+      ]
+    },
+    "modified": {
+      "type": "boolean",
+      "description": "True when the source had uncommitted changes; absent otherwise."
+    },
+    "attribution": {
+      "$ref": "#/$defs/attribution"
+    }
+  },
+  "$defs": {
+    "attribution": {
+      "type": "object",
+      "description": "Attribution notice.",
+      "required": [
+        "organization",
+        "url",
+        "text"
+      ],
+      "properties": {
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        },
+        "text": {
+          "const": "by:sumberdev",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

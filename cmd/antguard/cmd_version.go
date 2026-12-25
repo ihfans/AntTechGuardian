@@ -37,7 +37,9 @@ func registerVersionCmd(a *app, root *cobra.Command) {
 	root.AddCommand(cmd)
 }
 
-// versionJSON is the machine-readable form of "antguard version".
+// versionJSON is the machine-readable form of "antguard version". The
+// published schema in api/ describes every field; a change here needs the
+// same change there.
 type versionJSON struct {
 	buildinfo.Info
 	Attribution attribution.Metadata `json:"attribution"`

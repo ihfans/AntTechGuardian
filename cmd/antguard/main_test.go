@@ -36,6 +36,7 @@ func execIn(t *testing.T, ctx context.Context, dir string, environ []string, arg
 	t.Helper()
 	var out, errOut bytes.Buffer
 	code := run(ctx, invocation{args: args, environ: environ, workdir: dir, stdout: &out, stderr: &errOut})
+	checkOutputSchema(t, args, out.String())
 	return result{code: code, stdout: out.String(), stderr: errOut.String()}
 }
 

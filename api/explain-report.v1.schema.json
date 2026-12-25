@@ -1,0 +1,1935 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/explain-report.v1.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "AntTechGuardian explanation of an advisory or finding, version 1",
+  "type": "object",
+  "description": "Output of \"antguard explain --output json\". Unknown fields must be ignored: a new version of antguard can add fields and values.",
+  "required": [
+    "tool",
+    "target",
+    "query",
+    "status",
+    "advisories",
+    "kev",
+    "kev_available",
+    "findings",
+    "remediations",
+    "undetermined",
+    "not_checked",
+    "not_affected",
+    "unnamed_dependencies",
+    "not_available",
+    "database",
+    "coverage",
+    "exit",
+    "attribution"
+  ],
+  "properties": {
+    "tool": {
+      "$ref": "#/$defs/tool"
+    },
+    "target": {
+      "type": "string",
+      "description": "The scanned directory relative to the working directory, or only its name when it is elsewhere.",
+      "minLength": 1,
+      "examples": [
+        ".",
+        "web"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "description": "What was asked.",
+      "required": [
+        "input",
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "input": {
+          "type": "string",
+          "description": "The argument as given."
+        },
+        "kind": {
+          "type": "string",
+          "description": "finding for an agf1- identifier.",
+          "enum": [
+            "advisory",
+            "finding"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "description": "The normalized identifier.",
+          "examples": [
+            "CVE-2025-29927",
+            "agf1-0123456789abcdef0123456789abcdef"
+          ]
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "description": "The answer. With several packages it is the first that applies, in this order. unknown: neither the database nor the project knows the identifier, which can still exist. not_affected does not prove that the version is safe.",
+      "enum": [
+        "affected",
+        "undetermined",
+        "not_checked",
+        "no_database",
+        "unknown",
+        "withdrawn",
+        "not_affected",
+        "package_absent"
+      ]
+    },
+    "advisories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/advisory"
+      },
+      "description": "The database records with the identifier, one per source. Empty without a database."
+    },
+    "kev": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/kev_entry"
+      },
+      "description": "KEV entries of the identifier. Empty also when kev_available is false."
+    },
+    "kev_available": {
+      "type": "boolean",
+      "description": "False when there is no KEV catalog, so exploitation was not checked."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/explained_finding"
+      },
+      "description": "One per affected package version."
+    },
+    "remediations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/remediation"
+      },
+      "description": "Suggested upgrades for the packages of findings. All advisories are considered, not only this one."
+    },
+    "undetermined": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/undetermined"
+      },
+      "description": "Installed packages for which the advisory could not be evaluated."
+    },
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/not_checked"
+      },
+      "description": "Dependencies that the advisory names, whose version is not known or that do not come from the public registry."
+    },
+    "not_affected": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/not_affected"
+      }
+    },
+    "unnamed_dependencies": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Declared dependencies without a name, such as a bare URL. Any of them could be the package."
+    },
+    "compromise": {
+      "$ref": "#/$defs/compromise",
+      "description": "Guidance about a malicious package. Absent for other advisories."
+    },
+    "not_available": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "examples": [
+          "epss",
+          "reachability",
+          "provenance"
+        ]
+      },
+      "description": "Data that antguard does not have. Its absence says nothing about the advisory."
+    },
+    "database": {
+      "$ref": "#/$defs/database"
+    },
+    "coverage": {
+      "$ref": "#/$defs/coverage"
+    },
+    "exit": {
+      "type": "object",
+      "description": "The exit code and its reasons.",
+      "required": [
+        "code",
+        "reasons"
+      ],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "enum": [
+            0,
+            3
+          ],
+          "description": "0: the question was answered, also when a package is affected. 3: the answer is not complete."
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reason"
+          },
+          "description": "Empty when the code is 0."
+        }
+      }
+    },
+    "attribution": {
+      "$ref": "#/$defs/attribution"
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "description": "Path relative to the target, with forward slashes.",
+      "minLength": 1,
+      "examples": [
+        "web/package-lock.json"
+      ]
+    },
+    "ecosystem": {
+      "type": "string",
+      "description": "Ecosystem name as used by OSV, or container-image. More can be added.",
+      "minLength": 1,
+      "examples": [
+        "npm",
+        "PyPI",
+        "Go",
+        "crates.io",
+        "GitHub Actions",
+        "container-image"
+      ]
+    },
+    "risk_level": {
+      "type": "string",
+      "description": "Risk level. unknown means that data is missing, not that the risk is low.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "informational",
+        "unknown"
+      ]
+    },
+    "rating": {
+      "type": "string",
+      "description": "Qualitative CVSS rating.",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "none",
+        "unknown"
+      ]
+    },
+    "confidence_level": {
+      "type": "string",
+      "description": "How certain a conclusion is. not_available means that there is no evidence.",
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "not_available"
+      ]
+    },
+    "finding_id": {
+      "type": "string",
+      "description": "Stable identifier of a finding. It does not depend on line numbers, risk or time.",
+      "pattern": "^agf1-[0-9a-f]{32}$"
+    },
+    "package": {
+      "type": "object",
+      "description": "A package version.",
+      "required": [
+        "ecosystem",
+        "name",
+        "version",
+        "purl"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name in the spelling of the ecosystem.",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "description": "Version as resolved. When unresolved it can be a range or a source."
+        },
+        "purl": {
+          "type": "string",
+          "description": "Package URL with version.",
+          "pattern": "^pkg:",
+          "examples": [
+            "pkg:npm/semver@7.5.1"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "description": "Absent when it is not known; treat that as prod.",
+          "enum": [
+            "prod",
+            "dev",
+            "optional",
+            "peer"
+          ]
+        },
+        "relationship": {
+          "type": "string",
+          "description": "Absent when it is not known.",
+          "enum": [
+            "direct",
+            "transitive"
+          ]
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "description": "Where something was read.",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Absent when it is not known."
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "description": "License of the data of a source.",
+      "required": [
+        "source",
+        "license",
+        "attribution",
+        "url"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Name of the source."
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX identifier, or NOASSERTION.",
+          "examples": [
+            "CC-BY-4.0"
+          ]
+        },
+        "attribution": {
+          "type": "string",
+          "description": "Name to credit."
+        },
+        "url": {
+          "type": "string",
+          "description": "Page about the license."
+        }
+      }
+    },
+    "file_acknowledgement": {
+      "type": "object",
+      "description": "Acceptance of an unsupported file.",
+      "required": [
+        "reason",
+        "expires",
+        "expired"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expired": {
+          "type": "boolean"
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "description": "A manifest or lockfile found in the target.",
+      "required": [
+        "path",
+        "status"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "scanned",
+            "unsupported",
+            "parse_error"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "description": "Diagnostic, in English."
+        },
+        "acknowledgement": {
+          "$ref": "#/$defs/file_acknowledgement"
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "description": "A path left out of the scan by the configuration, and its outcome.",
+      "required": [
+        "path",
+        "reason",
+        "expires",
+        "status",
+        "files",
+        "files_complete",
+        "used_by"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path",
+          "description": "As configured: a directory ends with a slash."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "applied",
+            "expired",
+            "not_found",
+            "wrong_type",
+            "no_effect"
+          ],
+          "description": "Only applied means that something was left out. With expired, not_found and wrong_type nothing was excluded."
+        },
+        "files": {
+          "type": "array",
+          "description": "The manifests and lockfiles that were not read.",
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "ecosystem": {
+                "$ref": "#/$defs/ecosystem"
+              }
+            }
+          }
+        },
+        "files_complete": {
+          "type": "boolean",
+          "description": "False when a part of the directory could not be listed, so files may lack some."
+        },
+        "used_by": {
+          "type": "array",
+          "description": "Scanned files that refer to the path. Their result can be less precise.",
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "similar_path": {
+          "$ref": "#/$defs/path",
+          "description": "With not_found: a path that differs only in letter case or Unicode normalization."
+        }
+      }
+    },
+    "kev": {
+      "type": "object",
+      "description": "Entry in the CISA catalog of Known Exploited Vulnerabilities.",
+      "required": [
+        "date_added",
+        "due_date",
+        "known_ransomware_campaign_use"
+      ],
+      "properties": {
+        "date_added": {
+          "type": "string",
+          "format": "date"
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "known_ransomware_campaign_use": {
+          "type": "string",
+          "description": "As published by CISA.",
+          "enum": [
+            "Known",
+            "Unknown"
+          ]
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "description": "Assessment by a versioned risk model.",
+      "required": [
+        "level",
+        "model",
+        "rules",
+        "cvss_rating",
+        "kev",
+        "malicious",
+        "fix_available",
+        "evaluated_at"
+      ],
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/risk_level"
+        },
+        "model": {
+          "type": "string",
+          "examples": [
+            "risk-model/v0",
+            "lockfile-integrity/v1",
+            "ci-hardening/v1"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Rules of the model that fired."
+        },
+        "cvss_rating": {
+          "$ref": "#/$defs/rating",
+          "description": "unknown for findings that are not about an advisory."
+        },
+        "kev": {
+          "description": "null when the vulnerability is not listed or the catalog was not available.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/kev"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "malicious": {
+          "type": "boolean"
+        },
+        "fix_available": {
+          "type": "boolean",
+          "description": "True when a released version with the fix is known."
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "description": "One verifiable reason for a finding: data, not prose.",
+      "required": [
+        "kind",
+        "source",
+        "facts"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "More kinds can be added.",
+          "examples": [
+            "package_identity",
+            "version_in_range",
+            "advisory_source",
+            "version_origin",
+            "dependency_path",
+            "exploitation",
+            "severity",
+            "release_age",
+            "lockfile_source",
+            "ci_workflow"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "Who produced the evidence."
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "facts": {
+          "type": "object",
+          "description": "Details. The keys depend on kind.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "observed_at": {
+          "type": "string",
+          "description": "When the underlying data was obtained.",
+          "format": "date-time"
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "description": "Independent confidence dimensions.",
+      "required": [
+        "package_identification",
+        "vulnerability_match",
+        "affected_version",
+        "reachability",
+        "remediation"
+      ],
+      "properties": {
+        "package_identification": {
+          "$ref": "#/$defs/confidence_level"
+        },
+        "vulnerability_match": {
+          "$ref": "#/$defs/confidence_level"
+        },
+        "affected_version": {
+          "$ref": "#/$defs/confidence_level"
+        },
+        "reachability": {
+          "$ref": "#/$defs/confidence_level"
+        },
+        "remediation": {
+          "$ref": "#/$defs/confidence_level"
+        }
+      }
+    },
+    "remediation": {
+      "type": "object",
+      "description": "The suggested upgrade of one package version in one file, or why there is none.",
+      "required": [
+        "package",
+        "location",
+        "status",
+        "directory",
+        "notes",
+        "introduced_by",
+        "advisory_ids",
+        "finding_ids",
+        "rejected_versions"
+      ],
+      "properties": {
+        "package": {
+          "$ref": "#/$defs/package"
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "status": {
+          "type": "string",
+          "description": "recommended: the target passed the advisory and release age checks. age_unknown: no advisory affects the target, but its release age was not checked. waiting: the only safe versions are inside the release cooldown. no_fix: no fixed version above the installed one is published. commits_only: only commits with the fix are published. none_usable: every fixed version was rejected. advisory_data_incomplete: the database lacks advisories of the ecosystem. other_source: the package comes from git, a local path or an unreadable source, so its version number does not tell whether it is fixed. undecided: the versions cannot be ordered. malicious: the installed version is malicious, and an upgrade does not repair that.",
+          "enum": [
+            "recommended",
+            "age_unknown",
+            "waiting",
+            "no_fix",
+            "commits_only",
+            "none_usable",
+            "advisory_data_incomplete",
+            "other_source",
+            "undecided",
+            "malicious"
+          ]
+        },
+        "minimum_safe_version": {
+          "type": "string",
+          "description": "The lowest published fixed version above the installed one that no advisory in the database affects. It may have failed the release cooldown."
+        },
+        "target_version": {
+          "type": "string",
+          "description": "The version to upgrade to. Present only with the status recommended or age_unknown."
+        },
+        "change": {
+          "type": "string",
+          "description": "The most significant part of the version that changes. Compatibility is not checked.",
+          "enum": [
+            "major",
+            "minor",
+            "patch"
+          ]
+        },
+        "available_after": {
+          "type": "string",
+          "description": "When the first safe version leaves the release cooldown. Only with the status waiting.",
+          "format": "date-time"
+        },
+        "checks": {
+          "$ref": "#/$defs/target_checks",
+          "description": "Present when there is a target_version."
+        },
+        "package_manager": {
+          "type": "string",
+          "description": "The package manager of the file. Absent when it is not known.",
+          "enum": [
+            "npm",
+            "pnpm",
+            "yarn-classic",
+            "yarn",
+            "bun",
+            "pip",
+            "poetry",
+            "uv",
+            "pipenv",
+            "go",
+            "cargo"
+          ]
+        },
+        "directory": {
+          "type": "string",
+          "description": "Where to run the command, relative to the target."
+        },
+        "command": {
+          "type": "string",
+          "description": "A command for the shell that upgrades the package to target_version. Read the notes first."
+        },
+        "no_command_reason": {
+          "type": "string",
+          "description": "Why a target_version has no command.",
+          "enum": [
+            "transitive",
+            "relationship_unknown",
+            "not_declared",
+            "special_declaration",
+            "several_versions",
+            "replaced",
+            "manifest_unreadable",
+            "edit_manifest",
+            "edit_reference",
+            "upgrade_go",
+            "not_a_registry_release",
+            "unsafe_text",
+            "unsupported_manager"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "lock_only",
+              "constraint",
+              "edit_pin",
+              "may_build",
+              "workspaces"
+            ]
+          },
+          "description": "lock_only: nothing is installed. constraint: the command fails when the manifest does not allow the version. edit_pin: the pin in the file must be changed by hand. may_build: the package manager can run build code of a package without a wheel. workspaces: workspace members are not changed."
+        },
+        "introduced_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Direct dependencies of the file that bring the package in, as name@version."
+        },
+        "advisory_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The advisories of the findings that the upgrade settles, or that stay open without a target_version."
+        },
+        "finding_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding_id"
+          },
+          "description": "The findings that belong to advisory_ids."
+        },
+        "rejected_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rejected_version"
+          },
+          "description": "Fixed versions that were passed over, lowest first."
+        }
+      }
+    },
+    "target_checks": {
+      "type": "object",
+      "description": "What is known about the target_version. A check that did not run is never reported as passed.",
+      "required": [
+        "advisories",
+        "release_age",
+        "provenance",
+        "compatibility"
+      ],
+      "properties": {
+        "advisories": {
+          "type": "string",
+          "description": "Vulnerability and malware advisories of the package. passed_stale: passed, with a source older than allowed.",
+          "enum": [
+            "passed",
+            "passed_stale"
+          ]
+        },
+        "release_age": {
+          "type": "string",
+          "description": "disabled: the release cooldown is turned off.",
+          "enum": [
+            "passed",
+            "not_checked",
+            "disabled"
+          ]
+        },
+        "release_age_reason": {
+          "type": "string",
+          "description": "Why release_age is not_checked, with the values of release_cooldown.not_checked."
+        },
+        "provenance": {
+          "type": "string",
+          "description": "Always not_checked for now.",
+          "enum": [
+            "not_checked"
+          ]
+        },
+        "compatibility": {
+          "type": "string",
+          "description": "Always not_checked for now.",
+          "enum": [
+            "not_checked"
+          ]
+        }
+      }
+    },
+    "rejected_version": {
+      "type": "object",
+      "description": "A fixed version that is not suggested.",
+      "required": [
+        "version",
+        "reason",
+        "advisory_ids"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "description": "affected, malicious, undetermined: because of advisory_ids. release_cooldown: published too recently. not_listed: missing from the release index. age_unknown: a higher version is known to be old enough. prerelease: a pre-release. other_module: a Go major version with another module path.",
+          "enum": [
+            "affected",
+            "malicious",
+            "undetermined",
+            "release_cooldown",
+            "not_listed",
+            "age_unknown",
+            "prerelease",
+            "other_module"
+          ]
+        },
+        "advisory_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Empty for the other reasons."
+        },
+        "published": {
+          "type": "string",
+          "description": "Only for release_cooldown.",
+          "format": "date-time"
+        }
+      }
+    },
+    "undetermined": {
+      "type": "object",
+      "description": "An advisory that could not be evaluated for the installed version.",
+      "required": [
+        "advisory_id",
+        "aliases",
+        "package",
+        "issues"
+      ],
+      "properties": {
+        "advisory_id": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "package": {
+          "$ref": "#/$defs/package"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "not_checked": {
+      "type": "object",
+      "description": "A dependency with advisories that are open: its version is not known, or it does not come from the public registry (source_kind is present).",
+      "required": [
+        "ecosystem",
+        "name",
+        "advisories"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "name": {
+          "type": "string"
+        },
+        "declared": {
+          "type": "string",
+          "description": "The declared requirement, or the installed version when source_kind is present."
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ref_kind": {
+          "type": "string",
+          "description": "For GitHub Actions: what is known about declared, a git ref, as in packages. The release behind a commit, and behind a name that can move, is not known.",
+          "enum": [
+            "commit",
+            "possible_short_commit",
+            "tag",
+            "branch",
+            "tag_or_branch",
+            "other"
+          ]
+        },
+        "version_comment": {
+          "type": "string",
+          "description": "For GitHub Actions pinned to a commit: the version a comment next to it names. It is not verified and was not used."
+        },
+        "source_kind": {
+          "type": "string",
+          "description": "Present when the version is outside of the affected ranges, which proves nothing because the package does not come from the public registry. vcs: a version control repository. other_host: a host that is not known to serve the public registry, possibly a proxy of it. local: a path. unreadable: a source that cannot be read with certainty.",
+          "enum": [
+            "vcs",
+            "other_host",
+            "local",
+            "unreadable"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "The source, without credentials, query and fragment."
+        },
+        "advisories": {
+          "type": "array",
+          "description": "Advisories of the name that are open. Those with a finding or in undetermined are not repeated.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "commit": {
+      "type": "object",
+      "required": [
+        "commit",
+        "committed_at",
+        "authored_at"
+      ],
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "committed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "authored_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "description": "A conclusion from the text of an advisory.",
+      "required": [
+        "kind",
+        "advisory",
+        "excerpt"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "advisory": {
+          "type": "string"
+        },
+        "excerpt": {
+          "type": "string"
+        }
+      }
+    },
+    "indicator": {
+      "type": "object",
+      "description": "A recorded trace of a compromise.",
+      "required": [
+        "type",
+        "basis",
+        "advisory"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "examples": [
+            "file_hash",
+            "file_path"
+          ]
+        },
+        "algorithm": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string",
+          "examples": [
+            "advisory_data",
+            "advisory_text",
+            "public_report"
+          ]
+        },
+        "advisory": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "exposure": {
+      "type": "object",
+      "description": "Since when a lockfile has the version, from the git history.",
+      "required": [
+        "path",
+        "status",
+        "introductions",
+        "lockfile_added",
+        "commits_examined"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "known",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "examples": [
+            "shallow_clone"
+          ]
+        },
+        "introduced": {
+          "$ref": "#/$defs/commit",
+          "description": "Oldest commit that added the version."
+        },
+        "introductions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lockfile_added": {
+          "type": "boolean"
+        },
+        "present_by": {
+          "$ref": "#/$defs/commit",
+          "description": "Oldest examined commit with the version when its introduction is not known."
+        },
+        "history_incomplete": {
+          "type": "string"
+        },
+        "commits_examined": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "guide": {
+      "type": "object",
+      "description": "Guidance for one malicious package.",
+      "required": [
+        "advisories",
+        "finding_ids",
+        "lockfiles",
+        "environments",
+        "secrets",
+        "behaviors",
+        "indicators"
+      ],
+      "properties": {
+        "advisories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "package": {
+          "$ref": "#/$defs/package"
+        },
+        "finding_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding_id"
+          }
+        },
+        "lockfiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exposure"
+          }
+        },
+        "environments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "basis",
+              "files"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "examples": [
+                  "developer_machines",
+                  "ci_runners",
+                  "container_images",
+                  "deployed_systems"
+                ]
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "general",
+                  "repository"
+                ]
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/path"
+                }
+              }
+            }
+          }
+        },
+        "secrets": {
+          "type": "object",
+          "required": [
+            "basis",
+            "items"
+          ],
+          "properties": {
+            "basis": {
+              "type": "string",
+              "description": "general when the advisory text names no kind of secret.",
+              "enum": [
+                "advisory_text",
+                "general"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/statement"
+              }
+            }
+          }
+        },
+        "behaviors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statement"
+          }
+        },
+        "indicators": {
+          "type": "object",
+          "required": [
+            "checked",
+            "matches",
+            "not_checkable",
+            "record_incomplete"
+          ],
+          "properties": {
+            "checked": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/indicator"
+              }
+            },
+            "matches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "indicator"
+                ],
+                "properties": {
+                  "path": {
+                    "$ref": "#/$defs/path"
+                  },
+                  "indicator": {
+                    "$ref": "#/$defs/indicator"
+                  }
+                }
+              },
+              "description": "No match is not evidence of safety."
+            },
+            "not_checkable": {
+              "type": "object",
+              "description": "Recorded traces that a directory cannot show.",
+              "required": [
+                "host_paths",
+                "domains",
+                "ips",
+                "urls"
+              ],
+              "properties": {
+                "host_paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "domains": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ips": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "urls": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "record_incomplete": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "compromise": {
+      "type": "object",
+      "description": "What to do about malicious packages. Information only.",
+      "required": [
+        "guides",
+        "general_secrets",
+        "search",
+        "removal_is_enough",
+        "response_url"
+      ],
+      "properties": {
+        "guides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/guide"
+          }
+        },
+        "general_secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "search": {
+          "type": "object",
+          "required": [
+            "status",
+            "files",
+            "hashed",
+            "unread"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "complete",
+                "incomplete",
+                "failed"
+              ]
+            },
+            "error": {
+              "type": "string"
+            },
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "hashed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unread": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "excluded_searched": {
+              "type": "boolean",
+              "description": "True when the search also covered paths left out of the scan."
+            }
+          }
+        },
+        "removal_is_enough": {
+          "const": false,
+          "type": "boolean",
+          "description": "Always false."
+        },
+        "response_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "description": "The vulnerability database.",
+      "required": [
+        "status",
+        "sources",
+        "licenses",
+        "missing_ecosystems",
+        "enforced",
+        "kev_available"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "not_needed: no package to compare. incomplete: no data for an ecosystem in use.",
+          "enum": [
+            "not_needed",
+            "missing",
+            "incomplete",
+            "stale",
+            "fresh"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source",
+              "fetched_at",
+              "age_seconds",
+              "max_age_seconds",
+              "stale"
+            ],
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "fetched_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "age_seconds": {
+                "type": "integer"
+              },
+              "max_age_seconds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stale": {
+                "type": "boolean"
+              }
+            }
+          },
+          "description": "The sources that the scan relied on."
+        },
+        "licenses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/license"
+          },
+          "description": "Licenses of the data of those sources."
+        },
+        "missing_ecosystems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ecosystem"
+          }
+        },
+        "enforced": {
+          "type": "boolean",
+          "description": "True when a stale source fails the scan."
+        },
+        "kev_available": {
+          "type": "boolean",
+          "description": "False when exploitation was not checked."
+        },
+        "max_age_override": {
+          "type": "string",
+          "description": "The configured limit when it replaces the built-in ones."
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "required": [
+        "code",
+        "exit_code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Stable code. More can be added.",
+          "pattern": "^[A-Z][A-Z_]*$",
+          "examples": [
+            "POLICY_FAIL",
+            "COVERAGE_UNSUPPORTED",
+            "PARSE_ERROR",
+            "DB_MISSING",
+            "DB_STALE",
+            "MATCH_INCOMPLETE"
+          ]
+        },
+        "exit_code": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "What the reason is about, such as a file or a policy rule."
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "description": "The program that wrote the report.",
+      "required": [
+        "name",
+        "version",
+        "organization",
+        "url"
+      ],
+      "properties": {
+        "name": {
+          "const": "AntTechGuardian",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Attribution notice.",
+      "required": [
+        "organization",
+        "url",
+        "text"
+      ],
+      "properties": {
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        },
+        "text": {
+          "const": "by:sumberdev",
+          "type": "string"
+        }
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "required": [
+        "path",
+        "reason",
+        "incomplete"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "symlink",
+            "ignored_dir",
+            "not_regular",
+            "depth_limit",
+            "entry_limit",
+            "unreadable"
+          ]
+        },
+        "incomplete": {
+          "type": "boolean",
+          "description": "True when this is a coverage gap."
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "advisory": {
+      "type": "object",
+      "description": "A database record with the identifier.",
+      "required": [
+        "id",
+        "aliases",
+        "malicious",
+        "affected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "examples": [
+            "GHSA-c2qf-rxjj-qqgw"
+          ]
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string",
+          "description": "Text of the publisher."
+        },
+        "malicious": {
+          "type": "boolean",
+          "description": "True when the advisory reports malware."
+        },
+        "published": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "modified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "withdrawn": {
+          "type": "string",
+          "description": "Present when the publisher withdrew the advisory.",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string",
+          "description": "The database source of the record."
+        },
+        "url": {
+          "type": "string"
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "license": {
+          "type": "string",
+          "description": "License of the record."
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/affected_package"
+          },
+          "description": "One entry per package that the advisory names."
+        }
+      }
+    },
+    "affected_package": {
+      "type": "object",
+      "description": "A package named by an advisory.",
+      "required": [
+        "ecosystem",
+        "name",
+        "fixed_versions",
+        "fix_commits"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "name": {
+          "type": "string"
+        },
+        "fixed_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Released versions with the fix, as published."
+        },
+        "fix_commits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "repo",
+              "commit"
+            ],
+            "properties": {
+              "repo": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Commits that fix the vulnerability in the source code. They are not versions to install."
+        }
+      }
+    },
+    "kev_entry": {
+      "type": "object",
+      "description": "Entry in the CISA catalog of Known Exploited Vulnerabilities.",
+      "required": [
+        "cve",
+        "date_added",
+        "due_date",
+        "known_ransomware_campaign_use"
+      ],
+      "properties": {
+        "cve": {
+          "type": "string",
+          "examples": [
+            "CVE-2025-29927"
+          ]
+        },
+        "date_added": {
+          "type": "string",
+          "format": "date"
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "known_ransomware_campaign_use": {
+          "type": "string",
+          "description": "As published by CISA.",
+          "enum": [
+            "Known",
+            "Unknown"
+          ]
+        }
+      }
+    },
+    "explained_finding": {
+      "type": "object",
+      "description": "A finding of the advisory check as in the scan report, without the verdict of the policy, which explain does not evaluate.",
+      "required": [
+        "id",
+        "kind",
+        "check",
+        "aliases",
+        "location",
+        "fixed_versions",
+        "fix_commits",
+        "paths",
+        "evidence",
+        "confidence",
+        "risk",
+        "depth",
+        "paths_total",
+        "paths_total_exact"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/finding_id"
+        },
+        "kind": {
+          "type": "string",
+          "description": "malicious when the advisory reports malware.",
+          "enum": [
+            "vulnerability",
+            "malicious"
+          ]
+        },
+        "check": {
+          "const": "advisory",
+          "type": "string"
+        },
+        "advisory_id": {
+          "type": "string",
+          "examples": [
+            "GHSA-c2qf-rxjj-qqgw"
+          ]
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other identifiers of the advisory."
+        },
+        "package": {
+          "$ref": "#/$defs/package"
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "fixed_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Released versions with the fix, as published."
+        },
+        "fix_commits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "repo",
+              "commit"
+            ],
+            "properties": {
+              "repo": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Commits that fix the vulnerability in the source code. They are not versions to install."
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Dependency paths from a direct dependency to the package, as Package URLs. The list is limited."
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "risk": {
+          "description": "null when no risk model rates the finding (release cooldown). That is not a low risk.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/risk"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minimum_fixed_version": {
+          "type": "string",
+          "description": "The lowest published fixed version above the installed one that no advisory record of the finding lists as affected. Absent when there is none or the versions cannot be ordered. It is not checked against other advisories; see remediations."
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Length of the shortest dependency path: 1 for a direct dependency, 0 when no path is recorded."
+        },
+        "paths_total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of dependency paths, or a lower bound when paths_total_exact is false."
+        },
+        "paths_total_exact": {
+          "type": "boolean",
+          "description": "False when there are too many paths to count."
+        }
+      },
+      "allOf": [
+        {
+          "required": [
+            "advisory_id",
+            "package"
+          ]
+        }
+      ]
+    },
+    "not_affected": {
+      "type": "object",
+      "description": "A package that the advisory names, in a version outside of the affected ranges.",
+      "required": [
+        "package",
+        "locations",
+        "upper_bounds"
+      ],
+      "properties": {
+        "package": {
+          "$ref": "#/$defs/package"
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "upper_bounds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "advisory_id",
+              "source",
+              "range",
+              "upper_bound",
+              "field"
+            ],
+            "properties": {
+              "advisory_id": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "description": "The database source of the advisory."
+              },
+              "range": {
+                "type": "string",
+                "description": "The range that contains the installed version."
+              },
+              "upper_bound": {
+                "type": "string",
+                "description": "The bound that excludes it."
+              },
+              "field": {
+                "type": "string",
+                "description": "Where the advisory states the bound."
+              }
+            }
+          },
+          "description": "Upper bounds that an advisory states outside of its range and that exclude the version. Without them the version would be affected."
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "description": "What the answer is based on.",
+      "required": [
+        "complete",
+        "files",
+        "scanned",
+        "gaps",
+        "skipped"
+      ],
+      "properties": {
+        "complete": {
+          "type": "boolean",
+          "description": "False when there is any gap, and when an exclusion left something out."
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Manifests and lockfiles found."
+        },
+        "scanned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Those that were read."
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          },
+          "description": "The files that were not read. They may hold more of the answer."
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/skipped"
+          },
+          "description": "Paths that were not walked and are a coverage gap."
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exclusion"
+          },
+          "description": "Every configured exclusion with its outcome; absent when there are none."
+        }
+      }
+    }
+  }
+}

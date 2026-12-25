@@ -15,7 +15,7 @@ English | [Bahasa Indonesia](cli.id.md)
 | `antguard scan [path]` | Find the manifests and lockfiles of a project and report coverage, fail-closed. See [antguard scan](#antguard-scan). |
 | `antguard explain <id> [path]` | Explain how an advisory or finding concerns a project. See [antguard explain](#antguard-explain). |
 | `antguard why <package> [path]` | Show why a package is in a project. See [antguard why](#antguard-why). |
-| `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
+| `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`) ([schema](../api/version.v1.schema.json)). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
 | `antguard db update --source ghsa` | Download the advisories GitHub reviewed, for every ecosystem. `--source ghsa-malware` reads GitHub's recent malicious package advisories. See [GitHub Advisory Database](#github-advisory-database). |
 | `antguard db update --source cisa-kev` | Download the CISA Known Exploited Vulnerabilities catalog into the local database and print how many KEV CVEs map to advisories. See [CISA KEV](#cisa-kev). |
@@ -672,7 +672,8 @@ are accepted as in `scan`.
 `not_affected[]` (with `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
 (malicious packages only, as in `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`
-and `attribution`.
+and `attribution`. The format is described by a
+[JSON Schema](../api/explain-report.v1.schema.json).
 
 ## antguard why
 
@@ -697,7 +698,8 @@ code is `3` when a file was not read. `--output json` prints `tool`,
 `target`, `query`, `status`, `packages[]` (as in `scan`, plus `depth`,
 `unresolved`, `locations[]`, `paths`, `paths_total`, `paths_total_exact`),
 `other_versions[]`, `declared[]`, `unnamed_dependencies`, `coverage`, `exit`
-and `attribution`.
+and `attribution`. The format is described by a
+[JSON Schema](../api/why-report.v1.schema.json).
 
 In both commands, dependency paths come from the graph merged over all
 files of the project. `paths_total_exact` is `false` when there are too many
@@ -1118,7 +1120,10 @@ overall freshness and the policy in force (see [freshness](#freshness)).
 `kev` object (`catalog`, `coverage`; absent when no catalog is stored), a
 `release_index` array (per ecosystem `covered_from`, `covered_to`, `scope`
 `all` or `tagged`, `releases`; empty when none is stored), an
-`exit` object with `code` and `reasons[]`, and an `attribution` object.
+`exit` object with `code` and `reasons[]`, and an `attribution` object. The
+format is described by a [JSON Schema](../api/db-status.v1.schema.json).
+Without a readable database there is no JSON object, only the error on
+stderr and the exit code.
 
 Exit codes: a missing database exits with `3` (`DB_MISSING`), a damaged
 one with `3` (`DB_UNVERIFIED`). A stale database exits with `3`

@@ -114,7 +114,9 @@ func (q explainQuery) matches(id domain.AdvisoryID, aliases []domain.AdvisoryID)
 	return q.Kind == queryAdvisory && (string(id) == q.ID || slices.Contains(aliases, domain.AdvisoryID(q.ID)))
 }
 
-// explainReport is the JSON form of "antguard explain".
+// explainReport is the JSON form of "antguard explain". The
+// published schema in api/ describes every field; a change here needs the
+// same change there.
 type explainReport struct {
 	Tool   scanTool     `json:"tool"`
 	Target string       `json:"target"`

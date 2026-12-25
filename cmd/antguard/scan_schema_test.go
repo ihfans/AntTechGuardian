@@ -5,6 +5,7 @@ package main
 import (
 	"encoding"
 	"encoding/json"
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -24,11 +25,13 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
 )
 
-var schemaPath = filepath.Join("..", "..", "api", "scan-report.v1.schema.json")
+const scanSchemaFile = "scan-report.v1.schema.json"
 
-func readSchema(t *testing.T) map[string]any {
+func schemaPath(file string) string { return filepath.Join("..", "..", "api", file) }
+
+func readSchema(t *testing.T, file string) map[string]any {
 	t.Helper()
-	data, err := os.ReadFile(schemaPath)
+	data, err := os.ReadFile(schemaPath(file))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,41 +60,53 @@ func closeObjects(v any) {
 	}
 }
 
-var compileSchema = sync.OnceValues(func() (*jsonschema.Schema, error) {
-	f, err := os.Open(schemaPath)
+var compiledSchemas sync.Map // file name -> func() (*jsonschema.Schema, error)
+
+func compileSchema(file string) (*jsonschema.Schema, error) {
+	compile, _ := compiledSchemas.LoadOrStore(file, sync.OnceValues(func() (*jsonschema.Schema, error) {
+		f, err := os.Open(schemaPath(file))
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		doc, err := jsonschema.UnmarshalJSON(f)
+		if err != nil {
+			return nil, err
+		}
+		closeObjects(doc)
+		c := jsonschema.NewCompiler()
+		c.AssertFormat()
+		if err := c.AddResource("strict.json", doc); err != nil {
+			return nil, err
+		}
+		return c.Compile("strict.json")
+	}))
+	return compile.(func() (*jsonschema.Schema, error))()
+}
+
+// validateOutput validates JSON output against a published schema with
+// unknown fields forbidden.
+func validateOutput(t *testing.T, file, out string) {
+	t.Helper()
+	schema, err := compileSchema(file)
 	if err != nil {
-		return nil, err
+		t.Fatal(err)
 	}
-	defer f.Close()
-	doc, err := jsonschema.UnmarshalJSON(f)
+	doc, err := jsonschema.UnmarshalJSON(strings.NewReader(out))
 	if err != nil {
-		return nil, err
+		t.Fatalf("%s: %v:\n%s", file, err, out)
 	}
-	closeObjects(doc)
-	c := jsonschema.NewCompiler()
-	c.AssertFormat()
-	if err := c.AddResource("strict.json", doc); err != nil {
-		return nil, err
+	if err := schema.Validate(doc); err != nil {
+		t.Errorf("the output does not match %s: %v", file, err)
 	}
-	return c.Compile("strict.json")
-})
+}
 
 // checkReport validates a JSON report against the published schema and
 // checks that its counts agree with its findings. decodeScan calls it, so
 // every scan of the tests is checked.
 func checkReport(t *testing.T, out string, rep *scanReport) {
 	t.Helper()
-	schema, err := compileSchema()
-	if err != nil {
-		t.Fatal(err)
-	}
-	doc, err := jsonschema.UnmarshalJSON(strings.NewReader(out))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := schema.Validate(doc); err != nil {
-		t.Errorf("the report does not match the schema: %v", err)
-	}
+	validateOutput(t, scanSchemaFile, out)
 
 	s, n := rep.Summary, len(rep.Findings)
 	risk, action, check := s.Unrated, 0, 0
@@ -121,12 +136,15 @@ func checkReport(t *testing.T, out string, rep *scanReport) {
 	}
 }
 
-// TestSchemaDescribesReport compares the schema with the Go types: the same
+// schemaProblems compares a schema with the Go type of the output: the same
 // fields, required exactly when they are always written, null exactly when
-// a pointer is always written, and the same JSON types.
-func TestSchemaDescribesReport(t *testing.T) {
-	root := readSchema(t)
+// a pointer is always written, and the same JSON types. notWritten names the
+// fields of shared types that this output never has.
+func schemaProblems(root map[string]any, typ reflect.Type, notWritten ...string) []string {
+	var problems []string
+	report := func(format string, args ...any) { problems = append(problems, fmt.Sprintf(format, args...)) }
 	defs := root["$defs"].(map[string]any)
+	omitted := map[string]bool{}
 	used := map[string]bool{}
 	var walk func(at string, typ reflect.Type, s map[string]any, nullable bool)
 
@@ -161,7 +179,7 @@ func TestSchemaDescribesReport(t *testing.T) {
 			nullable = false
 		}
 		if null != nullable {
-			t.Errorf("%s: null allowed by the schema: %t, written: %t", at, null, nullable)
+			report("%s: null allowed by the schema: %t, written: %t", at, null, nullable)
 		}
 
 		text := reflect.TypeFor[encoding.TextMarshaler]()
@@ -173,13 +191,15 @@ func TestSchemaDescribesReport(t *testing.T) {
 			got = "boolean"
 		case typ.Kind() == reflect.Int || typ.Kind() == reflect.Int64:
 			got = "integer"
+		case typ.Kind() == reflect.Float64:
+			got = "number"
 		case typ.Kind() == reflect.Slice:
 			got = "array"
 		case typ.Kind() == reflect.Struct || typ.Kind() == reflect.Map:
 			got = "object"
 		}
 		if got != want {
-			t.Errorf("%s: schema type %v, want %q", at, want, got)
+			report("%s: schema type %v, want %q", at, want, got)
 			return
 		}
 		switch {
@@ -194,32 +214,46 @@ func TestSchemaDescribesReport(t *testing.T) {
 			fs := fields(typ)
 			for name := range props {
 				if _, ok := fs[name]; !ok {
-					t.Errorf("%s.%s is in the schema, but never written", at, name)
+					report("%s.%s is in the schema, but never written", at, name)
 				}
 			}
 			for name, f := range fs {
+				if slices.Contains(notWritten, at+"."+name) {
+					omitted[at+"."+name] = true
+					if _, ok := props[name]; ok {
+						report("%s.%s is in the schema, but never written", at, name)
+					}
+					continue
+				}
 				sub, ok := props[name].(map[string]any)
 				if !ok {
-					t.Errorf("%s.%s is not in the schema", at, name)
+					report("%s.%s is not in the schema", at, name)
 					continue
 				}
 				optional := strings.HasSuffix(f.Tag.Get("json"), ",omitempty")
 				if slices.Contains(required, name) == optional {
 					// The policy is only absent in "antguard explain".
-					if at != "report.findings[]" || name != "policy" {
-						t.Errorf("%s.%s: required and omitempty disagree", at, name)
+					if typ != reflect.TypeFor[scanFinding]() || name != "policy" {
+						report("%s.%s: required and omitempty disagree", at, name)
 					}
 				}
 				walk(at+"."+name, f.Type, sub, !optional)
 			}
 		}
 	}
-	walk("report", reflect.TypeFor[scanReport](), root, false)
+	walk("report", typ, root, false)
 	for name := range defs {
 		if !used[name] {
-			t.Errorf("definition %s is not used", name)
+			report("definition %s is not used", name)
 		}
 	}
+	for _, name := range notWritten {
+		if !omitted[name] {
+			report("%s does not exist", name)
+		}
+	}
+	slices.Sort(problems)
+	return problems
 }
 
 func texts[T ~string](in []T) []string {
@@ -232,14 +266,6 @@ func texts[T ~string](in []T) []string {
 
 // TestSchemaEnums: closed value lists of the schema equal the constants.
 func TestSchemaEnums(t *testing.T) {
-	root := readSchema(t)
-	at := func(path string) any {
-		var v any = root
-		for _, k := range strings.Split(path, "/") {
-			v = v.(map[string]any)[k]
-		}
-		return v
-	}
 	names := func(n int, name func(int) string) []string {
 		var out []string
 		for i := range n {
@@ -250,7 +276,7 @@ func TestSchemaEnums(t *testing.T) {
 	levels := names(int(domain.RiskCritical)+1, func(i int) string { return domain.RiskLevel(i).String() })
 	checks := []string{checkAdvisory, checkCooldown, checkIntegrity, checkConfusion, checkHardening}
 	actions := []string{string(domain.PolicyFail), string(domain.PolicyWarn), string(domain.PolicyIgnore)}
-	for path, want := range map[string][]string{
+	checkEnums(t, scanSchemaFile, map[string][]string{
 		"$defs/risk_level/enum": levels,
 		"$defs/rating/enum": names(int(domain.RatingCritical)+1,
 			func(i int) string { return domain.Rating(i).String() }),
@@ -297,9 +323,16 @@ func TestSchemaEnums(t *testing.T) {
 		"$defs/target_checks/properties/release_age/enum":     {checkPassed, checkNotChecked, checkDisabled},
 
 		"$defs/policy/properties/exceptions/items/properties/rule/enum": config.ExceptionRules(),
-	} {
+	})
+}
+
+// checkEnums compares the value lists at the given paths of a schema.
+func checkEnums(t *testing.T, file string, enums map[string][]string) {
+	t.Helper()
+	root := readSchema(t, file)
+	for path, want := range enums {
 		var got []string
-		switch v := at(path).(type) {
+		switch v := schemaAt(t, root, path).(type) {
 		case []any:
 			for _, x := range v {
 				got = append(got, x.(string))
@@ -310,9 +343,25 @@ func TestSchemaEnums(t *testing.T) {
 		slices.Sort(got)
 		slices.Sort(want)
 		if !slices.Equal(got, want) {
-			t.Errorf("%s = %v, want %v", path, got, want)
+			t.Errorf("%s: %s = %v, want %v", file, path, got, want)
 		}
 	}
+}
+
+// schemaAt returns the part of a schema at a path such as "$defs/risk".
+func schemaAt(t *testing.T, root map[string]any, path string) any {
+	t.Helper()
+	var v any = root
+	for _, k := range strings.Split(path, "/") {
+		m, ok := v.(map[string]any)
+		if ok {
+			v, ok = m[k]
+		}
+		if !ok {
+			t.Fatalf("the schema has no %s", path)
+		}
+	}
+	return v
 }
 
 // TestScanReportFindings: one list holds the findings of every check, most
