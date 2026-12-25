@@ -111,6 +111,70 @@ selects another database file. The scan never uses the network.
   advisories are matched.
 - A scan without any package does not open the database.
 
+### Upgrade suggestions
+
+For every package with a vulnerability or malware finding, `scan` and
+`explain` say to which version to upgrade, or why they cannot. The
+suggestion never changes the exit code. The reasons behind the rules are in
+[ADR-0042](adr/0042-upgrade-suggestions.md).
+
+**The version.** Only fixed versions that the advisories publish are
+considered; no other version is ever named. The minimum safe version is the
+lowest one above the installed version that no advisory in the database
+affects, including advisories that do not concern the installed version. The
+suggested version must also pass the [release cooldown](#release-cooldown):
+
+| `status` | Meaning |
+| --- | --- |
+| `recommended` | No advisory affects the version, and it is older than `minimum_release_age`. |
+| `age_unknown` | No advisory affects the version, but its age was **not checked**, for example because the database has no release index for the ecosystem (npm has none) or the cooldown is turned off. |
+| `waiting` | Every usable version is too new. `available_after` says when the first one is old enough. |
+| `no_fix` | No fixed version above the installed one is published. An advisory that only names the last affected version is such a case. |
+| `commits_only` | Only commits with the fix are published, no version. |
+| `none_usable` | Every fixed version was rejected; the reasons are listed. |
+| `advisory_data_incomplete` | The database lacks advisories of the ecosystem, so no version can be judged. |
+| `undecided` | The versions of the package cannot be ordered. |
+| `malicious` | The installed version is malicious. Follow the [guidance](#malicious-packages); an upgrade does not undo what it did. |
+
+A version for which an advisory cannot be evaluated is rejected too, because
+a scan of it would end with exit code `3`. This is common for PyPI, where
+many records also have a range of git commits.
+
+**The command.** It is meant for a shell in the directory of the lockfile,
+and keeps the install scripts of packages from running where the package
+manager has an option for that:
+
+| File | Command |
+| --- | --- |
+| `package-lock.json`, `npm-shrinkwrap.json` | `npm install X@V --ignore-scripts` |
+| `pnpm-lock.yaml` | `pnpm update [--recursive] X@V --ignore-scripts` |
+| `yarn.lock` (Yarn 1) | `yarn upgrade X@V --ignore-scripts` |
+| `yarn.lock` (Yarn 2 and later) | `yarn up X@V --mode=skip-build` |
+| `bun.lock` | `bun add X@V --ignore-scripts` |
+| Requirements files | `pip install --only-binary :all: X==V`; change the pin in the file as well |
+| `poetry.lock` | `poetry add X==V --lock [--group G]` |
+| `uv.lock` | `uv lock --upgrade-package X==V --no-build` |
+| `Pipfile.lock` | `pipenv upgrade X==V [--dev]` |
+| `go.mod` | `go get X@V` |
+| `Cargo.lock` | `cargo update X@OLD --precise V` |
+
+- The commands for Poetry, uv, Pipenv and Cargo only change files. Building
+  or installing afterwards runs the build scripts of the packages as usual.
+- Poetry and Pipenv have no option that prevents the build script of a
+  package without a wheel from running while they read its dependencies.
+- The commands add the exact version to the manifest or keep its range,
+  depending on the package manager. Review the change before committing it.
+- There is no command when it could do something else than intended:
+  transitive packages (the direct dependencies that bring them in are named
+  instead), packages that the manifest next to the lockfile does not declare
+  or declares in a special form, several versions in one lockfile, replaced
+  Go modules, GitHub Actions, PDM, and names or versions with characters
+  that a shell or the package manager could read as something else.
+
+**Not checked:** whether the registry still offers the version, whether it
+was yanked, its provenance, and whether it is compatible with the project.
+Test the upgrade and scan again.
+
 ### Malicious packages
 
 For every malicious package (`MAL-...`) the report adds guidance:
@@ -519,6 +583,7 @@ by:sumberdev · https://sumberdev.com
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
 | `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `compared` (`true` when the version was compared with advisories; `false` is not a pass), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
 | `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
+| `remediations[]` | [Suggested upgrades](#upgrade-suggestions), one per package version and file: `package`, `location`, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` of the target (`advisories`, `release_age`, `release_age_reason`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` or `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]` and `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
 | `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source` and `not_checked[]`. |
@@ -562,8 +627,8 @@ evidence (affected range, package identity, advisory source, file), the
 dependency paths as a tree, the risk context (level and rules, CVSS with
 its vector and whether antguard computed the score, CISA KEV with
 ransomware use) and the five confidence dimensions. EPSS, reachability,
-provenance and an upgrade command are not available yet and are shown as
-such.
+and provenance are not available yet and are shown as such. The
+[suggested upgrades](#upgrade-suggestions) follow.
 
 The JSON field `status` names the answer:
 
@@ -588,7 +653,7 @@ are accepted as in `scan`.
 `--output json` prints `tool`, `target`, `query` (`input`, `kind`, `id`),
 `status`, `advisories[]` (the database records), `kev[]`, `kev_available`,
 `findings[]` (as in `scan`, plus `minimum_fixed_version`, `depth`,
-`paths_total`, `paths_total_exact`), `undetermined[]`, `not_checked[]`,
+`paths_total`, `paths_total_exact`), `remediations[]`, `undetermined[]`, `not_checked[]`,
 `not_affected[]` (with `upper_bounds[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
 (malicious packages only, as in `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`
