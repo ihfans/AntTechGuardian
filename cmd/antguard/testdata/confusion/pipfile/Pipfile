@@ -1,0 +1,18 @@
+[[source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+verify_ssl = true
+
+[[source]]
+name = "internal"
+url = "https://ci:SECRETVALUE@pypi.example.invalid/simple?token=SECRETVALUE"
+verify_ssl = true
+
+[packages]
+antguard-fixture-any = "*"
+antguard-fixture-public = {version = ">=1", index = "pypi"}
+antguard-fixture-pinned = {version = "==1.0.0", index = "pypi"}
+antguard-fixture-private = {version = "*", index = "internal"}
+antguard-fixture-unknown = {version = "*", index = "undefined"}
+antguard-fixture-git = {git = "https://git.example.invalid/x.git", ref = "main"}
+antguard-outside = "*"

@@ -494,3 +494,78 @@ func TestCancelled(t *testing.T) {
 		t.Errorf("err = %v, want context.Canceled", err)
 	}
 }
+
+// TestManifestRegistries checks which registry a manifest without a lockfile
+// says Cargo asks, by the rules of the Cargo book.
+func TestManifestRegistries(t *testing.T) {
+	const (
+		cratesIO = "https://index.crates.io/"
+		corp     = "[registries]\ncorp = { index = \"sparse+https://u:SECRET@corp.example.invalid/index/\" }\n"
+		corpURL  = "https://corp.example.invalid/index/"
+		named    = "x = { version = \"1\", registry = \"corp\" }"
+	)
+	app := func(dep, rest string) string {
+		return "[package]\nname = \"app\"\n[dependencies]\n" + dep + "\n" + rest
+	}
+	for name, tt := range map[string]struct {
+		dep, rest string
+		files     map[string]string
+		want      string // "-" for not known
+	}{
+		"default":               {"x = \"1\"", "", nil, cratesIO},
+		"pinned":                {"x = \"=1.0.0\"", "", nil, cratesIO},
+		"crates-io by name":     {"x = { version = \"1\", registry = \"crates-io\" }", "", nil, cratesIO},
+		"renamed":               {"y = { version = \"1\", package = \"x\" }", "", nil, cratesIO},
+		"registry not defined":  {named, "", nil, "-"},
+		"config.toml":           {named, "", map[string]string{"a/.cargo/config.toml": corp}, corpURL},
+		"config":                {named, "", map[string]string{"a/.cargo/config": corp}, corpURL},
+		"config of the parent":  {named, "", map[string]string{".cargo/config.toml": corp}, corpURL},
+		"both names":            {named, "", map[string]string{"a/.cargo/config": corp, "a/.cargo/config.toml": "x"}, corpURL},
+		"configs agree":         {named, "", map[string]string{"a/.cargo/config.toml": corp, ".cargo/config.toml": corp}, corpURL},
+		"configs differ":        {named, "", map[string]string{"a/.cargo/config.toml": corp, ".cargo/config.toml": strings.Replace(corp, "/index", "/other", 1)}, "-"},
+		"config elsewhere":      {named, "", map[string]string{"b/.cargo/config.toml": corp}, "-"},
+		"config broken":         {named, "", map[string]string{"a/.cargo/config.toml": corp, ".cargo/config.toml": "["}, "-"},
+		"config includes":       {named, "", map[string]string{"a/.cargo/config.toml": "include = \"x.toml\"\n" + corp}, "-"},
+		"index not a text":      {named, "", map[string]string{"a/.cargo/config.toml": "registries.corp.index = 1"}, "-"},
+		"index with a variable": {named, "", map[string]string{"a/.cargo/config.toml": "registries.corp.index = \"https://${SECRET}.example.invalid/\""}, "$"},
+		"source replaced":       {named, "", map[string]string{"a/.cargo/config.toml": corp + "[source.corp]\nreplace-with = \"z\"\n"}, "-"},
+		"crates-io replaced":    {"x = \"1\"", "", map[string]string{"a/.cargo/config.toml": corp + "[source.crates-io]\nreplace-with = \"corp\"\n"}, cratesIO},
+		"default for commands":  {"x = \"1\"", "", map[string]string{"a/.cargo/config.toml": corp + "[registry]\ndefault = \"corp\"\n"}, cratesIO},
+		"index in the manifest": {"x = { version = \"1\", registry-index = \"https://corp.example.invalid/index/\" }", "", nil, corpURL},
+		"index of crates.io":    {"x = { version = \"1\", registry-index = \"https://github.com/rust-lang/crates.io-index\" }", "", nil, cratesIO},
+		"index and registry":    {"x = { version = \"1\", registry = \"corp\", registry-index = \"https://corp.example.invalid/\" }", "", map[string]string{".cargo/config.toml": corp}, "-"},
+		"patched":               {"x = \"1\"", "[patch.crates-io]\nx = { path = \"../x\" }\n", nil, "-"},
+		"patched by package":    {"x = \"1\"", "[patch.crates-io]\ny = { path = \"../x\", package = \"x\" }\n", nil, "-"},
+		"another one patched":   {"x = \"1\"", "[patch.crates-io]\ny = { path = \"../y\" }\n", nil, cratesIO},
+		"replaced":              {"x = \"1\"", "[replace]\n\"x:1.0.0\" = { path = \"../x\" }\n", nil, "-"},
+		"patched in the config": {"x = \"1\"", "", map[string]string{".cargo/config.toml": "[patch.crates-io]\nx = { path = \"x\" }\n"}, "-"},
+		"patched in the root":   {"x = \"1\"", "", map[string]string{"Cargo.toml": "[workspace]\n[patch.crates-io]\nx = { path = \"x\" }\n"}, "-"},
+		"inherited":             {"x = { workspace = true }", "", map[string]string{"Cargo.toml": "[workspace.dependencies]\n" + named + "\n", ".cargo/config.toml": corp}, corpURL},
+	} {
+		t.Run(name, func(t *testing.T) {
+			files := map[string]string{"a/Cargo.toml": app(tt.dep, tt.rest)}
+			maps.Copy(files, tt.files)
+			res := mustParse(t, files, "a/Cargo.toml")
+			if len(res.Requirements) != 1 || res.Requirements[0].Name != "x" {
+				t.Fatalf("requirements %+v", res.Requirements)
+			}
+			got := strings.Join(res.Requirements[0].Registries, " ")
+			if got == "" {
+				got = "-"
+			}
+			if got != tt.want {
+				t.Errorf("registry %q, want %q", got, tt.want)
+			}
+		})
+	}
+	// A crate of another registry is not the one on crates.io.
+	res := mustParse(t, map[string]string{"Cargo.toml": app("x = { version = \"=1.0.0\", registry-index = \"https://corp.example.invalid/\" }", "")}, "Cargo.toml")
+	if res.Graph.Len() != 0 {
+		t.Error("reported as a crate of crates.io")
+	}
+	for _, dep := range []string{"x = { path = \"../x\", version = \"1\" }", "x = { git = \"https://example.invalid/x\", version = \"1\" }"} {
+		if res := mustParse(t, map[string]string{"Cargo.toml": app(dep, "")}, "Cargo.toml"); res.Requirements[0].Registries != nil {
+			t.Errorf("%s: %+v", dep, res.Requirements)
+		}
+	}
+}

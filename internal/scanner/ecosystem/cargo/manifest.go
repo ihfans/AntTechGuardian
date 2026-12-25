@@ -55,6 +55,7 @@ type decl struct {
 	git      string
 	gitRef   string
 	registry string
+	index    string // registry-index, as in the manifests of published crates
 	// workspace marks a dependency inherited from
 	// [workspace.dependencies]. It stays set when the workspace root could
 	// not be read: then only key, kind and optional are known.
@@ -88,8 +89,9 @@ type manifest struct {
 	version    string // empty when not stated or inherited
 	decls      []decl
 	workspace  *workspaceSection
-	rootPath   string // package.workspace: the declared workspace root
-	member     bool   // a member of the lockfile's workspace
+	patched    map[string]bool // crates that [patch] or [replace] gives another source
+	rootPath   string          // package.workspace: the declared workspace root
+	member     bool            // a member of the lockfile's workspace
 }
 
 // parseManifest parses a Cargo.toml. Fields the adapter does not use are
@@ -193,6 +195,7 @@ func parseManifest(data []byte, file string) (*manifest, error) {
 		}
 		m.workspace = ws
 	}
+	m.patched = patchedCrates(doc)
 	for i := range m.decls {
 		if m.decls[i].path != "" {
 			m.decls[i].base = m.dir
@@ -245,7 +248,7 @@ func decodeDecl(key string, v any, kind depKind) (decl, error) {
 		d.path = str("path")
 		d.git = str("git")
 		branch, tag, rev := str("branch"), str("tag"), str("rev")
-		d.registry = str("registry")
+		d.registry, d.index = str("registry"), str("registry-index")
 		if pkg := str("package"); pkg != "" {
 			if !validName(pkg) {
 				return d, fmt.Errorf("invalid package name %q", pkg)
@@ -638,6 +641,7 @@ func parseManifestFile(ctx context.Context, fsys fs.FS, file string) (*domain.Pa
 		return nil, err
 	}
 	loc := domain.Location{Path: file}
+	regs := &registries{reader: reader, m: m, root: root}
 	for _, d := range m.decls {
 		if d.workspace {
 			return nil, fmt.Errorf("%s: dependency %s is inherited from the workspace, but no workspace root was found in the scanned directory", m.file, d.key)
@@ -651,7 +655,7 @@ func parseManifestFile(ctx context.Context, fsys fs.FS, file string) (*domain.Pa
 			if d.gitRef != "" {
 				r.Source += "#" + d.gitRef
 			}
-		case d.registry == "":
+		case d.fromCratesIO():
 			if v, ok := exactVersion(d.version); ok {
 				key, err := b.add(d.name, v, nil, r.Scope, domain.RelationshipDirect, domain.Location{Path: file}, "", "")
 				if err != nil {
@@ -662,6 +666,11 @@ func parseManifestFile(ctx context.Context, fsys fs.FS, file string) (*domain.Pa
 				}
 				b.setScope(key, r.Scope)
 				r.Package = key
+			}
+		}
+		if r.Kind == domain.RequirementRegistry {
+			if u := regs.of(d); u != "" {
+				r.Registries = []string{u}
 			}
 		}
 		b.requirement(r)

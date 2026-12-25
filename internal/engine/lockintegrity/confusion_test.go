@@ -230,6 +230,49 @@ func TestConfusionRequirementKinds(t *testing.T) {
 	}
 }
 
+// A manifest can say which registries are asked for a dependency.
+func TestConfusionManifestRegistries(t *testing.T) {
+	const pypi, corp, other = "https://pypi.org/simple", "https://private.example.invalid/simple", "https://other.example.invalid/simple"
+	searched := RuleSearched + " high " + issueSearched
+	for _, tt := range []struct {
+		regs []string
+		want string
+	}{
+		{nil, "gap manifest"},
+		{[]string{""}, "gap manifest"},
+		{[]string{pypi}, wantPublic},
+		{[]string{"", pypi}, wantPublic},
+		{[]string{corp}, "private"},
+		{[]string{"", corp}, "gap manifest"},
+		{[]string{corp, pypi}, searched},
+		{[]string{other}, "gap registry_not_configured"},
+		{[]string{corp, other}, "gap registry_not_configured"},
+		{[]string{"$"}, "gap " + GapEnvironment},
+		{[]string{"file:///"}, "other"},
+	} {
+		req := domain.Requirement{
+			Ecosystem: domain.EcosystemPyPI, Name: "acme-a", Kind: domain.RequirementRegistry, Registries: tt.regs, Location: domain.Location{Path: "Pipfile"},
+		}
+		in := ConfusionInput{Internal: patterns(t, domain.EcosystemPyPI, "acme-a")}
+		in.Allowed = allowed(domain.EcosystemPyPI, "private.example.invalid")
+		in.Requirements = []domain.Requirement{req}
+		if got := verdictOf(t, in); got != tt.want {
+			t.Errorf("range, %q: got %q, want %q", tt.regs, got, tt.want)
+		}
+		// The same for a pinned version, which is a package.
+		in.Packages = []domain.Package{pkg(t, domain.EcosystemPyPI, "acme-a", "1.0.0", at("Pipfile", domain.Origin{}))}
+		in.Requirements[0].Package = in.Packages[0].Key()
+		if got := verdictOf(t, in); got != tt.want {
+			t.Errorf("pinned, %q: got %q, want %q", tt.regs, got, tt.want)
+		}
+		// What another manifest says does not count.
+		in.Requirements[0].Location.Path = "other/Pipfile"
+		if got := verdictOf(t, in); got != "gap manifest" {
+			t.Errorf("another file, %q: got %q", tt.regs, got)
+		}
+	}
+}
+
 func TestConfusionResult(t *testing.T) {
 	npm := domain.EcosystemNPM
 	public := func(line int) domain.Origin {

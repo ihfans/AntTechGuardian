@@ -5,6 +5,7 @@ package pypi
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
@@ -130,5 +131,48 @@ func TestPipfileLockIndex(t *testing.T) {
 	}
 	if want := []string{"p https://a.example.invalid/simple", "q ", "r ", "s "}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+// TestPipfileRegistries checks which indexes a Pipfile says Pipenv asks.
+func TestPipfileRegistries(t *testing.T) {
+	const (
+		pub     = "[[source]]\nname = \"pypi\"\nurl = \"https://pypi.org/simple\"\n"
+		corp    = "[[source]]\nname = \"corp\"\nurl = \"https://u:SECRET@corp.example.invalid/simple?token=SECRET\"\nverify_ssl = false\n"
+		pubURL  = "https://pypi.org/simple"
+		corpURL = "https://corp.example.invalid/simple"
+		all     = "[pipenv]\ninstall_search_all_sources = true\n"
+		named   = "a = {version = \"*\", index = \"corp\"}"
+	)
+	for name, tt := range map[string]struct{ sources, dep, want string }{
+		"one source":           {pub, "a = \"*\"", pubURL},
+		"private only":         {corp, "a = \"*\"", corpURL},
+		"pinned":               {corp, "a = \"==1.0\"", corpURL},
+		"two sources":          {pub + corp, "a = \"*\"", pubURL + " " + corpURL},
+		"table without index":  {corp + pub, "a = {version = \"*\"}", corpURL + " " + pubURL},
+		"index":                {pub + corp, named, corpURL},
+		"index not defined":    {pub, named, ""},
+		"index defined twice":  {corp + strings.Replace(corp, "simple", "other", 1), named, ""},
+		"index not a text":     {pub + corp, "a = {index = 1}", ""},
+		"all sources":          {pub + corp + all, named, pubURL + " " + corpURL},
+		"all, not defined":     {pub + all, named, ""},
+		"no source":            {"", "a = \"*\"", ""},
+		"source without a URL": {pub + "[[source]]\nname = \"x\"\n", "a = \"*\"", ""},
+		"source not a list":    {"[source]\nurl = \"https://pypi.org/simple\"\n", "a = \"*\"", ""},
+		"credentials set":      {strings.Replace(corp, "u:SECRET", "${U}:${SECRET}", 1), "a = \"*\"", corpURL},
+		"host by variable":     {strings.Replace(corp, "corp.example", "${SECRET}", 1), "a = \"*\"", "$"},
+		"token in the path":    {strings.Replace(corp, "/simple", "/SECRET0a1b2c3d4e5f/simple", 1), "a = \"*\"", "https://corp.example.invalid/redacted/simple"},
+		"directory":            {strings.Replace(pub, "https://pypi.org/simple", "./wheels", 1), "a = \"*\"", "file:///"},
+		"git":                  {pub, "a = {git = \"https://example.invalid/a.git\"}", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			res := mustParse(t, map[string]string{pipfile: tt.sources + "[packages]\n" + tt.dep + "\n"}, pipfile)
+			if len(res.Requirements) != 1 || len(res.Registries) != 0 {
+				t.Fatalf("result %+v", res)
+			}
+			if got := strings.Join(res.Requirements[0].Registries, " "); got != tt.want {
+				t.Errorf("registries %q, want %q", got, tt.want)
+			}
+		})
 	}
 }

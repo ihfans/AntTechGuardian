@@ -21,17 +21,21 @@ import (
 func confusionFiles(t *testing.T, name string) map[string]string {
 	t.Helper()
 	dir := filepath.Join("testdata", "confusion", name)
-	entries, err := os.ReadDir(dir)
+	files := map[string]string{}
+	err := filepath.WalkDir(dir, func(p string, e os.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(p) //nolint:gosec // a fixture
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(dir, p)
+		files[filepath.ToSlash(rel)] = string(data)
+		return err
+	})
 	if err != nil {
 		t.Fatal(err)
-	}
-	files := map[string]string{}
-	for _, e := range entries {
-		data, err := os.ReadFile(filepath.Join(dir, e.Name()))
-		if err != nil {
-			t.Fatal(err)
-		}
-		files[e.Name()] = string(data)
 	}
 	return files
 }
@@ -70,6 +74,15 @@ func TestScanDetectsDependencyConfusion(t *testing.T) {
 		}, 0, 0, domain.ExitPolicyFail},
 		"pipenv": {[]string{"001 high Pipfile.lock antguard-fixture-public", "002 high Pipfile.lock antguard-fixture-any"}, 1, 0, domain.ExitPolicyFail},
 		"cargo":  {[]string{"001 high Cargo.lock antguard_fixture_public"}, 1, 0, domain.ExitPolicyFail},
+		"cargo-manifest": {[]string{
+			"001 high Cargo.toml antguard-fixture-pinned", "001 high Cargo.toml antguard-fixture-public",
+			"unknown manifest antguard-fixture-patched", "unknown manifest antguard-fixture-unknown",
+		}, 1, 1, domain.ExitPolicyFail},
+		"pipfile": {[]string{
+			"001 high Pipfile antguard-fixture-pinned", "001 high Pipfile antguard-fixture-public", "002 high Pipfile antguard-fixture-any",
+			"unknown manifest antguard-fixture-unknown",
+		}, 1, 1, domain.ExitPolicyFail},
+		"pipfile-without-source": {[]string{"unknown manifest antguard-fixture-any"}, 0, 0, domain.ExitOK},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -78,6 +91,9 @@ func TestScanDetectsDependencyConfusion(t *testing.T) {
 			r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
 			if r.code != tt.code {
 				t.Errorf("exit %d, want %d; stderr: %s", r.code, tt.code, r.stderr)
+			}
+			if text := scanIn(t, dir, "scan", "--db-path", db); strings.Contains(r.stdout+r.stderr+text.stdout+text.stderr, "SECRETVALUE") {
+				t.Error("a credential is in the report")
 			}
 			rep := decodeScan(t, r)
 			c := rep.Confusion

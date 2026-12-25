@@ -333,6 +333,13 @@ registries:
   dinilai. Entri seperti itu dicantumkan sebagai "Registry tidak diketahui"
   (`not_checked` di JSON). Itu bukan berarti lolos, dan tidak mengubah exit
   code.
+- **Tanpa lockfile.** `Cargo.toml` mengambil crate dari crates.io kecuali
+  jika menyebut registry lain, yang URL-nya dibaca dari `.cargo/config.toml`
+  di dalam direktori yang dipindai. Entri Pipfile dinilai dari `[[source]]`
+  yang disebut `index`-nya, atau dari semuanya bila tidak ada. Yang tidak
+  dijelaskan file-file ini, misalnya registry yang tidak didefinisikan atau
+  crate yang punya `[patch]`, dicantumkan sebagai tidak diketahui. Lihat
+  [ADR-0058](adr/0058-registries-named-by-manifests.md).
 - **Mirror.** Registry di [`public_mirrors`](#mirror-publik) dianggap publik
   di sini, juga bila `registries` mencantumkannya.
 - **Tidak dicakup.** Go modules: atur `GOPRIVATE` sebagai gantinya.

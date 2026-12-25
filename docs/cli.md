@@ -326,6 +326,13 @@ registries:
   default registry, and a registry missing from `registries` cannot be
   judged. Such entries are listed as "Registry not known" (`not_checked` in
   JSON). They are not a pass and do not change the exit code.
+- **Without a lockfile.** A `Cargo.toml` takes crates from crates.io unless
+  it names another registry, whose URL is read from `.cargo/config.toml`
+  inside the scanned directory. A Pipfile entry is judged by the
+  `[[source]]` that its `index` names, and by all of them without one. What
+  these files leave open, such as a registry that is not defined or a crate
+  with a `[patch]`, is listed as not known. See
+  [ADR-0058](adr/0058-registries-named-by-manifests.md).
 - **Mirrors.** A registry under [`public_mirrors`](#public-mirrors) counts
   as public here, also when `registries` lists it.
 - **Not covered.** Go modules: set `GOPRIVATE` instead.

@@ -5,7 +5,12 @@ package domain
 import (
 	"errors"
 	"fmt"
+	"net/url"
+	"regexp"
+	"slices"
 	"strings"
+
+	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 )
 
 // RequirementKind says where a declared dependency is installed from.
@@ -64,6 +69,12 @@ type Requirement struct {
 	// Source is the URL or path of a non-registry dependency, with any
 	// credentials removed.
 	Source string
+	// Registries lists every registry that the package manager may ask for
+	// a [RequirementRegistry], when the manifest says so. The values come
+	// from [RegistryURL]; an empty one stands for a registry that is not
+	// known. The list is empty when the manifest says nothing. Formats that
+	// declare registries for the whole file have a [RegistryRef] instead.
+	Registries []string
 	// Editable is set for dependencies installed in editable mode.
 	Editable bool
 	// Scope is the declared usage context.
@@ -108,5 +119,72 @@ func (r *Requirement) Validate() error {
 			errs = append(errs, errors.New("requirement source must not contain credentials"))
 		}
 	}
+	if slices.ContainsFunc(r.Registries, func(u string) bool { return RegistryURL(u) != u }) {
+		errs = append(errs, errors.New("requirement registry is not in the form without credentials"))
+	}
 	return errors.Join(errs...)
+}
+
+// Values of [RegistryURL] that are not the URL of a server.
+const (
+	registryVariable = "$"
+	registryLocal    = "file:///"
+)
+
+var (
+	urlVariableUserRe = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9+.-]*://)[^/\\\\?#@]*\$[^/\\\\?#@]*@`)
+	localRegistryRe   = regexp.MustCompile(`^(?:file:|\.{0,2}/[^/]|\.{1,2}$)`)
+	longRunRe         = regexp.MustCompile(`[A-Za-z0-9]{16,}`)
+	plainWordRe       = regexp.MustCompile(`^(?:[a-z]+|[A-Z]+)$`)
+)
+
+// RegistryURL returns what may be kept of the registry URL of a manifest:
+// scheme, host, port and path. User information, query and fragment are
+// dropped, and a part of the path that looks like a token is replaced, since
+// some registries take one there. It returns "$" for a URL that depends on a
+// variable, "file:///" for a local directory, and nothing for a value that
+// cannot be read with certainty.
+func RegistryURL(raw string) string {
+	raw = urlVariableUserRe.ReplaceAllString(raw, "$1")
+	switch {
+	case strings.Contains(raw, "$"):
+		return registryVariable
+	case localRegistryRe.MatchString(raw):
+		return registryLocal
+	}
+	u, err := registryurl.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	segments := strings.Split(u.Path, "/")
+	for i, s := range segments {
+		if dec, err := url.PathUnescape(s); err != nil || slices.ContainsFunc(longRunRe.FindAllString(dec, -1), func(run string) bool { return !plainWordRe.MatchString(run) }) {
+			segments[i] = "redacted"
+		}
+	}
+	u.Path = strings.Join(segments, "/")
+	out := u.String()
+	// Unusual characters can read differently the second time.
+	if again, err := registryurl.Parse(out); err != nil || again.String() != out || strings.Contains(out, "$") {
+		return ""
+	}
+	return out
+}
+
+// MergeRegistries joins the registries of two equal declarations of one
+// package. When only one of them says something, the other one adds a registry
+// that is not known. The result does not depend on the order.
+func MergeRegistries(a, b []string) []string {
+	if len(a) == 0 && len(b) == 0 {
+		return nil
+	}
+	var out []string
+	for _, l := range [][]string{a, b} {
+		if len(l) == 0 {
+			l = []string{""}
+		}
+		out = append(out, l...)
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }

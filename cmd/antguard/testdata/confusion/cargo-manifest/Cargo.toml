@@ -1,0 +1,16 @@
+[package]
+name = "app"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+antguard-fixture-public = "1"
+antguard-fixture-pinned = "=1.0.0"
+antguard-fixture-private = { version = "1", registry = "internal" }
+antguard-fixture-unknown = { version = "1", registry = "undefined" }
+antguard-fixture-patched = "1"
+antguard-fixture-git = { git = "https://git.example.invalid/x", version = "1" }
+antguard-outside = "1"
+
+[patch.crates-io]
+antguard-fixture-patched = { path = "patched" }

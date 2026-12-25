@@ -1,0 +1,2 @@
+[registries]
+internal = { index = "sparse+https://ci:SECRETVALUE@cargo.example.invalid/index/" }

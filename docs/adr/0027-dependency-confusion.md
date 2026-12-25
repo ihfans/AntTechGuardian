@@ -27,7 +27,7 @@ What the files say about the registry differs:
    | several indexes for the whole file, a public one among them; or only `--extra-index-url` | finding `AG-DEPCONF-002` |
    | a registry from `registries` that is not public | counted as `private_registry` |
    | a git repository, a local path or a workspace member | counted as `other_source`: no registry is asked for the name |
-   | nothing, another registry, an unreadable URL, a variable, a bundled copy, only a manifest | `not_checked` with the reason |
+   | nothing, another registry, an unreadable URL, a variable, a bundled copy, a manifest that does not say it | `not_checked` with the reason |
 
    A private index whose file URL points to the public registry passes on a public package and is `AG-DEPCONF-001`. Workspace members and linked directories are first-party code and never examined.
 6. **Not known is not passed.** `not_checked` entries are shown by name and do not change the exit code, as for the other rules. Guessing "public" would give a false finding in every correctly configured pnpm, Yarn 2, Bun or poetry project; guessing "private" would hide the attack.
@@ -45,7 +45,7 @@ What the files say about the registry differs:
 - Because of the magic value, an npm lockfile can name `registry.npmjs.org` although a machine is configured to use a private registry. This is still reported: on any machine without that configuration the public package is installed.
 - Not detected: a private registry or an unlisted public mirror under `registries` that passes on public packages without showing it in the URLs; index settings outside the scanned files (`pip.conf`, environment variables, `.npmrc`); an internal name used as an npm alias for another package, because packages are compared by their real name.
 - uv and recent releases of Pipenv stop at one index, so for them `AG-DEPCONF-002` describes what pip and older releases do with the same file.
-- A `Cargo.toml` or `package.json` without a lockfile is `not_checked`.
+- A `package.json` or `pyproject.toml` without a lockfile is `not_checked`. [ADR-0058](0058-registries-named-by-manifests.md) evaluates `Cargo.toml` and Pipfile.
 - A pull request can remove a declaration from `.antguard.yaml`: reading the configuration from the base branch is planned.
 
 ## Not covered: Go and others

@@ -1,0 +1,6 @@
+internal_packages:
+  cargo: ["antguard-fixture-*"]
+registries:
+  cargo:
+    - https://github.com/rust-lang/crates.io-index
+    - https://cargo.example.invalid/index

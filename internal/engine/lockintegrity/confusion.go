@@ -46,7 +46,8 @@ const IssueMirror = "public_mirror"
 // Reasons why the registry of an internal package is not known, besides
 // [GapNotRecorded], [GapBundled] and [GapEnvironment].
 const (
-	// GapManifest: the file states what is wanted, not where it came from.
+	// GapManifest: the file states what is wanted, not which registry is
+	// asked for it.
 	GapManifest = "manifest"
 	// GapNotConfigured: the registry is neither a known public one nor
 	// listed in the configuration.
@@ -162,7 +163,17 @@ func CheckConfusion(in ConfusionInput, now time.Time) (*ConfusionResult, error) 
 	c := &confusion{
 		checker:  checker{in: in.Input, now: now.UTC(), findings: map[string]*domain.Finding{}},
 		patterns: map[domain.Ecosystem][]int{}, internal: in.Internal, matched: map[string]int{},
-		names: make([]int, len(in.Internal)), refs: indexesByFile(in.Registries),
+		names: make([]int, len(in.Internal)), refs: indexesByFile(in.Registries), asked: map[string][]string{},
+	}
+	for i := range in.Requirements {
+		if r := &in.Requirements[i]; r.Resolved() {
+			key := askedKey(r.Location.Path, r.Package)
+			if regs, ok := c.asked[key]; ok {
+				c.asked[key] = domain.MergeRegistries(regs, r.Registries)
+			} else {
+				c.asked[key] = r.Registries
+			}
+		}
 	}
 	for i, p := range in.Internal {
 		c.patterns[p.Ecosystem()] = append(c.patterns[p.Ecosystem()], i)
@@ -205,10 +216,13 @@ type confusion struct {
 	matched  map[string]int             // ecosystem and name to pattern, -1 for none
 	names    []int                      // distinct names per pattern
 	refs     map[string][]domain.RegistryRef
+	asked    map[string][]string // registries that a manifest names for a pinned package, by askedKey
 	res      ConfusionResult
 }
 
 func fileKey(e domain.Ecosystem, file string) string { return string(e) + "\x00" + file }
+
+func askedKey(file, pkg string) string { return file + "\x00" + pkg }
 
 // match returns the index of the most specific pattern that covers a name,
 // or -1.
@@ -319,7 +333,7 @@ func (c *confusion) origin(p *domain.Package, o *domain.Origin) judgement {
 	f := formatOf(p.Ecosystem, o.Location.Path)
 	switch f {
 	case formatNone:
-		return unknownRegistry(GapManifest)
+		return c.manifest(p.Ecosystem, c.asked[askedKey(o.Location.Path, p.Key())])
 	case formatCargo:
 		for _, prefix := range []string{"registry+", "sparse+"} {
 			if raw, ok := strings.CutPrefix(o.Resolved, prefix); ok {
@@ -388,6 +402,30 @@ func (c *confusion) declared(e domain.Ecosystem, file string) judgement {
 	if len(refs) == 0 {
 		return unknownRegistry(GapNotRecorded)
 	}
+	return c.searched(e, refs)
+}
+
+// manifest judges a dependency by the registries that a manifest names for
+// it. One public registry among them is enough, as for the indexes of a file.
+func (c *confusion) manifest(e domain.Ecosystem, urls []string) judgement {
+	refs := make([]domain.RegistryRef, 0, len(urls))
+	for _, u := range urls {
+		if u != "" {
+			refs = append(refs, domain.RegistryRef{Ecosystem: e, Kind: domain.RegistryIndex, URL: u})
+		}
+	}
+	if len(refs) == 0 {
+		return unknownRegistry(GapManifest)
+	}
+	j := c.searched(e, refs)
+	if len(refs) < len(urls) && j.verdict != verdictPublic && j.verdict != verdictSearched {
+		return unknownRegistry(GapManifest)
+	}
+	return j
+}
+
+// searched judges a package that can come from any of the given registries.
+func (c *confusion) searched(e domain.Ecosystem, refs []domain.RegistryRef) judgement {
 	var (
 		public, gap *judgement
 		private     bool
@@ -449,7 +487,7 @@ func (c *confusion) requirement(r *domain.Requirement) judgement {
 		return c.source(r.Ecosystem, classify(r.Source, "", false))
 	}
 	if formatOf(r.Ecosystem, r.Location.Path) != formatRequirements {
-		return unknownRegistry(GapManifest)
+		return c.manifest(r.Ecosystem, r.Registries)
 	}
 	return c.declared(r.Ecosystem, r.Location.Path)
 }

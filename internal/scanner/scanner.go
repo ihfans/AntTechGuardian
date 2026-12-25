@@ -468,17 +468,20 @@ func process(ctx context.Context, fsys fs.FS, c candidate, opts Options) (domain
 // reports the same requirement twice; duplicates are dropped.
 func collectRequirements(parsed []*domain.ParseResult) []domain.Requirement {
 	var out []domain.Requirement
-	seen := make(map[string]bool)
+	seen := make(map[string]int) // index in out
 	for _, r := range parsed {
 		if r == nil {
 			continue
 		}
 		for _, q := range r.Requirements {
 			id := fmt.Sprintf("%s\x00%d\x00%s\x00%s\x00%s\x00%s", q.Location.Path, q.Location.Line, q.Ecosystem, q.Name, q.Specifier, q.Source)
-			if seen[id] {
+			if i, ok := seen[id]; ok {
+				// Equal declarations can still ask different registries.
+				out[i].Registries = domain.MergeRegistries(out[i].Registries, q.Registries)
 				continue
 			}
-			seen[id] = true
+			seen[id] = len(out)
+			q.Registries = slices.Clone(q.Registries)
 			q.Extras = slices.Clone(q.Extras)
 			q.Hashes = slices.Clone(q.Hashes)
 			out = append(out, q)

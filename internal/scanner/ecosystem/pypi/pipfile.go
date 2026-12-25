@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"slices"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -236,6 +237,63 @@ func decodePipfile(p string, data []byte) (map[string]map[string]any, error) {
 	return out, nil
 }
 
+// pipfileSources are the package indexes that a Pipfile declares, as
+// [domain.RegistryURL] keeps them.
+type pipfileSources struct {
+	urls   []string
+	byName map[string][]string
+	// all is set when an installation asks every source for every package
+	// (install_search_all_sources).
+	all bool
+}
+
+// readPipfileSources reads the [[source]] tables of a Pipfile. It returns no
+// sources when there are none, since the configuration of pip then decides,
+// and when one of them is not what Pipenv expects.
+func readPipfileSources(data []byte) pipfileSources {
+	var f map[string]any
+	if _, err := toml.Decode(string(data), &f); err != nil {
+		return pipfileSources{}
+	}
+	tables, _ := f["source"].([]map[string]any)
+	s := pipfileSources{byName: map[string][]string{}}
+	settings, _ := f["pipenv"].(map[string]any)
+	s.all, _ = settings["install_search_all_sources"].(bool)
+	for _, t := range tables {
+		raw, _ := t["url"].(string)
+		if raw == "" {
+			return pipfileSources{}
+		}
+		u := domain.RegistryURL(raw)
+		s.urls = append(s.urls, u)
+		if name, _ := t["name"].(string); name != "" {
+			s.byName[name] = append(s.byName[name], u)
+		}
+	}
+	return s
+}
+
+// of returns the indexes that Pipenv may ask for a package entry, or nothing
+// when the file does not say it for certain. Current releases ask one: the
+// one that the entry names, else the first. Releases before 2022.3.23 asked
+// all of them for a package that names none.
+func (s pipfileSources) of(entry any) []string {
+	table, _ := entry.(map[string]any)
+	index, stated := table["index"]
+	if !stated {
+		return slices.Clone(s.urls)
+	}
+	name, _ := index.(string)
+	named := s.byName[name]
+	switch {
+	case len(named) != 1:
+		return nil
+	case s.all:
+		return slices.Clone(s.urls)
+	}
+	return slices.Clone(named)
+}
+
 // pipfileLocked returns the normalized names that the Pipfile.lock next to p
 // records, in any section. One that is missing or cannot be read records
 // nothing here; the latter is reported when the lockfile itself is parsed.
@@ -276,7 +334,7 @@ func parsePipfile(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResul
 		return nil, err
 	}
 	b := newBuilder(ctx)
-	locked := pipfileLocked(fsys, p)
+	locked, sources := pipfileLocked(fsys, p), readPipfileSources(data)
 	for _, section := range sortedKeys(tables) {
 		scope := pipfileSectionScope[section]
 		pkgs := tables[section]
@@ -318,6 +376,9 @@ func parsePipfile(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResul
 				}
 			default:
 				return nil, fmt.Errorf("%s: package %s has a value of type %T", p, name, v)
+			}
+			if req.Kind == domain.RequirementRegistry {
+				req.Registries = sources.of(pkgs[name])
 			}
 			spec = strings.TrimSpace(spec)
 			if spec == "*" {
