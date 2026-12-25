@@ -160,7 +160,7 @@ func (a *app) setup(cmd *cobra.Command, _ []string) error {
 	default:
 		level = slog.LevelWarn
 	}
-	a.logger = slog.New(slog.NewTextHandler(a.inv.stderr, &slog.HandlerOptions{Level: level}))
+	a.logger = slog.New(slog.NewTextHandler(a.status, &slog.HandlerOptions{Level: level}))
 	a.logger.Debug("configuration resolved",
 		"file", cfg.File, "lang", a.loc.Lang(), "ci", cfg.CI,
 		"color_stdout", a.colorOut, "log_level", cfg.LogLevel)

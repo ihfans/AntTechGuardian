@@ -122,6 +122,9 @@ type Options struct {
 	// Now is the time at which exclusions are checked for expiry; zero
 	// means the current time.
 	Now time.Time
+	// Progress, when set, is updated while the scan runs. Use a new one for
+	// every scan.
+	Progress *Progress
 }
 
 func (o Options) withDefaults() Options {
@@ -148,6 +151,9 @@ func (o Options) withDefaults() Options {
 	}
 	if o.Now.IsZero() {
 		o.Now = time.Now()
+	}
+	if o.Progress == nil {
+		o.Progress = new(Progress)
 	}
 	return o
 }
@@ -305,6 +311,7 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 	// full path so that the coverage order is simple to rely on.
 	slices.SortFunc(cands, func(a, b candidate) int { return strings.Compare(a.path, b.path) })
 
+	opts.Progress.found(len(cands))
 	fsys := &safeFS{root: root, maxSize: opts.MaxFileSize}
 	files := make([]domain.FileCoverage, len(cands))
 	parsed := make([]*domain.ParseResult, len(cands))
@@ -327,6 +334,7 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 				if ack, ok := opts.Acknowledgements[files[i].Path]; ok && files[i].Status == domain.FileUnsupported {
 					files[i].Acknowledgement = &ack
 				}
+				opts.Progress.done.Add(1)
 			}
 		})
 	}
@@ -537,6 +545,7 @@ func walk(ctx context.Context, root *os.Root, adapters []domain.EcosystemAdapter
 			return nil
 		}
 		entries++
+		opts.Progress.entries.Store(int64(entries))
 		if entries > opts.MaxEntries {
 			skipped = append(skipped, Skipped{Path: p, Reason: SkipEntryLimit,
 				Detail: fmt.Sprintf("the walk stopped after %d entries", opts.MaxEntries)})

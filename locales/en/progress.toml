@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Progress line of the "scan" command. Keep each message below 65 characters.
+
+progress_walk = "Looking for manifests and lockfiles: {{.Entries}} entries so far"
+progress_read = "Reading manifests and lockfiles: {{.Done}} of {{.Total}}"
+progress_match = "Comparing packages with the advisories: {{.Packages}} packages"
+progress_check = "Running the remaining checks"

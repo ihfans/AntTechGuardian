@@ -598,7 +598,7 @@ by:sumberdev · https://sumberdev.com
   hasil yang bersih, dan tidak ada temuan bukan bukti aman.
 - Setiap level dan status punya simbol dan kata, jadi laporan tetap terbaca
   sama tanpa warna.
-- `--quiet` hanya menghilangkan baris atribusi.
+- `--quiet` hanya menghilangkan baris atribusi dan [baris progres](#progres).
 
 `--output json` mencetak objek JSON:
 
@@ -1280,6 +1280,21 @@ selalu sama.
 Warna hanya dipakai jika output adalah terminal. Warna dimatikan saat output
 di-pipe atau dialihkan, saat `NO_COLOR` diset, saat `TERM=dumb`, dengan
 `--no-color`, dan dalam mode CI.
+
+### Progres
+
+Selama `antguard scan` berjalan, satu baris di stderr menyebutkan apa yang
+sedang dikerjakan: berapa file dan direktori yang sudah dilihat, berapa dari
+manifest dan lockfile yang sudah dibaca, atau berapa paket yang sedang
+dibandingkan, serta waktu sejak mulai. Tidak ada persentase dan tidak ada
+perkiraan sisa waktu. Baris itu muncul setelah setengah detik dan dihapus
+sebelum laporan, pesan, atau error dicetak, dan saat proses dibatalkan.
+
+Baris itu hanya tampil jika stderr adalah terminal dengan lebar minimal 20
+kolom. Baris itu mati dalam mode CI, dengan `--quiet` atau
+`log_level: error`, dan saat `TERM=dumb`. Laporan di stdout sama, dengan
+atau tanpa baris itu. Baris itu tidak pernah memuat nama dari project yang
+dipindai.
 
 ## Auto-complete shell
 

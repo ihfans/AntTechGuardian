@@ -580,7 +580,8 @@ by:sumberdev · https://sumberdev.com
   scan is not a clean result, and no finding is not proof of safety.
 - Every level and status has a symbol and a word, so the report reads the
   same without colors (see [colors and terminals](#colors-and-terminals)).
-- `--quiet` leaves out only the attribution line.
+- `--quiet` leaves out only the attribution line, and the
+  [progress line](#progress).
 
 `--output json` prints a JSON object:
 
@@ -1241,6 +1242,20 @@ are always the same.
 Colors are only used when the output is a terminal. They are disabled when
 output is piped or redirected, when `NO_COLOR` is set, when `TERM=dumb`, with
 `--no-color`, and in CI mode.
+
+### Progress
+
+While `antguard scan` runs, a line on stderr says what it is doing: how many
+files and directories it has seen, how many of the manifests and lockfiles
+it has read, or how many packages it is comparing, and the time since the
+start. There is no percentage and no estimate of the time left. The line
+appears after half a second and is removed before the report, a message or an
+error is printed, and when the run is interrupted.
+
+It is only shown when stderr is a terminal of at least 20 columns. It is off
+in CI mode, with `--quiet` or `log_level: error`, and when `TERM=dumb`. The
+report on stdout is the same with and without it. The line never contains
+names from the scanned project.
 
 ## Shell completion
 

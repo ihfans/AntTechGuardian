@@ -88,11 +88,16 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 		return err
 	}
 	started := clock()
+	progress := new(scanProgress)
+	opts.Progress = &progress.files
+	a.showProgress(ctx, progress)
+	defer a.status.Stop() // Before any error is printed.
 	res, err := a.scanTarget(ctx, "antguard scan", target, opts)
 	if err != nil {
 		return err
 	}
 
+	progress.packages.Store(int64(res.Graph.Len()))
 	mo, err := a.matchScan(ctx, res, f.dbPath)
 	if err != nil {
 		if ctx.Err() != nil {
@@ -111,6 +116,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 			"findings", len(mo.result.Findings), "undetermined", len(mo.result.Undetermined))
 	}
 
+	progress.checking.Store(true)
 	now := clock()
 	integrity, err := a.checkIntegrity(res, now)
 	if err != nil {
@@ -156,6 +162,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 
 	rep.Scan = scanTimes{StartedAt: started.UTC(), FinishedAt: clock().UTC()}
 
+	a.status.Stop() // The report may go to the same terminal.
 	switch f.output {
 	case outputJSON:
 		a.hideLocalPaths(&rep, target, mo.db.Path)

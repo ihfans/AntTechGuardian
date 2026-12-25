@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package console decides how antguard writes to a terminal: whether an
-// output is interactive and whether ANSI colors may be used.
+// output is interactive, whether ANSI colors may be used, and how a line
+// of progress is shown.
 package console
 
 import (

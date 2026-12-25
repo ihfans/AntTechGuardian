@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Baris progres perintah "scan". Jaga setiap pesan di bawah 65 karakter.
+
+progress_walk = "Mencari manifest dan lockfile: {{.Entries}} entri sejauh ini"
+progress_read = "Membaca manifest dan lockfile: {{.Done}} dari {{.Total}}"
+progress_match = "Membandingkan paket dengan advisory: {{.Packages}} paket"
+progress_check = "Menjalankan pemeriksaan lainnya"

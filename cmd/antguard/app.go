@@ -48,6 +48,9 @@ type app struct {
 	// color reports whether ANSI colors may be written to stdout and
 	// stderr respectively.
 	colorOut, colorErr bool
+	// status is the progress line on stderr. Log messages are written
+	// through it.
+	status *console.Status
 
 	flags globalFlags
 }
@@ -78,6 +81,7 @@ func run(ctx context.Context, inv invocation) domain.ExitCode {
 		loc:    loc,
 		cfg:    config.Defaults(),
 		logger: slog.New(slog.DiscardHandler),
+		status: newStatus(inv.stderr),
 	}
 	// Until the configuration is resolved, color follows the environment.
 	a.colorErr = console.ColorEnabled(inv.stderr, inv.getenv("NO_COLOR") != "", inv.getenv)
