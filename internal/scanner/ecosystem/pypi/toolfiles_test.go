@@ -4,6 +4,7 @@ package pypi
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -233,6 +234,19 @@ func TestInputs(t *testing.T) {
 	})
 	checkManifests(t, "app/requirements.in", map[string]manifestCase{
 		"other project": {one("app/requirements.in", "a\n", "requirements.txt", "a==1\n"), "a"},
+	})
+}
+
+// TestInputsManyFiles checks that an input does not read every file of a
+// large directory, which would take quadratic time.
+func TestInputsManyFiles(t *testing.T) {
+	files := []string{"requirements/dev.txt", "a==1\n"}
+	for i := range maxNearby {
+		files = append(files, fmt.Sprintf("requirements/x%d.txt", i), "b==1\n")
+	}
+	checkManifests(t, "requirements/dev.in", map[string]manifestCase{
+		"only its own file": {one("requirements/dev.in", "a\nb\n", files...), "b"},
+		"at the limit":      {one("requirements/dev.in", "a\nb\n", files[:2*maxNearby]...), ""},
 	})
 }
 

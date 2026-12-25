@@ -91,6 +91,13 @@ type nearFile struct {
 	from bool // see [compiledFile]
 }
 
+// maxNearby is how many files next to an input are read to find those that
+// were compiled from it. Every input reads them, so without a limit the work
+// grows with the square of the number of files. In a larger directory only
+// the files that are called like the input count; the entries that another
+// file accounts for are then reported without a version.
+const maxNearby = 200
+
 // nearby returns the requirements files in the directory of the input p,
 // those compiled from it first. An input below a "requirements" directory
 // can also have its result one level up, as in requirements/in/prod.in.
@@ -108,10 +115,19 @@ func (rp *reqParser) nearby(p string) ([]nearFile, error) {
 		if err != nil {
 			return nil, err
 		}
+		entries = slices.DeleteFunc(entries, func(e fs.DirEntry) bool {
+			ext := strings.ToLower(path.Ext(e.Name()))
+			return e.IsDir() || ext != ".txt" && ext != ".lock" && ext != ".toml"
+		})
+		if len(entries) > maxNearby {
+			entries = slices.DeleteFunc(entries, func(e fs.DirEntry) bool {
+				return strings.TrimSuffix(e.Name(), path.Ext(e.Name())) != stem
+			})
+		}
 		for _, entry := range entries {
 			name, q := entry.Name(), path.Join(d, entry.Name())
 			kind, lock := requirementsKindOf(q), domain.IsPylock(name)
-			if entry.IsDir() || isInput(q) || kind == maybeConstraints || kind == notRequirements && !lock {
+			if kind == maybeConstraints || kind == notRequirements && !lock {
 				continue
 			}
 			data, err := readFile(rp.fsys, q)

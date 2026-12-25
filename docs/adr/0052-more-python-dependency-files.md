@@ -48,6 +48,10 @@ a file that was compiled from the input (it has the same name, or names the
 input in a comment), or that has the same version. Otherwise a pin would
 disappear because of a file for something else. An input that cannot be read
 is no gap when there is a file compiled from it.
+In a directory with more than 200 `.txt`, `.lock` and `.toml` files only those
+called like the input are compared. Every input reads its neighbours, so the
+work would otherwise grow with the square of the number of files. The entries
+that another file accounts for are then listed without a version.
 
 **Lockfiles in the format of pip.** `*requirement*.lock` and `.lock` files
 below `requirements` are read like the `.txt` files of ADR-0051. Rye writes
