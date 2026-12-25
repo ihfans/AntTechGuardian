@@ -1,0 +1,25 @@
+on:
+  workflow_run:
+    workflows: [CI]
+permissions:
+  contents: write
+jobs:
+  checked:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+  checked-too-late:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - run: make # want 003 high
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make deploy

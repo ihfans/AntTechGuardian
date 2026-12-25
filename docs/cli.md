@@ -336,6 +336,10 @@ weaknesses of the configuration, not known vulnerabilities.
 - **Certain or possible.** When a condition, an environment or an earlier
   check may keep outsiders out, or the file does not show enough, the finding
   has a lower level and says why (`certainty` and `reason` in the evidence).
+  For `AG-CI-003` such a check counts before the checkout and between the
+  checkout and the build, but not after code of the pull request has run. A
+  condition that an outsider passes, such as one that only excludes a bot,
+  does not count ([ADR-0056](adr/0056-checks-before-a-build.md)).
 - **Lockfile.** Actions recorded in `.github/workflows/actions.lock` count as
   pinned. Calls of reusable workflows are not covered by that file.
 - **Not checked.** The report lists what the rules could not decide, for

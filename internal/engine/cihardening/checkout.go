@@ -58,11 +58,11 @@ func (w *workflow) checkouts() {
 			continue
 		}
 		for _, j := range w.file.Jobs {
-			r := w.reachable(j, event, comment)
+			r := w.reachable(j, event, true)
 			if r.never || !w.access(j) {
 				continue
 			}
-			sc := scope{event: event, envs: []map[string]githubactions.Value{w.file.Env}, comment: comment, meter: w.meter}
+			sc := scope{event: event, envs: []map[string]githubactions.Value{w.file.Env}, checkout: true, meter: w.meter}
 			if comment {
 				sc.lookup = func(path []string) output { return w.outputOf(j, path, 0) }
 			}
@@ -85,12 +85,20 @@ func (w *workflow) checkouts() {
 func (w *workflow) calledCheckouts() {
 	for _, j := range w.file.Jobs {
 		for _, s := range j.Steps {
-			if !usesAction(s, "actions/checkout") {
-				continue
+			if !w.meter.spend(partCost + len(s.Run.Text)) {
+				return
 			}
 			sc := scope{envs: []map[string]githubactions.Value{s.Env, j.Env, w.file.Env}, meter: w.meter}
-			if o, _ := codeOf(sc, with(s, "ref"), with(s, "repository")); o == originPull {
-				w.c.gap(RuleUntrustedCheckout, GapCallerAccess, w.at(s.Uses.Line))
+			line := 0
+			if usesAction(s, "actions/checkout") {
+				if o, _ := codeOf(sc, with(s, "ref"), with(s, "repository")); o == originPull {
+					line = s.Uses.Line
+				}
+			} else if i, _ := w.scriptCheckout(sc, s); i != nil {
+				line = s.Run.LineAt(i[0])
+			}
+			if line > 0 {
+				w.c.gap(RuleUntrustedCheckout, GapCallerAccess, w.at(line))
 			}
 		}
 	}
@@ -113,7 +121,8 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 	pulls := map[string][]*checkout{}
 	trusted := map[string]bool{}
 	var all []*checkout
-	guarded := r.guarded
+	base.noCheck = noCheck(j.Steps)
+	stopped := false // an earlier step may have stopped the job for outsiders
 	for _, s := range j.Steps {
 		cond := parseCondition(s.If.Text)
 		sc := base
@@ -126,11 +135,11 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 			continue
 		}
 		always := s.If.Text == "" || cond.always(sc)
-		// Whether a check between the checkout and this step matters is only
-		// looked at for comments.
-		checked := sc.comment && (guarded || here.guarded)
+		// A check may keep outsiders from this step. An earlier step that
+		// fails does not, when this one runs anyway.
+		checked := r.guarded || here.guarded || stopped && !cond.ignoresFailure()
 		found := func(dir string, co *checkout) {
-			co.step, co.guarded = s, guarded || here.guarded
+			co.step, co.guarded = s, checked
 			if always && !co.possible {
 				pulls[dir] = nil
 			}
@@ -146,7 +155,7 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 			switch o {
 			case originPull, originLookup:
 				co := &checkout{line: s.Uses.Line, what: what, lookup: o == originLookup, refuses: no}
-				if !sc.comment { // the action does not look at other events
+				if sc.event != "issue_comment" { // the action does not look at other events
 					co.refuses = w.refusesForks(s)
 				}
 				found(target, co)
@@ -184,18 +193,15 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 			}
 		case s.Run.Text != "":
 			script := s.Run.Text
-			if i := findPRCheckout(script); i != nil {
-				found(dir, &checkout{line: s.Run.LineAt(i[0]), what: "gh pr checkout", refuses: no})
-				script = script[i[1]:]
-			} else if i := find(gitSwitchRe, "git", script); i != nil && w.namesPull(sc, s) {
-				found(dir, &checkout{line: s.Run.LineAt(i[0]), what: "git " + script[i[2]:i[3]], possible: true, refuses: no})
+			if i, what := w.scriptCheckout(sc, s); i != nil {
+				found(dir, &checkout{line: s.Run.LineAt(i[0]), what: what, possible: what != ghCheckout, refuses: no})
 				script = script[i[1]:]
 			}
 			for d, cos := range pulls {
 				runs(cos, s, executes(script, dir, d, trusted), checked)
 			}
 		}
-		guarded = guarded || w.isCheck(s, sc.comment)
+		stopped = stopped || w.isCheck(s, true)
 	}
 	var out []report
 	for _, co := range all {
@@ -419,7 +425,7 @@ func codeOf(sc scope, ref, repository string) (origin, string) {
 
 var (
 	prCheckoutRe = regexp.MustCompile(`(?m)^[^#\n]*?\bgh\s+pr\s+checkout\b[^\n;&|]*`)
-	gitSwitchRe  = regexp.MustCompile(`(?m)^[^#\n]*?\bgit\s+(checkout|switch|reset|merge|pull)\b[^\n;&|]*`)
+	gitSwitchRe  = regexp.MustCompile(`(?m)^[^#\n]*?\bgit\s+(checkout|switch|reset|merge|pull)(?:[ \t][^\n;&|]*|[;&|)]|$)`)
 	// prefixRe matches what stands before the command.
 	prefixRe = regexp.MustCompile(`^(.*?)\bgh\s+pr\s+checkout\b`)
 	// requireRe matches a script that loads a file of the workspace.
@@ -456,6 +462,21 @@ func findPRCheckout(script string) []int {
 		}
 		from += i[1]
 	}
+}
+
+const ghCheckout = "gh pr checkout"
+
+// scriptCheckout returns where the script of a step checks out a pull
+// request, and the command. For a git command it is only likely.
+func (w *workflow) scriptCheckout(sc scope, s *githubactions.Step) ([]int, string) {
+	script := s.Run.Text
+	if i := findPRCheckout(script); i != nil {
+		return i, ghCheckout
+	}
+	if i := find(gitSwitchRe, "git", script); i != nil && w.namesPull(sc, s) {
+		return i, "git " + script[i[2]:i[3]]
+	}
+	return nil, ""
 }
 
 // namesPull reports whether a script or its env names the commit of a pull

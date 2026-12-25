@@ -73,6 +73,63 @@ func TestCommentConditions(t *testing.T) {
 	}
 }
 
+// TestCheckoutConditions: which "if" counts as a check for a pull request,
+// wherever it stands: at the job, at the checkout or only at the build.
+func TestCheckoutConditions(t *testing.T) {
+	const (
+		high    = "high"
+		guarded = "medium " + ReasonGuarded
+		never   = ""
+		author  = "github.event.pull_request.author_association"
+	)
+	for _, tc := range []struct{ cond, want string }{
+		{"", high},
+		{"always()", high},
+		{"github.event.action == 'opened'", high},
+		{"github.event.action != 'labeled'", high},
+		{"github.event.action == 'opened' || github.event.action == 'labeled'", high},
+		{"github.actor != 'dependabot[bot]'", high},
+		{"github.event.pull_request.user.type != 'Bot'", high},
+		{"github.actor == github.event.pull_request.user.login", high},
+		{"!contains(github.event.pull_request.labels.*.name, 'skip ci')", high},
+		{author + " != 'FIRST_TIME_CONTRIBUTOR'", high},
+		{"contains('MEMBER CONTRIBUTOR', " + author + ")", high},
+
+		{"github.event.action == 'labeled'", guarded},
+		{"github.event.label.name == 'ok'", guarded},
+		{"contains(github.event.pull_request.labels.*.name, 'ok')", guarded},
+		{"github.actor == 'dependabot[bot]'", guarded},
+		{author + " == 'MEMBER'", guarded},
+		{"contains(fromJSON('[\"OWNER\", \"MEMBER\"]'), " + author + ")", guarded},
+		{"steps.who.outputs.ok == 'true'", guarded},
+		{"needs.check.outputs.ok == 'true'", guarded},
+		// This association belongs to another event.
+		{"github.event.comment.author_association == 'MEMBER'", guarded},
+		{"not valid ((", guarded},
+
+		{"github.event.pull_request.head.repo.full_name == github.repository", never},
+		{"!github.event.pull_request.head.repo.fork && " + author + " == 'MEMBER'", never},
+		{"false", never},
+	} {
+		quote := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+		for i, name := range []string{"job", "checkout", "build"} {
+			var at [3]string
+			at[i] = tc.cond
+			res := checkOne(t, "on: pull_request_target\npermissions: {contents: write}\njobs:\n  a:\n    if: "+quote(at[0])+
+				"\n    steps:\n      - if: "+quote(at[1])+"\n        run: gh pr checkout 1\n      - if: "+quote(at[2])+"\n        run: make\n")
+			got := ""
+			if s := summary(res, false); len(s) == 2 {
+				got = strings.TrimPrefix(s[0], testFile+":8 want 003 ")
+			} else if len(s) != 0 {
+				t.Errorf("%s %q: %v", name, tc.cond, s)
+			}
+			if got != tc.want {
+				t.Errorf("%s condition %q: got %q, want %q", name, tc.cond, got, tc.want)
+			}
+		}
+	}
+}
+
 // TestCommentOnIssue: the rule about scripts still sees that a comment can
 // also be on an issue.
 func TestCommentOnIssue(t *testing.T) {

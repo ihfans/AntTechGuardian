@@ -1,0 +1,170 @@
+# A check between the checkout and the build can keep outsiders from the build.
+# The file does not show whether it does, so the finding stays, but is not
+# certain.
+on:
+  pull_request_target:
+    types: [opened, synchronize, labeled]
+permissions:
+  contents: write
+jobs:
+  permission:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+  # The action might also use the files, which is not certain.
+  permission-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: antguard-fixture/check-permission@0123456789abcdef0123456789abcdef01234567
+        with:
+          require: write permission
+      - run: make # want 003 medium guarded
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+        if: contains(github.event.pull_request.labels.*.name, 'safe to test')
+  stops-without-label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: exit 1
+        if: "!contains(github.event.pull_request.labels.*.name, 'safe to test')"
+      - run: make # want 003 medium guarded
+  script-stops:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/github-script@0123456789abcdef0123456789abcdef01234567
+        if: github.event.pull_request.author_association != 'MEMBER'
+        with:
+          script: core.setFailed('not a member')
+      - run: make # want 003 medium guarded
+  author:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+        if: github.event.pull_request.author_association == 'MEMBER'
+  result-of-a-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: antguard-fixture/who@0123456789abcdef0123456789abcdef01234567
+        id: who
+      - run: make # want 003 medium guarded
+        if: steps.who.outputs.trusted == 'true'
+  # A build behind the check does not excuse the one without.
+  one-of-two-builds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make lint
+        if: github.event.label.name == 'safe to test'
+      - run: make # want 003 high
+  # The code has run before anybody is asked.
+  after-the-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make deploy
+  in-the-same-step:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: | # want 003 high
+          make
+          gh api "repos/x/collaborators/$ACTOR/permission"
+      - run: make deploy
+  # The check itself is code of the pull request.
+  check-of-the-pull-request:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: ./scripts/check-permission.sh # want 003 high
+      - run: make
+  # This build does not wait for the result of the check.
+  runs-anyway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: always()
+  # The condition only skips the message.
+  skips-one-step:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: echo reviewed
+        if: contains(github.event.pull_request.labels.*.name, 'safe to test')
+      - run: make # want 003 high
+  # What a cache or a filter of paths says has nothing to do with the author.
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/cache@0123456789abcdef0123456789abcdef01234567
+        id: Cache
+        with:
+          path: node_modules
+          key: modules
+      - run: npm ci # want 003 high
+        if: steps.cache.outputs.cache-hit != 'true'
+  not-a-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+        if: github.actor != 'dependabot[bot]'

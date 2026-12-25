@@ -1,0 +1,42 @@
+# Whether the checkout is dangerous depends on the workflow that calls this.
+on:
+  workflow_call:
+    inputs:
+      number:
+        type: string
+permissions:
+  contents: read
+jobs:
+  command:
+    runs-on: ubuntu-latest
+    steps:
+      - name: get the code
+        run: |
+          echo "gh pr checkout"
+          gh pr checkout "$NUMBER" # gap 003 access_from_caller
+        env:
+          NUMBER: ${{ inputs.number }}
+      - run: make
+  git:
+    runs-on: ubuntu-latest
+    steps:
+      - run: git fetch origin "pull/$NUMBER/merge" && git checkout FETCH_HEAD # gap 003 access_from_caller
+      - run: git checkout "$SHA" # gap 003 access_from_caller
+        env:
+          SHA: ${{ github.event.pull_request.head.sha }}
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # gap 003 access_from_caller
+        with:
+          ref: refs/pull/${{ inputs.number }}/head
+  # None of these puts the code of a pull request into the workspace.
+  other:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - run: git checkout main
+      - run: echo "gh pr checkout 1"
+      - run: |
+          git fetch origin "pull/$NUMBER/head"
+          git merge-base HEAD FETCH_HEAD

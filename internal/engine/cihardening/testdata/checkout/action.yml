@@ -7,3 +7,5 @@ runs:
         ref: ${{ github.event.pull_request.head.sha }}
     - run: make
       shell: bash
+    - run: gh pr checkout 1 # gap 003 access_from_caller
+      shell: bash

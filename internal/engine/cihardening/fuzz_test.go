@@ -97,7 +97,7 @@ func FuzzExpression(f *testing.F) {
 		}
 		c := parseCondition(s)
 		c.eval(scope{})
-		c.guards()
+		c.guards(scope{})
 		executes(s, ".", ".", nil)
 	})
 }

@@ -10,9 +10,10 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/githubactions"
 )
 
-// Anybody can comment on a pull request of a public repository, and the
-// workflow then runs with the token and the secrets of the repository. This
-// file holds what the checkout rule needs to know about that event.
+// Anybody can open a pull request in a public repository or comment on one,
+// and some workflows then run with the token and the secrets of the
+// repository. This file holds what the checkout rule needs to know about who
+// did it.
 
 // Values of author_association. Nobody without a role in the repository or
 // its organization has one of insiders. The reverse does not hold: a
@@ -24,7 +25,7 @@ var (
 
 // reach says whether an outsider gets past the condition.
 func (c condition) reach(s scope) reach {
-	if !s.comment {
+	if !s.checkout {
 		return reach{never: c.eval(s) == no, guarded: c.mayExclude(s)}
 	}
 	if c.expr == nil {
@@ -44,9 +45,6 @@ func (c condition) reach(s scope) reach {
 // always reports whether a step with the condition certainly runs, whoever
 // the outsider is.
 func (c condition) always(s scope) bool {
-	if !s.comment {
-		return c.eval(s) == yes
-	}
 	return !slices.ContainsFunc(outsiders, func(a string) bool {
 		s.association = a
 		return c.eval(s) != yes
@@ -68,8 +66,17 @@ func (s scope) passes(e *expr) bool {
 		return !slices.ContainsFunc(e.args, func(a *expr) bool { return !s.passes(a) })
 	case exprOr:
 		return slices.ContainsFunc(e.args, s.passes)
+	case exprNot:
+		// Setting a label needs a role in the repository, so the pull request
+		// of an outsider has none that would stop it.
+		if a := e.args[0]; a.kind == exprCall && a.text == "contains" && len(a.args) == 2 && a.args[0].kind == exprRef && slices.Contains(a.args[0].path, "labels") {
+			return true
+		}
 	case exprCompare:
 		a, b := e.args[0], e.args[1]
+		if e.text == "!=" && (isAction(a) && b.kind == exprString || isAction(b) && a.kind == exprString) {
+			return true // a pull request causes several actions, such as "opened"
+		}
 		if identityOf(a) == notIdentity {
 			a, b = b, a
 		}
@@ -84,8 +91,11 @@ func (s scope) passes(e *expr) bool {
 			return true // it only keeps bots out
 		}
 	}
-	return !e.guards()
+	return !s.guards(e)
 }
+
+// isAction reports whether e is what happened to the pull request.
+func isAction(e *expr) bool { return e.kind == exprRef && refText(e.path) == "github.event.action" }
 
 type identity int
 
@@ -103,9 +113,11 @@ func identityOf(e *expr) identity {
 	}
 	switch refText(e.path) {
 	case "github.actor", "github.triggering_actor", "github.event.sender.login",
-		"github.event.comment.user.login", "github.event.issue.user.login":
+		"github.event.comment.user.login", "github.event.issue.user.login", "github.event.pull_request.user.login",
+		"github.event.workflow_run.actor.login", "github.event.workflow_run.triggering_actor.login":
 		return identityLogin
-	case "github.event.sender.type", "github.event.comment.user.type", "github.event.issue.user.type":
+	case "github.event.sender.type", "github.event.comment.user.type", "github.event.issue.user.type",
+		"github.event.pull_request.user.type", "github.event.workflow_run.actor.type":
 		return identityType
 	}
 	return notIdentity
@@ -145,7 +157,7 @@ func (w *workflow) outputOf(j *githubactions.Job, path []string, depth int) outp
 			if !strings.EqualFold(need.ID, path[1]) || !w.meter.spend(len(need.Outputs)) {
 				continue
 			}
-			sc := scope{event: "issue_comment", envs: []map[string]githubactions.Value{need.Env, w.file.Env}, comment: true, meter: w.meter}
+			sc := scope{event: "issue_comment", envs: []map[string]githubactions.Value{need.Env, w.file.Env}, checkout: true, meter: w.meter}
 			for name, v := range need.Outputs {
 				if !strings.EqualFold(name, path[3]) {
 					continue

@@ -44,12 +44,16 @@ type scope struct {
 	event string
 	// envs are the env mappings in effect, the innermost first.
 	envs []map[string]githubactions.Value
-	// comment is true for a comment on a pull request of an outsider, as the
-	// rule about checkouts looks at it. For other rules "issue_comment" can
-	// also be a comment on an issue.
-	comment bool
-	// association is the author_association of that outsider.
+	// checkout selects the view of the rule about checkouts: a condition only
+	// counts as a check when it keeps every outsider out, and "issue_comment"
+	// is a comment on a pull request. For other rules it can also be a
+	// comment on an issue.
+	checkout bool
+	// association is the author_association of the outsider, for that view.
 	association string
+	// noCheck holds the lower-case IDs of the steps whose results do not
+	// depend on who caused the event.
+	noCheck map[string]bool
 	// lookup says what an output of a step or a job holds; nil when outputs
 	// are not followed.
 	lookup func(path []string) output
@@ -124,6 +128,8 @@ func (s scope) constant(e *expr) (string, bool) {
 			return "false", s.has(e.path)
 		case "github.event.comment.author_association", "github.event.issue.author_association":
 			return s.association, s.association != ""
+		case "github.event.pull_request.author_association":
+			return s.association, s.association != "" && s.has(e.path)
 		}
 	}
 	return "", false
@@ -191,7 +197,7 @@ func (s scope) eval(e *expr) tri {
 // isPull reports whether e is the object that only a comment on a pull
 // request has.
 func (s scope) isPull(e *expr) bool {
-	return s.comment && e.kind == exprRef && refText(e.path) == "github.event.issue.pull_request"
+	return s.checkout && s.event == "issue_comment" && e.kind == exprRef && refText(e.path) == "github.event.issue.pull_request"
 }
 
 // contains evaluates a call of contains() with a fixed text or a fixed list,
@@ -363,14 +369,14 @@ func (c condition) ignoresFailure() bool {
 
 // mayExclude reports whether the condition may keep an outsider out: it
 // depends on who caused the event and does not certainly hold for one.
-func (c condition) mayExclude(s scope) bool { return c.guards() && c.eval(s) != yes }
+func (c condition) mayExclude(s scope) bool { return c.guards(s) && c.eval(s) != yes }
 
 // guards reports whether the condition can depend on who caused the event,
 // or on the result of an earlier check. The file does not show whether that
 // is enough, so findings behind it are not certain.
-func (c condition) guards() bool { return c.open || c.expr != nil && c.expr.guards() }
+func (c condition) guards(s scope) bool { return c.open || c.expr != nil && s.guards(c.expr) }
 
-func (e *expr) guards() bool {
+func (s scope) guards(e *expr) bool {
 	found := false
 	e.walk(func(e *expr) {
 		switch e.kind {
@@ -378,8 +384,11 @@ func (e *expr) guards() bool {
 			found = found || e.text == "labeled"
 		case exprRef:
 			switch e.path[0] {
-			case "needs", "steps":
+			case "needs":
 				found = true
+			case "steps":
+				found = found || len(e.path) < 2 || !s.noCheck[e.path[1]]
+				return // the names of outputs are free
 			}
 			for _, p := range e.path[1:] {
 				switch p {

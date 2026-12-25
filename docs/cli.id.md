@@ -344,7 +344,11 @@ kelemahan konfigurasi, bukan kerentanan yang sudah diketahui.
 - **Pasti atau mungkin.** Bila sebuah kondisi, environment, atau pemeriksaan
   sebelumnya mungkin menahan orang luar, atau file tidak cukup menunjukkannya,
   level temuan lebih rendah dan alasannya disebutkan (`certainty` dan `reason`
-  di bukti).
+  di bukti). Untuk `AG-CI-003`, pemeriksaan seperti itu dihitung bila berada
+  sebelum checkout atau di antara checkout dan build, tetapi tidak setelah
+  kode pull request berjalan. Kondisi yang tetap dilewati orang luar, misalnya
+  yang hanya mengecualikan bot, tidak dihitung
+  ([ADR-0056](adr/0056-checks-before-a-build.md)).
 - **Lockfile.** Action yang tercatat di `.github/workflows/actions.lock`
   dianggap sudah di-pin. Pemanggilan reusable workflow tidak dicakup file itu.
 - **Tidak diperiksa.** Laporan mencantumkan apa yang tidak bisa diputuskan,

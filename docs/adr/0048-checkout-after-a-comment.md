@@ -4,6 +4,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-25
+- **Extended by:** [ADR-0056](0056-checks-before-a-build.md), which applies decision 3 to the other two events
 
 ## Context
 

@@ -34,14 +34,14 @@ type workflow struct {
 }
 
 type reachKey struct {
-	job     *githubactions.Job
-	event   string
-	comment bool
+	job      *githubactions.Job
+	event    string
+	checkout bool
 }
 
 type guardKey struct {
-	step    *githubactions.Step
-	comment bool
+	step     *githubactions.Step
+	checkout bool
 }
 
 // reach says whether an outsider gets a job to run.
@@ -135,25 +135,26 @@ func (w *workflow) access(j *githubactions.Job) bool {
 // checkRe matches words of steps that look up who caused an event.
 var checkRe = regexp.MustCompile(`(?i)\bpermissions?\b|\bcollaborators?\b|author_association|\bmemberships?\b|safe.to.test|\bis[-_]?(?:org[-_]?|team[-_]?)?member`)
 
-// isCheck reports whether a step may stop the job for outsiders. For
-// comments the condition of the step itself does not count as one: it only
-// skips this step.
-func (w *workflow) isCheck(s *githubactions.Step, comment bool) bool {
-	k := guardKey{s, comment}
+// isCheck reports whether a step may stop the job for outsiders. With
+// checkout, the view of [scope.checkout], the condition of the step itself
+// does not count as one: it only skips this step.
+func (w *workflow) isCheck(s *githubactions.Step, checkout bool) bool {
+	k := guardKey{s, checkout}
 	found, ok := w.guard[k]
 	if !ok {
 		found = slices.ContainsFunc(s.Strings, func(t string) bool {
-			return (!comment || t != s.If.Text) && checkRe.MatchString(t)
-		}) || strings.Contains(s.Run.Text, "exit") && parseCondition(s.If.Text).guards()
+			return (!checkout || t != s.If.Text) && checkRe.MatchString(t)
+		}) || (strings.Contains(s.Run.Text, "exit") || checkout && strings.Contains(with(s, "script"), "setFailed")) &&
+			parseCondition(s.If.Text).guards(scope{})
 		w.guard[k] = found
 	}
 	return found
 }
 
 // reachable returns whether an outsider gets the job to run with an event.
-// comment selects the view of [scope.comment].
-func (w *workflow) reachable(j *githubactions.Job, event string, comment bool) reach {
-	k := reachKey{j, event, comment}
+// checkout selects the view of [scope.checkout].
+func (w *workflow) reachable(j *githubactions.Job, event string, checkout bool) reach {
+	k := reachKey{j, event, checkout}
 	if r, ok := w.reach[k]; ok {
 		return r
 	}
@@ -162,18 +163,18 @@ func (w *workflow) reachable(j *githubactions.Job, event string, comment bool) r
 		return w.reach[k]
 	}
 	cond := parseCondition(j.If.Text)
-	r := cond.reach(scope{event: event, comment: comment})
+	r := cond.reach(scope{event: event, checkout: checkout})
 	r.guarded = r.guarded || j.Environment || w.onlyLabeled(event)
 	for _, id := range j.Needs {
 		need := w.jobs[id]
 		if need == nil || !w.meter.spend(len(need.Steps)) {
 			continue
 		}
-		n := w.reachable(need, event, comment)
+		n := w.reachable(need, event, checkout)
 		if n.never && !cond.ignoresFailure() {
 			r.never = true
 		}
-		r.guarded = r.guarded || n.guarded || slices.ContainsFunc(need.Steps, func(s *githubactions.Step) bool { return w.isCheck(s, comment) })
+		r.guarded = r.guarded || n.guarded || slices.ContainsFunc(need.Steps, func(s *githubactions.Step) bool { return w.isCheck(s, checkout) })
 	}
 	w.reach[k] = r
 	return r
@@ -219,6 +220,31 @@ func (w *workflow) findUpstream() bool {
 		}
 	}
 	return false
+}
+
+// changesOnly are actions of others that report which files a pull request
+// changes. Its author chooses them.
+var changesOnly = []string{"dorny/paths-filter", "tj-actions/changed-files"}
+
+// noCheck returns the lower-case IDs of the steps whose results do not
+// depend on who caused the event: those of actions that restore caches, set
+// up tools or list changed files.
+func noCheck(steps []*githubactions.Step) map[string]bool {
+	out := map[string]bool{}
+	for _, s := range steps {
+		if s.ID == "" {
+			continue
+		}
+		ref := strings.ToLower(s.Uses.Text)
+		name, _, _ := strings.Cut(ref, "@")
+		id := strings.ToLower(s.ID)
+		harmless := strings.HasPrefix(name, "actions/") && name != "actions/github-script" || slices.Contains(changesOnly, name)
+		if known, ok := out[id]; ok {
+			harmless = harmless && known
+		}
+		out[id] = harmless
+	}
+	return out
 }
 
 // label identifies a step without its position, which changes when steps
