@@ -141,6 +141,11 @@ func (tx *Tx) PutAdvisory(ctx context.Context, a *domain.Advisory, raw []byte) e
 	}); err != nil {
 		return wrap("advisory", err)
 	}
+	if a.PublisherRating != "" {
+		if err := tx.q.InsertPublisherRating(ctx, queries.InsertPublisherRatingParams{AdvisoryID: id, Rating: a.PublisherRating}); err != nil {
+			return wrap("publisher rating", err)
+		}
+	}
 	for i, alias := range a.Aliases {
 		if err := tx.q.InsertAlias(ctx, queries.InsertAliasParams{AdvisoryID: id, Ord: int64(i), Alias: string(alias)}); err != nil {
 			return wrap("alias", err)
@@ -528,6 +533,14 @@ func load(ctx context.Context, q *queries.Queries, id string) (*domain.Advisory,
 			sev.Score = &v
 		}
 		a.Severity = append(a.Severity, sev)
+	}
+
+	ratings, err := q.ListPublisherRatings(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if len(ratings) > 0 {
+		a.PublisherRating = ratings[0]
 	}
 
 	prov, err := q.GetProvenance(ctx, id)

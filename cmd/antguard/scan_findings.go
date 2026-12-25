@@ -60,6 +60,7 @@ type scanRisk struct {
 	Model       string           `json:"model"`
 	Rules       []string         `json:"rules"`
 	Rating      domain.Rating    `json:"cvss_rating"`
+	Publisher   domain.Rating    `json:"publisher_rating"`
 	KEV         *scanKEV         `json:"kev"`
 	Malicious   bool             `json:"malicious"`
 	FixAvail    bool             `json:"fix_available"`
@@ -125,7 +126,7 @@ func findingJSON(check string, f *domain.Finding, pol *policyOutcome) scanFindin
 	if f.Risk.Model != "" {
 		out.Risk = &scanRisk{
 			Level: f.Risk.Level, Model: f.Risk.Model, Rules: append([]string{}, f.Risk.Rules...),
-			Rating: f.Risk.Signals.Rating, Malicious: f.Risk.Signals.Malicious,
+			Rating: f.Risk.Signals.Rating, Publisher: f.Risk.Signals.PublisherRating, Malicious: f.Risk.Signals.Malicious,
 			FixAvail: f.Risk.Signals.FixAvailable, EvaluatedAt: f.Risk.EvaluatedAt.UTC(),
 		}
 		if k := f.Risk.Signals.KEV; k != nil {

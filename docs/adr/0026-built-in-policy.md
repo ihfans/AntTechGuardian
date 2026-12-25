@@ -23,4 +23,4 @@ Until now every finding failed the scan, whether it was a malicious package or a
 - A scan can exit with 0 and still list findings. The report therefore ends with a separate policy line, and `warn` is a status of its own.
 - The JSON field `action` of cooldown findings is replaced by the `policy` object that all findings have.
 - `.antguard.yaml` is part of the scanned repository, so a pull request can relax the policy that judges it. The report shows the threshold and all exceptions; reading the policy from the base branch is separate work.
-- Advisories without a CVSS vector fail as `severity-unknown`. In the lockfiles of the test corpus most of them come from RustSec.
+- Advisories without a CVSS vector fail as `severity-unknown` (since [ADR-0044](0044-publisher-severity-rating.md) only if GitHub does not rate them either). In the lockfiles of the test corpus most of them come from RustSec.

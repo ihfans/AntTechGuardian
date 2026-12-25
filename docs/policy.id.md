@@ -13,7 +13,7 @@ Setelah scan mencocokkan paket dan memeriksa lockfile, policy menentukan temuan 
 | `kev-ransomware` | Entri KEV yang diketahui dipakai ransomware | Gagal |
 | `release-cooldown` | Versi yang dipublikasikan kurang dari `minimum_release_age` lalu (`AG-REL-001`, lihat [cooldown rilis](release-cooldown.id.md)) | Gagal; peringatan jika kena pengecualian darurat; diterima lewat pengecualian |
 | `severity-threshold` | Semua temuan lain yang punya tingkat risiko, termasuk [integritas lockfile](cli.id.md#integritas-lockfile), [dependency confusion](cli.id.md#dependency-confusion), dan [hardening CI](cli.id.md#hardening-ci) | Gagal mulai dari `policy.fail_severity` (default `high`), peringatan di bawahnya; temuan dependency confusion bisa diterima lewat pengecualian |
-| `severity-unknown` | Temuan tanpa tingkat risiko, misalnya advisory tanpa vector CVSS | Gagal: data yang tidak ada bukan berarti risikonya rendah |
+| `severity-unknown` | Temuan tanpa tingkat risiko, misalnya advisory tanpa vector CVSS yang juga tidak diberi rating oleh GitHub | Gagal: data yang tidak ada bukan berarti risikonya rendah |
 
 Beberapa aturan bisa berlaku untuk satu temuan; akibat yang terberat yang dipakai. `block-malware`, `kev-block`, `kev-ransomware`, dan `severity-unknown` tidak bisa dimatikan atau diberi pengecualian. Tingkat risiko dijelaskan di [model risiko](risk-model.md).
 

@@ -9,8 +9,9 @@
 //
 //  1. base: the most severe CVSS rating among the advisory records of the
 //     finding (critical, high, medium and low map to the risk level of the
-//     same name; none maps to informational). Without any rating the base
-//     is unknown, never low.
+//     same name; none maps to informational). A record without a CVSS
+//     vector counts with the rating its publisher states in words. Without
+//     any rating the base is unknown, never low.
 //  2. malicious: a malicious package is critical.
 //  3. kev: a vulnerability in the CISA KEV catalog is at least high.
 //  4. kev-ransomware: a KEV entry with known ransomware campaign use is
@@ -34,6 +35,7 @@ const Model = "risk-model/v0"
 // Rule identifiers recorded in [domain.Risk.Rules].
 const (
 	RuleBaseCVSS       = "base-cvss"
+	RuleBasePublisher  = "base-publisher-rating"
 	RuleBaseUnknown    = "base-unknown"
 	RuleMalicious      = "malicious"
 	RuleKEV            = "kev"
@@ -45,6 +47,9 @@ const (
 type Input struct {
 	// Rating is the most severe CVSS rating of the finding's records.
 	Rating domain.Rating
+	// PublisherRating is the most severe rating that a publisher states in
+	// words, among the records without a CVSS vector.
+	PublisherRating domain.Rating
 	// Malicious is set for a malicious package.
 	Malicious bool
 	// KEVKnown is true when a KEV catalog was available to check the
@@ -63,13 +68,14 @@ func Evaluate(in Input, now time.Time) domain.Risk {
 		Model:       Model,
 		EvaluatedAt: now.UTC(),
 		Signals: domain.RiskSignals{
-			Rating:       in.Rating,
-			KEV:          in.KEV,
-			Malicious:    in.Malicious,
-			FixAvailable: in.FixAvailable,
+			Rating:          in.Rating,
+			PublisherRating: in.PublisherRating,
+			KEV:             in.KEV,
+			Malicious:       in.Malicious,
+			FixAvailable:    in.FixAvailable,
 		},
 	}
-	switch in.Rating {
+	switch max(in.Rating, in.PublisherRating) {
 	case domain.RatingCritical:
 		r.Level = domain.RiskCritical
 	case domain.RatingHigh:
@@ -83,9 +89,12 @@ func Evaluate(in Input, now time.Time) domain.Risk {
 	default:
 		r.Level = domain.RiskUnknown
 	}
-	if r.Level == domain.RiskUnknown {
+	switch {
+	case r.Level == domain.RiskUnknown:
 		r.Rules = append(r.Rules, RuleBaseUnknown)
-	} else {
+	case in.PublisherRating > in.Rating:
+		r.Rules = append(r.Rules, RuleBasePublisher)
+	default:
 		r.Rules = append(r.Rules, RuleBaseCVSS)
 	}
 	if in.Malicious {

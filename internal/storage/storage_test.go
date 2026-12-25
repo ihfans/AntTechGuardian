@@ -138,7 +138,7 @@ func TestMigrateUpDownRoundtrip(t *testing.T) {
 	want := []string{
 		"advisories", "advisory_aliases", "advisory_cwes", "advisory_references", "affected",
 		"affected_ranges", "affected_versions", "data_licenses", "db_metadata", "kev_catalog",
-		"kev_cwes", "kev_entries", "provenance", "range_events", "release_coverage", "release_listings", "release_versions", "severities", "source_freshness",
+		"kev_cwes", "kev_entries", "provenance", "publisher_ratings", "range_events", "release_coverage", "release_listings", "release_versions", "severities", "source_freshness",
 	}
 	if got := userTables(t, s); !slices.Equal(got, want) {
 		t.Fatalf("tables after up = %v, want %v", got, want)

@@ -31,6 +31,11 @@ type Advisory struct {
 	// Severity lists severity scores, one entry per type and scoring source.
 	// An empty list means severity is not available, never "none".
 	Severity []Severity
+	// PublisherRating is the word with which the GitHub Advisory Database
+	// rates the advisory (database_specific.severity), as published, for
+	// example "MODERATE". It is not a score and is never turned into one.
+	// Empty when the source publishes none.
+	PublisherRating string
 	// CWEs lists weakness identifiers such as "CWE-79".
 	CWEs []string
 	// References lists upstream links.

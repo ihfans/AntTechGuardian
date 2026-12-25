@@ -520,9 +520,13 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 			if text := a.fixCommitsText(f.FixCommits); text != "" {
 				b.WriteString("      " + text + "\n")
 			}
-			b.WriteString("      " + a.loc.T("scan_finding_risk", map[string]any{
-				"Rating": a.loc.T(ratingKeys[f.Risk.Rating]), "Model": f.Risk.Model,
-				"Rules": strings.Join(f.Risk.Rules, ", "),
+			riskKey := "scan_finding_risk"
+			if f.Risk.Publisher != domain.RatingUnknown {
+				riskKey = "scan_finding_risk_publisher"
+			}
+			b.WriteString("      " + a.loc.T(riskKey, map[string]any{
+				"Rating": a.loc.T(ratingKeys[f.Risk.Rating]), "Publisher": a.loc.T(ratingKeys[f.Risk.Publisher]),
+				"Model": f.Risk.Model, "Rules": strings.Join(f.Risk.Rules, ", "),
 			}) + "\n")
 			b.WriteString(a.verdictText(f.Policy))
 			if len(f.Paths) > 0 && len(f.Paths[0]) > 1 {

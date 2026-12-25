@@ -7,6 +7,9 @@ DELETE FROM advisories WHERE id = ?;
 INSERT INTO advisories (id, summary, details, published, modified, withdrawn, data_license, malicious, raw)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
+-- name: InsertPublisherRating :exec
+INSERT INTO publisher_ratings (advisory_id, rating) VALUES (?, ?);
+
 -- name: InsertAlias :exec
 INSERT INTO advisory_aliases (advisory_id, ord, alias) VALUES (?, ?, ?);
 
@@ -39,6 +42,10 @@ INSERT INTO provenance (advisory_id, source, url, fetched_at, upstream_modified)
 -- name: GetAdvisory :one
 SELECT advisory_id, summary, details, published, modified, withdrawn, data_license, malicious
 FROM advisories WHERE id = ?;
+
+-- name: ListPublisherRatings :many
+-- At most one row: the rating of the record with this key.
+SELECT rating FROM publisher_ratings WHERE advisory_id = ?;
 
 -- name: ListRecordKeys :many
 -- The records of every source with this advisory ID.

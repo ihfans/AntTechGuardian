@@ -264,6 +264,20 @@ func (q *Queries) InsertProvenance(ctx context.Context, arg InsertProvenancePara
 	return err
 }
 
+const insertPublisherRating = `-- name: InsertPublisherRating :exec
+INSERT INTO publisher_ratings (advisory_id, rating) VALUES (?, ?)
+`
+
+type InsertPublisherRatingParams struct {
+	AdvisoryID string
+	Rating     string
+}
+
+func (q *Queries) InsertPublisherRating(ctx context.Context, arg InsertPublisherRatingParams) error {
+	_, err := q.exec(ctx, q.insertPublisherRatingStmt, insertPublisherRating, arg.AdvisoryID, arg.Rating)
+	return err
+}
+
 const insertRange = `-- name: InsertRange :exec
 INSERT INTO affected_ranges (advisory_id, affected_ord, ord, type, repo) VALUES (?, ?, ?, ?, ?)
 `
@@ -572,6 +586,34 @@ func (q *Queries) ListDataLicenses(ctx context.Context) ([]DataLicense, error) {
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPublisherRatings = `-- name: ListPublisherRatings :many
+SELECT rating FROM publisher_ratings WHERE advisory_id = ?
+`
+
+// At most one row: the rating of the record with this key.
+func (q *Queries) ListPublisherRatings(ctx context.Context, advisoryID string) ([]string, error) {
+	rows, err := q.query(ctx, q.listPublisherRatingsStmt, listPublisherRatings, advisoryID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var rating string
+		if err := rows.Scan(&rating); err != nil {
+			return nil, err
+		}
+		items = append(items, rating)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

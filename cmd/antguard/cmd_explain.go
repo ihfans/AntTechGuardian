@@ -977,8 +977,19 @@ func (a *app) writeRiskContext(b *strings.Builder, f *explainFinding) {
 		"Level": a.loc.T(riskKeys[f.Risk.Level]), "Model": f.Risk.Model, "Rules": strings.Join(f.Risk.Rules, ", "),
 	})}}
 	scored := false
+	var stated []textField
 	for _, e := range f.Evidence {
 		if domain.EvidenceKind(e.Kind) != domain.EvidenceSeverity {
+			continue
+		}
+		if e.Facts["type"] == domain.SeverityTypePublisher {
+			key := "explain_publisher_rating"
+			if e.Facts["rating"] == domain.RatingUnknown.String() {
+				key = "explain_publisher_rating_unknown"
+			}
+			stated = append(stated, textField{a.loc.T("explain_label_publisher"), a.loc.T(key, map[string]any{
+				"Published": quote(e.Facts["published"]), "Advisory": quote(e.Facts["advisory"]),
+			})})
 			continue
 		}
 		scored = true
@@ -1000,6 +1011,7 @@ func (a *app) writeRiskContext(b *strings.Builder, f *explainFinding) {
 	if !scored {
 		fields = append(fields, textField{"CVSS", a.loc.T("explain_cvss_none")})
 	}
+	fields = append(fields, stated...)
 	kev := a.loc.T("explain_kev_not_listed")
 	switch {
 	case f.Risk.KEV != nil:

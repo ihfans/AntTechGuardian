@@ -564,6 +564,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 	var commits []domain.FixCommit
 	var evidence []domain.Evidence
 	var scored []severity.Scored
+	stated := domain.RatingUnknown
 	for _, r := range affected {
 		if r.adv.IsMalicious() {
 			kind = domain.FindingMalicious
@@ -584,12 +585,17 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 			scored = append(scored, sc)
 			evidence = append(evidence, severityEvidence(r.adv, sc))
 		}
+		if rating, ok := severity.PublisherRating(r.adv); ok {
+			stated = max(stated, rating)
+			evidence = append(evidence, publisherRatingEvidence(r.adv, rating))
+		}
 	}
 	in := risk.Input{
-		Rating:       severity.Highest(scored),
-		Malicious:    kind == domain.FindingMalicious,
-		KEVKnown:     kevKnown,
-		FixAvailable: len(fixed) > 0,
+		Rating:          severity.Highest(scored),
+		PublisherRating: stated,
+		Malicious:       kind == domain.FindingMalicious,
+		KEVKnown:        kevKnown,
+		FixAvailable:    len(fixed) > 0,
 	}
 	if k := strongestKEV(kevs); k != nil {
 		in.KEV = &k.KEV
@@ -892,6 +898,21 @@ func severityEvidence(adv *domain.Advisory, sc severity.Scored) domain.Evidence 
 		facts["error"] = oneLine(sc.Err.Error())
 	}
 	return domain.Evidence{Kind: domain.EvidenceSeverity, Source: src, Facts: facts}
+}
+
+// publisherRatingEvidence records the rating that a record without a CVSS
+// vector states in words. It has no score, computed or published.
+func publisherRatingEvidence(adv *domain.Advisory, rating domain.Rating) domain.Evidence {
+	src := adv.Provenance.Source
+	if src == "" {
+		src = "unknown"
+	}
+	return domain.Evidence{Kind: domain.EvidenceSeverity, Source: src, Facts: map[string]string{
+		"advisory":  string(adv.ID),
+		"type":      domain.SeverityTypePublisher,
+		"published": oneLine(adv.PublisherRating),
+		"rating":    rating.String(),
+	}}
 }
 
 // lookupKEV returns the KEV entries of the identifiers of a group,

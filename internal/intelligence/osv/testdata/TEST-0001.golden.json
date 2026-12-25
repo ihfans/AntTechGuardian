@@ -92,6 +92,7 @@
         "Source": "osv"
       }
     ],
+    "PublisherRating": "",
     "CWEs": [
       "CWE-79"
     ],

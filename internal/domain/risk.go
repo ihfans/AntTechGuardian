@@ -86,8 +86,11 @@ type EPSS struct {
 // RiskSignals are the inputs the risk model evaluated. Nil pointers mean the
 // signal is not available.
 type RiskSignals struct {
-	// Rating is the qualitative severity of the advisory.
+	// Rating is the qualitative rating of the CVSS scores of the advisory.
 	Rating Rating
+	// PublisherRating is the rating that the publisher states in words, for
+	// records without a CVSS vector. No score belongs to it.
+	PublisherRating Rating
 	// KEV is set when the vulnerability is in the CISA KEV catalog.
 	KEV *KEV
 	// EPSS is set when an EPSS score is available.

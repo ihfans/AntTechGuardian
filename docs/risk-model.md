@@ -6,13 +6,15 @@
 
 Rules are applied in this order. Each rule that decides or changes the level is recorded in `risk.rules` of the finding.
 
-1. **`base-cvss`**: the base level is the most severe CVSS rating among the advisory records that found the installed version affected. `critical`, `high`, `medium` and `low` map to the risk level of the same name; a score of 0.0 (`none`) maps to `informational`. **`base-unknown`**: without any rating the level is `unknown`, never `low`.
+1. **`base-cvss`**: the base level is the most severe CVSS rating among the advisory records that found the installed version affected. `critical`, `high`, `medium` and `low` map to the risk level of the same name; a score of 0.0 (`none`) maps to `informational`. **`base-publisher-rating`**: the level comes from a rating that the publisher states in words, see below. **`base-unknown`**: without any rating the level is `unknown`, never `low`.
 2. **`malicious`**: a malicious package is `critical`.
 3. **`kev`**: a vulnerability in the CISA KEV catalog (matched through the CVE identifiers of the advisory and its aliases) is at least `high`.
 4. **`kev-ransomware`**: a KEV entry with `knownRansomwareCampaignUse = Known` is `critical`.
 5. **`kev-unavailable`**: when the database holds no KEV catalog, rules 3 and 4 cannot be evaluated, and the finding says so.
 
 CVSS scores: OSV records publish CVSS vectors but no scores, so the base score is computed from the vector with the rules of the CVSS version the vector names (3.0, 3.1 or 4.0) and marked as `computed` in the `severity` evidence of the finding. CVSS v2 vectors and vectors that do not parse give no score and the rating `not available`, never 0. Every severity entry of every record is kept in the evidence; none replaces another.
+
+Ratings in words: the GitHub Advisory Database rates its advisories as `LOW`, `MODERATE`, `HIGH` or `CRITICAL`, also when it publishes no CVSS vector. For a record without a vector this rating is used as `low`, `medium`, `high` or `critical`. It is the judgement of the publisher, not a score, and `antguard` never derives a number from it: the evidence has the type `publisher_rating` and the word as published, and the report keeps it in `publisher_rating`, apart from `cvss_rating`. Among several records the most severe rating decides, whichever kind it is; `base-publisher-rating` is recorded only when the stated rating is higher than every CVSS rating. Any other word, and a record whose vector gives no score, stay unknown ([ADR-0044](adr/0044-publisher-severity-rating.md)).
 
 Not evaluated by `v0`: EPSS, public exploits, SSVC, reachability, exposure, end-of-life status and the age of the vulnerability.
 

@@ -87,6 +87,7 @@ type report struct {
 				Ransomware string `json:"known_ransomware_campaign_use"`
 			} `json:"kev"`
 			Rating    string `json:"cvss_rating"`
+			Publisher string `json:"publisher_rating"`
 			Malicious bool   `json:"malicious"`
 		} `json:"risk"`
 		Policy *Policy `json:"policy"`
@@ -207,7 +208,12 @@ func (c *Corpus) Compare(cs *Case, data []byte) (*Outcome, error) {
 		}
 		kev, rating, malicious := "", "", false
 		if f.Risk != nil {
+			// The labels name the most severe rating, whether it comes
+			// from a vector or from the publisher.
 			rating, malicious = f.Risk.Rating, f.Risk.Malicious
+			if p := slices.Index(severities, f.Risk.Publisher); p >= 0 && p < slices.Index(severities, rating) {
+				rating = f.Risk.Publisher
+			}
 			if f.Risk.KEV != nil {
 				kev = "listed"
 				if f.Risk.KEV.Ransomware == "Known" {

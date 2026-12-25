@@ -196,6 +196,7 @@
           "AG-CI-001"
         ],
         "cvss_rating": "unknown",
+        "publisher_rating": "unknown",
         "kev": null,
         "malicious": false,
         "fix_available": false,
@@ -251,6 +252,7 @@
           "AG-CI-004"
         ],
         "cvss_rating": "unknown",
+        "publisher_rating": "unknown",
         "kev": null,
         "malicious": false,
         "fix_available": false,

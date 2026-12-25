@@ -170,6 +170,10 @@ func Normalize(data []byte, prov Provenance) (*Normalized, error) {
 		a.DataLicense = l
 	}
 	a.CWEs = cwes(r.DatabaseSpecific)
+	if a.PublisherRating, err = publisherRating(id, r.DatabaseSpecific); err != nil {
+		// Without it the severity is unknown, which fails a scan.
+		note("database_specific.severity", "%v", err)
+	}
 
 	for i, rf := range r.References {
 		if rf.URL == "" {
@@ -273,6 +277,31 @@ func lastKnownAffected(raw json.RawMessage) (string, error) {
 		return "", errors.New("not a string")
 	}
 	return s, nil
+}
+
+// maxPublisherRating bounds a stored rating, in bytes. The migration that
+// fills older databases uses the same limit.
+const maxPublisherRating = 64
+
+// publisherRating returns database_specific.severity of a record of the
+// GitHub Advisory Database as published, or "" when there is none. Other
+// databases use the field with meanings of their own.
+func publisherRating(id domain.AdvisoryID, v any) (string, error) {
+	m, ok := v.(map[string]any)
+	if !ok || id.Kind() != domain.IDKindGHSA {
+		return "", nil
+	}
+	switch s := m["severity"].(type) {
+	case nil:
+		return "", nil
+	case string:
+		if len(s) > maxPublisherRating {
+			return "", fmt.Errorf("longer than %d bytes", maxPublisherRating)
+		}
+		return s, nil
+	default:
+		return "", errors.New("not a string")
+	}
 }
 
 // cwes extracts weakness identifiers from database_specific.cwe_ids, where

@@ -29,7 +29,8 @@ raise the priority of exploited vulnerabilities.
 - **Every entry stays visible.** Each severity entry of each record of the
   finding is recorded as `severity` evidence; none replaces another.
 - **Base level.** The most severe rating among the records that found the
-  version affected. Taking the most severe one is conservative: different
+  version affected (extended to ratings in words by
+  [ADR-0044](0044-publisher-severity-rating.md)). Taking the most severe one is conservative: different
   sources disagree, and a lower one should not hide a higher one.
 - **Rules.** `risk-model/v0`, documented in `docs/risk-model.md`:
   malicious package is critical; KEV is at least high; KEV with known

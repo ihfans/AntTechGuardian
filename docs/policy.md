@@ -13,7 +13,7 @@ After a scan has matched packages and checked lockfiles, the policy decides whic
 | `kev-ransomware` | A KEV entry with known ransomware use | Fails |
 | `release-cooldown` | A version published less than `minimum_release_age` ago (`AG-REL-001`, see [release cooldown](release-cooldown.md)) | Fails; a warning under the emergency exemption; accepted under an exception |
 | `severity-threshold` | Every other finding with a risk level, including [lockfile integrity](cli.md#lockfile-integrity), [dependency confusion](cli.md#dependency-confusion) and [CI hardening](cli.md#ci-hardening) | Fails from `policy.fail_severity` on (default `high`), a warning below it; dependency confusion findings can be accepted under an exception |
-| `severity-unknown` | A finding without a risk level, for example an advisory without a CVSS vector | Fails: missing data is not low risk |
+| `severity-unknown` | A finding without a risk level, for example an advisory without a CVSS vector that GitHub does not rate either | Fails: missing data is not low risk |
 
 Several rules can apply to one finding; the strongest effect counts. `block-malware`, `kev-block`, `kev-ransomware` and `severity-unknown` cannot be turned off or given exceptions. The risk level is explained in the [risk model](risk-model.md).
 

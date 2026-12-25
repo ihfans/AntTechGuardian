@@ -25,6 +25,10 @@ func TestEvaluate(t *testing.T) {
 		{"low cvss", Input{Rating: domain.RatingLow, KEVKnown: true}, domain.RiskLow, []string{RuleBaseCVSS}},
 		{"none is informational", Input{Rating: domain.RatingNone, KEVKnown: true}, domain.RiskInformational, []string{RuleBaseCVSS}},
 		{"missing rating is unknown, not low", Input{KEVKnown: true}, domain.RiskUnknown, []string{RuleBaseUnknown}},
+		{"stated rating", Input{PublisherRating: domain.RatingMedium, KEVKnown: true}, domain.RiskMedium, []string{RuleBasePublisher}},
+		{"stated rating above cvss", Input{Rating: domain.RatingLow, PublisherRating: domain.RatingHigh, KEVKnown: true}, domain.RiskHigh, []string{RuleBasePublisher}},
+		{"stated rating does not lower cvss", Input{Rating: domain.RatingHigh, PublisherRating: domain.RatingLow, KEVKnown: true}, domain.RiskHigh, []string{RuleBaseCVSS}},
+		{"kev raises a stated low", Input{PublisherRating: domain.RatingLow, KEVKnown: true, KEV: kev}, domain.RiskHigh, []string{RuleBasePublisher, RuleKEV}},
 		{"malicious is critical", Input{Malicious: true, KEVKnown: true}, domain.RiskCritical, []string{RuleBaseUnknown, RuleMalicious}},
 		{"malicious with low cvss", Input{Rating: domain.RatingLow, Malicious: true, KEVKnown: true}, domain.RiskCritical, []string{RuleBaseCVSS, RuleMalicious}},
 		{"kev raises low to high", Input{Rating: domain.RatingLow, KEVKnown: true, KEV: kev}, domain.RiskHigh, []string{RuleBaseCVSS, RuleKEV}},
@@ -42,7 +46,7 @@ func TestEvaluate(t *testing.T) {
 			if r.Model != Model || !r.EvaluatedAt.Equal(now) || r.EvaluatedAt.Location() != time.UTC {
 				t.Errorf("model %q evaluated %v", r.Model, r.EvaluatedAt)
 			}
-			if r.Signals.Rating != tt.in.Rating || r.Signals.KEV != tt.in.KEV || r.Signals.Malicious != tt.in.Malicious {
+			if r.Signals.Rating != tt.in.Rating || r.Signals.PublisherRating != tt.in.PublisherRating || r.Signals.KEV != tt.in.KEV || r.Signals.Malicious != tt.in.Malicious {
 				t.Errorf("signals = %+v", r.Signals)
 			}
 			if err := r.Validate(); err != nil {

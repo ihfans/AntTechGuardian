@@ -82,7 +82,8 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   `medium`, `low`, `informational`, `unknown`) dari aturan
   [`risk-model/v0`](risk-model.md) (dalam bahasa Inggris): rating CVSS
   paling parah dari record advisory-nya (dihitung dari vector yang
-  dipublikasikan), dinaikkan ke `critical` untuk paket berbahaya, minimal
+  dipublikasikan; untuk record tanpa vector, rating yang dinyatakan GitHub
+  dengan kata), dinaikkan ke `critical` untuk paket berbahaya, minimal
   `high` untuk kerentanan di katalog CISA KEV, dan `critical` bila dipakai
   kampanye ransomware. Tanpa katalog KEV di database, temuan mencatat
   bahwa KEV tidak bisa dicek. Temuan diurutkan dari yang paling mendesak.
@@ -609,7 +610,7 @@ by:sumberdev · https://sumberdev.com
 | `coverage` | `complete`, `allow_partial`, dan `files[]` (`path` relatif terhadap target, `ecosystem`, `status`, `detail`, dan untuk file yang diakui `acknowledgement` berisi `reason`, `expires`, `expired`), urut menurut path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) untuk ekosistem yang dipakai, `licenses[]` datanya (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` bila database tidak punya katalog KEV atau tidak dibuka, jadi eksploitasi tidak diperiksa), `max_age_override`. |
 | `packages[]` | Semua paket hasil scan, urut menurut Package URL: field `package` di bawah, `unresolved` (`true` bila versinya bukan rilis yang pasti), `compared` (`true` bila versinya dicocokkan dengan advisory; `false` bukan berarti lolos), `ref_kind` (hanya untuk [GitHub Actions](#github-actions)), dan `locations[]`. |
-| `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
+| `findings[]` | Temuan semua pemeriksaan, yang paling mendesak di atas dan yang tanpa penilaian risiko di akhir: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` atau `rule_id`, `aliases`, `package` (tidak ada bila temuan aturan bukan tentang versi paket; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (versi rilis, sesuai publikasi; kosong bila advisory hanya menyebut commit perbaikan), `fix_commits[]` (`repo`, `commit`: commit yang memperbaiki kerentanan di kode sumber, bukan versi untuk dipasang; tidak mengubah `fix_available`), `paths` (hingga 5 jalur dependency berupa package URL), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; termasuk `severity` untuk setiap entri CVSS, atau dengan tipe `publisher_rating` untuk rating berupa kata, dan `exploitation` untuk entri KEV), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` untuk temuan cooldown rilis, yang tidak punya level; selain itu `level`, `model`, `rules`, `cvss_rating`, `publisher_rating` (dinyatakan dengan kata untuk record tanpa vector CVSS, bukan skor), `kev` berisi `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (hanya cooldown rilis: `status` `violation`, `exempt`, atau `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`), dan `policy` (`action` `fail`, `warn`, atau `ignore`, `rules`, serta `reason` dan `expires` untuk pengecualian). |
 | `remediations[]` | [Saran upgrade](#saran-upgrade), satu per versi paket dan file: `package`, `location`, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` untuk versi tujuan (`advisories`, `release_age`, `release_age_reason`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` atau `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]`, dan `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
 | `release_cooldown` | Yang diperiksa oleh [cooldown rilis](release-cooldown.id.md): setelannya, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
@@ -652,7 +653,8 @@ Untuk setiap versi paket yang terdampak ditampilkan aliasnya, versi
 perbaikan yang dipublikasikan beserta yang terendah di atas versi
 terpasang, buktinya (range terdampak, identitas paket, sumber advisory,
 file), dependency path sebagai tree, konteks risiko (level dan aturannya,
-CVSS dengan vector dan apakah skornya dihitung antguard, CISA KEV dengan
+CVSS dengan vector dan apakah skornya dihitung antguard, rating yang
+dinyatakan GitHub untuk record tanpa vector, CISA KEV dengan
 pemakaian ransomware), dan lima dimensi confidence. EPSS, reachability,
 dan provenance belum tersedia dan ditampilkan apa adanya. Setelah itu ada
 [saran upgrade](#saran-upgrade).
@@ -872,7 +874,8 @@ Yang dilakukan:
   dikirim, dan batasnya ada di [network.md](network.md)). Ekspor yang tidak
   berubah sejak pembaruan terakhir (ETag sama) tidak diunduh ulang.
 - Mengubah setiap record ke model advisory kanonik: alias, paket terdampak
-  beserta range, event, dan versi, vektor severity per sumber, record yang
+  beserta range, event, dan versi, vektor severity per sumber, rating yang
+  dinyatakan GitHub dengan kata, record yang
   ditarik (withdrawn), record paket berbahaya (`MAL-*`, atau record dengan
   alias `MAL-*`), referensi, dan CWE. Record OSV asli disimpan apa adanya.
   Tidak ada yang dikarang: tanggal yang tidak ada tetap tidak diketahui, dan

@@ -39,7 +39,10 @@ const (
 	// EvidenceSeverity: a severity score of one advisory record. Facts:
 	// "advisory", "type", "vector", "score" (absent when it cannot be
 	// computed), "rating", "computed" ("true" when antguard computed the
-	// score from the vector), "error" (why no score is available).
+	// score from the vector), "error" (why no score is available). With the
+	// type [SeverityTypePublisher] the record has no vector, and the facts
+	// are "advisory", "type", "published" (the word used by the publisher)
+	// and "rating".
 	EvidenceSeverity EvidenceKind = "severity"
 	// EvidenceReleaseAge: when the version was published and how that
 	// compares with the release cooldown. Facts: "published",
@@ -58,6 +61,11 @@ const (
 	// "ref_kind".
 	EvidenceWorkflow EvidenceKind = "ci_workflow"
 )
+
+// SeverityTypePublisher is the "type" of [EvidenceSeverity] for a rating that
+// the publisher states in words instead of a CVSS vector. It is not a
+// [SeverityType]: there is no score.
+const SeverityTypePublisher = "publisher_rating"
 
 // Valid reports whether k is a defined kind.
 func (k EvidenceKind) Valid() bool {

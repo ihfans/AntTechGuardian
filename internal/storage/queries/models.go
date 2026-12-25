@@ -117,6 +117,11 @@ type Provenance struct {
 	UpstreamModified sql.NullString
 }
 
+type PublisherRating struct {
+	AdvisoryID string
+	Rating     string
+}
+
 type RangeEvent struct {
 	AdvisoryID  string
 	AffectedOrd int64

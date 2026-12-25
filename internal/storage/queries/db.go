@@ -110,6 +110,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.insertProvenanceStmt, err = db.PrepareContext(ctx, insertProvenance); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertProvenance: %w", err)
 	}
+	if q.insertPublisherRatingStmt, err = db.PrepareContext(ctx, insertPublisherRating); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertPublisherRating: %w", err)
+	}
 	if q.insertRangeStmt, err = db.PrepareContext(ctx, insertRange); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertRange: %w", err)
 	}
@@ -157,6 +160,9 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.listKEVMappedEcosystemsStmt, err = db.PrepareContext(ctx, listKEVMappedEcosystems); err != nil {
 		return nil, fmt.Errorf("error preparing query ListKEVMappedEcosystems: %w", err)
+	}
+	if q.listPublisherRatingsStmt, err = db.PrepareContext(ctx, listPublisherRatings); err != nil {
+		return nil, fmt.Errorf("error preparing query ListPublisherRatings: %w", err)
 	}
 	if q.listRangeEventsStmt, err = db.PrepareContext(ctx, listRangeEvents); err != nil {
 		return nil, fmt.Errorf("error preparing query ListRangeEvents: %w", err)
@@ -345,6 +351,11 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing insertProvenanceStmt: %w", cerr)
 		}
 	}
+	if q.insertPublisherRatingStmt != nil {
+		if cerr := q.insertPublisherRatingStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertPublisherRatingStmt: %w", cerr)
+		}
+	}
 	if q.insertRangeStmt != nil {
 		if cerr := q.insertRangeStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing insertRangeStmt: %w", cerr)
@@ -423,6 +434,11 @@ func (q *Queries) Close() error {
 	if q.listKEVMappedEcosystemsStmt != nil {
 		if cerr := q.listKEVMappedEcosystemsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listKEVMappedEcosystemsStmt: %w", cerr)
+		}
+	}
+	if q.listPublisherRatingsStmt != nil {
+		if cerr := q.listPublisherRatingsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listPublisherRatingsStmt: %w", cerr)
 		}
 	}
 	if q.listRangeEventsStmt != nil {
@@ -562,6 +578,7 @@ type Queries struct {
 	insertKEVCWEStmt             *sql.Stmt
 	insertKEVEntryStmt           *sql.Stmt
 	insertProvenanceStmt         *sql.Stmt
+	insertPublisherRatingStmt    *sql.Stmt
 	insertRangeStmt              *sql.Stmt
 	insertRangeEventStmt         *sql.Stmt
 	insertReferenceStmt          *sql.Stmt
@@ -578,6 +595,7 @@ type Queries struct {
 	listKEVIDsForAdvisoryStmt    *sql.Stmt
 	listKEVMappedStmt            *sql.Stmt
 	listKEVMappedEcosystemsStmt  *sql.Stmt
+	listPublisherRatingsStmt     *sql.Stmt
 	listRangeEventsStmt          *sql.Stmt
 	listRangesStmt               *sql.Stmt
 	listRecordKeysStmt           *sql.Stmt
@@ -626,6 +644,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		insertKEVCWEStmt:             q.insertKEVCWEStmt,
 		insertKEVEntryStmt:           q.insertKEVEntryStmt,
 		insertProvenanceStmt:         q.insertProvenanceStmt,
+		insertPublisherRatingStmt:    q.insertPublisherRatingStmt,
 		insertRangeStmt:              q.insertRangeStmt,
 		insertRangeEventStmt:         q.insertRangeEventStmt,
 		insertReferenceStmt:          q.insertReferenceStmt,
@@ -642,6 +661,7 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		listKEVIDsForAdvisoryStmt:    q.listKEVIDsForAdvisoryStmt,
 		listKEVMappedStmt:            q.listKEVMappedStmt,
 		listKEVMappedEcosystemsStmt:  q.listKEVMappedEcosystemsStmt,
+		listPublisherRatingsStmt:     q.listPublisherRatingsStmt,
 		listRangeEventsStmt:          q.listRangeEventsStmt,
 		listRangesStmt:               q.listRangesStmt,
 		listRecordKeysStmt:           q.listRecordKeysStmt,

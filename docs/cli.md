@@ -81,7 +81,8 @@ selects another database file. The scan never uses the network.
 - **Risk.** Each finding gets a risk level (`critical`, `high`, `medium`,
   `low`, `informational`, `unknown`) from the rules of
   [`risk-model/v0`](risk-model.md): the most severe CVSS rating of its
-  advisory records (computed from the published vectors), raised to
+  advisory records (computed from the published vectors; for a record
+  without a vector, the rating that GitHub states in words), raised to
   `critical` for a malicious package, to at least `high` for a
   vulnerability in the CISA KEV catalog and to `critical` for known
   ransomware use. Without a KEV catalog in the database the finding says
@@ -591,7 +592,7 @@ by:sumberdev · https://sumberdev.com
 | `coverage` | `complete`, `allow_partial` and `files[]` (`path` relative to the target, `ecosystem`, `status`, `detail`, and for an acknowledged file `acknowledgement` with `reason`, `expires`, `expired`), sorted by path. |
 | `database` | `status` (`not_needed`, `missing`, `incomplete`, `stale`, `fresh`), `sources[]` (`source`, `fetched_at`, `age_seconds`, `max_age_seconds`, `stale`) for the ecosystems in use, `licenses[]` of their data (`source`, `license`, `attribution`, `url`), `missing_ecosystems`, `enforced`, `kev_available` (`false` when the database has no KEV catalog or was not opened, so exploitation was not checked), `max_age_override`. |
 | `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `compared` (`true` when the version was compared with advisories; `false` is not a pass), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
-| `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
+| `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry, or with the type `publisher_rating` for a rating in words, and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `publisher_rating` (stated in words for a record without a CVSS vector, not a score), `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
 | `remediations[]` | [Suggested upgrades](#upgrade-suggestions), one per package version and file: `package`, `location`, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` of the target (`advisories`, `release_age`, `release_age_reason`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` or `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]` and `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
 | `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
@@ -634,7 +635,8 @@ For every affected package version it shows the aliases, the published
 fixed versions with the lowest one above the installed version, the
 evidence (affected range, package identity, advisory source, file), the
 dependency paths as a tree, the risk context (level and rules, CVSS with
-its vector and whether antguard computed the score, CISA KEV with
+its vector and whether antguard computed the score, the rating stated by
+GitHub for a record without a vector, CISA KEV with
 ransomware use) and the five confidence dimensions. EPSS, reachability,
 and provenance are not available yet and are shown as such. The
 [suggested upgrades](#upgrade-suggestions) follow.
@@ -853,6 +855,7 @@ What it does:
   did not change since the last update (same ETag) is not downloaded again.
 - Converts every record to the canonical advisory model: aliases, affected
   packages with ranges, events and versions, severity vectors per source,
+  the rating that GitHub states in words,
   withdrawn records, malicious package records (`MAL-*`, or records with a
   `MAL-*` alias), references and CWEs. The original OSV record is stored
   unchanged. Nothing is invented: a missing date stays unknown, and severity

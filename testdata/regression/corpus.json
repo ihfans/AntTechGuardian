@@ -69,30 +69,6 @@
       "want": "1: POLICY_FAIL severity-threshold",
       "got": "0: ",
       "reason": "The rule does not look at issue_comment and other events than pull_request_target and workflow_run. docs/adr/0035-ci-hardening-rules.md names this limit."
-    },
-    {
-      "case": "pypi/listed-version-tahoe-vulnerable",
-      "kind": "detail",
-      "subject": "tahoe-lafs 1.9 GHSA-v62p-cjv8-35xh severity",
-      "want": "medium",
-      "got": "unknown",
-      "reason": "GitHub rates the advisory as moderate in database_specific.severity but publishes no CVSS vector. antguard reads only vectors (docs/risk-model.md), so the level is unknown, which fails the scan."
-    },
-    {
-      "case": "pypi/listed-version-tahoe-vulnerable",
-      "kind": "detail",
-      "subject": "tahoe-lafs 1.9 GHSA-v62p-cjv8-35xh policy",
-      "want": "warn: severity-threshold",
-      "got": "fail: severity-unknown",
-      "reason": "GitHub rates the advisory as moderate in database_specific.severity but publishes no CVSS vector. antguard reads only vectors (docs/risk-model.md), so the level is unknown, which fails the scan."
-    },
-    {
-      "case": "pypi/listed-version-tahoe-vulnerable",
-      "kind": "exit",
-      "subject": "exit",
-      "want": "0: ",
-      "got": "1: POLICY_FAIL severity-unknown",
-      "reason": "GitHub rates the advisory as moderate in database_specific.severity but publishes no CVSS vector. antguard reads only vectors (docs/risk-model.md), so the level is unknown, which fails the scan."
     }
   ]
 }

@@ -105,6 +105,29 @@ func fromVector(s domain.Severity) (score float64, version string, err error) {
 	return 0, "", fmt.Errorf("unsupported vector %q", v)
 }
 
+// PublisherRating returns the rating that the publisher gave the advisory in
+// words, for an advisory without any severity entry, and whether that applies.
+// It is the publisher's judgement, not a score, so there is no number for it.
+// A word other than the four of the GitHub Advisory Database is
+// [domain.RatingUnknown]. An advisory with a vector is rated by the vector
+// alone, also when no score can be computed from it.
+func PublisherRating(a *domain.Advisory) (domain.Rating, bool) {
+	if a.PublisherRating == "" || len(a.Severity) > 0 {
+		return domain.RatingUnknown, false
+	}
+	switch a.PublisherRating {
+	case "CRITICAL":
+		return domain.RatingCritical, true
+	case "HIGH":
+		return domain.RatingHigh, true
+	case "MODERATE":
+		return domain.RatingMedium, true
+	case "LOW":
+		return domain.RatingLow, true
+	}
+	return domain.RatingUnknown, true
+}
+
 // Highest returns the most severe rating among scored entries, or
 // [domain.RatingUnknown] when none has a score.
 func Highest(scored []Scored) domain.Rating {
