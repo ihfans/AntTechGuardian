@@ -82,16 +82,18 @@ func join(at, key string) string {
 func (m *manifestParser) toolEnvironments(tool map[string]any) error {
 	for _, e := range []struct {
 		name string
+		asks *indexes
 		read func(map[string]any) error
 	}{
-		{"hatch", func(t map[string]any) error { return m.hatch("tool.hatch", t) }},
-		{"pixi", func(t map[string]any) error { return m.pixi("tool.pixi", t) }},
-		{"rye", m.rye},
-		{"tox", m.toxTable},
-		{"uv", func(t map[string]any) error { return m.extraBuildRequires(t, "tool.uv") }},
+		{"hatch", nil, func(t map[string]any) error { return m.hatch("tool.hatch", t) }},
+		{"pixi", m.tools.pixi, func(t map[string]any) error { return m.pixi("tool.pixi", t) }},
+		{"rye", m.tools.rye, m.rye},
+		{"tox", nil, m.toxTable},
+		{"uv", m.tools.uv, func(t map[string]any) error { return m.extraBuildRequires(t, "tool.uv") }},
 	} {
 		t, err := subTable(tool, "tool", e.name)
 		if err == nil {
+			m.asks = e.asks
 			err = e.read(t)
 		}
 		if err != nil {
@@ -225,7 +227,12 @@ func (m *manifestParser) hatch(at string, t map[string]any) error {
 	if err := m.hatchSources(t, at); err != nil {
 		return err
 	}
-	if err := eachTable(t, at, "envs", m.hatchEnv); err != nil {
+	err = eachTable(t, at, "envs", func(env string, t map[string]any) error {
+		m.asks = m.tools.hatch[strings.TrimPrefix(env, join(at, "envs")+".")]
+		return m.hatchEnv(env, t)
+	})
+	m.asks = nil
+	if err != nil {
 		return err
 	}
 	build, err := subTable(t, at, "build")
@@ -435,6 +442,8 @@ func (m *manifestParser) pixiFeature(at string, t map[string]any, scope domain.S
 		}
 		if s, ok := tableSource(t); ok {
 			e = fromSource(e, &s)
+		} else if url := text(t["index"]); url != "" {
+			e.req.Registries = []string{domain.RegistryURL(url)}
 		}
 		m.separate(e, scope)
 	}

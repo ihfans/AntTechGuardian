@@ -51,20 +51,25 @@ func parseToolFile(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResu
 	var t map[string]any
 	if _, err = toml.Decode(string(data), &t); err == nil {
 		m := newToolParser(ctx, fsys, p)
+		r := &indexRefs{path: p, data: data}
 		switch path.Base(p) {
 		case hatchTOML:
+			m.tools.hatch = hatchIndexes(t, r)
 			err = m.hatch("", t)
 		case pixiTOML:
+			m.asks = pixiIndexes(t, r)
 			m.pixiLock = readPixiRecord(fsys, sibling(p, pixiLock))
 			err = m.pixi("", t)
 		case uvTOML:
 			// The other settings with dependencies, such as constraints, are
 			// ignored by uv in this file or install nothing.
+			m.asks = uvIndexes(t, r)
 			err = m.extraBuildRequires(t, "")
 		case toxTOML:
 			err = m.toxTable(t)
 		}
 		if err == nil {
+			m.regs = append(m.regs, r.refs...)
 			return m.build()
 		}
 	}

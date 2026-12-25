@@ -228,6 +228,37 @@ func TestScanNpmrcDoesNotWidenTrust(t *testing.T) {
 	}
 }
 
+// The indexes in the tables of Python tools are reported, never trusted.
+func TestScanReportsIndexesOfPythonTools(t *testing.T) {
+	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
+	const index = "https://bot:hunter2@pypi.example.invalid/hunter2/simple?token=hunter2"
+	for name, tt := range map[string]struct {
+		file, code string
+		want       []string
+		exit       domain.ExitCode
+	}{
+		"uv":       {"pyproject.toml", "[[tool.uv.index]]\nurl = \"" + index + "\"\n", []string{"005 medium https://pypi.example.invalid"}, 0},
+		"uv.toml":  {"uv.toml", "extra-index-url = [\"" + index + "\"]\n", []string{"005 medium https://pypi.example.invalid"}, 0},
+		"poetry":   {"pyproject.toml", "[[tool.poetry.source]]\nname = \"x\"\nurl = \"" + index + "\"\n", []string{"005 medium https://pypi.example.invalid"}, 0},
+		"pixi":     {"pixi.toml", "[pypi-options]\nindex-url = \"" + index + "\"\n", []string{"005 medium https://pypi.example.invalid"}, 0},
+		"hatch":    {"hatch.toml", "[envs.x.env-vars]\nPIP_INDEX_URL = \"" + index + "\"\n", []string{"005 medium https://pypi.example.invalid"}, 0},
+		"rye":      {"pyproject.toml", "[[tool.rye.sources]]\nname = \"x\"\nurl = \"" + index + "\"\n", []string{"005 medium https://pypi.example.invalid"}, 0},
+		"PyPI":     {"uv.toml", "index-url = \"https://pypi.org/simple\"\n", nil, 0},
+		"http":     {"uv.toml", "index-url = \"http://bot:hunter2@pypi.org/simple\"\n", []string{"003 high http://pypi.org"}, 1},
+		"insecure": {"uv.toml", "allow-insecure-host = [\"bot:hunter2@pypi.example.invalid\"]\n", []string{"003 high pypi.example.invalid"}, 1},
+	} {
+		dir := temprepo.New(t, map[string]string{tt.file: tt.code}, temprepo.Options{})
+		r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+		got := integritySummary(decodeScan(t, r))
+		if r.code != tt.exit || !slices.Equal(got, tt.want) {
+			t.Errorf("%s: exit %d, %q, want %d, %q; stderr %s", name, r.code, got, tt.exit, tt.want, r.stderr)
+		}
+		if text := scanIn(t, dir, "scan", "--db-path", db); strings.Contains(r.stdout+r.stderr+text.stdout+text.stderr, "hunter2") {
+			t.Errorf("%s: credentials in the output", name)
+		}
+	}
+}
+
 func TestScanIntegrityHidesCredentials(t *testing.T) {
 	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
 	for _, base := range []string{

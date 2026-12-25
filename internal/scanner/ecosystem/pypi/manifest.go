@@ -170,6 +170,10 @@ type manifestParser struct {
 	// dependency from that [project] or a group declares. A nil element
 	// stands for an index.
 	sources map[string][]*depSource
+	// tools has the package indexes that the tables of tools declare, and
+	// asks those of the table that is being read.
+	tools toolIndexes
+	asks  *indexes
 	// listed holds the names that other files next to this one resolve or
 	// report.
 	listed map[string]bool
@@ -223,15 +227,17 @@ func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRes
 	if err := m.uvSources(x.Tool.UV.Sources); err != nil {
 		return fail(err)
 	}
+	tool, _ := raw["tool"].(map[string]any)
+	m.readIndexes(data, tool)
 	// Before the declarations, which add sources of Poetry. Those do not
 	// apply to the build.
+	m.asks = m.tools.uv
 	if err := m.buildRequires(x.BuildSystem.Requires); err != nil {
 		return fail(err)
 	}
 	if err := m.declarations(&f); err != nil {
 		return fail(err)
 	}
-	tool, _ := raw["tool"].(map[string]any)
 	m.pixiLock = readPixiRecord(fsys, sibling(p, pixiLock))
 	if err := m.toolEnvironments(tool); err != nil {
 		return fail(err)
@@ -280,6 +286,7 @@ func (m *manifestParser) declarations(f *pyprojectFile) error {
 		}
 	}
 
+	m.asks = m.tools.project
 	if err := m.pep508s(f.Project.Dependencies, domain.ScopeProd); err != nil {
 		return err
 	}
@@ -302,6 +309,7 @@ func (m *manifestParser) declarations(f *pyprojectFile) error {
 			}
 		}
 	}
+	m.asks = m.tools.poetry
 	if err := m.poetry(poetry.Dependencies, domain.ScopeProd, inProject); err != nil {
 		return err
 	}
@@ -317,6 +325,7 @@ func (m *manifestParser) declarations(f *pyprojectFile) error {
 			return err
 		}
 	}
+	m.asks = nil
 	for _, g := range sortedKeys(f.Tool.PDM.DevDependencies) {
 		for _, s := range f.Tool.PDM.DevDependencies[g] {
 			if target, ok := strings.CutPrefix(s, "-e "); ok {
@@ -330,6 +339,7 @@ func (m *manifestParser) declarations(f *pyprojectFile) error {
 			}
 		}
 	}
+	m.asks = m.tools.uv
 	return m.pep508s(f.Tool.UV.DevDependencies, domain.ScopeDev)
 }
 
@@ -396,6 +406,9 @@ func (m *manifestParser) poetry(deps map[string]any, scope domain.Scope, skip ma
 			if s, ok := tableSource(t); ok {
 				e = fromSource(e, &s)
 			}
+			if name := text(t["source"]); name != "" && m.tools.poetry != nil {
+				e.req.Registries = m.tools.poetry.selected(name)
+			}
 			depScope := scope
 			if t["optional"] == true && scope == domain.ScopeProd {
 				depScope = domain.ScopeOptional
@@ -456,6 +469,7 @@ func fromSource(e *reqEntry, s *depSource) *reqEntry {
 	out := *e
 	out.version = ""
 	out.req.Kind, out.req.Source, out.req.Editable = s.kind, s.source, s.editable
+	out.req.Registries = nil
 	return &out
 }
 
@@ -482,11 +496,15 @@ func (m *manifestParser) add(e *reqEntry, scope domain.Scope) {
 	m.entries = append(m.entries, e)
 }
 
-// place sets the scope of e, and its location unless it is known better.
+// place sets the scope of e, and its location and the indexes that are asked
+// for it unless they are known better.
 func (m *manifestParser) place(e *reqEntry, scope domain.Scope) {
 	e.req.Scope = scope
 	if e.req.Location.Path == "" {
 		e.req.Location.Path = m.path
+	}
+	if e.req.Kind == domain.RequirementRegistry && e.req.Registries == nil {
+		e.req.Registries = m.asks.of(e.req.Name)
 	}
 }
 

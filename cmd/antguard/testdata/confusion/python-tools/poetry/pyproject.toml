@@ -1,0 +1,9 @@
+[[tool.poetry.source]]
+name = "internal"
+url = "https://ci:SECRETVALUE@pypi.example.invalid/simple"
+priority = "explicit"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+antguard-fixture-public = "^1.0"
+antguard-fixture-private = { version = "^1.0", source = "internal" }

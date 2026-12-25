@@ -85,6 +85,11 @@ func TestScanDetectsDependencyConfusion(t *testing.T) {
 			"001 high Pipfile antguard-fixture-pinned", "001 high Pipfile antguard-fixture-public", "002 high Pipfile antguard-fixture-any",
 			"unknown manifest antguard-fixture-unknown",
 		}, 1, 1, domain.ExitPolicyFail},
+		"python-tools": {[]string{
+			"001 high poetry/pyproject.toml antguard-fixture-public",
+			"002 high pixi/pixi.toml antguard-fixture-any", "002 high rye/pyproject.toml antguard-fixture-pinned", "002 high uv/pyproject.toml antguard-fixture-any",
+			"unknown manifest antguard-fixture-unknown", "unknown manifest antguard-fixture-unknown",
+		}, 4, 0, domain.ExitPolicyFail},
 		"pipfile-without-source": {[]string{"unknown manifest antguard-fixture-any"}, 0, 0, domain.ExitOK},
 	}
 	for name, tt := range tests {

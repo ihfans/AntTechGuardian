@@ -25,14 +25,29 @@ formats this gives away an answer that the file has:
 7. **Credentials** are removed when the manifest is read, so later steps never see them: user information, query and fragment are dropped, and a run of 16 or more letters and digits in the path that is not a plain word is replaced by `redacted`, because some registries take a token there. A URL that depends on a variable outside of the user information is not kept at all.
 8. **Equal declarations** in one file are reported once, with the registries of all of them. If one of them is not known, the package does not pass, but a public registry is still reported.
 
+## Python tools (added 2026-12-26)
+
+uv, Poetry, Pixi, Hatch and Rye declare package indexes in tables of their own.
+
+1. **Reported, never trusted.** Every index in these tables is treated like a registry in `.npmrc` ([ADR-0054](0054-package-manager-registries-and-missing-hashes.md)): `AG-LOCK-005` when it is not configured in antguard, `AG-LOCK-003` without encryption or when the file switches off the check of the certificate. Only the scheme and the host are shown. This includes pages for `find-links` and the indexes for `uv pip`, but not those for publishing. Directories are left out.
+2. **Dependencies that no lockfile records** are judged by the indexes that their tool asks, as for a Pipfile. An index that a dependency selects is the only one asked for it. One that is `explicit` counts for no other dependency. PyPI counts too, unless an index replaces it: `default` in uv, `index-url` in uv and Pixi, `default` in Poetry and Rye, `PIP_INDEX_URL` and `UV_DEFAULT_INDEX` in Hatch. Poetry 2 also replaces it by a `primary` source, and Poetry 1 does not. That counts only when `requires-poetry` or `poetry.lock` shows that Poetry 2 is used.
+3. **The order of the indexes does not matter.** uv takes a package from the first index that has it. A private index in front of PyPI protects a name only as long as it has the package, so this is `AG-DEPCONF-002`. Selecting the index for the package (`[tool.uv.sources]`) is the way to pass.
+4. **`[project]` and the dependency groups** are installed by any tool. They get the indexes of the one tool that declares some; with two such tools they stay `not_checked`, as without any. A `uv.toml` replaces the indexes of `[tool.uv]`.
+5. **Pixi** builds environments from features. Which ones go together is not followed: the indexes of all features count for all dependencies.
+6. **Hatch** has no setting for indexes. What counts are the variables that it sets for the installer of an environment, with those of the environment it is based on.
+7. **A lockfile is not judged by these tables.** `poetry.lock` names no index for a package of PyPI. Taking the indexes of the `pyproject.toml` for it would let a changed entry pass as private.
+
 ## Consequences
+
+- A project that declares a private index, or the one of PyTorch, for these tools gets a medium finding until it is listed under `registries`, and a high one when `registries` lists others only.
 
 - A project that declares internal names and takes one of them from crates.io or PyPI in a manifest without a lockfile now fails by default. Before, the entry was listed. Without `internal_packages` nothing changes.
 - An entry without an exact version cannot get an [exception](0032-dependency-confusion-exceptions.md): it has to be pinned first.
 - Settings of the machine are not seen: `CARGO_REGISTRIES_<NAME>_INDEX`, the configuration in `CARGO_HOME`, `pip.conf` and `PIPENV_PYPI_MIRROR`.
 - A `[patch]` of a workspace root outside of the scan is not seen either.
 - A path with a long identifier, such as a registry named by a hash, is not recognised under `registries` and stays `not_checked`. A short token in a path cannot be told from a name.
-- The lockfile integrity rules still do not judge manifests.
+- The lockfile integrity rules still do not judge the dependencies in manifests.
+- Not read: the sources of PDM, `overrides` of variables in Hatch, the settings of a uv workspace in the project of a member, and `username` and `password` next to an index.
 
 ## Alternatives considered
 

@@ -107,8 +107,6 @@ unresolved entry `session.install (set by code)`.
 
 ## Not covered
 
-- Indexes that the tables of uv, Poetry, Pixi, Hatch and Rye declare are not
-  counted as registries.
 - `pixi.lock` before version 4, `mojoproject.toml`, the script metadata of a
   `noxfile.py`, and requirements files with other extensions.
 

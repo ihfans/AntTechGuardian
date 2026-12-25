@@ -276,12 +276,12 @@ file.
 | `AG-LOCK-002` | dipasang dari repositori version control | sedang jika ada commit, selain itu tinggi |
 | `AG-LOCK-003` | diambil tanpa enkripsi (`http://`, `git://`) atau tanpa memverifikasi server (`--trusted-host`, `verify_ssl: false`) | tinggi |
 | `AG-LOCK-004` | tidak ada hash yang bisa dipakai, padahal formatnya mencatat hash; satu temuan untuk satu file jika sebagian besar entrinya begitu | sedang |
-| `AG-LOCK-005` | file itu, atau `.npmrc` atau `.yarnrc.yml` di sebelah lockfile, menyebut registry yang tidak dikonfigurasi | sedang; tinggi jika registry sudah dikonfigurasi |
+| `AG-LOCK-005` | file itu, `.npmrc` atau `.yarnrc.yml` di sebelah lockfile, atau tabel uv, Poetry, Pixi, Hatch, atau Rye menyebut registry yang tidak dikonfigurasi | sedang; tinggi jika registry sudah dikonfigurasi |
 | `AG-LOCK-006` | URL atau nama file milik paket atau versi lain, atau sebuah paket dipasang dengan nama yang menurut deklarasi merujuk ke paket lain | kritis |
 
 - **File.** `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
   `pnpm-lock.yaml`, `bun.lock`, `poetry.lock`, `uv.lock`, `pdm.lock`,
-  `Pipfile.lock`, file requirements, dan `Cargo.lock`.
+  `Pipfile.lock`, `pixi.lock`, file requirements, dan `Cargo.lock`.
 - **Registry.** Registry publik diizinkan secara bawaan. Cantumkan registry
   milikmu di `registries` (lihat [konfigurasi](#konfigurasi)). Daftar itu
   menggantikan nilai bawaan ekosistem tersebut. `https://pypi.python.org`,
@@ -294,6 +294,13 @@ file.
   hanya menampilkan skema dan host dari URL dan tidak ada isi lain dari file
   itu, karena bisa memuat kredensial. File yang tidak bisa dibaca dicantumkan
   sebagai tidak bisa diperiksa.
+- **Indeks tool Python.** Hal yang sama berlaku untuk indeks paket di
+  `[[tool.uv.index]]` dan opsi lama uv, `[[tool.poetry.source]]`,
+  `[tool.pixi.pypi-options]`, `[[tool.rye.sources]]`, variabel yang diatur
+  Hatch untuk pip dan uv (`PIP_INDEX_URL`, `UV_INDEX`, dan sejenisnya), serta
+  di `uv.toml`, `pixi.toml`, dan `hatch.toml`. Proyek yang mengambil wheel
+  dari `https://download.pytorch.org` mendapat temuan sedang sampai alamat itu
+  dicantumkan di `registries`.
 - **Alias.** npm, pnpm, Yarn, dan Bun bisa memasang paket dengan nama lain.
   File `package.json` milik project menentukan apakah itu disengaja:
   specifier `npm:`, `overrides`, `resolutions`, dan catalog. Lockfile yang
@@ -364,9 +371,11 @@ registries:
 - **Tanpa lockfile.** `Cargo.toml` mengambil crate dari crates.io kecuali
   jika menyebut registry lain, yang URL-nya dibaca dari `.cargo/config.toml`
   di dalam direktori yang dipindai. Entri Pipfile dinilai dari `[[source]]`
-  yang disebut `index`-nya, atau dari semuanya bila tidak ada. Yang tidak
-  dijelaskan file-file ini, misalnya registry yang tidak didefinisikan atau
-  crate yang punya `[patch]`, dicantumkan sebagai tidak diketahui. Lihat
+  yang disebut `index`-nya, atau dari semuanya bila tidak ada. Indeks yang
+  dideklarasikan proyek untuk uv, Poetry, Pixi, Hatch, atau Rye dinilai dengan
+  cara yang sama, bersama PyPI kecuali jika salah satunya menggantikannya. Yang
+  tidak dijelaskan file-file ini, misalnya registry yang tidak didefinisikan
+  atau crate yang punya `[patch]`, dicantumkan sebagai tidak diketahui. Lihat
   [ADR-0058](adr/0058-registries-named-by-manifests.md).
 - **Mirror.** Registry di [`public_mirrors`](#mirror-publik) dianggap publik
   di sini, juga bila `registries` mencantumkannya.

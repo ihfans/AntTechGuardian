@@ -1,0 +1,11 @@
+[project]
+name = "app"
+dependencies = ["antguard-fixture-any", "antguard-fixture-private", "antguard-fixture-unknown", "antguard-outside"]
+
+[[tool.uv.index]]
+name = "internal"
+url = "https://ci:SECRETVALUE@pypi.example.invalid/simple?token=SECRETVALUE"
+
+[tool.uv.sources]
+antguard-fixture-private = { index = "internal" }
+antguard-fixture-unknown = { index = "undefined" }

@@ -1,0 +1,6 @@
+[pypi-options]
+extra-index-urls = ["https://ci:SECRETVALUE@pypi.example.invalid/simple"]
+
+[pypi-dependencies]
+antguard-fixture-any = "*"
+antguard-fixture-private = { version = "*", index = "https://pypi.example.invalid/simple" }

@@ -768,7 +768,7 @@ func (c *checker) declared(r domain.RegistryRef) {
 		c.configured(r)
 		return
 	}
-	if r.Covers != "" || formatOf(r.Ecosystem, r.Location.Path) == formatNone {
+	if r.Covers != "" || r.Kind != domain.RegistryTrustedHost && formatOf(r.Ecosystem, r.Location.Path) == formatNone {
 		return
 	}
 	s := subject{eco: r.Ecosystem, loc: r.Location}

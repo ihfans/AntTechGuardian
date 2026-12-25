@@ -270,6 +270,8 @@ func FuzzTox(f *testing.F) {
 
 func FuzzToolFiles(f *testing.F) {
 	addSeeds(f, "hatch.toml", "uv.toml", "pixi.toml", "noxfile.py")
+	fuzzseed.AddBytes(f, "[envs.a]\ntemplate = \"b\"\nenv-vars = { PIP_INDEX_URL = \"https://{env:U}@h/x y=z\" }\n",
+		"[pypi-options]\nextra-index-urls = [\"https://h/x\"]\n[pypi-dependencies]\na = { index = \"https://h/y\" }\n")
 	f.Fuzz(func(t *testing.T, data []byte) {
 		for _, name := range []string{hatchTOML, uvTOML, pixiTOML, noxfile} {
 			fuzzFile(t, name, data, "", nil)

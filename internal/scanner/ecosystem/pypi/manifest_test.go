@@ -232,7 +232,9 @@ func FuzzManifest(f *testing.F) {
 	addSeeds(f, "pyproject.toml")
 	fuzzseed.AddBytes(f,
 		"[tool.uv.sources]\na = [{ git = \"https://u:p@h/x\", rev = \"1\" }]\n[project]\ndependencies = [\"a==1\"]\n",
-		"[project]\ndynamic = [\"dependencies\"]\n[tool.setuptools.dynamic]\ndependencies = { file = \"b.txt\" }\n")
+		"[project]\ndynamic = [\"dependencies\"]\n[tool.setuptools.dynamic]\ndependencies = { file = \"b.txt\" }\n",
+		"[[tool.uv.index]]\nname = \"x\"\nurl = \"https://u:p@h/x\"\n[tool.uv.sources]\na = { index = \"x\", marker = \"y\" }\n[project]\ndependencies = [\"a==1\"]\n",
+		"[[tool.poetry.source]]\nname = \"x\"\nurl = \"https://h/x\"\n[tool.poetry.dependencies]\na = { version = \"1\", source = \"x\" }\n")
 	f.Fuzz(func(t *testing.T, data []byte) {
 		fuzzFile(t, pyproject, data, "b.txt", []byte("a==1\nb>=2\n"))
 		// As a lockfile above the project, any input is safe to read.

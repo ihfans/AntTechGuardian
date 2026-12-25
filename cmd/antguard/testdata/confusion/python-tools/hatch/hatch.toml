@@ -1,0 +1,9 @@
+[envs.default.env-vars]
+PIP_INDEX_URL = "https://{env:CI_USER}:{env:CI_TOKEN:SECRETVALUE}@pypi.example.invalid/simple"
+
+[envs.test]
+dependencies = ["antguard-fixture-private"]
+
+[envs.lint]
+detached = true
+dependencies = ["antguard-fixture-unknown"]
