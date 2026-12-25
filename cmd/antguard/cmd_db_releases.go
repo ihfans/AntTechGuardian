@@ -215,6 +215,9 @@ type releaseEcosystemJSON struct {
 	Resumed bool  `json:"resumed"`
 }
 
+// releaseUpdateJSON is the JSON form of "db update --source release-index". The
+// published schema in api/ describes every field; a change here needs the
+// same change there.
 type releaseUpdateJSON struct {
 	Source          string                 `json:"source"`
 	Path            string                 `json:"path"`

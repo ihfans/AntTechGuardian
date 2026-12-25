@@ -1010,6 +1010,13 @@ berikutnya (OSV menandai advisory yang ditarik sebagai withdrawn, bukan
 menghapusnya). Pakai `--fresh` untuk membangun ulang database dari ekspor
 terbaru.
 
+`--output json` mencetak satu objek JSON untuk setiap sumber. Bentuknya
+bergantung pada sumbernya, yang disebut di field `source`: `osv-direct`,
+`ghsa` atau `ghsa-malware` (bentuknya sama), `cisa-kev`, atau
+`release-index`. Semua bentuk dijelaskan oleh satu
+[JSON Schema](../api/db-update.v1.schema.json). Pembaruan yang gagal tidak
+mencetak objek JSON, hanya pesan error di stderr dan exit code.
+
 ### GitHub Advisory Database
 
 ```

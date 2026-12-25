@@ -155,6 +155,9 @@ type kevStatusJSON struct {
 	Coverage kevCoverageJSON `json:"coverage"`
 }
 
+// kevUpdateJSON is the JSON form of "db update --source cisa-kev". The
+// published schema in api/ describes every field; a change here needs the
+// same change there.
 type kevUpdateJSON struct {
 	Source           string               `json:"source"`
 	Path             string               `json:"path"`

@@ -14,12 +14,13 @@ Only the JSON report of `antguard scan` had a published schema ([ADR-0029](0029-
 3. **Copies cannot differ.** A test requires every shared definition to be equal to the one in the scan schema.
 4. **Same comparison with the Go types.** The test of the scan schema now covers every schema. Every run of these commands in the tests with JSON output is validated, with unknown fields forbidden.
 5. **The schemas describe the output as it is.** No field was added, removed or renamed.
+6. **One file for `db update`** (added on 2026-12-25). Its output has four forms: OSV, GitHub (`ghsa` and `ghsa-malware`), CISA KEV and the release index. `db-update` accepts exactly one of them, and the constant values of `source` tell them apart. Four files would leave it to the reader to find the right one before reading `source`. The tests compare each form with its Go type.
 
 ## Consequences
 
 - A change to a shared object needs the same change in up to three files. The tests name the definitions that differ.
 - The outputs other than the scan report do not carry the version of their format. In `db status`, `schema_version` is the version of the database layout.
-- `db status` prints no JSON when the database is missing or cannot be read.
+- `db status` prints no JSON when the database is missing or cannot be read, and `db update` prints none when the update fails.
 
 ## Alternatives considered
 

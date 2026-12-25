@@ -338,6 +338,9 @@ type archiveJSON struct {
 	Malicious        int        `json:"malicious"`
 }
 
+// updateReportJSON is the JSON form of "db update --source osv-direct". The
+// published schema in api/ describes every field; a change here needs the
+// same change there.
 type updateReportJSON struct {
 	Source          string               `json:"source"`
 	Path            string               `json:"path"`

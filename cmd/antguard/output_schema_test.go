@@ -4,6 +4,8 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -15,6 +17,8 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/buildinfo"
 	"github.com/ihfans/AntTechGuardian/internal/config"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/ghsa/ghsatest"
+	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv/osvtest"
 	"github.com/ihfans/AntTechGuardian/internal/reporting/attribution"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
@@ -25,6 +29,7 @@ const (
 	whySchemaFile      = "why-report.v1.schema.json"
 	versionSchemaFile  = "version.v1.schema.json"
 	dbStatusSchemaFile = "db-status.v1.schema.json"
+	dbUpdateSchemaFile = "db-update.v1.schema.json"
 )
 
 // outputSchema describes a published schema other than that of the scan
@@ -34,19 +39,28 @@ type outputSchema struct {
 	// command are the words of the command line that produce the output.
 	command []string
 	typ     reflect.Type
+	// forms replaces typ when the output has several forms: the Go type of
+	// each definition that the schema accepts.
+	forms map[string]reflect.Type
 	// notWritten are fields of shared Go types that the output never has.
 	notWritten []string
 }
 
 var outputSchemas = []outputSchema{
-	{explainSchemaFile, []string{"explain"}, reflect.TypeFor[explainReport](), []string{
+	{file: explainSchemaFile, command: []string{"explain"}, typ: reflect.TypeFor[explainReport](), notWritten: []string{
 		// Only findings of the other checks have these, and explain does
 		// not evaluate the policy.
 		"report.findings[].rule_id", "report.findings[].release", "report.findings[].policy",
 	}},
-	{whySchemaFile, []string{"why"}, reflect.TypeFor[whyReport](), nil},
-	{versionSchemaFile, []string{"version"}, reflect.TypeFor[versionJSON](), nil},
-	{dbStatusSchemaFile, []string{"db", "status"}, reflect.TypeFor[statusJSON](), nil},
+	{file: whySchemaFile, command: []string{"why"}, typ: reflect.TypeFor[whyReport]()},
+	{file: versionSchemaFile, command: []string{"version"}, typ: reflect.TypeFor[versionJSON]()},
+	{file: dbStatusSchemaFile, command: []string{"db", "status"}, typ: reflect.TypeFor[statusJSON]()},
+	{file: dbUpdateSchemaFile, command: []string{"db", "update"}, forms: map[string]reflect.Type{
+		"osv_update":           reflect.TypeFor[updateReportJSON](),
+		"ghsa_update":          reflect.TypeFor[ghsaUpdateJSON](),
+		"kev_update":           reflect.TypeFor[kevUpdateJSON](),
+		"release_index_update": reflect.TypeFor[releaseUpdateJSON](),
+	}},
 }
 
 // checkOutputSchema validates the JSON output of the commands with a
@@ -69,10 +83,55 @@ func checkOutputSchema(t *testing.T, args []string, out string) {
 // type that the command writes.
 func TestSchemasDescribeOutput(t *testing.T) {
 	for _, s := range append([]outputSchema{{file: scanSchemaFile, typ: reflect.TypeFor[scanReport]()}}, outputSchemas...) {
-		for _, p := range schemaProblems(readSchema(t, s.file), s.typ, s.notWritten...) {
+		problems := schemaProblems
+		if s.forms != nil {
+			problems = func(root map[string]any, _ reflect.Type, _ ...string) []string { return formProblems(root, s.forms) }
+		}
+		for _, p := range problems(readSchema(t, s.file), s.typ, s.notWritten...) {
 			t.Errorf("%s: %s", s.file, p)
 		}
 	}
+}
+
+// formProblems is schemaProblems for a schema that accepts one of several
+// forms. A definition must be used by at least one of them.
+func formProblems(root map[string]any, forms map[string]reflect.Type) []string {
+	var problems, refs []string
+	for _, alt := range root["oneOf"].([]any) {
+		refs = append(refs, strings.TrimPrefix(alt.(map[string]any)["$ref"].(string), "#/$defs/"))
+	}
+	slices.Sort(refs)
+	names := slices.Sorted(maps.Keys(forms))
+	if !slices.Equal(refs, names) {
+		problems = append(problems, fmt.Sprintf("accepts %q, but the forms are %q", refs, names))
+	}
+	defs := root["$defs"].(map[string]any)
+	shared := maps.Clone(defs)
+	for name := range forms {
+		delete(shared, name)
+	}
+	unused := map[string]int{}
+	for _, name := range names {
+		def, ok := defs[name].(map[string]any)
+		if !ok {
+			continue
+		}
+		form := maps.Clone(def)
+		form["$defs"] = shared
+		for _, p := range schemaProblems(form, forms[name]) {
+			if strings.HasPrefix(p, "definition ") {
+				unused[p]++
+				continue
+			}
+			problems = append(problems, name+": "+p)
+		}
+	}
+	for p, n := range unused {
+		if n == len(forms) {
+			problems = append(problems, p)
+		}
+	}
+	return problems
 }
 
 // TestSchemaProblems: a field that only the Go type has is found, at the
@@ -140,13 +199,28 @@ func TestSchemasShareDefinitions(t *testing.T) {
 		}
 	}
 	why, explain := readSchema(t, whySchemaFile), readSchema(t, explainSchemaFile)
+	status, update := readSchema(t, dbStatusSchemaFile), readSchema(t, dbUpdateSchemaFile)
+	for name, path := range map[string]string{
+		"kev_catalog":  "properties/kev/properties/catalog",
+		"kev_coverage": "properties/kev/properties/coverage",
+	} {
+		if !reflect.DeepEqual(schemaAt(t, update, "$defs/"+name), schemaAt(t, status, path)) {
+			t.Errorf("%s: %s differs from %s: make them equal", dbUpdateSchemaFile, name, dbStatusSchemaFile)
+		}
+	}
+	index := schemaAt(t, update, "$defs/release_ecosystem/properties").(map[string]any)
+	for name, want := range schemaAt(t, status, "properties/release_index/items/properties").(map[string]any) {
+		if !reflect.DeepEqual(index[name], want) {
+			t.Errorf("%s: release_ecosystem.%s differs from %s: make them equal", dbUpdateSchemaFile, name, dbStatusSchemaFile)
+		}
+	}
 	equal(whySchemaFile, "coverage", schemaAt(t, why, "$defs/coverage"), schemaAt(t, explain, "$defs/coverage"))
 }
 
 // TestSchemaIDs: a schema says where it is published and under which
 // license.
 func TestSchemaIDs(t *testing.T) {
-	for _, file := range []string{scanSchemaFile, explainSchemaFile, whySchemaFile, versionSchemaFile, dbStatusSchemaFile} {
+	for _, file := range []string{scanSchemaFile, explainSchemaFile, whySchemaFile, versionSchemaFile, dbStatusSchemaFile, dbUpdateSchemaFile} {
 		root := readSchema(t, file)
 		if root["$id"] != "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/"+file ||
 			root["$comment"] != "SPDX-License-Identifier: Apache-2.0" {
@@ -173,6 +247,17 @@ func TestOutputSchemaEnums(t *testing.T) {
 		"properties/freshness/properties/mode/enum":            {config.DBModeOnline, config.DBModeAirgapped},
 		"properties/release_index/items/properties/scope/enum": {"all", string(storage.ScopeTagged)},
 	})
+	checkEnums(t, dbUpdateSchemaFile, map[string][]string{
+		"$defs/ghsa_update/properties/source/enum": {sourceGHSA, sourceGHSAMalware},
+	})
+	update := readSchema(t, dbUpdateSchemaFile)
+	for form, source := range map[string]string{
+		"osv_update": sourceOSVDirect, "kev_update": sourceCISAKEV, "release_index_update": sourceReleaseIndex,
+	} {
+		if got := schemaAt(t, update, "$defs/"+form+"/properties/source/const"); got != source {
+			t.Errorf("%s: source %v, want %q", form, got, source)
+		}
+	}
 }
 
 // TestOutputSchemaRareForms runs what the tests of the commands do not
@@ -222,4 +307,108 @@ func TestOutputSchemaRareForms(t *testing.T) {
 		t.Fatal(err)
 	}
 	validateOutput(t, versionSchemaFile, string(out))
+}
+
+// TestDBUpdateSchema runs every source with JSON output. A failed update
+// prints nothing on stdout.
+func TestDBUpdateSchema(t *testing.T) {
+	bucket := fakeOSV(t)
+	github := fakeGHSA(t)
+	feed := fakeKEV(t)
+	goIndex, _ := fakeReleaseFeeds(t)
+	bucket.SetArchive("Go", osvtest.Zip(t,
+		osvtest.Record("TEST-0001", "Go", "example.invalid/mod", "2026-01-01T00:00:00Z"),
+		osvtest.Entry{Name: "TEST-0002.json", Data: []byte("{")}))
+	db := filepath.Join(t.TempDir(), storage.FileName)
+	update := func(source string, args ...string) result {
+		t.Helper()
+		return exec(t, nil, append([]string{"db", "update", "--db-path", db, "-o", "json", "--source", source}, args...)...)
+	}
+	outputs := map[string]string{}
+	succeeds := func(source, want string, args ...string) {
+		t.Helper()
+		r := update(source, args...)
+		if r.code != domain.ExitOK || !strings.Contains(r.stdout, want) {
+			t.Fatalf("%s: exit %d, want %s in the output:\n%s\n%s", source, r.code, want, r.stdout, r.stderr)
+		}
+		// execIn found the schema by the arguments; this names it.
+		validateOutput(t, dbUpdateSchemaFile, r.stdout)
+		outputs[source] = r.stdout
+	}
+	osvArgs := []string{"--ecosystem", "Go", "--ecosystem", "crates.io"}
+	indexArgs := []string{"--ecosystem", "Go", "--ecosystem", "PyPI"}
+	succeeds(sourceOSVDirect, `"rejected": 1`, osvArgs...)
+	succeeds(sourceOSVDirect, `"not_modified": true`, osvArgs...)
+	succeeds(sourceGHSA, `"commit_time"`)
+	succeeds(sourceGHSA, `"not_modified": true`)
+	github.SetArchive(ghsatest.Archive(t, time.Now(), ghsatest.Reviewed(ghsatest.ID(0), "GitHub Actions", "example/action", "2", "")))
+	succeeds(sourceGHSA, `"GHSA-c2qf-rxjj-qqgw"`)
+	github.Quota.Store(1)
+	succeeds(sourceGHSAMalware, `"complete": false`)
+	github.Quota.Store(50)
+	succeeds(sourceGHSAMalware, `"complete": true`)
+	succeeds(sourceCISAKEV, `"not_modified": false`)
+	succeeds(sourceCISAKEV, `"not_modified": true`)
+	succeeds(sourceReleaseIndex, `"resumed": false`, indexArgs...)
+	succeeds(sourceReleaseIndex, `"resumed": true`, indexArgs...)
+
+	fails := func(code domain.ExitCode, source string, args ...string) {
+		t.Helper()
+		if r := update(source, args...); r.code != code || r.stdout != "" || r.stderr == "" {
+			t.Errorf("%s %q: exit %d, want %d, stdout %q, stderr %q", source, args, r.code, code, r.stdout, r.stderr)
+		}
+	}
+	bucket.Fail.Store(1000)
+	github.Quota.Store(0)
+	github.SetArchive([]byte("not an archive"))
+	feed.Fail.Store(1000)
+	goIndex.Fail.Store(500)
+	fails(domain.ExitIncomplete, sourceOSVDirect, osvArgs...)
+	fails(domain.ExitIncomplete, sourceGHSA)
+	fails(domain.ExitIncomplete, sourceGHSAMalware)
+	fails(domain.ExitIncomplete, sourceCISAKEV)
+	fails(domain.ExitIncomplete, sourceReleaseIndex, indexArgs...)
+	fails(domain.ExitUsage, sourceOSVDirect)
+	fails(domain.ExitUsage, sourceReleaseIndex, "--ecosystem", "npm")
+
+	// The form follows the source, and unknown fields are forbidden here, as
+	// for the other schemas.
+	schema, err := compileSchema(dbUpdateSchemaFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	valid := func(source string, change func(map[string]any)) bool {
+		t.Helper()
+		var doc map[string]any
+		if err := json.Unmarshal([]byte(outputs[source]), &doc); err != nil {
+			t.Fatal(err)
+		}
+		change(doc)
+		return schema.Validate(doc) == nil
+	}
+	nested := map[string]string{sourceOSVDirect: "archives", sourceReleaseIndex: "ecosystems"}
+	for source := range outputs {
+		if !valid(source, func(map[string]any) {}) {
+			t.Errorf("%s: the unchanged output is refused", source)
+		}
+		for name, change := range map[string]func(map[string]any){
+			"unknown field":  func(doc map[string]any) { doc["undocumented"] = 1 },
+			"unknown source": func(doc map[string]any) { doc["source"] = "other" },
+			"no source":      func(doc map[string]any) { delete(doc, "source") },
+			"another source": func(doc map[string]any) {
+				doc["source"] = map[bool]string{true: sourceCISAKEV, false: sourceOSVDirect}[source == sourceOSVDirect]
+			},
+			"unknown nested field": func(doc map[string]any) {
+				if list, ok := doc[nested[source]].([]any); ok {
+					list[0].(map[string]any)["undocumented"] = 1
+				} else {
+					doc["attribution"].(map[string]any)["undocumented"] = 1
+				}
+			},
+		} {
+			if valid(source, change) {
+				t.Errorf("%s: %s is accepted", source, name)
+			}
+		}
+	}
 }

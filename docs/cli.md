@@ -982,6 +982,12 @@ Records already in the database stay there when they disappear from a later
 export (OSV marks retracted advisories as withdrawn instead of deleting
 them). Use `--fresh` to rebuild the database from the current exports.
 
+`--output json` prints one JSON object for every source. Its form depends on
+the source, which the field `source` names: `osv-direct`, `ghsa` or
+`ghsa-malware` (same form), `cisa-kev`, or `release-index`. The forms are
+described by one [JSON Schema](../api/db-update.v1.schema.json). A failed
+update prints no JSON object, only the error on stderr and the exit code.
+
 ### GitHub Advisory Database
 
 ```

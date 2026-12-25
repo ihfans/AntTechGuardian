@@ -1,0 +1,646 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ihfans/AntTechGuardian/main/api/db-update.v1.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "AntTechGuardian vulnerability database update, version 1",
+  "type": "object",
+  "description": "Output of \"antguard db update --output json\". The form depends on \"source\". Nothing is printed when the update fails: see the exit code. Unknown fields must be ignored: a new version of antguard can add fields and values.",
+  "required": [
+    "source"
+  ],
+  "oneOf": [
+    {
+      "$ref": "#/$defs/osv_update"
+    },
+    {
+      "$ref": "#/$defs/ghsa_update"
+    },
+    {
+      "$ref": "#/$defs/kev_update"
+    },
+    {
+      "$ref": "#/$defs/release_index_update"
+    }
+  ],
+  "$defs": {
+    "osv_update": {
+      "type": "object",
+      "description": "Output for --source osv-direct.",
+      "required": [
+        "source",
+        "path",
+        "advisories",
+        "size_bytes",
+        "duration_seconds",
+        "signed",
+        "archives",
+        "attribution"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The --source value. It tells which form the output has.",
+          "const": "osv-direct"
+        },
+        "path": {
+          "type": "string",
+          "description": "The updated database file on this machine. Remove it before sharing the output.",
+          "minLength": 1
+        },
+        "advisories": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Advisory records in the database after the update, from all sources."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the database file."
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "signed": {
+          "type": "boolean",
+          "description": "True when a signature of the data was verified. No current source is signed."
+        },
+        "archives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/archive"
+          },
+          "description": "One entry per requested ecosystem."
+        },
+        "attribution": {
+          "$ref": "#/$defs/attribution"
+        }
+      }
+    },
+    "ghsa_update": {
+      "type": "object",
+      "description": "Output for --source ghsa and --source ghsa-malware.",
+      "required": [
+        "source",
+        "path",
+        "url",
+        "fetched_at",
+        "complete",
+        "reached",
+        "not_modified",
+        "bytes",
+        "records",
+        "stored",
+        "rejected",
+        "withdrawn",
+        "unreviewed",
+        "missing_upstream",
+        "source_records",
+        "linked_to_osv",
+        "advisories",
+        "size_bytes",
+        "duration_seconds",
+        "signed",
+        "attribution"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The --source value. It tells which form the output has.",
+          "enum": [
+            "ghsa",
+            "ghsa-malware"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "The updated database file on this machine. Remove it before sharing the output.",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "description": "Where the data was downloaded from."
+        },
+        "fetched_at": {
+          "type": "string",
+          "description": "Time of the download, or of the check that found no change.",
+          "format": "date-time"
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "False when the request limit of GitHub ended the update early (ghsa-malware only). What was read is stored."
+        },
+        "reached": {
+          "type": "string",
+          "description": "Time up to which every change was read.",
+          "format": "date-time"
+        },
+        "since": {
+          "type": "string",
+          "description": "Start of the covered period. Only for ghsa-malware.",
+          "format": "date-time"
+        },
+        "commit": {
+          "type": "string",
+          "description": "Commit of the advisory repository. Only for ghsa."
+        },
+        "commit_time": {
+          "type": "string",
+          "description": "Time of the commit. Only for ghsa.",
+          "format": "date-time"
+        },
+        "not_modified": {
+          "type": "boolean",
+          "description": "True when the data did not change since the last update. Then nothing was downloaded."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the download."
+        },
+        "requests": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "API requests that were made. Only for ghsa-malware."
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Records that were read."
+        },
+        "stored": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Records that were imported by this update."
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Invalid records that were skipped."
+        },
+        "withdrawn": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Imported records that are withdrawn."
+        },
+        "unreviewed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Advisories that were not imported because GitHub did not review them. Always 0 for ghsa-malware."
+        },
+        "missing_upstream": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "IDs of stored advisories that the source no longer has. They are kept. Always empty for ghsa-malware."
+        },
+        "source_records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Records of this source in the database after the update."
+        },
+        "linked_to_osv": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many of source_records share an identifier with an OSV record."
+        },
+        "advisories": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Advisory records in the database after the update, from all sources."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the database file."
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "signed": {
+          "type": "boolean",
+          "description": "True when a signature of the data was verified. No current source is signed."
+        },
+        "attribution": {
+          "$ref": "#/$defs/attribution"
+        }
+      }
+    },
+    "kev_update": {
+      "type": "object",
+      "description": "Output for --source cisa-kev.",
+      "required": [
+        "source",
+        "path",
+        "url",
+        "fetched_at",
+        "not_modified",
+        "bytes",
+        "catalog",
+        "coverage",
+        "advisories",
+        "size_bytes",
+        "duration_seconds",
+        "signed",
+        "attribution"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The --source value. It tells which form the output has.",
+          "const": "cisa-kev"
+        },
+        "path": {
+          "type": "string",
+          "description": "The updated database file on this machine. Remove it before sharing the output.",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "description": "Where the data was downloaded from."
+        },
+        "fetched_at": {
+          "type": "string",
+          "description": "Time of the download, or of the check that found no change.",
+          "format": "date-time"
+        },
+        "upstream_modified": {
+          "type": "string",
+          "description": "Absent when the server does not say it.",
+          "format": "date-time"
+        },
+        "not_modified": {
+          "type": "boolean",
+          "description": "True when the catalog did not change since the last update."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the download."
+        },
+        "catalog": {
+          "$ref": "#/$defs/kev_catalog"
+        },
+        "coverage": {
+          "$ref": "#/$defs/kev_coverage"
+        },
+        "advisories": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Advisory records in the database after the update, from all sources."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the database file."
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "signed": {
+          "type": "boolean",
+          "description": "True when a signature of the data was verified. No current source is signed."
+        },
+        "attribution": {
+          "$ref": "#/$defs/attribution"
+        }
+      }
+    },
+    "release_index_update": {
+      "type": "object",
+      "description": "Output for --source release-index.",
+      "required": [
+        "source",
+        "path",
+        "ecosystems",
+        "size_bytes",
+        "duration_seconds",
+        "signed",
+        "attribution"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "The --source value. It tells which form the output has.",
+          "const": "release-index"
+        },
+        "path": {
+          "type": "string",
+          "description": "The updated database file on this machine. Remove it before sharing the output.",
+          "minLength": 1
+        },
+        "ecosystems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/release_ecosystem"
+          },
+          "description": "One entry per requested ecosystem."
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the database file."
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "signed": {
+          "type": "boolean",
+          "description": "True when a signature of the data was verified. No current source is signed."
+        },
+        "attribution": {
+          "$ref": "#/$defs/attribution"
+        }
+      }
+    },
+    "archive": {
+      "type": "object",
+      "description": "The export of one ecosystem.",
+      "required": [
+        "ecosystem",
+        "url",
+        "fetched_at",
+        "not_modified",
+        "bytes",
+        "checksum_verified",
+        "records",
+        "stored",
+        "rejected",
+        "withdrawn",
+        "malicious"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "url": {
+          "type": "string",
+          "description": "Where the data was downloaded from."
+        },
+        "fetched_at": {
+          "type": "string",
+          "description": "Time of the download, or of the check that found no change.",
+          "format": "date-time"
+        },
+        "upstream_modified": {
+          "type": "string",
+          "description": "Absent when the server does not say it.",
+          "format": "date-time"
+        },
+        "not_modified": {
+          "type": "boolean",
+          "description": "True when the export did not change since the last update. Then nothing was downloaded, and the counts are 0."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the download."
+        },
+        "checksum_verified": {
+          "type": "boolean",
+          "description": "True when the download matched a checksum that the server published."
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Records in the export."
+        },
+        "stored": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Records that were imported."
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Invalid records that were skipped."
+        },
+        "withdrawn": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Imported records that are withdrawn."
+        },
+        "malicious": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Imported records about malicious packages."
+        }
+      }
+    },
+    "kev_catalog": {
+      "type": "object",
+      "required": [
+        "version",
+        "released",
+        "entries",
+        "url",
+        "fetched_at"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "released": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "url": {
+          "type": "string"
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "kev_coverage": {
+      "type": "object",
+      "description": "How many entries match an advisory in the database.",
+      "required": [
+        "entries",
+        "mapped",
+        "unmapped",
+        "ratio",
+        "ransomware_known",
+        "by_ecosystem"
+      ],
+      "properties": {
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mapped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Entries with at least one advisory in the database."
+        },
+        "unmapped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "mapped divided by entries; 0 when there are no entries."
+        },
+        "ransomware_known": {
+          "type": "object",
+          "description": "The entries with known use in ransomware campaigns.",
+          "required": [
+            "entries",
+            "mapped",
+            "unmapped"
+          ],
+          "properties": {
+            "entries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mapped": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Entries with at least one advisory in the database."
+            },
+            "unmapped": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "by_ecosystem": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ecosystem",
+              "mapped"
+            ],
+            "properties": {
+              "ecosystem": {
+                "$ref": "#/$defs/ecosystem"
+              },
+              "mapped": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "release_ecosystem": {
+      "type": "object",
+      "description": "The release index of one ecosystem after the update.",
+      "required": [
+        "ecosystem",
+        "source",
+        "covered_from",
+        "covered_to",
+        "scope",
+        "all_versions_listed",
+        "releases",
+        "window_seconds",
+        "added",
+        "pages",
+        "resumed"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "source": {
+          "type": "string"
+        },
+        "covered_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "covered_to": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scope": {
+          "type": "string",
+          "description": "tagged: versions without a tag, such as Go pseudo-versions, are not indexed.",
+          "enum": [
+            "all",
+            "tagged"
+          ]
+        },
+        "all_versions_listed": {
+          "type": "boolean",
+          "description": "True when the index also lists every version that existed at covered_to."
+        },
+        "releases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How far back this run made the index reach: --window, or the default of the ecosystem."
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Releases read by this run."
+        },
+        "pages": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Responses read by this run."
+        },
+        "resumed": {
+          "type": "boolean",
+          "description": "True when the run continued from the stored position, false when it read the whole window."
+        }
+      }
+    },
+    "ecosystem": {
+      "type": "string",
+      "description": "Ecosystem name as used by OSV, or container-image. More can be added.",
+      "minLength": 1,
+      "examples": [
+        "npm",
+        "PyPI",
+        "Go",
+        "crates.io",
+        "GitHub Actions",
+        "container-image"
+      ]
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Attribution notice.",
+      "required": [
+        "organization",
+        "url",
+        "text"
+      ],
+      "properties": {
+        "organization": {
+          "const": "sumberdev",
+          "type": "string"
+        },
+        "url": {
+          "const": "https://sumberdev.com",
+          "type": "string"
+        },
+        "text": {
+          "const": "by:sumberdev",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

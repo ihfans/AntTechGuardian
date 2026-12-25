@@ -121,6 +121,9 @@ func (a *app) printGHSAUpdate(w io.Writer, rep *dbupdate.GHSAReport) error {
 	return err
 }
 
+// ghsaUpdateJSON is the JSON form of "db update" for both GitHub sources. The
+// published schema in api/ describes every field; a change here needs the
+// same change there.
 type ghsaUpdateJSON struct {
 	Source    string    `json:"source"`
 	Path      string    `json:"path"`
