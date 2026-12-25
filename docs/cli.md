@@ -107,7 +107,8 @@ selects another database file. The scan never uses the network.
   outside the affected ranges proves nothing for such a package, so its
   advisories are listed under `not_checked` with the source; the exit code
   does not change. Well-known public mirrors count as the public registry
-  ([ADR-0040](adr/0040-packages-from-other-sources.md)).
+  ([ADR-0040](adr/0040-packages-from-other-sources.md)). Declare your own
+  mirror under [`public_mirrors`](#public-mirrors).
 - No finding does not prove that a package is safe: only known, published
   advisories are matched.
 - A scan without any package does not open the database.
@@ -281,6 +282,8 @@ registries:
   default registry, and a registry missing from `registries` cannot be
   judged. Such entries are listed as "Registry not known" (`not_checked` in
   JSON). They are not a pass and do not change the exit code.
+- **Mirrors.** A registry under [`public_mirrors`](#public-mirrors) counts
+  as public here, also when `registries` lists it.
 - **Not covered.** Go modules: set `GOPRIVATE` instead.
 - **Report.** In the JSON report the findings are in `findings` with
   `check` `dependency_confusion`; the object of that name says what was
@@ -604,6 +607,7 @@ by:sumberdev · https://sumberdev.com
 | `not_checked[]` | Dependencies whose advisories are open, because their version is not known or they do not come from the public registry: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, and for [GitHub Actions](#github-actions) `ref_kind` and `version_comment` (what a comment next to a commit claims, not verified). For packages from other sources `source_kind` (`vcs`, `other_host`, `local`, `unreadable`) and `source`; `declared` is then the installed version. |
 | `acknowledgements[]` | Every `scope.acknowledge_unsupported` entry in configuration order: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Every `scope.exclude` entry in configuration order; absent when there are none: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
+| `public_mirrors[]` | Every `public_mirrors` entry; absent when there are none: `ecosystem`, `url`, `packages` (package versions that a file obtains from it). |
 | `skipped[]` | Paths that were not walked or read: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Declared dependencies without a determined version: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (credentials removed), `editable`, `marker`, `path`, `line`, `confidence` (always `low`). |
 | `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`) and `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). See [policy](policy.md). |
@@ -744,6 +748,7 @@ ones:
 | `scope.acknowledge_unsupported` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 | `scope.exclude` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (lists of https URLs; see [lockfile integrity](#lockfile-integrity)) | none | none | the public registries |
+| `public_mirrors.npm`, `public_mirrors.pypi`, `public_mirrors.cargo` (lists of https URLs; see [public mirrors](#public-mirrors)) | none | none | empty |
 | `policy.fail_severity` (`critical`, `high`, `medium`, `low`) and `policy.exceptions` (list of `rule`, `package`, `reason`, `expires`); see [policy](policy.md) | none | none | `high`, no exceptions |
 | `internal_packages.npm`, `internal_packages.pypi`, `internal_packages.cargo` (lists of names; see [dependency confusion](#dependency-confusion)) | none | none | empty |
 
@@ -776,6 +781,40 @@ A `registries` URL must use `https` and must not contain credentials, a
 query or a fragment. It allows every URL below its path. Index and file
 hosts are separate entries. An unknown ecosystem or an empty list is an
 error.
+
+### Public mirrors
+
+When your packages come from a mirror or proxy of the public registry, say so:
+
+```yaml
+# .antguard.yaml
+public_mirrors:
+  npm:
+    - https://repo.example.com/api/npm/npm-public
+  pypi:
+    - https://repo.example.com/api/pypi/pypi-public # index
+    - https://files.example.com/pypi-public # files, when on another host
+```
+
+Packages from these URLs are then compared with advisories and with the
+[release cooldown](release-cooldown.md) like packages of the public registry.
+
+- **Declare only pure mirrors.** A repository that combines internal and
+  public packages under one URL is not a mirror: an internal package would
+  be taken for the public one with the same name. A URL without a path
+  declares the whole host.
+- **It does not allow the registry.** List it under `registries` too, or the
+  [lockfile integrity](#lockfile-integrity) rules report it.
+- **Internal names.** A package declared under `internal_packages` that comes
+  from a mirror is a [dependency confusion](#dependency-confusion) finding.
+- **Where it applies.** The rules for URLs are those of `registries`. A
+  package recorded with `http` does not count as coming from the mirror.
+  An empty, overlapping or misspelled declaration is an error.
+- **Only this file counts.** `.npmrc`, `pip.conf` and index options in a
+  requirements file never make a registry trusted. Review changes to
+  `.antguard.yaml` like code; the report lists every declared mirror.
+
+See [ADR-0045](adr/0045-declared-public-mirrors.md).
 
 Keys that are not listed above are ignored for now, so a file can already
 hold settings for features that are still being built. An invalid file or

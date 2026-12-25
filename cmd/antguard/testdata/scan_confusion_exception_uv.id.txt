@@ -9,8 +9,8 @@ Pencocokan     : 4 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa dipu
 Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 4 TIDAK DIPERIKSA
 
 Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
-  PyPI: 2, tidak ada indeks rilis untuk ekosistem ini di database
-  PyPI: 2, bukan dari registry publik yang dicakup indeks rilis
+  PyPI: 3, tidak ada indeks rilis untuk ekosistem ini di database
+  PyPI: 1, bukan dari registry publik yang dicakup indeks rilis
 
 Integritas lockfile (entri diperiksa: 4, temuan: 0):
 

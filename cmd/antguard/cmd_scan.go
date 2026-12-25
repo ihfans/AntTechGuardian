@@ -133,6 +133,9 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	exit.AddExitReasons(reasons)
 	rep := newScanReport(target, res, &exit, a.cfg.Scope.AcknowledgeUnsupported, now)
 	rep.addMatch(mo)
+	if rep.Mirrors, err = a.newMirrorReport(res, mo.sources); err != nil {
+		return err
+	}
 	rep.Cooldown = newCooldownReport(mo.cooldown, pol)
 	rep.Integrity = newIntegrityReport(integrity)
 	rep.Confusion = newConfusionReport(confusion)
@@ -309,6 +312,8 @@ type scanReport struct {
 	// Exclusions lists every scope.exclude entry with what it left out, in
 	// configuration order; absent when there are none.
 	Exclusions []scanExclusion `json:"exclusions,omitempty"`
+	// Mirrors lists every public_mirrors entry; absent when there are none.
+	Mirrors []scanMirror `json:"public_mirrors,omitempty"`
 	// Database describes the vulnerability database the scan used.
 	Database scanDatabase `json:"database"`
 	// Packages is the inventory of the scan, sorted by Package URL.

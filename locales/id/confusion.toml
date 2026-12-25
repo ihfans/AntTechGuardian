@@ -5,6 +5,7 @@ confusion_heading = "Paket internal (entri diperiksa: {{.Records}}, dari registr
 confusion_rule_public = "dideklarasikan internal ({{.Pattern}}) tetapi diambil dari registry publik"
 confusion_rule_searched = "dideklarasikan internal ({{.Pattern}}) tetapi juga dicari di registry publik, tempat siapa pun bisa memublikasikan nama itu"
 confusion_searched = "registry yang dicari: {{.Registries}}"
+confusion_mirror = "registry ini dideklarasikan di \"public_mirrors\" dalam .antguard.yaml"
 confusion_not_checked_heading = "Registry tidak diketahui (ini bukan berarti lolos):"
 confusion_not_checked_item = "{{.Path}}: {{.Name}}: {{.Reason}}"
 confusion_gap_not_recorded = "file tidak mencatat registry-nya"

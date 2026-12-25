@@ -177,6 +177,8 @@ type Options struct {
 	// Incomplete reports whether the database lacks advisories of an
 	// ecosystem; nil means that it has them all.
 	Incomplete func(domain.Ecosystem) bool
+	// Sources judges where packages come from, as for matching.
+	Sources *lockintegrity.Sources
 }
 
 // Plan returns the advice for every package version that has a vulnerability
@@ -228,7 +230,7 @@ func Plan(ctx context.Context, src matching.Source, m *matching.Result, opts Opt
 				a := base
 				a.Location = f.Location
 				a.Rejected = slices.Clone(base.Rejected)
-				if a.Status != Malicious && ownCopy(g.pkg, f.Location.Path) {
+				if a.Status != Malicious && ownCopy(opts.Sources, g.pkg, f.Location.Path) {
 					a = Advice{Package: *g.pkg, Location: f.Location, Status: OtherSource}
 				}
 				out = append(out, a)
@@ -247,8 +249,8 @@ func Plan(ctx context.Context, src matching.Source, m *matching.Result, opts Opt
 // ownCopy reports whether the file at path takes p from a source whose
 // version numbers are not those of the registry. Another registry is often a
 // proxy that keeps them.
-func ownCopy(p *domain.Package, path string) bool {
-	return slices.ContainsFunc(matching.ForeignSources(p), func(s matching.ForeignSource) bool {
+func ownCopy(sources *lockintegrity.Sources, p *domain.Package, path string) bool {
+	return slices.ContainsFunc(matching.ForeignSources(sources, p), func(s matching.ForeignSource) bool {
 		return s.Location.Path == path && s.Kind != lockintegrity.SourceOtherHost
 	})
 }

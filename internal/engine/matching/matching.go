@@ -135,6 +135,9 @@ type Options struct {
 	// KEV provides the CISA KEV catalog; nil when the database has none,
 	// which the risk of every finding records.
 	KEV KEVSource
+	// Sources judges where packages come from; nil knows no declared
+	// mirrors and no registries that files declare for all packages.
+	Sources *lockintegrity.Sources
 	// Now is the evaluation time of the risk model; nil means time.Now.
 	Now func() time.Time
 }
@@ -260,11 +263,11 @@ func Match(ctx context.Context, src Source, g *graph.Graph, requirements []domai
 					o.ids = append(o.ids, a.ID)
 				}
 				var clear []domain.AdvisoryID
-				o.findings, o.undetermined, clear, o.err = matchPackage(ctx, n, advs, g, opts.KEV, now)
+				o.findings, o.undetermined, clear, o.err = matchPackage(ctx, n, advs, g, opts, now)
 				if len(clear) == 0 {
 					continue
 				}
-				for _, f := range ForeignSources(&n.Package) {
+				for _, f := range ForeignSources(opts.Sources, &n.Package) {
 					o.notChecked = append(o.notChecked, NotChecked{
 						Ecosystem: n.Package.Ecosystem, Name: n.Package.Name, Declared: n.Package.Version,
 						Location: f.Location, Source: f.Source, Advisories: clear,
@@ -433,7 +436,7 @@ func evaluateGroups(advs []*domain.Advisory, p *domain.Package) [][]record {
 
 // matchPackage evaluates the advisories of one resolved package. clear lists
 // the records that do not affect its version.
-func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, kev KEVSource, now time.Time) (findings []domain.Finding, undetermined []Undetermined, clear []domain.AdvisoryID, _ error) {
+func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g *graph.Graph, opts Options, now time.Time) (findings []domain.Finding, undetermined []Undetermined, clear []domain.AdvisoryID, _ error) {
 	p := n.Package
 	for _, grp := range evaluateGroups(advs, &p) {
 		ids := groupIDs(grp)
@@ -449,13 +452,13 @@ func matchPackage(ctx context.Context, n graph.Node, advs []*domain.Advisory, g 
 		switch {
 		case len(affected) > 0:
 			var kevs []KEVEntry
-			if kev != nil {
+			if opts.KEV != nil {
 				var err error
-				if kevs, err = lookupKEV(ctx, kev, ids); err != nil {
+				if kevs, err = lookupKEV(ctx, opts.KEV, ids); err != nil {
 					return nil, nil, nil, err
 				}
 			}
-			fs, err := buildFindings(n, affected, ids, g, kev != nil, kevs, now)
+			fs, err := buildFindings(n, affected, ids, g, opts, kevs, now)
 			if err != nil {
 				return nil, nil, nil, err
 			}
@@ -556,7 +559,7 @@ func without(ids []domain.AdvisoryID, drop domain.AdvisoryID) []domain.AdvisoryI
 // buildFindings creates one finding per location of the package for an
 // affected group.
 func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *graph.Graph,
-	kevKnown bool, kevs []KEVEntry, now time.Time) ([]domain.Finding, error) {
+	opts Options, kevs []KEVEntry, now time.Time) ([]domain.Finding, error) {
 	p := n.Package
 	canonical := canonicalRecordID(affected)
 	kind := domain.FindingVulnerability
@@ -594,7 +597,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 		Rating:          severity.Highest(scored),
 		PublisherRating: stated,
 		Malicious:       kind == domain.FindingMalicious,
-		KEVKnown:        kevKnown,
+		KEVKnown:        opts.KEV != nil,
 		FixAvailable:    len(fixed) > 0,
 	}
 	if k := strongestKEV(kevs); k != nil {
@@ -613,7 +616,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 	}
 	riskResult := risk.Evaluate(in, now)
 	paths := g.Paths(n.Key, MaxPaths)
-	foreign := ForeignSources(&p)
+	foreign := ForeignSources(opts.Sources, &p)
 
 	var out []domain.Finding
 	seenPath := map[string]bool{}
@@ -637,6 +640,8 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 		if i := slices.IndexFunc(foreign, func(f ForeignSource) bool { return f.Location.Path == loc.Path }); i >= 0 {
 			identity, version = foreign[i].confidence()
 			origin["source_kind"], origin["source"] = string(foreign[i].Kind), foreign[i].Shown
+		} else if m := mirrorOf(opts.Sources, &p, loc.Path); m != "" {
+			origin["mirror"] = m
 		}
 		ev = append(ev, domain.Evidence{
 			Kind:     domain.EvidenceVersionOrigin,

@@ -1,0 +1,43 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 2 ditemukan (2 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 1 (direct 1, transitive 0)
+Cakupan        : lengkap
+Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+Pencocokan     : 1 paket dicocokkan dengan 1 advisory: 0 temuan, 0 tak bisa diputuskan
+Mirror publik  : dideklarasikan untuk PyPI: https://pypi.example.invalid/ (tidak ada paket dari sini; periksa URL-nya)
+Mirror publik  : dideklarasikan untuk npm: https://npm.example.invalid/public (paket dari sini: 1)
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
+
+Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
+  npm: 1, tidak ada indeks rilis untuk ekosistem ini di database
+
+Integritas lockfile (entri diperiksa: 1, temuan: 1):
+  [▲ TINGGI] AG-LOCK-001  semver 7.6.0 (npm)
+      diunduh dari sumber yang bukan registry terkonfigurasi
+      di package-lock.json:3: https://npm.example.invalid/public/semver/-/semver-7.6.0.tgz
+      policy: MENGGAGALKAN scan (severity-threshold)
+
+Paket internal (entri diperiksa: 1, dari registry privat: 0, dari git atau file lokal: 0, tidak bisa diperiksa: 0, temuan: 1):
+  [▲ TINGGI] AG-DEPCONF-001  semver 7.6.0 (npm)
+      dideklarasikan internal (semver) tetapi diambil dari registry publik
+      di package-lock.json:3: https://npm.example.invalid/public/semver/-/semver-7.6.0.tgz
+      registry ini dideklarasikan di "public_mirrors" dalam .antguard.yaml
+      policy: MENGGAGALKAN scan (severity-threshold)
+
+Ringkasan:
+  ✖ kritis 0  ▲ tinggi 2  ● sedang 0  ○ rendah 0
+  Paket berbahaya           : 0
+  Kerentanan yang diketahui : 0
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0 (1 TIDAK DIPERIKSA)
+  Integritas lockfile       : 1
+  Dependency confusion      : 1
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+✖ Temuan: 2 (2 menggagalkan policy, 0 peringatan, 0 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+  Tidak ada advisory yang diketahui cocok dengan 1 paket yang dicocokkan. Ini bukan bukti bahwa paketnya aman.
+✖ Policy: GAGAL (severity-threshold)
+
+by:sumberdev · https://sumberdev.com

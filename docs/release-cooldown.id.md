@@ -52,7 +52,7 @@ Alasan "tidak diperiksa" (di JSON: `release_cooldown.not_checked[].reason`):
 | `not_listed` | Hanya crates.io: versi tidak ada di snapshot harian registry, jadi terbit sesudahnya atau memang tidak ada di sana |
 | `index_outdated` | Versi tidak ada di indeks yang terakhir diambil lebih dari 24 jam lalu, jadi bisa saja lebih baru daripada indeksnya |
 | `unresolved_version` | File yang dipindai tidak menentukan versinya |
-| `other_registry` | Lockfile menyebut registry selain registry publik yang dicakup indeks, atau versinya adalah versi lokal Python seperti `2.1.0+cu118` |
+| `other_registry` | Lockfile atau file requirements menyebut registry selain registry publik yang dicakup indeks (deklarasikan mirror di [`public_mirrors`](cli.id.md#mirror-publik)), atau versinya adalah versi lokal Python seperti `2.1.0+cu118` |
 
 Versi yang tidak diperiksa tidak mengubah kode exit. Jika CI Anda mengandalkan cooldown, periksa `release_cooldown.summary.not_checked` di laporan JSON.
 

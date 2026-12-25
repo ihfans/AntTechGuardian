@@ -90,6 +90,8 @@ type matchOutcome struct {
 	cooldown *cooldownOutcome
 	// remediation is the advice for the packages with findings.
 	remediation []remediation.Advice
+	// sources judges where the packages come from.
+	sources *lockintegrity.Sources
 }
 
 // advisoryEcosystems are the ecosystems whose packages are matched with the
@@ -153,6 +155,10 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		Enforced:          policy.Enforced(),
 		MaxAgeOverride:    a.cfg.DB.MaxAgeText,
 	}}
+	var err error
+	if out.sources, err = a.packageSources(res); err != nil {
+		return nil, err
+	}
 	var ecos []domain.Ecosystem
 	for _, e := range usedEcosystems(res) {
 		if slices.Contains(advisoryEcosystems, e) {
@@ -241,7 +247,7 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		out.reasons = append(out.reasons, fr.Failing()...)
 	}
 
-	mopts := matching.Options{Ecosystems: ecos}
+	mopts := matching.Options{Ecosystems: ecos, Sources: out.sources}
 	if _, ok, err := st.KEVCatalog(ctx); err != nil {
 		return nil, err
 	} else if ok {

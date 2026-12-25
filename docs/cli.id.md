@@ -108,7 +108,8 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   terdampak tidak membuktikan apa pun untuk paket seperti ini, jadi
   advisory-nya dicantumkan di `not_checked` beserta sumbernya; exit code
   tidak berubah. Mirror publik yang dikenal dianggap registry publik
-  ([ADR-0040](adr/0040-packages-from-other-sources.md)).
+  ([ADR-0040](adr/0040-packages-from-other-sources.md)). Deklarasikan mirror
+  milikmu sendiri di [`public_mirrors`](#mirror-publik).
 - Tidak ada temuan bukan bukti bahwa paket aman: hanya advisory yang
   diketahui dan sudah dipublikasikan yang dicocokkan.
 - Scan tanpa paket sama sekali tidak membuka database.
@@ -287,6 +288,8 @@ registries:
   dinilai. Entri seperti itu dicantumkan sebagai "Registry tidak diketahui"
   (`not_checked` di JSON). Itu bukan berarti lolos, dan tidak mengubah exit
   code.
+- **Mirror.** Registry di [`public_mirrors`](#mirror-publik) dianggap publik
+  di sini, juga bila `registries` mencantumkannya.
 - **Tidak dicakup.** Go modules: atur `GOPRIVATE` sebagai gantinya.
 - **Laporan.** Di laporan JSON, temuannya ada di `findings` dengan `check`
   `dependency_confusion`; objek dengan nama itu memuat apa yang diperiksa.
@@ -622,6 +625,7 @@ by:sumberdev · https://sumberdev.com
 | `not_checked[]` | Dependency yang advisory-nya belum terjawab, karena versinya tidak diketahui atau paketnya tidak berasal dari registry publik: `ecosystem`, `name`, `declared`, `path`, `line`, `advisories`, dan untuk [GitHub Actions](#github-actions) `ref_kind` serta `version_comment` (klaim komentar di samping commit, tidak diverifikasi). Untuk paket dari sumber lain `source_kind` (`vcs`, `other_host`, `local`, `unreadable`) dan `source`; `declared` lalu berisi versi terpasang. |
 | `acknowledgements[]` | Setiap entri `scope.acknowledge_unsupported` sesuai urutan konfigurasi: `path`, `reason`, `expires` (RFC 3339), `status` (`applied`, `expired`, `parse_error`, `scanned`, `not_found`, `excluded`). |
 | `exclusions[]` | Setiap entri `scope.exclude` sesuai urutan konfigurasi; tidak ada bila tidak ada entri: `path`, `reason`, `expires`, `status` (`applied`, `expired`, `not_found`, `wrong_type`, `no_effect`), `files[]` (`path`, `ecosystem`), `files_complete`, `used_by[]`, `similar_path`. |
+| `public_mirrors[]` | Setiap entri `public_mirrors`; tidak ada bila tidak ada entri: `ecosystem`, `url`, `packages` (jumlah versi paket yang diambil sebuah file dari sana). |
 | `skipped[]` | Path yang tidak dijelajahi atau dibaca: `path`, `reason` (`symlink`, `ignored_dir`, `not_regular`, `depth_limit`, `entry_limit`, `unreadable`), `incomplete`, `detail`. |
 | `unresolved[]` | Dependency yang dideklarasikan tanpa versi pasti: `ecosystem`, `name`, `specifier`, `kind` (`registry`, `vcs`, `url`, `path`), `source` (kredensial dihapus), `editable`, `marker`, `path`, `line`, `confidence` (selalu `low`). |
 | `policy` | `status` (`pass`, `warn`, `incomplete`, `fail`), `fail_severity`, `rules[]` (`id`, `action`, `findings`), dan `exceptions[]` (`rule`, `package`, `reason`, `expires`, `status`: `applied`, `expired`, `unused`). Lihat [policy](policy.id.md). |
@@ -763,6 +767,7 @@ sumber di atasnya:
 | `scope.acknowledge_unsupported` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
 | `scope.exclude` (daftar `path`, `reason`, `expires`; lihat [antguard scan](#antguard-scan)) | tidak ada | tidak ada | kosong |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (daftar URL https; lihat [integritas lockfile](#integritas-lockfile)) | tidak ada | tidak ada | registry publik |
+| `public_mirrors.npm`, `public_mirrors.pypi`, `public_mirrors.cargo` (daftar URL https; lihat [mirror publik](#mirror-publik)) | tidak ada | tidak ada | kosong |
 | `policy.fail_severity` (`critical`, `high`, `medium`, `low`) dan `policy.exceptions` (daftar `rule`, `package`, `reason`, `expires`); lihat [policy](policy.id.md) | tidak ada | tidak ada | `high`, tanpa pengecualian |
 | `internal_packages.npm`, `internal_packages.pypi`, `internal_packages.cargo` (daftar nama; lihat [dependency confusion](#dependency-confusion)) | tidak ada | tidak ada | kosong |
 
@@ -796,6 +801,43 @@ URL di `registries` harus memakai `https` dan tidak boleh memuat kredensial,
 query, atau fragment. Setiap URL di bawah path-nya diizinkan. Host indeks
 dan host file dicantumkan terpisah. Ekosistem yang tidak dikenal atau daftar
 kosong adalah error.
+
+### Mirror publik
+
+Bila paketmu berasal dari mirror atau proxy registry publik, nyatakan di
+konfigurasi:
+
+```yaml
+# .antguard.yaml
+public_mirrors:
+  npm:
+    - https://repo.example.com/api/npm/npm-public
+  pypi:
+    - https://repo.example.com/api/pypi/pypi-public # indeks
+    - https://files.example.com/pypi-public # file, bila di host lain
+```
+
+Paket dari URL ini lalu dicocokkan dengan advisory dan
+[cooldown rilis](release-cooldown.id.md) seperti paket dari registry publik.
+
+- **Deklarasikan hanya mirror murni.** Repositori yang menggabungkan paket
+  internal dan publik di satu URL bukan mirror: paket internal akan dianggap
+  paket publik yang bernama sama. URL tanpa path mendeklarasikan seluruh
+  host.
+- **Ini tidak mengizinkan registry.** Cantumkan juga di `registries`, atau
+  aturan [integritas lockfile](#integritas-lockfile) melaporkannya.
+- **Nama internal.** Paket yang dideklarasikan di `internal_packages` tetapi
+  diambil dari mirror adalah temuan
+  [dependency confusion](#dependency-confusion).
+- **Cakupannya.** Aturan URL-nya sama dengan `registries`. Paket yang dicatat
+  dengan `http` tidak dianggap berasal dari mirror. Deklarasi yang kosong,
+  tumpang tindih, atau salah eja adalah error.
+- **Hanya file ini yang berlaku.** `.npmrc`, `pip.conf`, dan opsi indeks di
+  file requirements tidak pernah membuat registry dipercaya. Tinjau perubahan
+  `.antguard.yaml` seperti kode; laporan mencantumkan setiap mirror yang
+  dideklarasikan.
+
+Lihat [ADR-0045](adr/0045-declared-public-mirrors.md).
 
 Key yang tidak tercantum di atas saat ini diabaikan, sehingga file bisa
 sudah memuat pengaturan untuk fitur yang masih dibangun. File atau nilai

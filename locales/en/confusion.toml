@@ -5,6 +5,7 @@ confusion_heading = "Internal packages (entries examined: {{.Records}}, from a p
 confusion_rule_public = "declared internal ({{.Pattern}}) but taken from a public registry"
 confusion_rule_searched = "declared internal ({{.Pattern}}) but also looked up in a public registry, where anybody can publish the name"
 confusion_searched = "registries searched: {{.Registries}}"
+confusion_mirror = "this registry is declared under \"public_mirrors\" in .antguard.yaml"
 confusion_not_checked_heading = "Registry not known (this is not a pass):"
 confusion_not_checked_item = "{{.Path}}: {{.Name}}: {{.Reason}}"
 confusion_gap_not_recorded = "the file does not record the registry"

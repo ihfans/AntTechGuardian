@@ -39,6 +39,10 @@ const (
 	issueImplied  = "default_index_searched"
 )
 
+// IssueMirror is the "issue" of evidence for a registry that is public because
+// the configuration declares it as a mirror; see [Mirrors].
+const IssueMirror = "public_mirror"
+
 // Reasons why the registry of an internal package is not known, besides
 // [GapNotRecorded], [GapBundled] and [GapEnvironment].
 const (
@@ -158,16 +162,10 @@ func CheckConfusion(in ConfusionInput, now time.Time) (*ConfusionResult, error) 
 	c := &confusion{
 		checker:  checker{in: in.Input, now: now.UTC(), findings: map[string]*domain.Finding{}},
 		patterns: map[domain.Ecosystem][]int{}, internal: in.Internal, matched: map[string]int{},
-		names: make([]int, len(in.Internal)), refs: map[string][]domain.RegistryRef{},
+		names: make([]int, len(in.Internal)), refs: indexesByFile(in.Registries),
 	}
 	for i, p := range in.Internal {
 		c.patterns[p.Ecosystem()] = append(c.patterns[p.Ecosystem()], i)
-	}
-	for _, r := range in.Registries {
-		if r.Kind == domain.RegistryIndex || r.Kind == domain.RegistryExtraIndex {
-			key := fileKey(r.Ecosystem, cmp.Or(r.Covers, r.Location.Path))
-			c.refs[key] = append(c.refs[key], r)
-		}
 	}
 	for i := range in.Packages {
 		p := &in.Packages[i]
@@ -274,6 +272,13 @@ func (c *confusion) record(s subject, version string, pat int, o judgement) {
 func (c *confusion) registryURL(e domain.Ecosystem, u registryurl.URL) judgement {
 	if within(u, publicRegistries[e]) {
 		return publicRegistry(u)
+	}
+	// What the public registry has can be installed from its mirrors, so an
+	// internal name must not come from there either.
+	if _, ok := c.in.Mirrors.find(e, u); ok {
+		j := publicRegistry(u)
+		j.facts["issue"] = IssueMirror
+		return j
 	}
 	if within(u, c.in.Allowed[e]) {
 		return judgement{verdict: verdictPrivate}

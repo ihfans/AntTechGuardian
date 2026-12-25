@@ -71,7 +71,7 @@ func (a *app) scanCooldown(ctx context.Context, res *scanner.Result, mo *matchOu
 	opts := cooldown.Options{
 		MinAge: out.setting.Age, Now: out.now, Match: mo.result,
 		AdvisoriesCurrent: mo.db.Status == dbFresh, Provenance: provenanceSource,
-		FetchedAt: map[string]time.Time{},
+		FetchedAt: map[string]time.Time{}, Sources: mo.sources,
 	}
 	if st != nil {
 		used := usedEcosystems(res)

@@ -25,7 +25,10 @@ const (
 	// it was fetched. Facts: "source", "advisory".
 	EvidenceAdvisorySource EvidenceKind = "advisory_source"
 	// EvidenceVersionOrigin: where the installed version comes from and how
-	// certain it is. Facts: "certainty" ("exact" or "inferred").
+	// certain it is. Facts: "certainty" ("exact" or "inferred") and, as far
+	// as they apply, "source_kind" and "source" (the package does not come
+	// from the public registry) or "mirror" (the declared mirror it comes
+	// from).
 	EvidenceVersionOrigin EvidenceKind = "version_origin"
 	// EvidenceDependencyPath: how the package enters the project. Facts:
 	// "path" (keys joined by " > "), "depth".

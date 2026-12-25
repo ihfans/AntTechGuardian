@@ -105,6 +105,9 @@ scan_err_parse = "scan tidak lengkap (kode exit {{.Code}}, {{.Count}} alasan): {
 # Pencocokan kerentanan.
 scan_label_database = "Database"
 scan_label_matching = "Pencocokan"
+scan_label_mirror = "Mirror publik"
+scan_mirror_value = "dideklarasikan untuk {{.Ecosystem}}: {{.URL}} (paket dari sini: {{.Packages}})"
+scan_mirror_unused = "dideklarasikan untuk {{.Ecosystem}}: {{.URL}} (tidak ada paket dari sini; periksa URL-nya)"
 scan_matching_value = "{{.Packages}} paket dicocokkan dengan {{.Advisories}} advisory: {{.Findings}} temuan, {{.Undetermined}} tak bisa diputuskan"
 scan_db_not_needed = "tidak dipakai (tidak ada paket)"
 scan_db_missing = "tidak ada ({{.Path}}); jalankan: {{.Command}}"

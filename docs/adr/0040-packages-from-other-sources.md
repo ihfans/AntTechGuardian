@@ -41,9 +41,9 @@ The evidence has the facts `source_kind` and `source`. The policy treats the fin
 
 ## Consequences
 
-- A project that installs everything through a private proxy gets an entry for every package that has advisories which do not affect its version. The scan cannot tell a proxy from a registry with other content.
+- A project that installs everything through a private proxy gets an entry for every package that has advisories which do not affect its version. The scan cannot tell a proxy from a registry with other content. [ADR-0045](0045-declared-public-mirrors.md) lets the project declare it.
 - An internal package on a private registry that shares its name with a public malicious package is a critical finding, as before, now with a medium confidence.
-- An index that is declared for a whole requirements file or Pipfile, and not per package, does not reach the matcher. Those packages count as public. The check for dependency confusion looks at such indexes for the declared internal names.
+- An index that is declared for a whole requirements file or Pipfile, and not per package, does not reach the matcher. Those packages count as public (changed by [ADR-0045](0045-declared-public-mirrors.md)). The check for dependency confusion looks at such indexes for the declared internal names.
 - Go modules and GitHub Actions are not concerned: their names say where they come from.
 - Sources are shown without credentials, query strings and fragments.
 

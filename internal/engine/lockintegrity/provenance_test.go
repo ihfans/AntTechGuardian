@@ -71,7 +71,7 @@ func TestSourceOf(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.o.Location = domain.Location{Path: tt.file}
-			got := SourceOf(&domain.Package{Ecosystem: tt.eco, Name: "demo", Version: "1.0.0"}, &tt.o)
+			got := (*Sources)(nil).Of(&domain.Package{Ecosystem: tt.eco, Name: "demo", Version: "1.0.0"}, &tt.o)
 			if got.Kind != tt.kind || got.Shown != tt.shown {
 				t.Errorf("got %+v, want {%s %s}", got, tt.kind, tt.shown)
 			}
@@ -102,7 +102,7 @@ func FuzzSourceOf(f *testing.F) {
 		} {
 			for _, o := range []domain.Origin{{Resolved: raw}, {Registry: raw}, {Artifacts: []domain.Artifact{{URL: raw}}}, {Resolved: raw, VCS: true}} {
 				o.Location = domain.Location{Path: ff.file}
-				s := SourceOf(&domain.Package{Ecosystem: ff.eco, Name: "demo", Version: "1.0.0"}, &o)
+				s := (*Sources)(nil).Of(&domain.Package{Ecosystem: ff.eco, Name: "demo", Version: "1.0.0"}, &o)
 				if (s.Kind == SourcePublic) != (s.Shown == "") {
 					t.Fatalf("%s %+v: %+v", ff.file, o, s)
 				}

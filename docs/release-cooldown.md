@@ -52,7 +52,7 @@ Reasons for "not checked" (in JSON: `release_cooldown.not_checked[].reason`):
 | `not_listed` | crates.io only: the version is not in the daily snapshot of the registry, so it was published later or does not exist there |
 | `index_outdated` | The version is absent from an index that was last fetched more than 24 hours ago, so it may be newer than the index |
 | `unresolved_version` | The scanned files do not determine the version |
-| `other_registry` | The lockfile names another registry than the public one the index describes, or the version is a local Python version such as `2.1.0+cu118` |
+| `other_registry` | The lockfile or requirements file names another registry than the public one the index describes (declare a mirror under [`public_mirrors`](cli.md#public-mirrors)), or the version is a local Python version such as `2.1.0+cu118` |
 
 Versions that were not checked do not change the exit code. If you rely on the cooldown in CI, look at `release_cooldown.summary.not_checked` in the JSON report.
 

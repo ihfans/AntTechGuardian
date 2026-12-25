@@ -86,7 +86,7 @@ type scanRejected struct {
 func planRemediation(ctx context.Context, mo *matchOutcome, st *storage.Store) error {
 	var err error
 	mo.remediation, err = remediation.Plan(ctx, st, mo.result, remediation.Options{
-		CheckAge: mo.cooldown.check, MinAge: mo.cooldown.setting.Age,
+		CheckAge: mo.cooldown.check, MinAge: mo.cooldown.setting.Age, Sources: mo.sources,
 		Incomplete: func(e domain.Ecosystem) bool { return slices.Contains(mo.db.MissingEcosystems, string(e)) },
 	})
 	return err

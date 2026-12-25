@@ -31,12 +31,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/url"
-	"slices"
 	"strings"
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
 	"github.com/ihfans/AntTechGuardian/internal/freshness"
 	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
@@ -190,12 +189,17 @@ type Options struct {
 	AdvisoriesCurrent bool
 	// Provenance verifies provenance; nil means [NoProvenance].
 	Provenance ProvenanceSource
+	// Sources judges where packages come from, as for matching; nil knows no
+	// declared mirrors.
+	Sources *lockintegrity.Sources
 }
 
 // Result is the outcome of [Evaluate].
 type Result struct {
 	// Checks holds one entry per package, in graph order, followed by the
-	// unresolved requirements.
+	// unresolved requirements. A package that some files obtain from the
+	// public registry and others from elsewhere has one more entry for each
+	// of the others.
 	Checks []Check
 }
 
@@ -259,6 +263,7 @@ func Evaluate(ctx context.Context, g *graph.Graph, requirements []domain.Require
 			return nil, fmt.Errorf("release cooldown of %s: %w", n.Key, err)
 		}
 		res.Checks = append(res.Checks, c)
+		res.Checks = append(res.Checks, e.foreignFiles(&n.Package)...)
 	}
 	for i := range requirements {
 		q := &requirements[i]
@@ -276,6 +281,23 @@ func Evaluate(ctx context.Context, g *graph.Graph, requirements []domain.Require
 		res.Checks = append(res.Checks, c)
 	}
 	return res, nil
+}
+
+// foreignFiles returns one check for each file that obtains p from another
+// source, when a different file obtains it from the public registry. The age of
+// the public release says nothing about those files.
+func (e *evaluator) foreignFiles(p *domain.Package) []Check {
+	foreign := matching.ForeignSources(e.Sources, p)
+	if _, only := foreignOnly(p, foreign); only || p.Unresolved {
+		return nil
+	}
+	var out []Check
+	for _, f := range foreign {
+		c := Check{Ecosystem: p.Ecosystem, Name: p.Name, Version: p.Version, PURL: p.PURL.ToString(), Location: f.Location}
+		c.Status, c.Reason = foreignCheck(p, f.Kind)
+		out = append(out, c)
+	}
+	return out
 }
 
 // CheckVersion judges the age of one version of a package that does not have
@@ -317,14 +339,19 @@ func (e *evaluator) classify(ctx context.Context, p *domain.Package) (Check, age
 	if len(p.Locations) > 0 {
 		c.Location = p.Locations[0]
 	}
-	switch origin := originOf(p); {
-	case origin == originNotRegistry:
-		c.Status, c.Reason = NotApplicable, NotARelease
+	if kind, ok := foreignOnly(p, matching.ForeignSources(e.Sources, p)); ok {
+		c.Status, c.Reason = foreignCheck(p, kind)
+	}
+	switch {
+	case c.Status == NotApplicable:
 		return c, age{}, nil
 	case p.Unresolved:
 		c.Reason = UnresolvedVersion
 		return c, age{}, nil
-	case origin == originOther:
+	case c.Reason != "":
+		return c, age{}, nil
+	case p.Ecosystem == domain.EcosystemPyPI && strings.Contains(p.Version, "+"):
+		// PyPI refuses local versions (PEP 440), so this is another index.
 		c.Reason = OtherRegistry
 		return c, age{}, nil
 	case p.Ecosystem == domain.EcosystemGo && (p.Name == osvrange.GoStdlib || p.Name == osvrange.GoToolchain):
@@ -494,6 +521,9 @@ func (e *evaluator) findings(n graph.Node, g *graph.Graph, a age) ([]domain.Find
 	paths := g.Paths(n.Key, matching.MaxPaths)
 	var out []domain.Finding
 	seen := map[string]bool{}
+	for _, f := range matching.ForeignSources(e.Sources, &p) {
+		seen[f.Location.Path] = true // See foreignFiles.
+	}
 	for _, loc := range p.Locations {
 		if seen[loc.Path] {
 			continue
@@ -521,66 +551,39 @@ func (e *evaluator) findings(n graph.Node, g *graph.Graph, a age) ([]domain.Find
 	return out, nil
 }
 
-type origin int
-
-const (
-	originPublic origin = iota
-	originOther
-	originNotRegistry
-)
-
-// originOf tells whether a package was obtained from the public registry
-// of its ecosystem, as far as the scanned files record it. A file that
-// records no source is taken to mean the public registry.
-func originOf(p *domain.Package) origin {
-	q := p.PURL.Qualifiers.Map()
-	switch {
-	case q["vcs_url"] != "" || q["download_url"] != "":
-		return originNotRegistry
-	case p.Ecosystem == domain.EcosystemNPM:
-		return npmOrigin(p.Resolved)
-	case p.Ecosystem == domain.EcosystemPyPI && strings.Contains(p.Version, "+"):
-		// PyPI refuses local versions (PEP 440), so this is another index.
-		return originOther
-	case p.Ecosystem != domain.EcosystemContainerImage && q["repository_url"] != "":
-		if p.Ecosystem == domain.EcosystemPyPI {
-			if u, err := url.Parse(q["repository_url"]); err == nil && u.Scheme == "https" && u.Host == "pypi.org" {
-				return originPublic
-			}
+// foreignCheck says why the age of a package from another source than the
+// public registry is not known.
+func foreignCheck(p *domain.Package, kind lockintegrity.SourceKind) (Status, Reason) {
+	switch kind {
+	case lockintegrity.SourceVCS, lockintegrity.SourceLocal:
+		return NotApplicable, NotARelease
+	case lockintegrity.SourceOtherHost:
+		if p.PURL.Qualifiers.Map()["download_url"] != "" {
+			return NotApplicable, NotARelease // The file says it is a plain URL.
 		}
-		return originOther
 	}
-	return originPublic
+	// Another registry or a plain tarball URL: in most files the two look
+	// alike. What cannot be read is not known either.
+	return Unknown, OtherRegistry
 }
 
-// npmHosts serve the public npm registry.
-var npmHosts = []string{"registry.npmjs.org", "registry.yarnpkg.com"}
-
-// npmOrigin classifies the source recorded by a JavaScript lockfile: a
-// tarball or registry URL, a git locator, a path, or a Yarn locator such
-// as "left-pad@npm:1.3.0".
-func npmOrigin(resolved string) origin {
-	if resolved == "" {
-		return originPublic
+// foreignOnly returns the kind of source of a package that no file obtains
+// from the public registry. A registry weighs more than a checkout, because
+// it leaves the age open. The sources are those of
+// [matching.ForeignSources], so that the cooldown and the advisories agree on
+// what the public package is.
+func foreignOnly(p *domain.Package, foreign []matching.ForeignSource) (lockintegrity.SourceKind, bool) {
+	files := map[string]bool{}
+	for _, o := range p.Origins {
+		files[o.Location.Path] = true
 	}
-	// Yarn locators carry the protocol after the package name.
-	if i := strings.LastIndex(resolved, "@npm:"); i > 0 {
-		if strings.Contains(resolved, "__archiveUrl=") {
-			return originOther
+	if len(foreign) == 0 || len(foreign) < len(files) {
+		return "", false
+	}
+	for _, f := range foreign {
+		if s, _ := foreignCheck(p, f.Kind); s == Unknown {
+			return f.Kind, true
 		}
-		return originPublic
 	}
-	base, _, _ := strings.Cut(resolved, "#")
-	u, err := url.Parse(base)
-	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
-		return originNotRegistry
-	}
-	switch {
-	case slices.Contains(npmHosts, u.Hostname()):
-		return originPublic
-	case strings.HasSuffix(u.Path, ".git"), u.Hostname() == "codeload.github.com":
-		return originNotRegistry
-	}
-	// Another registry or a plain tarball URL: the two look alike.
-	return originOther
+	return foreign[0].Kind, true
 }

@@ -9,8 +9,8 @@ Matching         : 4 packages compared with 0 advisories: 0 findings, 0 undeterm
 Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 4 NOT CHECKED
 
 Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
-  PyPI: 2, no release index for this ecosystem in the database
-  PyPI: 2, not from the public registry that the release index describes
+  PyPI: 3, no release index for this ecosystem in the database
+  PyPI: 1, not from the public registry that the release index describes
 
 Lockfile integrity (entries examined: 4, findings: 0):
 

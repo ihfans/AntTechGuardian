@@ -48,6 +48,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0041](0041-regression-corpus.md) | Regression corpus with labels from advisory sources | Accepted |
 | [0042](0042-upgrade-suggestions.md) | Upgrade suggestions | Accepted |
 | [0044](0044-publisher-severity-rating.md) | Severity ratings that a publisher states in words | Accepted |
+| [0045](0045-declared-public-mirrors.md) | Declared mirrors of the public registry | Accepted |
 
 ## Adding an ADR
 

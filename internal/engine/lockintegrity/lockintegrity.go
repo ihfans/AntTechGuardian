@@ -119,6 +119,10 @@ type Input struct {
 	// Allowed holds the configured registries by ecosystem. An ecosystem
 	// without an entry uses [DefaultRegistries].
 	Allowed map[domain.Ecosystem][]registryurl.URL
+	// Mirrors holds the declared mirrors of the public registries. They are
+	// not allowed because of that, and [CheckConfusion] treats them as
+	// public.
+	Mirrors Mirrors
 }
 
 // Result is the outcome of [Check].

@@ -17,6 +17,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/console"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
 	"github.com/ihfans/AntTechGuardian/internal/engine/risk"
 	"github.com/ihfans/AntTechGuardian/internal/exitcode"
@@ -293,7 +294,7 @@ type explanation struct {
 // explain selects what the scan and the database say about the query.
 // st is nil without a database. The query's identifier is replaced when the
 // database knows it under another letter case.
-func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.Graph, m *matching.Result) (*explanation, error) {
+func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.Graph, m *matching.Result, sources *lockintegrity.Sources) (*explanation, error) {
 	e := &explanation{minimumFixed: map[domain.FindingID]string{}}
 	if m == nil {
 		m = &matching.Result{}
@@ -386,7 +387,7 @@ func explain(ctx context.Context, st *storage.Store, q *explainQuery, g *graph.G
 			if !slices.Contains(advisoryEcosystems, n.Package.Ecosystem) {
 				continue // Nothing was matched, so nothing was found unaffected.
 			}
-			if len(matching.ForeignSources(&n.Package)) > 0 {
+			if len(matching.ForeignSources(sources, &n.Package)) > 0 {
 				continue // Not the published package: the matcher lists it as not checked.
 			}
 			if matching.Comparable(&n.Package) && !inGroup[n.Key] && slices.ContainsFunc(active, func(r *domain.Advisory) bool {
@@ -501,7 +502,7 @@ func (a *app) runExplain(ctx context.Context, w io.Writer, cmdPath string, q exp
 	if st != nil {
 		defer st.Close()
 	}
-	e, err := explain(ctx, st, &q, res.Graph, mo.result)
+	e, err := explain(ctx, st, &q, res.Graph, mo.result, mo.sources)
 	if err != nil {
 		return err
 	}

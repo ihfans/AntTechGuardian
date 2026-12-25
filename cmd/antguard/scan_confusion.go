@@ -63,7 +63,12 @@ func (a *app) checkConfusion(res *scanner.Result, now time.Time) (*lockintegrity
 	if err != nil {
 		return nil, exitcode.New(domain.ReasonConfigInvalid, err)
 	}
+	mirrors, err := a.cfg.PublicMirrors.ByEcosystem()
+	if err != nil {
+		return nil, exitcode.New(domain.ReasonConfigInvalid, err)
+	}
 	in := lockintegrity.ConfusionInput{Internal: patterns}
+	in.Mirrors = mirrors
 	in.Requirements, in.Registries, in.Allowed = res.Requirements, res.Registries, allowed
 	for _, n := range res.Graph.Nodes() {
 		in.Packages = append(in.Packages, n.Package)
@@ -155,6 +160,9 @@ func (a *app) writeConfusionText(b *strings.Builder, rep *scanReport) {
 		for _, e := range f.Evidence {
 			line := a.loc.T("scan_finding_file", map[string]any{"Path": at(e.Location.Path, e.Location.Line)})
 			b.WriteString("      " + line + ": " + quoteASCII(e.Facts["source"]) + "\n")
+			if e.Facts["issue"] == lockintegrity.IssueMirror {
+				b.WriteString("      " + a.loc.T("confusion_mirror") + "\n")
+			}
 			if s := e.Facts["searched"]; s != "" {
 				b.WriteString("      " + a.loc.T("confusion_searched", map[string]any{"Registries": quoteASCII(s)}) + "\n")
 			}

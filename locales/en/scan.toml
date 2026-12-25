@@ -104,6 +104,9 @@ scan_err_parse = "scan incomplete (exit code {{.Code}}, {{.Count}} reasons): {{.
 # Vulnerability matching.
 scan_label_database = "Database"
 scan_label_matching = "Matching"
+scan_label_mirror = "Public mirror"
+scan_mirror_value = "declared for {{.Ecosystem}}: {{.URL}} (packages from it: {{.Packages}})"
+scan_mirror_unused = "declared for {{.Ecosystem}}: {{.URL}} (no package comes from it; check the URL)"
 scan_matching_value = "{{.Packages}} packages compared with {{.Advisories}} advisories: {{.Findings}} findings, {{.Undetermined}} undetermined"
 scan_db_not_needed = "not used (no packages found)"
 scan_db_missing = "missing ({{.Path}}); run: {{.Command}}"

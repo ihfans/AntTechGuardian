@@ -8,6 +8,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
+	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 )
 
@@ -95,5 +96,87 @@ func TestMatchForeignSources(t *testing.T) {
 	res := match(t, &memSource{advs: []*domain.Advisory{gitRange}}, originGraph(t, "pkg:cargo/demo@1.0.0", "demo", at("Cargo.lock", git)))
 	if len(res.Undetermined) != 1 || len(res.NotChecked) != 0 {
 		t.Errorf("undetermined %+v, not checked %+v", res.Undetermined, res.NotChecked)
+	}
+}
+
+// TestMatchDeclaredMirror: a package from a declared mirror is the public one,
+// and one from the same host outside the declared path is not.
+func TestMatchDeclaredMirror(t *testing.T) {
+	url := func(raw string) registryurl.URL {
+		u, err := registryurl.Parse(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return u
+	}
+	const base = "https://repo.example.invalid/"
+	mirrors := lockintegrity.Mirrors{
+		domain.EcosystemNPM:      {url(base + "npm/")},
+		domain.EcosystemPyPI:     {url(base + "pypi/")},
+		domain.EcosystemCratesIO: {url(base + "cargo/")},
+	}
+	for _, tt := range []struct {
+		eco             domain.Ecosystem
+		purl, file, key string
+		origin          func(root string) domain.Origin
+	}{
+		{domain.EcosystemNPM, "pkg:npm/demo@", "package-lock.json", "npm/", func(root string) domain.Origin {
+			return domain.Origin{Resolved: root + "demo/-/demo.tgz"}
+		}},
+		{domain.EcosystemPyPI, "pkg:pypi/demo@", "uv.lock", "pypi/", func(root string) domain.Origin {
+			return domain.Origin{Registry: root + "simple", Artifacts: []domain.Artifact{{URL: root + "files/demo.whl"}}}
+		}},
+		{domain.EcosystemPyPI, "pkg:pypi/demo@", "requirements.txt", "pypi/", nil}, // named by the file
+		{domain.EcosystemCratesIO, "pkg:cargo/demo@", "Cargo.lock", "cargo/", func(root string) domain.Origin {
+			return domain.Origin{Resolved: "sparse+" + root}
+		}},
+	} {
+		kind := domain.RangeSemver
+		if tt.eco == domain.EcosystemPyPI {
+			kind = domain.RangeEcosystem
+		}
+		src := &memSource{advs: []*domain.Advisory{
+			synthetic("TEST-A", tt.eco, "demo", kind, domain.RangeEvent{Introduced: "0"}, domain.RangeEvent{Fixed: "1.5.0"}),
+		}}
+		for _, c := range []struct {
+			name, root, version string
+			findings, unchecked int
+			mirror              bool
+		}{
+			{"mirror, affected", base + tt.key, "1.0.0", 1, 0, true},
+			{"mirror, fixed", base + tt.key, "1.5.0", 0, 0, true},
+			{"outside, affected", base + "private/" + tt.key, "1.0.0", 1, 0, false},
+			{"outside, fixed", base + "private/" + tt.key, "1.5.0", 0, 1, false},
+		} {
+			t.Run(tt.file+"/"+c.name, func(t *testing.T) {
+				loc := domain.Location{Path: tt.file, Line: 3}
+				o := domain.Origin{}
+				var refs []domain.RegistryRef
+				if tt.origin != nil {
+					o = tt.origin(c.root)
+				} else {
+					refs = []domain.RegistryRef{{Ecosystem: tt.eco, Kind: domain.RegistryIndex, URL: c.root + "simple", Location: domain.Location{Path: tt.file, Line: 1}}}
+				}
+				o.Location = loc
+				res, err := Match(t.Context(), src, originGraph(t, tt.purl+c.version, "demo", o), nil,
+					Options{Ecosystems: []domain.Ecosystem{tt.eco}, Sources: lockintegrity.NewSources(mirrors, refs)})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(res.Findings) != c.findings || len(res.NotChecked) != c.unchecked {
+					t.Fatalf("findings %d, not checked %+v", len(res.Findings), res.NotChecked)
+				}
+				for _, f := range res.Findings {
+					facts := findingFacts(f, domain.EvidenceVersionOrigin)[0]
+					want := domain.ConfidenceMedium
+					if c.mirror {
+						want = domain.ConfidenceHigh
+					}
+					if (facts["mirror"] == base+tt.key) != c.mirror || (facts["source_kind"] == "") != c.mirror || f.Confidence.PackageIdentification != want {
+						t.Errorf("confidence %+v, facts %v", f.Confidence, facts)
+					}
+				}
+			})
+		}
 	}
 }

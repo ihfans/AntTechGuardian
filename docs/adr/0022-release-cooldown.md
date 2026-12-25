@@ -37,5 +37,5 @@ Without that condition, any new release of a package that ever had a critical ad
 - **Fail on unknown ages.** Rejected for now, see decision 2. It can become an option once every main ecosystem has an index.
 - **Treat a missing index like a missing database (exit code 3).** Rejected for the same reason.
 - **Grant the exemption without provenance.** Rejected: an attacker who takes over a maintainer account can publish a "security fix".
-- **Treat other registries as public because many are mirrors.** Rejected: a private package with the same name would get a wrong age.
+- **Treat other registries as public because many are mirrors.** Rejected: a private package with the same name would get a wrong age. A project can declare its mirrors since [ADR-0045](0045-declared-public-mirrors.md).
 - **Ask the registry for the age or provenance during the scan.** Rejected as a default: it sends the dependency list to a third party.

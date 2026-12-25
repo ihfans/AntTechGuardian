@@ -6,11 +6,14 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/engine/lockintegrity"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
+	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
@@ -36,8 +39,14 @@ func index(ages map[string]time.Duration) Lookup {
 
 func pkg(t *testing.T, purl, name string, edit func(*domain.Package)) *domain.Package {
 	t.Helper()
+	file := "go.mod"
+	for prefix, lock := range map[string]string{"pkg:npm/": "package-lock.json", "pkg:pypi/": "uv.lock", "pkg:cargo/": "Cargo.lock"} {
+		if strings.HasPrefix(purl, prefix) {
+			file = lock
+		}
+	}
 	p, err := domain.NewPackage(purl, name, domain.ScopeProd, domain.RelationshipDirect,
-		domain.Location{Path: "a/lock", Line: 3}, domain.Location{Path: "b/lock", Line: 4})
+		domain.Location{Path: "a/" + file, Line: 3}, domain.Location{Path: "b/" + file, Line: 4})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +132,16 @@ func TestUnknownIsNeverPassed(t *testing.T) {
 			return releaseindex.Result{Status: releaseindex.Unknown, Reason: r}, nil
 		}
 	}
-	resolved := func(s string) func(*domain.Package) { return func(p *domain.Package) { p.Resolved = s } }
+	origin := func(o domain.Origin) func(*domain.Package) {
+		return func(p *domain.Package) {
+			for _, l := range p.Locations {
+				o.Location = l
+				p.Origins = append(p.Origins, o)
+			}
+		}
+	}
+	resolved := func(s string) func(*domain.Package) { return origin(domain.Origin{Resolved: s}) }
+	registry := func(s string) func(*domain.Package) { return origin(domain.Origin{Registry: s}) }
 	unresolved := func(p *domain.Package) { p.Unresolved = true }
 	for _, c := range []struct {
 		name, purl, pkg string
@@ -137,17 +155,26 @@ func TestUnknownIsNeverPassed(t *testing.T) {
 		{"short window", "pkg:pypi/demo@1.0", "demo", nil, unknown(releaseindex.WindowTooShort), Unknown, WindowTooShort},
 		{"unresolved", "pkg:npm/demo@latest", "demo", unresolved, fresh, Unknown, UnresolvedVersion},
 		{"standard library", "pkg:golang/stdlib@1.25.0", "stdlib", nil, fresh, Unknown, OutOfScope},
-		{"private index", "pkg:pypi/demo@1.0?repository_url=https://pypi.example.com/simple", "demo", nil, fresh, Unknown, OtherRegistry},
-		{"pypi.org named", "pkg:pypi/demo@1.0?repository_url=https://pypi.org/simple", "demo", nil, fresh, Older, ""},
+		{"private index", "pkg:pypi/demo@1.0?repository_url=https://pypi.example.com/simple", "demo", registry("https://pypi.example.com/simple"), fresh, Unknown, OtherRegistry},
+		{"pypi.org named", "pkg:pypi/demo@1.0?repository_url=https://pypi.org/simple", "demo", registry("https://pypi.org/simple"), fresh, Older, ""},
 		{"local version", "pkg:pypi/torch@2.1.0%2Bcu118", "torch", nil, fresh, Unknown, OtherRegistry},
-		{"git", "pkg:cargo/demo@1.0.0?vcs_url=git%2Bhttps://example.com/x@abc", "demo", nil, fresh, NotApplicable, NotARelease},
-		{"archive URL", "pkg:pypi/demo@1.0?download_url=https://example.com/d.whl", "demo", nil, fresh, NotApplicable, NotARelease},
+		{"git", "pkg:cargo/demo@1.0.0?vcs_url=git%2Bhttps://example.com/x@abc", "demo", origin(domain.Origin{Resolved: "git+https://example.com/x#abc", VCS: true}), fresh, NotApplicable, NotARelease},
+		{"archive URL", "pkg:pypi/demo@1.0?download_url=https://example.com/d.whl", "demo", resolved("https://example.com/d.whl"), fresh, NotApplicable, NotARelease},
 		{"npm registry", "pkg:npm/demo@1.0.0", "demo", resolved("https://registry.npmjs.org/demo/-/demo-1.0.0.tgz"), fresh, Older, ""},
 		{"yarn registry", "pkg:npm/demo@1.0.0", "demo", resolved("https://registry.yarnpkg.com/demo/-/demo-1.0.0.tgz#abc"), fresh, Older, ""},
-		{"yarn locator", "pkg:npm/demo@1.0.0", "demo", resolved("@acme/demo@npm:1.0.0"), fresh, Older, ""},
+		{"yarn locator", "pkg:npm/%40acme/demo@1.0.0", "@acme/demo", func(p *domain.Package) {
+			for _, l := range p.Locations {
+				p.Origins = append(p.Origins, domain.Origin{Location: domain.Location{Path: l.Path + "/yarn.lock"}, Resolved: "@acme/demo@npm:1.0.0"})
+			}
+		}, fresh, Older, ""},
 		{"npm other host", "pkg:npm/demo@1.0.0", "demo", resolved("https://npm.example.com/demo/-/demo-1.0.0.tgz"), fresh, Unknown, OtherRegistry},
 		{"npm git", "pkg:npm/demo@1.0.0", "demo", resolved("git+ssh://git@github.com/a/demo.git#abc"), fresh, NotApplicable, NotARelease},
 		{"npm git over https", "pkg:npm/demo@1.0.0", "demo", resolved("https://github.com/a/demo.git#abc"), fresh, NotApplicable, NotARelease},
+		{"unreadable index", "pkg:pypi/demo@1.0", "demo", registry("https://${HOST}/simple"), fresh, Unknown, OtherRegistry},
+		{"private index, public file", "pkg:pypi/demo@1.0", "demo", origin(domain.Origin{Registry: "https://pypi.example.com/simple",
+			Artifacts: []domain.Artifact{{URL: "https://files.pythonhosted.org/packages/a/demo-1.0.whl"}}}), fresh, Older, ""},
+		{"cargo registry", "pkg:cargo/demo@1.0.0", "demo", resolved("sparse+https://index.crates.io/"), fresh, Older, ""},
+		{"cargo other registry", "pkg:cargo/demo@1.0.0", "demo", resolved("sparse+https://cargo.example.com/"), fresh, Unknown, OtherRegistry},
 		{"npm file", "pkg:npm/demo@1.0.0", "demo", resolved("file:demo-1.0.0.tgz"), fresh, NotApplicable, NotARelease},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -156,6 +183,56 @@ func TestUnknownIsNeverPassed(t *testing.T) {
 				t.Errorf("got %s %q, want %s %q", got.Status, got.Reason, c.status, c.reason)
 			}
 		})
+	}
+}
+
+// TestMirror: the release index describes what a declared mirror serves, and
+// nothing that lies outside the declared URL.
+func TestMirror(t *testing.T) {
+	u, err := registryurl.Parse("https://npm.example.com/public/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := options(index(map[string]time.Duration{"demo@1.0.0": day}))
+	o.Sources = lockintegrity.NewSources(lockintegrity.Mirrors{domain.EcosystemNPM: {u}}, nil)
+	for resolved, want := range map[string]Status{
+		"https://npm.example.com/public/demo/-/demo-1.0.0.tgz":   Violation,
+		"https://npm.example.com/private/demo/-/demo-1.0.0.tgz":  Unknown,
+		"https://npm.example.com/public2/demo/-/demo-1.0.0.tgz":  Unknown,
+		"http://npm.example.com/public/demo/-/demo-1.0.0.tgz":    Unknown,
+		"https://npm.example.com.evil.example/public/demo-1.tgz": Unknown,
+	} {
+		p := pkg(t, "pkg:npm/demo@1.0.0", "demo", func(p *domain.Package) {
+			p.Origins = []domain.Origin{{Location: p.Locations[0], Resolved: resolved}, {Location: p.Locations[1], Resolved: resolved}}
+		})
+		if got := one(t, p, o); got.Status != want {
+			t.Errorf("%s: %s %s, want %s", resolved, got.Status, got.Reason, want)
+		}
+	}
+}
+
+// TestSourceByFile: one file has the public release, which is too young, and
+// the other a package of the same name from elsewhere. Neither hides the other.
+func TestSourceByFile(t *testing.T) {
+	p := pkg(t, "pkg:npm/demo@1.0.0", "demo", func(p *domain.Package) {
+		p.Origins = []domain.Origin{
+			{Location: p.Locations[0], Resolved: "https://npm.example.com/demo/-/demo-1.0.0.tgz"},
+			{Location: p.Locations[1], Resolved: "https://registry.npmjs.org/demo/-/demo-1.0.0.tgz"},
+		}
+	})
+	r, err := Evaluate(t.Context(), buildGraph(t, p), nil, options(index(map[string]time.Duration{"demo@1.0.0": day})))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Checks) != 2 {
+		t.Fatalf("checks = %+v", r.Checks)
+	}
+	pub, other := r.Checks[0], r.Checks[1]
+	if pub.Status != Violation || len(pub.Findings) != 1 || pub.Findings[0].Location.Path != "b/package-lock.json" {
+		t.Errorf("public file: %+v", pub)
+	}
+	if other.Status != Unknown || other.Reason != OtherRegistry || other.Location.Path != "a/package-lock.json" {
+		t.Errorf("other file: %+v", other)
 	}
 }
 

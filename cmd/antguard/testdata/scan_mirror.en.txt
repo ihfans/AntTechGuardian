@@ -1,0 +1,43 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 2 found (2 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 1 (direct 1, transitive 0)
+Coverage         : complete
+Database         : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
+Matching         : 1 packages compared with 1 advisories: 0 findings, 0 undetermined
+Public mirror    : declared for PyPI: https://pypi.example.invalid/ (no package comes from it; check the URL)
+Public mirror    : declared for npm: https://npm.example.invalid/public (packages from it: 1)
+Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1 NOT CHECKED
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  npm: 1, no release index for this ecosystem in the database
+
+Lockfile integrity (entries examined: 1, findings: 1):
+  [▲ HIGH] AG-LOCK-001  semver 7.6.0 (npm)
+      downloaded from a source that is not a configured registry
+      in package-lock.json:3: https://npm.example.invalid/public/semver/-/semver-7.6.0.tgz
+      policy: FAILS the scan (severity-threshold)
+
+Internal packages (entries examined: 1, from a private registry: 0, from git or local files: 0, not checkable: 0, findings: 1):
+  [▲ HIGH] AG-DEPCONF-001  semver 7.6.0 (npm)
+      declared internal (semver) but taken from a public registry
+      in package-lock.json:3: https://npm.example.invalid/public/semver/-/semver-7.6.0.tgz
+      this registry is declared under "public_mirrors" in .antguard.yaml
+      policy: FAILS the scan (severity-threshold)
+
+Summary:
+  ✖ critical 0  ▲ high 2  ● medium 0  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 0 (1 NOT CHECKED)
+  Lockfile integrity    : 1
+  Dependency confusion  : 1
+
+✔ Scan completed: every file found was parsed.
+✖ Findings: 2 (2 fail the policy, 0 warnings, 0 accepted by exceptions). This is not a clean result.
+  No known advisory matched the 1 packages compared. This does not prove that they are safe.
+✖ Policy: FAILED (severity-threshold)
+
+by:sumberdev · https://sumberdev.com

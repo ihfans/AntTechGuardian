@@ -270,6 +270,13 @@
         "$ref": "#/$defs/exclusion"
       }
     },
+    "public_mirrors": {
+      "type": "array",
+      "description": "Every public_mirrors entry of the configuration. Packages from these registries are judged like packages of the public registry. Absent when there are none.",
+      "items": {
+        "$ref": "#/$defs/public_mirror"
+      }
+    },
     "database": {
       "$ref": "#/$defs/database"
     },
@@ -404,6 +411,28 @@
         "GitHub Actions",
         "container-image"
       ]
+    },
+    "public_mirror": {
+      "type": "object",
+      "description": "A registry that the configuration declares as a mirror of the public one.",
+      "required": [
+        "ecosystem",
+        "url",
+        "packages"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "url": {
+          "type": "string"
+        },
+        "packages": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Package versions that a file obtains from it."
+        }
+      }
     },
     "risk_level": {
       "type": "string",
