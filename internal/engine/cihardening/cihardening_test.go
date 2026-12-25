@@ -114,7 +114,8 @@ func readProject(tb testing.TB, dir string) (files map[string]string, want []str
 		}
 		files[name] = string(data)
 		for i, line := range strings.Split(string(data), "\n") {
-			_, comment, ok := strings.Cut(line, " # ")
+			// Git may check the files out with CRLF line endings on Windows.
+			_, comment, ok := strings.Cut(strings.TrimSuffix(line, "\r"), " # ")
 			if !ok || !strings.HasPrefix(comment, "want ") && !strings.HasPrefix(comment, "gap ") {
 				continue
 			}
