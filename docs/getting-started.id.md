@@ -55,7 +55,7 @@ antguard db update --source cisa-kev      # kerentanan mana yang dieksploitasi d
 
 `npm` jauh paling besar: unduhan 215 MiB dan hampir 1 GiB di disk per Desember 2026, sekitar satu menit di laptop. Update bekerja pada salinan, jadi sesaat butuh ruang dua kali lipat. Ekosistem lain di bawah 40 MiB. Jika ada yang terlupa, scan menyebutkannya dan mencetak perintahnya.
 
-Hanya `db update` yang memakai jaringan, dan perintah itu tidak mengirim informasi tentang project Anda ([perilaku jaringan](network.id.md)). Ulangi setiap hari: advisory baru, terutama tentang paket berbahaya, kurang berguna jika datang terlambat.
+Secara bawaan hanya `db update` yang memakai jaringan, dan perintah itu tidak mengirim informasi tentang project Anda ([perilaku jaringan](network.id.md)). Ulangi setiap hari: advisory baru, terutama tentang paket berbahaya, kurang berguna jika datang terlambat.
 
 ## 3. Scan
 

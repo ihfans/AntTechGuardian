@@ -23,13 +23,23 @@ Angka tanpa satuan (`3`), nilai negatif, atau nilai lain adalah kesalahan konfig
 
 ## Mengisi indeks rilis
 
-Scan tidak pernah bertanya ke registry. Waktu publikasi berasal dari indeks rilis di database lokal, yang harus dibangun dulu dan diperbarui setiap hari:
+Secara bawaan scan tidak pernah bertanya ke registry. Waktu publikasi berasal dari indeks rilis di database lokal, yang harus dibangun dulu dan diperbarui setiap hari:
 
 ```bash
 antguard db update --source release-index --ecosystem PyPI --ecosystem Go
 ```
 
 Indeks harus menjangkau ke belakang minimal sepanjang cooldown. Bawaannya mencakup 7 hari untuk Go dan 30 hari untuk PyPI dan crates.io; untuk cooldown yang lebih panjang, beri `--window` di setiap update, misalnya `--window 14d`. Jika tidak, versinya dilaporkan tidak diperiksa (`window_too_short`); `db update` memberi peringatan bila jendelanya lebih pendek dari `minimum_release_age` di konfigurasinya sendiri. Lihat [indeks rilis](cli.id.md#indeks-rilis) untuk ekosistem yang tersedia dan lamanya proses pertama.
+
+### npm
+
+npm tidak menerbitkan daftar waktu publikasi, jadi tidak ada indeks rilis untuknya, dan paket npm secara bawaan tidak diperiksa. Anda bisa mengizinkan scan bertanya ke registry npm tentang setiap paket:
+
+```bash
+antguard scan --registry-lookup        # atau ANTGUARD_REGISTRY_LOOKUP=true
+```
+
+**Ini mengirim nama paket npm publik yang Anda pakai ke `registry.npmjs.org`.** Nama yang privat, atau yang mungkin privat, tidak dikirim dan tetap tidak diperiksa. Untuk `pnpm-lock.yaml`, `bun.lock`, dan Yarn 2 ke atas, yang tidak mencatat registry, Anda harus mendeklarasikannya dulu. [Lookup registry](network.id.md#lookup-registry) menjelaskan persis apa yang dikirim, ke siapa, dan batasnya.
 
 ## Hasil
 
@@ -53,6 +63,11 @@ Alasan "tidak diperiksa" (di JSON: `release_cooldown.not_checked[].reason`):
 | `index_outdated` | Versi tidak ada di indeks yang terakhir diambil lebih dari 24 jam lalu, jadi bisa saja lebih baru daripada indeksnya |
 | `unresolved_version` | File yang dipindai tidak menentukan versinya |
 | `other_registry` | Lockfile atau file requirements menyebut registry selain registry publik yang dicakup indeks (deklarasikan mirror di [`public_mirrors`](cli.id.md#mirror-publik)), atau versinya adalah versi lokal Python seperti `2.1.0+cu118` |
+| `internal_package` | Lookup registry: namanya dideklarasikan di `internal_packages`, jadi tidak dikirim |
+| `registry_not_recorded` | Lookup registry: file tidak menyebut dari registry mana paketnya, jadi namanya tidak dikirim |
+| `not_in_registry` | Lookup registry: registry publik tidak punya paket atau versi ini |
+| `lookup_failed` | Lookup registry: registry tidak memberi jawaban yang bisa dipakai |
+| `lookup_limit` | Lookup registry: batas jumlah atau waktu tercapai |
 
 Versi yang tidak diperiksa tidak mengubah kode exit. Jika CI Anda mengandalkan cooldown, periksa `release_cooldown.summary.not_checked` di laporan JSON.
 

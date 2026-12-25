@@ -121,6 +121,20 @@ func NewHTTPClient() *http.Client {
 	}
 }
 
+// NewSameHostClient is [NewHTTPClient] limited to redirects that stay on the
+// host that was asked, for sources that need no other host.
+func NewSameHostClient() *http.Client {
+	c := NewHTTPClient()
+	check := c.CheckRedirect
+	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if req.URL.Host != via[0].URL.Host {
+			return fmt.Errorf("refusing the redirect from %s to %s", via[0].URL.Host, req.URL.Host)
+		}
+		return check(req, via)
+	}
+	return c
+}
+
 // CheckURL accepts HTTPS URLs, and plain HTTP only for loopback hosts.
 func CheckURL(u *url.URL) error {
 	switch u.Scheme {

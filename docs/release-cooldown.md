@@ -23,13 +23,23 @@ A number without a unit (`3`), a negative value or anything else is a configurat
 
 ## Filling the release index
 
-The scan never asks a registry. Publication times come from the release index in the local database, which has to be built first and refreshed daily:
+By default the scan never asks a registry. Publication times come from the release index in the local database, which has to be built first and refreshed daily:
 
 ```bash
 antguard db update --source release-index --ecosystem PyPI --ecosystem Go
 ```
 
 The index must reach back at least as far as the cooldown. By default it covers 7 days for Go and 30 days for PyPI and crates.io; for a longer cooldown pass `--window` on every update, for example `--window 14d`. Otherwise the versions are reported as not checked (`window_too_short`); `db update` warns when the window is shorter than the `minimum_release_age` it finds in its own configuration. See [release index](cli.md#release-index) for which ecosystems are available and how long the first run takes.
+
+### npm
+
+npm publishes no list of publication times, so there is no release index for it, and npm packages are not checked by default. You can let the scan ask the npm registry about each package:
+
+```bash
+antguard scan --registry-lookup        # or ANTGUARD_REGISTRY_LOOKUP=true
+```
+
+**This sends the names of the public npm packages you use to `registry.npmjs.org`.** Names that are private, or that could be, are not sent and stay not checked. For `pnpm-lock.yaml`, `bun.lock` and Yarn 2 and later, which do not record the registry, you first have to declare it. [Registry lookups](network.md#registry-lookups) describes exactly what is sent, to whom, and the limits.
 
 ## Outcomes
 
@@ -53,6 +63,11 @@ Reasons for "not checked" (in JSON: `release_cooldown.not_checked[].reason`):
 | `index_outdated` | The version is absent from an index that was last fetched more than 24 hours ago, so it may be newer than the index |
 | `unresolved_version` | The scanned files do not determine the version |
 | `other_registry` | The lockfile or requirements file names another registry than the public one the index describes (declare a mirror under [`public_mirrors`](cli.md#public-mirrors)), or the version is a local Python version such as `2.1.0+cu118` |
+| `internal_package` | Registry lookup: the name is declared under `internal_packages`, so it was not sent |
+| `registry_not_recorded` | Registry lookup: the file does not say which registry the package comes from, so its name was not sent |
+| `not_in_registry` | Registry lookup: the public registry does not have this package or version |
+| `lookup_failed` | Registry lookup: the registry gave no usable answer |
+| `lookup_limit` | Registry lookup: the limit of requests or time was reached |
 
 Versions that were not checked do not change the exit code. If you rely on the cooldown in CI, look at `release_cooldown.summary.not_checked` in the JSON report.
 

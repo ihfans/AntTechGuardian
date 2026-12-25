@@ -405,7 +405,8 @@ versions:
 				held, heldExistence, heldRejected = &c, ex, len(a.Rejected)
 			}
 			switch c.Reason {
-			case cooldown.NoIndex, cooldown.OtherRegistry, cooldown.NotARelease:
+			case cooldown.NoIndex, cooldown.OtherRegistry, cooldown.NotARelease,
+				cooldown.InternalPackage, cooldown.RegistryNotRecorded, cooldown.LookupFailed, cooldown.LookupLimit:
 				break versions // the same for every version
 			}
 			a.Rejected = append(a.Rejected, Rejected{Version: p.Version, Reason: RejectAgeUnknown})

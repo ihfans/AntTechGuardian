@@ -18,6 +18,7 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
 	"github.com/ihfans/AntTechGuardian/internal/engine/matching"
 	"github.com/ihfans/AntTechGuardian/internal/freshness"
+	"github.com/ihfans/AntTechGuardian/internal/registrylookup"
 	"github.com/ihfans/AntTechGuardian/internal/releaseindex"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
 	"github.com/ihfans/AntTechGuardian/internal/storage"
@@ -40,6 +41,11 @@ type cooldownOutcome struct {
 	// nil when it is turned off. It reads the open database.
 	check   func(context.Context, domain.Package) (cooldown.Check, error)
 	indexes []cooldownIndex
+	// lookup is the npm registry that was asked; nil when none was.
+	lookup *registrylookup.Source
+	// saveLookup stores its answers. It is called after the last use of
+	// check, and may be nil.
+	saveLookup func()
 	// reasons make a scan incomplete. They are kept apart from the matching reasons
 	// because commands that only look up advisories ignore the cooldown.
 	reasons []domain.ExitReason
@@ -126,6 +132,11 @@ func (a *app) scanCooldown(ctx context.Context, res *scanner.Result, mo *matchOu
 		}
 	}
 	var err error
+	if a.lookup && !slices.ContainsFunc(out.indexes, func(ix cooldownIndex) bool { return ix.Ecosystem == string(domain.EcosystemNPM) }) {
+		if out.lookup, out.saveLookup, err = a.askNPM(ctx, res, mo, &opts); err != nil {
+			return err
+		}
+	}
 	if out.result, err = cooldown.Evaluate(ctx, res.Graph, res.Requirements, opts); err != nil {
 		return err
 	}
@@ -151,8 +162,10 @@ type scanCooldownReport struct {
 	// Enforced is true when a stale index fails the scan.
 	Enforced bool `json:"enforced"`
 	// Indexes are the release indexes of the ecosystems in use.
-	Indexes []cooldownIndex     `json:"indexes"`
-	Summary scanCooldownSummary `json:"summary"`
+	Indexes []cooldownIndex `json:"indexes"`
+	// RegistryLookup is absent when no registry was asked.
+	RegistryLookup *scanRegistryLookup `json:"registry_lookup,omitempty"`
+	Summary        scanCooldownSummary `json:"summary"`
 	// NotCheckedCounts groups NotChecked by ecosystem and reason.
 	NotCheckedCounts []scanCooldownCount `json:"not_checked_counts"`
 	// NotChecked lists the dependencies whose age is unknown. They did not
@@ -227,7 +240,7 @@ func newCooldownReport(o *cooldownOutcome, pol *policyOutcome) scanCooldownRepor
 		Enabled: o.result != nil, RuleID: cooldown.RuleID,
 		MinimumReleaseAge: o.setting.Text, MinimumReleaseAgeSeconds: int64(o.setting.Age / time.Second),
 		EvaluatedAt: o.now.UTC(), Enforced: o.enforced,
-		Indexes:          append([]cooldownIndex{}, o.indexes...),
+		Indexes: append([]cooldownIndex{}, o.indexes...), RegistryLookup: newLookupReport(o.lookup),
 		NotCheckedCounts: []scanCooldownCount{}, NotChecked: []scanCooldownItem{}, NotApplicable: []scanCooldownItem{},
 	}
 	if o.result == nil {
@@ -426,6 +439,12 @@ var (
 		cooldown.IndexOutdated:     "cooldown_reason_index_outdated",
 		cooldown.UnresolvedVersion: "cooldown_reason_unresolved_version",
 		cooldown.OtherRegistry:     "cooldown_reason_other_registry",
+
+		cooldown.InternalPackage:     "cooldown_reason_internal_package",
+		cooldown.RegistryNotRecorded: "cooldown_reason_registry_not_recorded",
+		cooldown.NotInRegistry:       "cooldown_reason_not_in_registry",
+		cooldown.LookupFailed:        "cooldown_reason_lookup_failed",
+		cooldown.LookupLimit:         "cooldown_reason_lookup_limit",
 	}
 	cooldownBlockerKeys = map[cooldown.Blocker]string{
 		cooldown.BlockerMalicious:            "cooldown_blocker_malicious",

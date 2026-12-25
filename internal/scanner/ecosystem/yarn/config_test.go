@@ -54,3 +54,12 @@ func FuzzConfigRegistries(f *testing.F) {
 		}
 	})
 }
+
+func TestConfigRegistryScopes(t *testing.T) {
+	refs := configRegistries(fstest.MapFS{rcName: {Data: []byte(
+		"npmRegistryServer: https://a.example.invalid\nnpmScopes:\n  acme:\n    npmRegistryServer: https://b.example.invalid\n",
+	)}}, ".")
+	if len(refs) != 2 || refs[0].Scope != "" || refs[1].Scope != "@acme" || refs[1].URL != "https://b.example.invalid" {
+		t.Errorf("refs = %+v", refs)
+	}
+}

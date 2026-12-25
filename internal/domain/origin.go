@@ -163,6 +163,9 @@ type RegistryRef struct {
 	URL string
 	// Location is where the registry is declared.
 	Location Location
+	// Scope is the npm scope ("@acme") that a [RegistryConfig] applies to;
+	// empty when it applies to every package, or when that is not known.
+	Scope string
 	// Covers is empty for the declaration itself, which applies to the
 	// packages of its own file. A copy with Covers set says that the
 	// declaration also applies to that file, because one includes the other

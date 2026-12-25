@@ -4,9 +4,9 @@
 // was published less than a minimum time ago violates rule [RuleID],
 // because malicious releases are usually found and removed within days.
 //
-// Publication times come from the local release index. Whatever the index
-// cannot tell is reported as [Unknown] with a reason and never counted as
-// having passed.
+// Publication times come from the local release index or, for npm when the
+// user allows it, from the registry. Whatever they cannot tell is reported
+// as [Unknown] with a reason and never counted as having passed.
 //
 // # Emergency exemption
 //
@@ -80,6 +80,13 @@ const (
 	OutOfScope     = Reason(releaseindex.OutOfScope)
 	WindowTooShort = Reason(releaseindex.WindowTooShort)
 	NotListed      = Reason(releaseindex.NotListed)
+
+	InternalPackage     = Reason(releaseindex.InternalPackage)
+	RegistryNotRecorded = Reason(releaseindex.RegistryNotRecorded)
+	NotInRegistry       = Reason(releaseindex.NotInRegistry)
+	LookupFailed        = Reason(releaseindex.LookupFailed)
+	LookupLimit         = Reason(releaseindex.LookupLimit)
+
 	// IndexOutdated: the version is absent from an index that has not been
 	// updated recently enough to know the newest releases.
 	IndexOutdated Reason = "index_outdated"
@@ -87,7 +94,7 @@ const (
 	UnresolvedVersion Reason = "unresolved_version"
 	// OtherRegistry: the package comes from another source than the public
 	// registry the index describes.
-	OtherRegistry Reason = "other_registry"
+	OtherRegistry = Reason(releaseindex.OtherRegistry)
 	// NotARelease: a git, URL or path dependency.
 	NotARelease Reason = "not_a_registry_release"
 )
@@ -375,6 +382,9 @@ type age struct {
 	reason    Reason
 	published time.Time
 	coverage  *storage.ReleaseCoverage
+	// source and observed are set when a registry was asked.
+	source   string
+	observed time.Time
 }
 
 // age compares the publication time of a version with the cooldown.
@@ -383,7 +393,7 @@ func (e *evaluator) age(ctx context.Context, eco domain.Ecosystem, name, version
 	if err != nil {
 		return age{}, err
 	}
-	a := age{status: Unknown, coverage: r.Coverage}
+	a := age{status: Unknown, coverage: r.Coverage, source: r.Source, observed: r.ObservedAt}
 	switch r.Status {
 	case releaseindex.Published:
 		a.published = r.Published
@@ -512,9 +522,12 @@ func (e *evaluator) findings(n graph.Node, g *graph.Graph, a age) ([]domain.Find
 		"published":           a.published.UTC().Format(time.RFC3339),
 		"minimum_release_age": e.MinAge.String(),
 	}
-	source := "release-index"
-	if cov := a.coverage; cov != nil {
-		source = cov.Source
+	source, observed := "release-index", e.FetchedAt["release-index"]
+	switch cov := a.coverage; {
+	case a.source != "":
+		source, observed = a.source, a.observed
+	case cov != nil:
+		source, observed = cov.Source, e.FetchedAt[cov.Source]
 		facts["index_from"] = cov.From.UTC().Format(time.RFC3339)
 		facts["index_to"] = cov.To.UTC().Format(time.RFC3339)
 	}
@@ -532,7 +545,7 @@ func (e *evaluator) findings(n graph.Node, g *graph.Graph, a age) ([]domain.Find
 		f := domain.Finding{
 			Kind: domain.FindingRule, RuleID: RuleID, Package: &p, Location: loc, Paths: paths,
 			Evidence: []domain.Evidence{
-				{Kind: domain.EvidenceReleaseAge, Source: source, Facts: facts, ObservedAt: e.FetchedAt[source]},
+				{Kind: domain.EvidenceReleaseAge, Source: source, Facts: facts, ObservedAt: observed},
 				{
 					Kind: domain.EvidenceVersionOrigin, Source: matching.EvidenceSourceScanner, Location: &loc,
 					Facts: map[string]string{"certainty": "exact", "version": p.Version},

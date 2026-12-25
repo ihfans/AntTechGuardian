@@ -144,13 +144,14 @@
       "properties": {
         "code": {
           "type": "string",
-          "description": "unknown_key: the configuration file has a key that does not exist. dotted_key: a key is written with a dot instead of as a section. unknown_variable: an ANTGUARD_* environment variable does not exist. file_only_key: an environment variable names a key that only the file can set. unused_file: the scanned directory has a configuration file that is not used. More can be added.",
+          "description": "unknown_key: the configuration file has a key that does not exist. dotted_key: a key is written with a dot instead of as a section. unknown_variable: an ANTGUARD_* environment variable does not exist. file_only_key: an environment variable names a key that only the file can set. not_from_file: the file has a key that only the environment or a flag can set. unused_file: the scanned directory has a configuration file that is not used. More can be added.",
           "minLength": 1,
           "examples": [
             "unknown_key",
             "dotted_key",
             "unknown_variable",
             "file_only_key",
+            "not_from_file",
             "unused_file"
           ]
         },
@@ -166,7 +167,7 @@
         },
         "suggestion": {
           "type": "string",
-          "description": "The key or variable that is probably meant. For file_only_key the key to set in the file.",
+          "description": "The key or variable that is probably meant. For file_only_key the key to set in the file, for not_from_file the variable to set.",
           "minLength": 1
         }
       }

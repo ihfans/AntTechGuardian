@@ -226,6 +226,9 @@ func (a *app) flagOverrides(fs *pflag.FlagSet) (map[string]any, error) {
 		}
 		out[config.KeyDBMode] = mode
 	}
+	if fs.Changed(registryLookupFlag) {
+		out[config.KeyRegistryLookup] = a.flags.registryLookup
+	}
 	if fs.Changed("no-color") {
 		out[config.KeyNoColor] = a.flags.noColor
 	}

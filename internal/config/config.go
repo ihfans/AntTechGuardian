@@ -79,7 +79,7 @@ const (
 	DBModeAirgapped = "airgapped"
 )
 
-var knownKeys = []string{KeyLang, KeyCI, KeyNoColor, KeyLogLevel, KeyDBMode, KeyDBMaxAge, KeyMinimumReleaseAge}
+var knownKeys = []string{KeyLang, KeyCI, KeyNoColor, KeyLogLevel, KeyDBMode, KeyDBMaxAge, KeyMinimumReleaseAge, KeyRegistryLookup}
 
 // Config holds resolved global settings.
 type Config struct {
@@ -99,6 +99,9 @@ type Config struct {
 	Scope Scope `koanf:"scope"`
 	// MinimumReleaseAge is the release cooldown.
 	MinimumReleaseAge ReleaseAge `koanf:"-"`
+	// RegistryLookup allows a scan to ask public registries about packages.
+	// The configuration file cannot set it.
+	RegistryLookup bool `koanf:"-"`
 	// Registries lists the registries packages may come from. It is read
 	// from the configuration file only.
 	Registries Registries `koanf:"registries"`
@@ -300,7 +303,7 @@ func Load(src Source) (Config, error) {
 	}}); err != nil {
 		return Config{}, &Error{Source: loadedFile, Err: typeErrors(err)}
 	}
-	cfg.Warnings = append(ignoredKeys(loadedFile, decoded.Unused), ignoredVariables(src.Environ)...)
+	cfg.Warnings = slices.Concat(fileLookup(loadedFile, values), ignoredKeys(loadedFile, decoded.Unused), ignoredVariables(src.Environ))
 	cfg.File = loadedFile
 	cfg.Lang = strings.TrimSpace(cfg.Lang)
 	cfg.LogLevel = strings.ToLower(strings.TrimSpace(cfg.LogLevel))
@@ -323,6 +326,9 @@ func Load(src Source) (Config, error) {
 		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 	cfg.MinimumReleaseAge = age
+	if cfg.RegistryLookup, err = registryLookup(src); err != nil {
+		return Config{}, &Error{Err: err}
+	}
 	if err := cfg.Registries.resolve(); err != nil {
 		return Config{}, &Error{Source: loadedFile, Err: err}
 	}

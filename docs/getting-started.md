@@ -55,7 +55,7 @@ antguard db update --source cisa-kev      # which vulnerabilities are exploited 
 
 `npm` is by far the largest: 215 MiB to download and almost 1 GiB on disk in December 2026, about one minute on a laptop. An update works on a copy, so it needs twice the space for a moment. The other ecosystems are below 40 MiB. If you forget one, the scan says so and prints the command.
 
-Only `db update` uses the network, and it sends no information about your project ([network behaviour](network.md)). Repeat it daily: new advisories, above all about malicious packages, are of little use when they arrive late.
+By default only `db update` uses the network, and it sends no information about your project ([network behaviour](network.md)). Repeat it daily: new advisories, above all about malicious packages, are of little use when they arrive late.
 
 ## 3. Scan
 

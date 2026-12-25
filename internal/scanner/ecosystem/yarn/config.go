@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io/fs"
 	"path"
+	"strings"
 
 	"go.yaml.in/yaml/v3"
 
@@ -21,7 +22,7 @@ func configRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
-	unreadable := []domain.RegistryRef{npm.ConfigRegistry(p, 0, "")}
+	unreadable := []domain.RegistryRef{npm.ConfigRegistry(p, 0, "", "")}
 	if err != nil || len(data) > maxRCSize {
 		return unreadable
 	}
@@ -33,25 +34,25 @@ func configRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
 		return nil // empty
 	}
 	var out []domain.RegistryRef
-	server := func(n *yaml.Node) bool {
+	server := func(scope string, n *yaml.Node) bool {
 		if n.Kind != yaml.ScalarNode {
 			return false
 		}
 		if n.Value != "" {
-			out = append(out, npm.ConfigRegistry(p, n.Line, n.Value))
+			out = append(out, npm.ConfigRegistry(p, n.Line, scope, n.Value))
 		}
 		return true
 	}
 	ok := eachPair(doc.Content[0], rcName, func(key string, _ int, v *yaml.Node) error {
 		switch key {
 		case "npmRegistryServer":
-			if !server(v) {
+			if !server("", v) {
 				return errNotRead
 			}
 		case "npmScopes":
-			return eachPair(v, key, func(_ string, _ int, scope *yaml.Node) error {
+			return eachPair(v, key, func(name string, _ int, scope *yaml.Node) error {
 				return eachPair(scope, key, func(key string, _ int, v *yaml.Node) error {
-					if key == "npmRegistryServer" && !server(v) {
+					if key == "npmRegistryServer" && !server("@"+strings.TrimPrefix(name, "@"), v) {
 						return errNotRead
 					}
 					return nil

@@ -97,6 +97,7 @@ cfg_warn_dotted_key = "{{.File}}: key {{.Name}} diabaikan, karena key dengan tit
 cfg_warn_unknown_variable = "variabel lingkungan {{.Name}} tidak dikenal dan diabaikan"
 cfg_warn_unknown_variable_suggestion = "variabel lingkungan {{.Name}} tidak dikenal dan diabaikan; mungkin maksud Anda {{.Suggestion}}?"
 cfg_warn_file_only = "variabel lingkungan {{.Name}} diabaikan: {{.Suggestion}} hanya bisa diatur di file konfigurasi"
+cfg_warn_not_from_file = "{{.File}}: key {{.Name}} diabaikan, karena file dari project tidak boleh menyalakan akses jaringan; pakai {{.Suggestion}} atau flag-nya"
 cfg_warn_unused_file = "{{.File}} ada tetapi tidak dipakai: pengaturan dibaca dari direktori tempat antguard dijalankan, bukan dari direktori yang di-scan. Untuk memakainya, tinjau isinya lalu beri --config"
 cfg_warn_unused_file_explicit = "{{.File}} ada tetapi tidak dipakai: --config atau ANTGUARD_CONFIG menyebut file lain"
 cfg_warn_more = "{{.Count}} pengaturan lain juga diabaikan; --output json menampilkan semuanya"

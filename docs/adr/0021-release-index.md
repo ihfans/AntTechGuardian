@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-24
-- **Extended by:** [ADR-0025](0025-crates-io-release-index.md) (crates.io)
+- **Extended by:** [ADR-0025](0025-crates-io-release-index.md) (crates.io), [ADR-0068](0068-npm-release-dates.md) (npm)
 
 ## Context
 

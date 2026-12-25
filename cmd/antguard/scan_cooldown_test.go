@@ -239,6 +239,7 @@ func TestCooldownReasonTexts(t *testing.T) {
 	for _, r := range []cooldown.Reason{
 		cooldown.NoIndex, cooldown.OutOfScope, cooldown.WindowTooShort, cooldown.NotListed,
 		cooldown.IndexOutdated, cooldown.UnresolvedVersion, cooldown.OtherRegistry,
+		cooldown.InternalPackage, cooldown.RegistryNotRecorded, cooldown.NotInRegistry, cooldown.LookupFailed, cooldown.LookupLimit,
 	} {
 		if cooldownReasonKeys[r] == "" {
 			t.Errorf("reason %q has no message", r)

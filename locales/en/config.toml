@@ -97,6 +97,7 @@ cfg_warn_dotted_key = "{{.File}}: key {{.Name}} is ignored, because a key with a
 cfg_warn_unknown_variable = "unknown environment variable {{.Name}} is ignored"
 cfg_warn_unknown_variable_suggestion = "unknown environment variable {{.Name}} is ignored; did you mean {{.Suggestion}}?"
 cfg_warn_file_only = "environment variable {{.Name}} is ignored: {{.Suggestion}} can only be set in the configuration file"
+cfg_warn_not_from_file = "{{.File}}: key {{.Name}} is ignored, because a file of the project must not turn on network access; set {{.Suggestion}} or the flag instead"
 cfg_warn_unused_file = "{{.File}} exists but is not used: settings are read from the directory where antguard runs, not from the scanned one. To use the file, review it and pass --config"
 cfg_warn_unused_file_explicit = "{{.File}} exists but is not used: --config or ANTGUARD_CONFIG names another file"
 cfg_warn_more = "{{.Count}} more ignored settings; --output json lists all of them"

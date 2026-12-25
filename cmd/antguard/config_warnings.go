@@ -67,6 +67,8 @@ func (a *app) ignoredText(w config.Warning) string {
 		return a.loc.T("cfg_warn_dotted_key", data)
 	case config.WarnFileOnly:
 		return a.loc.T("cfg_warn_file_only", data)
+	case config.WarnNotFromFile:
+		return a.loc.T("cfg_warn_not_from_file", data)
 	case config.WarnUnusedFile:
 		if a.flags.config != "" || a.inv.getenv(config.EnvConfig) != "" {
 			return a.loc.T("cfg_warn_unused_file_explicit", data)

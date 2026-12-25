@@ -3,6 +3,7 @@
 package npm
 
 import (
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -151,4 +152,18 @@ func FuzzSpecBacking(f *testing.F) {
 		r.AddCatalog("", map[string]string{name: rule})
 		r.Backing(name, []string{spec, "catalog:"}, "b")
 	})
+}
+
+// TestNpmrcScopes: which names a registry is for decides which names may be
+// sent to the public one.
+func TestNpmrcScopes(t *testing.T) {
+	refs := npmrcRegistries(".npmrc", []byte("registry=https://a.example.invalid/\n@Acme:registry = https://b.example.invalid/\n\"@c:registry\"=https://c.example.invalid/\nx:registry=https://d.example.invalid/\n"))
+	got := map[string]string{}
+	for _, r := range refs {
+		got[r.URL] = r.Scope
+	}
+	want := map[string]string{"https://a.example.invalid/": "", "https://b.example.invalid/": "@Acme", "https://c.example.invalid/": "@c"}
+	if !maps.Equal(got, want) {
+		t.Errorf("scopes = %v, want %v", got, want)
+	}
 }

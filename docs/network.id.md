@@ -6,8 +6,9 @@ AntTechGuardian bekerja secara lokal (local-first). Halaman ini mencantumkan set
 
 ## Singkatnya
 
-- **Hanya `antguard db update` dan `antguard db build` yang memakai jaringan,** dan hanya selama perintah itu berjalan. `db build` menghubungi host dari sumber `osv-direct` dan `cisa-kev`. `scan`, `explain`, `why`, `db status`, `db export`, `db import`, `version`, `completion`, dan `help` bekerja offline.
-- **Tidak ada informasi tentang project yang dikirim:** tidak ada kode, nama paket, nama file, atau identifier. Tidak ada akun, token, atau cookie yang dipakai.
+- **Secara bawaan hanya `antguard db update` dan `antguard db build` yang memakai jaringan,** dan hanya selama perintah itu berjalan. `db build` menghubungi host dari sumber `osv-direct` dan `cisa-kev`. `scan`, `explain`, `why`, `db status`, `db export`, `db import`, `version`, `completion`, dan `help` bekerja offline.
+- **Secara bawaan tidak ada informasi tentang project yang dikirim:** tidak ada kode, nama paket, nama file, atau identifier. Tidak ada akun, token, atau cookie yang dipakai.
+- **Satu opsi mengubah itu:** `antguard scan --registry-lookup` mengirim nama paket publik ke registry npm. Opsi ini mati sampai Anda menyalakannya, dan project yang di-scan tidak bisa menyalakannya. Lihat [lookup registry](#lookup-registry).
 - **Tidak ada telemetri,** pemeriksaan pembaruan, analitik, atau laporan crash. Tidak ada pula yang direncanakan.
 
 Yang bisa dilihat server sama dengan yang dilihat setiap server web: alamat IP Anda, waktunya, versi `antguard` (header `User-Agent: antguard/<version>`), dan file yang diminta. Dengan `osv-direct`, nama filenya menunjukkan ekosistem yang dipakai, misalnya `npm`.
@@ -65,11 +66,42 @@ Pemeriksaan ini menemukan kerusakan dan kesalahan, bukan sumber yang sudah disus
 
 ### Proxy dan sertifikat
 
-`db update` memakai proxy di `HTTPS_PROXY`, kecuali untuk host di `NO_PROXY`. Jika proxy mengganti sertifikat, certificate authority-nya harus dipercaya sistem operasi; di Linux, `SSL_CERT_FILE` atau `SSL_CERT_DIR` bisa menunjuknya. Verifikasi sertifikat tidak bisa dimatikan.
+antguard memakai proxy di `HTTPS_PROXY`, kecuali untuk host di `NO_PROXY`. Jika proxy mengganti sertifikat, certificate authority-nya harus dipercaya sistem operasi; di Linux, `SSL_CERT_FILE` atau `SSL_CERT_DIR` bisa menunjuknya. Verifikasi sertifikat tidak bisa dimatikan.
+
+## Lookup registry
+
+`antguard scan --registry-lookup`, atau `ANTGUARD_REGISTRY_LOOKUP=true`, bertanya ke registry npm publik kapan paket npm di project dipublikasikan, karena tidak ada [indeks rilis](cli.id.md#indeks-rilis) untuk npm. Dengan itu [cooldown rilis](release-cooldown.id.md) juga mencakup npm. Tanpa opsi ini scan tidak membuat request apa pun.
+
+| Host | Request | Yang terungkap |
+| --- | --- | --- |
+| `registry.npmjs.org` | `GET /<paket>`, satu kali per nama paket, dengan `Accept` dan `Accept-Encoding: gzip` | **Nama** paketnya, bukan versinya. Semua request bersama-sama menunjukkan paket npm publik yang dipakai project, berikut alamat IP Anda dan waktunya |
+
+**Yang tidak pernah dikirim:** versi, hash, nama file, nama project, dan kredensial apa pun. Pengaturan npm di mesin Anda tidak dibaca.
+
+**Nama yang tidak pernah dikirim.** Sebuah nama hanya dikirim bila file yang di-scan menunjukkan bahwa paketnya berasal dari registry publik. Satu alasan yang menentangnya, di file mana pun dan untuk versi mana pun, sudah cukup:
+
+| Paketnya | Alasan `not_checked` |
+| --- | --- |
+| dideklarasikan di [`internal_packages`](cli.id.md#dependency-confusion) | `internal_package` |
+| berasal dari registry lain, mirror (juga yang dideklarasikan atau yang publik), git, file, atau URL | `other_registry` |
+| punya scope yang diarahkan ke registry lain oleh `.npmrc` atau `.yarnrc.yml` di samping lockfile, atau file itu menyebut registry lain untuk semua paket, atau tidak bisa dibaca | `other_registry` |
+| ada di file yang tidak mencatat asal paket, seperti `pnpm-lock.yaml`, `bun.lock`, dan `yarn.lock` dari Yarn 2 ke atas | `registry_not_recorded` |
+
+Jika semua paket npm di project berasal dari registry publik, nyatakan dengan `registries: {npm: ["https://registry.npmjs.org"]}` di `.antguard.yaml`. Nama di baris terakhir lalu ikut dikirim.
+
+> **Keterbatasan:** antguard tidak membaca `~/.npmrc` pribadi Anda atau variabel lingkungan npm. Jika hanya di sana registry privat disebut, lockfile tetap bisa menunjukkan host publik. Deklarasikan nama privat di `internal_packages`.
+
+**Siapa yang bisa menyalakannya.** Hanya flag dan variabel lingkungannya. Key `registry_lookup` di `.antguard.yaml` tidak berpengaruh dan memunculkan peringatan, karena file itu biasanya bagian dari project yang di-scan. Mode air-gapped menolak opsi ini dengan kode exit `2` sebelum ada request. Perintah lain tidak pernah melakukan lookup. Laporan selalu memuat baris yang menyebut jumlah nama yang dikirim.
+
+**Batas.** Paling banyak 5.000 nama paket, 8 sekaligus, 5 menit, dan 1 GiB untuk satu scan; 32 MiB per respons, 128 MiB setelah diekstrak, 1 menit per percobaan, dan paling banyak 3 percobaan. Pengalihan ke host lain ditolak. Setelah 5 kegagalan berturut-turut registry tidak ditanya lagi. Kebanyakan respons berukuran 3 sampai 50 KiB, untuk paket dengan ribuan versi 1 sampai 3 MiB. Apa pun yang gagal atau dilewati dilaporkan sebagai tidak diperiksa dan tidak mengubah kode exit.
+
+**Jawaban yang disimpan.** Waktu publikasi disimpan di `npm-release-times.json` di samping database, hanya bisa dibaca oleh user Anda, supaya satu versi paket cukup ditanyakan sekali. Isinya tidak kedaluwarsa: npm tidak pernah mengizinkan nomor versi dipakai ulang. Versi yang tidak ada tidak disimpan. File itu memuat nama paket; Anda bisa menghapusnya kapan saja.
+
+Registry tidak menandatangani waktu publikasi. Anda bergantung pada HTTPS dan pada registry npm.
 
 ## Bekerja tanpa jaringan
 
-Scan tidak butuh jaringan, hanya database. Untuk memastikan tidak ada yang terhubung, aktifkan **mode air-gapped**: `--airgapped`, `db.mode: airgapped`, atau `ANTGUARD_DB_MODE=airgapped`, bersama `db.max_age`. Setelah itu `db update` dan `db build` ditolak dengan kode exit `2` sebelum ada request. Test otomatis memeriksa bahwa tidak ada request yang datang. Database dibawa masuk sebagai file, dengan `db export` di mesin yang terhubung dan `db import` di mesin tujuan: lihat [bundel offline](cli.id.md#bundel-offline). Bundelnya tidak ditandatangani.
+Scan tidak butuh jaringan, hanya database. Untuk memastikan tidak ada yang terhubung, aktifkan **mode air-gapped**: `--airgapped`, `db.mode: airgapped`, atau `ANTGUARD_DB_MODE=airgapped`, bersama `db.max_age`. Setelah itu `db update`, `db build`, dan lookup registry ditolak dengan kode exit `2` sebelum ada request. Test otomatis memeriksa bahwa tidak ada request yang datang. Database dibawa masuk sebagai file, dengan `db export` di mesin yang terhubung dan `db import` di mesin tujuan: lihat [bundel offline](cli.id.md#bundel-offline). Bundelnya tidak ditandatangani.
 
 ## Memeriksanya sendiri
 
@@ -110,7 +142,7 @@ Tidak satu pun dari ini sudah ada. Daftar ini dibuat supaya pengguna dan reviewe
 | --- | --- | --- | --- |
 | Mengunduh database kerentanan dan memverifikasi pembaruannya | Registry OCI yang menyimpan database bertanda tangan (misalnya `ghcr.io`) dan metadata TUF-nya, lihat [ADR-0002](adr/0002-tuf-and-db-distribution.md) | Request HTTPS/OCI biasa; tanpa data project atau paket | Aktif saat pengguna menjalankan scan atau `db update`; mati dengan `--airgapped` |
 | Sumber tambahan untuk database yang dibangun sendiri (`antguard db build`) | Data FIRST EPSS, NVD, dan sumber advisory publik lain | Hanya request data publik massal; tanpa data project | Hanya saat pengguna menjalankan perintah ini |
-| Pencarian ke registry untuk umur rilis (cooldown) dan provenance | Registry paket (misalnya npm, PyPI) | Nama dan versi paket | **Mati**, harus diaktifkan secara eksplisit |
+| Pencarian ke registry untuk provenance | Registry paket (misalnya npm, PyPI) | Nama dan versi paket | **Mati**, harus diaktifkan secara eksplisit |
 | Scan image container dari registry | Registry yang disebut pengguna | Referensi image dan kredensial registry pengguna (jika dikonfigurasi) | Hanya saat pengguna men-scan image jarak jauh |
 | Layanan canary pihak ketiga | Layanan yang dikonfigurasi pengguna | Identifier canary | **Mati**, harus diaktifkan secara eksplisit |
 | Mengunggah hasil ke server AntTechGuardian yang di-host sendiri | URL server yang dikonfigurasi pengguna | Hasil scan / SBOM project itu | **Mati**, konfigurasi eksplisit |

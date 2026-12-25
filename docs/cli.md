@@ -253,7 +253,8 @@ look at installed packages. After you removed one from the lockfile, run
 A package version published less than `minimum_release_age` ago (default
 `3d`) is a finding of rule `AG-REL-001` and fails the scan with exit code
 `1` (`POLICY_FAIL`). The publication times come from the local
-[release index](#release-index); the scan does not ask a registry.
+[release index](#release-index); the scan does not ask a registry, unless
+`--registry-lookup` allows it to [ask about npm packages](release-cooldown.md#npm).
 Versions whose age is unknown, for example because the ecosystem has no
 release index, are listed as not checked by the cooldown; they do not change
 the exit code and did not pass it. A release index older than 24 hours fails
@@ -779,7 +780,7 @@ by:sumberdev · https://sumberdev.com
 | `packages[]` | Every package of the scan, sorted by Package URL: the fields of `package` below, `unresolved` (`true` when the version is not an exact release), `compared` (`true` when the version was compared with advisories; `false` is not a pass), `ref_kind` (only for [GitHub Actions](#github-actions)) and `locations[]`. |
 | `findings[]` | The findings of every check, most urgent first and those without a risk assessment last: `id`, `kind` (`vulnerability`, `malicious`, `rule`), `check` (`advisory`, `release_cooldown`, `lockfile_integrity`, `dependency_confusion`, `ci_hardening`), `advisory_id` or `rule_id`, `aliases`, `package` (absent when a rule finding is not about a package version; `ecosystem`, `name`, `version`, `purl`, `scope`, `relationship`), `location`, `relationship` in the file at `location` (the one in `package` is for the whole project, where direct wins; absent when the file does not say), `fixed_versions` (released versions, as published; empty when the advisory only names a fixing commit), `fix_commits[]` (`repo`, `commit`: commits that fix the vulnerability in the source code, not versions to install; they do not set `fix_available`), `paths` (up to 5 dependency paths of package URLs), `evidence[]` (`kind`, `source`, `location`, `facts`, `observed_at`; kinds include `severity` for each CVSS entry, or with the type `publisher_rating` for a rating in words, and `exploitation` for a KEV entry), `confidence` (`package_identification`, `vulnerability_match`, `affected_version`, `reachability`, `remediation`), `risk` (`null` for release cooldown findings, which have no level; otherwise `level`, `model`, `rules`, `cvss_rating`, `publisher_rating` (stated in words for a record without a CVSS vector, not a score), `kev` with `date_added`, `due_date`, `known_ransomware_campaign_use`, `malicious`, `fix_available`, `evaluated_at`), `release` (release cooldown only: `status` `violation`, `exempt` or `excepted`, `label`, `published`, `age_seconds`, `emergency_exemption`) and `policy` (`action` `fail`, `warn` or `ignore`, `rules`, and for an exception `reason` and `expires`). |
 | `remediations[]` | [Suggested upgrades](#upgrade-suggestions), one per package version and file: `package`, `location`, `relationship` in that file, `status`, `minimum_safe_version`, `target_version`, `change` (`major`, `minor`, `patch`), `available_after`, `checks` of the target (`advisories`, `release_age`, `release_age_reason`, `exists`, `exists_as_of`, `exists_reason`, `yanked`, `yanked_reason`, `provenance`, `compatibility`), `package_manager`, `directory`, `command` or `no_command_reason`, `notes[]`, `introduced_by[]`, `advisory_ids[]`, `finding_ids[]` and `rejected_versions[]` (`version`, `reason`, `advisory_ids`, `published`). |
-| `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
+| `release_cooldown` | What the [release cooldown](release-cooldown.md) examined: the setting, `indexes[]`, `registry_lookup` (absent unless the npm registry was asked: `registry` and the number of package names `sent`, `failed`, `withheld`, `cached`, `skipped`), `summary`, `not_checked[]`, `not_checked_counts[]`, `not_applicable[]`. |
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source` and `not_checked[]`. |
 | `ci_hardening` | What the [CI hardening](#ci-hardening) rules examined: `workflows`, `actions` and `not_checked[]` (`rule_id`, `reason`, `locations[]`). |
@@ -942,6 +943,7 @@ ones:
 | `db.mode` (`online`, `airgapped`) | `ANTGUARD_DB_MODE` | `--airgapped` | `online` |
 | `db.max_age` (for example `7d`, `36h`, `1d12h`) | `ANTGUARD_DB_MAX_AGE` | none | not set: built-in limits |
 | `minimum_release_age` (for example `7d`, `36h`; `0` turns it off; at most `90d`; see [release cooldown](release-cooldown.md)) | `ANTGUARD_MINIMUM_RELEASE_AGE` | none | `3d` |
+| `registry_lookup` (`true` lets `antguard scan` ask the npm registry for release dates; see [registry lookups](network.md#registry-lookups)) **cannot be set in the file** | `ANTGUARD_REGISTRY_LOOKUP` | `--registry-lookup` | `false` |
 | `scope.acknowledge_unsupported` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 | `scope.exclude` (list of `path`, `reason`, `expires`; see [antguard scan](#antguard-scan)) | none | none | empty |
 | `registries.npm`, `registries.pypi`, `registries.cargo` (lists of https URLs; see [lockfile integrity](#lockfile-integrity)) | none | none | the public registries |
@@ -1027,6 +1029,7 @@ never shows the value and does not change the exit code. The JSON output of
 | `dotted_key` | The file has a key such as `db.mode:` instead of `mode:` below `db:`. |
 | `unknown_variable` | An `ANTGUARD_*` variable does not exist. |
 | `file_only_key` | An `ANTGUARD_*` variable names a key that only the file can set. |
+| `not_from_file` | The file has a key that only an `ANTGUARD_*` variable or a flag can set: `registry_lookup`. |
 | `unused_file` | The scanned directory has an `.antguard.yaml` that is not the file in use. It is not read. |
 
 An unknown key under `policy` is an error (exit `3`, `POLICY_INVALID`). See

@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Lookups in public registries during a scan.
+lookup_flag = "tanyakan tanggal rilis ke registry npm publik; ini mengirim nama paket publik yang dipakai project (mati secara default)"
+lookup_label = "Lookup registry"
+lookup_value = "NYALA, {{.Registry}}: {{.Sent}} nama paket dikirim ({{.Failed}} tanpa jawaban yang bisa dipakai), {{.Cached}} sudah diketahui dari scan sebelumnya, {{.Withheld}} tidak dikirim karena bersifat atau mungkin privat, {{.Skipped}} tidak dikirim karena batas tercapai"
+lookup_err_airgapped = "lookup registry butuh jaringan, sedangkan mode air-gapped aktif; matikan --registry-lookup atau ANTGUARD_REGISTRY_LOOKUP"

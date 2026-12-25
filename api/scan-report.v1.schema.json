@@ -417,13 +417,14 @@
       "properties": {
         "code": {
           "type": "string",
-          "description": "unknown_key: the configuration file has a key that does not exist. dotted_key: a key is written with a dot instead of as a section. unknown_variable: an ANTGUARD_* environment variable does not exist. file_only_key: an environment variable names a key that only the file can set. unused_file: the scanned directory has a configuration file that is not used. More can be added.",
+          "description": "unknown_key: the configuration file has a key that does not exist. dotted_key: a key is written with a dot instead of as a section. unknown_variable: an ANTGUARD_* environment variable does not exist. file_only_key: an environment variable names a key that only the file can set. not_from_file: the file has a key that only the environment or a flag can set. unused_file: the scanned directory has a configuration file that is not used. More can be added.",
           "minLength": 1,
           "examples": [
             "unknown_key",
             "dotted_key",
             "unknown_variable",
             "file_only_key",
+            "not_from_file",
             "unused_file"
           ]
         },
@@ -439,7 +440,7 @@
         },
         "suggestion": {
           "type": "string",
-          "description": "The key or variable that is probably meant. For file_only_key the key to set in the file.",
+          "description": "The key or variable that is probably meant. For file_only_key the key to set in the file, for not_from_file the variable to set.",
           "minLength": 1
         }
       }
@@ -1885,6 +1886,9 @@
             "$ref": "#/$defs/release_index"
           }
         },
+        "registry_lookup": {
+          "$ref": "#/$defs/registry_lookup"
+        },
         "summary": {
           "type": "object",
           "description": "Counts of package versions. A version found in several files has one finding per file.",
@@ -1960,6 +1964,51 @@
             "$ref": "#/$defs/cooldown_item"
           },
           "description": "Git, URL and path dependencies."
+        }
+      }
+    },
+    "registry_lookup": {
+      "type": "object",
+      "description": "What the scan asked a public registry about release times. Present only when the user turned registry lookups on and a registry could be asked. The counts are of package names.",
+      "required": [
+        "registry",
+        "sent",
+        "failed",
+        "withheld",
+        "cached",
+        "skipped"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "examples": [
+            "registry.npmjs.org"
+          ]
+        },
+        "sent": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names sent to the registry."
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names that were sent without a usable answer."
+        },
+        "withheld": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names that were not sent, because they are or could be private."
+        },
+        "cached": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names that needed no request, because an earlier scan stored the answer."
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names that were not sent, because a limit was reached or the registry did not answer."
         }
       }
     },

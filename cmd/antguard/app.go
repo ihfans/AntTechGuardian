@@ -51,6 +51,9 @@ type app struct {
 	// status is the progress line on stderr. Log messages are written
 	// through it.
 	status *console.Status
+	// lookup is set when this command may ask public registries about the
+	// packages of the project.
+	lookup bool
 	// ignored are the settings that have no effect in this run.
 	ignored []config.Warning
 
@@ -63,10 +66,12 @@ type globalFlags struct {
 	lang      string
 	ci        bool
 	airgapped bool
-	noColor   bool
-	quiet     bool
-	verbose   bool
-	debug     bool
+	// registryLookup is a flag of "antguard scan" only.
+	registryLookup bool
+	noColor        bool
+	quiet          bool
+	verbose        bool
+	debug          bool
 }
 
 // run executes one CLI invocation and returns its exit code.

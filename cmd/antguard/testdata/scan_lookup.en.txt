@@ -1,0 +1,56 @@
+AntTechGuardian: Security Report
+
+Target           : .
+Files            : 2 found (2 scanned, 0 unsupported, 0 failed to parse)
+Packages         : 7 (direct 7, transitive 0)
+Coverage         : complete
+Database         : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
+Matching         : 7 packages compared with 0 advisories: 0 findings, 0 undetermined
+Release cooldown : minimum age 3d: 1 too new, 0 exempt, 1 older per the index, 5 NOT CHECKED
+Registry lookup  : ON, registry.npmjs.org: 1 package names sent (0 without a usable answer), 2 known from earlier scans, 4 not sent because they are or could be private, 0 not sent because a limit was reached
+
+Release cooldown: versions published less than 3d ago (each one fails the scan):
+  [TOO NEW] AG-REL-001  new 1.0.0 (npm)
+      published 2026-12-23T12:00:00Z, 1d ago
+      in package-lock.json:1 (direct)
+      policy: FAILS the scan (release-cooldown)
+
+Not checked by the release cooldown (the age of these versions is unknown; they did not pass it):
+  npm: 1, declared in internal_packages, so the registry was not asked
+  npm: 1, the public registry does not have this version
+  npm: 2, not from the public registry that the release index describes
+  npm: 1, the file does not say which registry the package comes from, so the public one was not asked
+
+Lockfile integrity (entries examined: 7, findings: 2):
+  [▲ HIGH] AG-LOCK-001  elsewhere 1.0.0 (npm)
+      downloaded from a source that is not a configured registry
+      in package-lock.json:1: https://npm.example.invalid/elsewhere/-/elsewhere-1.0.0.tgz
+      policy: FAILS the scan (severity-threshold)
+  [● MEDIUM] AG-LOCK-005
+      the file names a registry that is not configured (see "registries" in .antguard.yaml)
+      in .npmrc:1: https://npm.example.invalid
+      policy: warning (severity-threshold)
+  Not checkable (this is not a pass):
+    package-lock.json: registry host: not recorded in the file (entries: 1)
+
+Internal packages (entries examined: 1, from a private registry: 0, from git or local files: 0, not checkable: 0, findings: 1):
+  [▲ HIGH] AG-DEPCONF-001  @acme/tool 1.0.0 (npm)
+      declared internal (@acme/*) but taken from a public registry
+      in package-lock.json:1: https://registry.npmjs.org/@acme/tool/-/tool-1.0.0.tgz
+      policy: FAILS the scan (severity-threshold)
+
+Summary:
+  ✖ critical 0  ▲ high 2  ● medium 1  ○ low 0
+  Malicious packages    : 0
+  Known vulnerabilities : 0
+  Exploited (CISA KEV)  : NOT CHECKED (no KEV catalog in the database; run antguard db update --source cisa-kev)
+  Released < 3d ago     : 1 (5 NOT CHECKED)
+  Lockfile integrity    : 2 (some entries NOT CHECKED)
+  Dependency confusion  : 1
+
+✔ Scan completed: every file found was parsed.
+✖ Findings: 4 (3 fail the policy, 1 warnings, 0 accepted by exceptions). This is not a clean result.
+  No known advisory matched the 7 packages compared. This does not prove that they are safe.
+✖ Policy: FAILED (release-cooldown, severity-threshold)
+
+by:sumberdev · https://sumberdev.com

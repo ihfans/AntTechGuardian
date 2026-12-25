@@ -108,6 +108,26 @@ const (
 	NotRecorded Reason = "not_recorded"
 )
 
+// Reasons of a lookup in the registry itself; see package registrylookup.
+const (
+	// InternalPackage: the configuration declares the name as internal, so
+	// it was not sent to the public registry.
+	InternalPackage Reason = "internal_package"
+	// OtherRegistry: a scanned file takes a package of this name from
+	// another source than the public registry, or a configuration file of a
+	// package manager names another registry for it. It was not sent.
+	OtherRegistry Reason = "other_registry"
+	// RegistryNotRecorded: the scanned files do not say which registry the
+	// package comes from, so its name was not sent.
+	RegistryNotRecorded Reason = "registry_not_recorded"
+	// NotInRegistry: the public registry does not have the version.
+	NotInRegistry Reason = "not_in_registry"
+	// LookupFailed: the registry gave no usable answer.
+	LookupFailed Reason = "lookup_failed"
+	// LookupLimit: the scan reached the limit of requests or time first.
+	LookupLimit Reason = "lookup_limit"
+)
+
 // Result is the answer for one version.
 type Result struct {
 	Status Status
@@ -117,6 +137,10 @@ type Result struct {
 	Reason Reason
 	// Coverage is the stored coverage of the ecosystem, when there is one.
 	Coverage *storage.ReleaseCoverage
+	// Source names the registry that was asked; empty for the index.
+	Source string
+	// ObservedAt is when that registry gave the answer.
+	ObservedAt time.Time
 }
 
 // Presence is what the index knows about whether a version exists.

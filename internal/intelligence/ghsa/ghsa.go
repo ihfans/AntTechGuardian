@@ -129,25 +129,11 @@ func New(opts Options) (*Provider, error) {
 	opts.Limits = opts.Limits.withDefaults()
 	return &Provider{
 		client: inet.New(inet.Options{
-			UserAgent: opts.UserAgent, HTTP: sameHostClient(),
+			UserAgent: opts.UserAgent, HTTP: inet.NewSameHostClient(),
 			Retries: opts.Retries, Backoff: opts.Backoff, Logger: opts.Logger,
 		}),
 		archive: archive.String(), api: api, opts: opts,
 	}, nil
-}
-
-// sameHostClient returns the shared HTTP client, limited to redirects that
-// stay on the host that was asked: neither source needs any other.
-func sameHostClient() *http.Client {
-	c := inet.NewHTTPClient()
-	check := c.CheckRedirect
-	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
-		if req.URL.Host != via[0].URL.Host {
-			return fmt.Errorf("refusing the redirect from %s to %s", via[0].URL.Host, req.URL.Host)
-		}
-		return check(req, via)
-	}
-	return c
 }
 
 // ArchiveURL is where [Provider.FetchReviewed] downloads from.

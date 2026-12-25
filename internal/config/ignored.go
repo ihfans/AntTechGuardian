@@ -22,6 +22,9 @@ const (
 	// WarnFileOnly: an ANTGUARD_* environment variable names a key that is
 	// read from the configuration file only.
 	WarnFileOnly = "file_only_key"
+	// WarnNotFromFile: the configuration file has a key that only the
+	// environment or a flag can set.
+	WarnNotFromFile = "not_from_file"
 	// WarnUnusedFile: the scanned directory has a configuration file that
 	// is not used. Load does not report it: it does not know what is
 	// scanned.
@@ -97,6 +100,9 @@ func ignoredKeys(file string, unused []string) []Warning {
 			continue // Read on their own.
 		case "policies":
 			continue // Reported as an invalid policy.
+		}
+		if strings.EqualFold(key, KeyRegistryLookup) {
+			continue // See registryLookup and fileLookup.
 		}
 		w := Warning{Code: WarnUnknownKey, File: file, Name: key}
 		general := listIndex.ReplaceAllString(key, "[]")

@@ -32,16 +32,17 @@ func ConfigRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
 		return nil
 	}
 	if err != nil || len(data) > maxNpmrcSize {
-		return []domain.RegistryRef{ConfigRegistry(p, 0, "")}
+		return []domain.RegistryRef{ConfigRegistry(p, 0, "", "")}
 	}
 	return npmrcRegistries(p, data)
 }
 
 // ConfigRegistry is the reference to a registry that a configuration file
-// names; url is empty when the file could not be read.
-func ConfigRegistry(file string, line int, url string) domain.RegistryRef {
+// names for scope ("@acme"), or for every package when scope is empty; url is
+// empty when the file could not be read.
+func ConfigRegistry(file string, line int, scope, url string) domain.RegistryRef {
 	return domain.RegistryRef{
-		Ecosystem: domain.EcosystemNPM, Kind: domain.RegistryConfig, URL: url, Location: domain.Location{Path: file, Line: line},
+		Ecosystem: domain.EcosystemNPM, Kind: domain.RegistryConfig, URL: url, Location: domain.Location{Path: file, Line: line}, Scope: scope,
 	}
 }
 
@@ -61,11 +62,15 @@ func npmrcRegistries(file string, data []byte) []domain.RegistryRef {
 			continue
 		}
 		key = iniValue(key)
-		if scope, isScope := strings.CutSuffix(key, ":registry"); key != "registry" && (!isScope || !strings.HasPrefix(scope, "@")) {
+		scope, isScope := strings.CutSuffix(key, ":registry")
+		switch {
+		case key == "registry":
+			scope = ""
+		case !isScope || !strings.HasPrefix(scope, "@"):
 			continue
 		}
 		if value = iniValue(value); value != "" {
-			out = append(out, ConfigRegistry(file, i+1, value))
+			out = append(out, ConfigRegistry(file, i+1, scope, value))
 		}
 	}
 	return out

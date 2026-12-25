@@ -57,6 +57,7 @@ func registerScanCmd(a *app, root *cobra.Command) {
 	fl.StringVarP(&f.output, "output", "o", outputText, a.loc.T("scan_flag_output"))
 	fl.BoolVar(&f.allowPartial, "allow-partial", false, a.loc.T("scan_flag_allow_partial"))
 	fl.StringVar(&f.dbPath, "db-path", "", a.loc.T("db_flag_db_path"))
+	fl.BoolVar(&a.flags.registryLookup, registryLookupFlag, false, a.loc.T("lookup_flag"))
 	_ = cmd.RegisterFlagCompletionFunc("output", cobra.FixedCompletions(
 		[]cobra.Completion{outputText, outputJSON}, cobra.ShellCompDirectiveNoFileComp))
 	root.AddCommand(cmd)
@@ -87,6 +88,9 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	if err := a.checkPolicy(); err != nil {
 		return err
 	}
+	if err := a.allowLookup("antguard scan"); err != nil {
+		return err
+	}
 	started := clock()
 	progress := a.startProgress(ctx)
 	opts.Progress = &progress.files
@@ -109,6 +113,9 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 		if err := a.scanCooldown(ctx, res, mo, nil); err != nil {
 			return err
 		}
+	}
+	if mo.cooldown.saveLookup != nil {
+		mo.cooldown.saveLookup()
 	}
 	if mo.result != nil {
 		a.logger.Info("matching finished", "packages", mo.result.Packages, "advisories", mo.result.Advisories,
