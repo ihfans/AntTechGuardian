@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
-	"time"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/testutil/temprepo"
@@ -259,7 +258,8 @@ func TestInstalledLimits(t *testing.T) {
 	if res, _ := search1(t, dir, npmSubject()); res.Limit != LimitEntries || res.Complete() {
 		t.Errorf("search %+v", res)
 	}
-	maxInstalledEntries, installedTime = entries, time.Nanosecond
+	// Not a very short time: a coarse clock, as on Windows, may not see it pass.
+	maxInstalledEntries, installedTime = entries, 0
 	if res, _ := search1(t, dir, npmSubject()); res.Limit != LimitTime || res.Complete() {
 		t.Errorf("search %+v", res)
 	}
