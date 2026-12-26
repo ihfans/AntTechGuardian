@@ -56,17 +56,19 @@ func TestHostileFiles(t *testing.T) {
 		}(), false},
 		"git words": {head + "jobs:\n  a:\n    steps:\n      - run: " + many("git gh pr ", 100000) + "\n", false},
 	} {
-		in := input(t, map[string]string{testFile: tc.data})
-		start := time.Now()
-		_, err := Check(in, testNow)
-		if (err != nil) != tc.refused {
-			t.Errorf("%s: err = %v, want an error: %v", name, err, tc.refused)
-		}
-		// Normally a second or two. The race detector on a busy machine makes it
-		// more than twenty times slower; work that grows with the square of the
-		// input takes far longer than this.
-		if d := time.Since(start); d > 2*time.Minute {
-			t.Errorf("%s took %s", name, d)
-		}
+		t.Run(name, func(t *testing.T) {
+			in := input(t, map[string]string{testFile: tc.data})
+			start := time.Now()
+			_, err := Check(in, testNow)
+			if (err != nil) != tc.refused {
+				t.Errorf("err = %v, want an error: %v", err, tc.refused)
+			}
+			// Normally a second or two. The race detector on a busy machine makes it
+			// more than twenty times slower; work that grows with the square of the
+			// input takes far longer than this.
+			if d := time.Since(start); d > 2*time.Minute {
+				t.Errorf("took %s", d)
+			}
+		})
 	}
 }
