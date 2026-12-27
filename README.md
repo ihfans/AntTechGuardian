@@ -1,6 +1,8 @@
 <div align="center">
-  <img src="assets/logo/AntTechGuardian-512.webp" alt="AntTechGuardian logo" width="180">
-  <h1>AntTechGuardian</h1>
+  <h1>
+    <img src="assets/logo/AntTechGuardian-512.webp" alt="AntTechGuardian logo" width="180"><br>
+    AntTechGuardian
+  </h1>
   <p><strong>Discover. Understand. Secure.</strong></p>
 
   <p>
