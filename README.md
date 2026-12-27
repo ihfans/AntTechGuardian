@@ -23,8 +23,9 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 
 > **Status: pre-alpha.** There is no release yet, so you build `antguard` from source. The features under "What works today" can be used, but commands and output can still change, and most scans of real projects do not end with a complete answer yet ([benchmark](docs/benchmarks/phase1.md)). Do not make it your only basis for security decisions.
 
-<p align="center">
-  <img src="assets/AntTechGuardian-guardian.webp" alt="AntTechGuardian guardian: a robotic ant in blue and silver armour" width="320">
+<p>
+  <img src="assets/AntTechGuardian-guardian.webp" alt="AntTechGuardian guardian: a robotic ant in blue and silver armour" width="24%">
+  <img src="assets/AntTechGuardian-scan.svg" alt="Animation: a scan reveals a dependency tree, traces the path to a dangerous package and secures it" width="74%">
 </p>
 
 ## Quick start

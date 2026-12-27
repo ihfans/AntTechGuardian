@@ -23,8 +23,9 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 
 > **Status: pre-alpha.** Belum ada rilis, jadi `antguard` di-build dari source. Fitur di bagian "Yang sudah berfungsi" bisa dipakai, tetapi perintah dan output masih bisa berubah, dan kebanyakan scan project nyata belum berakhir dengan jawaban yang lengkap ([benchmark](docs/benchmarks/phase1.md)). Jangan jadikan satu-satunya dasar keputusan keamanan.
 
-<p align="center">
-  <img src="assets/AntTechGuardian-guardian.webp" alt="Penjaga AntTechGuardian: semut robotik berzirah biru dan perak" width="320">
+<p>
+  <img src="assets/AntTechGuardian-guardian.webp" alt="Penjaga AntTechGuardian: semut robotik berzirah biru dan perak" width="24%">
+  <img src="assets/AntTechGuardian-scan.svg" alt="Animasi: scan menampilkan pohon dependency, menelusuri jalur ke paket berbahaya, lalu mengamankannya" width="74%">
 </p>
 
 ## Mulai cepat

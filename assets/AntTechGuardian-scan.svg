@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 360" role="img" aria-labelledby="t d">
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<title id="t">Discover. Understand. Secure.</title>
+<desc id="d">A scan reveals a tree of dependencies, traces the path to a dangerous package and secures it, while small ants patrol the tree.</desc>
+<style>
+text{font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#5d7f92;text-anchor:middle}
+.e{fill:none;stroke:#1d4c63;stroke-width:1.6}
+.n{fill:#0b1c27;stroke:#22c7f2;stroke-width:2}
+.k{fill:#22c7f2}
+.path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.red,.beam,.wave,.bar{opacity:0}
+.ant ellipse{fill:#d9f6ff}.ant path{fill:none;stroke:#d9f6ff;stroke-width:.9;stroke-linecap:round}
+.a1{offset-path:path("M84 160C170 160 170 70 256 70C347 70 347 42 438 42C532 42 532 80 626 80")}.a2{offset-path:path("M84 160C170 160 170 160 256 160C347 160 347 202 438 202C532 202 532 160 626 160")}.a3{offset-path:path("M84 160C170 160 170 250 256 250C347 250 347 278 438 278C532 278 532 244 626 244")}
+.ant{offset-distance:50%;offset-rotate:auto}
+.w1,.w2,.w3{fill:#8fe9ff}
+@media (prefers-reduced-motion:no-preference){
+.g1,.g2,.g3,.beam,.red,.trace,.safe,.shield,.wave,.ants,.w1,.w2,.w3,.bar,.all{animation:12s linear infinite both}
+.g1{animation-name:g1}.g2{animation-name:g2}.g3{animation-name:g3}
+.beam{animation-name:beam}.red{animation-name:red}.trace{animation-name:red,trace;animation-duration:12s;animation-iteration-count:infinite}.safe{animation-name:safe}
+.shield{animation-name:shield;transform-box:fill-box;transform-origin:center}
+.wave{animation-name:wave;transform-box:fill-box;transform-origin:center}
+.ants{animation-name:ants}.all{animation-name:all}
+.w1{animation-name:w1}.w2{animation-name:w2}.w3{animation-name:w3}.bar{animation-name:bar}
+.pulse{animation:pulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.core{animation:core 3s ease-in-out infinite}
+.ant{animation:walk 7s linear infinite}.a2{animation-duration:8.5s;animation-delay:-3s}.a3{animation-duration:8s;animation-delay:-5.5s}
+.leg{animation:leg .3s linear infinite alternate}
+}
+@keyframes all{0%{opacity:0}3%,96%{opacity:1}100%{opacity:0}}
+@keyframes beam{0%{transform:translateX(0);opacity:0}4%{opacity:1}28%{opacity:1}31%,100%{transform:translateX(700px);opacity:0}}
+@keyframes g1{0%,9%{opacity:0}13%,100%{opacity:1}}
+@keyframes g2{0%,17%{opacity:0}21%,100%{opacity:1}}
+@keyframes g3{0%,25%{opacity:0}29%,100%{opacity:1}}
+@keyframes red{0%,33%{opacity:0}35%,64%{opacity:1}67%,100%{opacity:0}}
+@keyframes trace{0%,37%{stroke-dashoffset:1}52%,100%{stroke-dashoffset:0}}
+@keyframes safe{0%,66%{stroke-dashoffset:1;opacity:0}67%{stroke-dashoffset:1;opacity:1}78%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes shield{0%,62%{opacity:0;transform:scale(2.6) rotate(60deg)}67%,100%{opacity:1;transform:none}}
+@keyframes wave{0%,67%{opacity:0;transform:scale(1)}68%{opacity:.8}80%,100%{opacity:0;transform:scale(9)}}
+@keyframes ants{0%,30%{opacity:0}34%,100%{opacity:1}}
+@keyframes w1{0%,31%{fill:#8fe9ff}34%,100%{fill:#5d7f92}}
+@keyframes w2{0%,31%{fill:#5d7f92}34%,62%{fill:#ff8c96}65%,100%{fill:#5d7f92}}
+@keyframes w3{0%,62%{fill:#5d7f92}66%,100%{fill:#6dffc4}}
+@keyframes bar{0%,31%{transform:translateX(0);opacity:1;fill:#22c7f2}34%,62%{transform:translateX(200px);opacity:1;fill:#ff5365}66%,100%{transform:translateX(400px);opacity:1;fill:#3df5ab}}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.1);opacity:0}}
+@keyframes core{50%{opacity:.45}}
+@keyframes walk{0%{offset-distance:0%;opacity:0}8%,92%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes leg{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
+</style>
+<defs>
+<radialGradient id="bg" cx=".45" cy=".45" r=".75"><stop offset="0" stop-color="#0d2431"/><stop offset="1" stop-color="#070d13"/></radialGradient>
+<linearGradient id="bm"><stop offset="0" stop-color="#22c7f2" stop-opacity="0"/><stop offset="1" stop-color="#22c7f2" stop-opacity=".38"/></linearGradient>
+<pattern id="hx" width="30" height="51.96" patternUnits="userSpaceOnUse"><path d="M15 0V8.66L0 17.32V34.64L15 43.3V51.96M15 8.66L30 17.32V34.64L15 43.3" fill="none" stroke="#1a4152" stroke-width=".7" opacity=".55"/></pattern>
+<filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="pg" filterUnits="userSpaceOnUse" x="0" y="0" width="740" height="360"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="cp"><rect x="1" y="1" width="738" height="358" rx="16"/></clipPath>
+</defs>
+<rect x="1" y="1" width="738" height="358" rx="16" fill="url(#bg)" stroke="#1b5268" stroke-width="1.5"/>
+<g clip-path="url(#cp)">
+<rect width="740" height="360" fill="url(#hx)"/>
+<g class="all">
+<path class="e g1" d="M84 160C170 160 170 70 256 70M84 160C170 160 170 160 256 160M84 160C170 160 170 250 256 250"/>
+<path class="e g2" d="M256 70C347 70 347 42 438 42M256 70C347 70 347 118 438 118M256 160C347 160 347 118 438 118M256 160C347 160 347 202 438 202M256 250C347 250 347 278 438 278M256 250C347 250 347 202 438 202"/>
+<path class="e g3" d="M438 42C532 42 532 80 626 80M438 118C532 118 532 80 626 80M438 202C532 202 532 160 626 160M438 278C532 278 532 244 626 244"/>
+<path class="path red trace" pathLength="1" stroke="#ff5365" filter="url(#pg)" d="M626 160C532 160 532 202 438 202C347 202 347 160 256 160C170 160 170 160 84 160"/>
+<path class="path safe" pathLength="1" stroke="#3df5ab" filter="url(#pg)" d="M626 160C532 160 532 202 438 202C347 202 347 160 256 160C170 160 170 160 84 160"/>
+<g class="ants"><g class="ant a1"><g class="leg"><path d="M-3-1L-6-6M0-1L0-6.5M3-1L6-6M-3 1L-6 6M0 1L0 6.5M3 1L6 6"/></g><path d="M9-1.5Q12-5 15-4.5M9 1.5Q12 5 15 4.5"/><ellipse cx="-6.5" rx="5" ry="3.4"/><ellipse rx="3" ry="2.1"/><ellipse cx="6.5" rx="3.4" ry="2.8"/></g><g class="ant a2"><g class="leg"><path d="M-3-1L-6-6M0-1L0-6.5M3-1L6-6M-3 1L-6 6M0 1L0 6.5M3 1L6 6"/></g><path d="M9-1.5Q12-5 15-4.5M9 1.5Q12 5 15 4.5"/><ellipse cx="-6.5" rx="5" ry="3.4"/><ellipse rx="3" ry="2.1"/><ellipse cx="6.5" rx="3.4" ry="2.8"/></g><g class="ant a3"><g class="leg"><path d="M-3-1L-6-6M0-1L0-6.5M3-1L6-6M-3 1L-6 6M0 1L0 6.5M3 1L6 6"/></g><path d="M9-1.5Q12-5 15-4.5M9 1.5Q12 5 15 4.5"/><ellipse cx="-6.5" rx="5" ry="3.4"/><ellipse rx="3" ry="2.1"/><ellipse cx="6.5" rx="3.4" ry="2.8"/></g></g>
+<g class="g1"><g transform="translate(256 70)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g><g transform="translate(256 160)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g><g transform="translate(256 250)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g></g>
+<g class="g2"><g transform="translate(438 42)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g><g transform="translate(438 118)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g><g transform="translate(438 202)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g><g transform="translate(438 278)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g></g>
+<g class="g3"><g transform="translate(626 80)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g><g transform="translate(626 160)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g><g transform="translate(626 244)"><polygon class="n" points="13.9,8.0 0.0,16.0 -13.9,8.0 -13.9,-8.0 -0.0,-16.0 13.9,-8.0"/><polygon class="k" points="4.3,2.5 0.0,5.0 -4.3,2.5 -4.3,-2.5 -0.0,-5.0 4.3,-2.5"/></g></g>
+<g transform="translate(84 160)" filter="url(#gl)"><polygon class="n" points="26.0,15.0 0.0,30.0 -26.0,15.0 -26.0,-15.0 -0.0,-30.0 26.0,-15.0"/><polygon points="18.2,10.5 0.0,21.0 -18.2,10.5 -18.2,-10.5 -0.0,-21.0 18.2,-10.5" fill="none" stroke="#22c7f2" opacity=".5"/><g class="core"><path d="M-6-9L-13 0L-6 9M6-9L13 0L6 9" fill="none" stroke="#8fe9ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g transform="translate(626 160)"><g class="red"><polygon class="pulse" points="15.6,9.0 0.0,18.0 -15.6,9.0 -15.6,-9.0 -0.0,-18.0 15.6,-9.0" fill="none" stroke="#ff5365" stroke-width="2"/><polygon points="15.6,9.0 0.0,18.0 -15.6,9.0 -15.6,-9.0 -0.0,-18.0 15.6,-9.0" fill="#3a0d16" stroke="#ff5365" stroke-width="2.5" filter="url(#gl)"/><path d="M0-8V2M0 7.5V8" stroke="#ffc2c8" stroke-width="3.4" stroke-linecap="round"/></g><polygon class="wave" points="22.5,13.0 0.0,26.0 -22.5,13.0 -22.5,-13.0 -0.0,-26.0 22.5,-13.0" fill="none" stroke="#3df5ab" stroke-width=".8"/><g class="shield"><polygon points="23.4,13.5 0.0,27.0 -23.4,13.5 -23.4,-13.5 -0.0,-27.0 23.4,-13.5" fill="#0a2a22" stroke="#3df5ab" stroke-width="2.5" filter="url(#gl)"/><path d="M-10 0L-3 8L11-8" fill="none" stroke="#c9ffe9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g class="beam"><rect x="-90" width="90" height="312" fill="url(#bm)"/><path d="M0 0V312" stroke="#8fe9ff" stroke-width="2"/></g></g>
+<rect width="740" height="48" y="312" fill="#070d13" opacity=".7"/><path d="M0 312H740" stroke="#1b5268"/>
+<rect class="bar" x="120" y="310.5" width="100" height="3" rx="1.5"/>
+<text class="w1" x="170" y="341">Discover</text><text class="w2" x="370" y="341">Understand</text><text class="w3" x="570" y="341">Secure</text>
+</g>
+</svg>
