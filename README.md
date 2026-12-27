@@ -21,6 +21,10 @@ AntTechGuardian is an open-source **software supply chain security** tool: a **s
 
 > **Status: pre-alpha.** There is no release yet, so you build `antguard` from source. The features under "What works today" can be used, but commands and output can still change, and most scans of real projects do not end with a complete answer yet ([benchmark](docs/benchmarks/phase1.md)). Do not make it your only basis for security decisions.
 
+<p align="center">
+  <img src="assets/AntTechGuardian-guardian.webp" alt="AntTechGuardian guardian: a robotic ant in blue and silver armour" width="320">
+</p>
+
 ## Quick start
 
 Requires [Go](https://go.dev/dl/) 1.26 or newer. For an npm project on GitHub:

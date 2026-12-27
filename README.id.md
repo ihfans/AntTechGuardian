@@ -21,6 +21,10 @@ AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply ch
 
 > **Status: pre-alpha.** Belum ada rilis, jadi `antguard` di-build dari source. Fitur di bagian "Yang sudah berfungsi" bisa dipakai, tetapi perintah dan output masih bisa berubah, dan kebanyakan scan project nyata belum berakhir dengan jawaban yang lengkap ([benchmark](docs/benchmarks/phase1.md)). Jangan jadikan satu-satunya dasar keputusan keamanan.
 
+<p align="center">
+  <img src="assets/AntTechGuardian-guardian.webp" alt="Penjaga AntTechGuardian: semut robotik berzirah biru dan perak" width="320">
+</p>
+
 ## Mulai cepat
 
 Butuh [Go](https://go.dev/dl/) 1.26 atau lebih baru. Untuk project npm di GitHub:
