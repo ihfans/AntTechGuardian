@@ -18,13 +18,13 @@ import (
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/ihfans/AntTechGuardian/internal/scanner"
 )
 
-// Limits of the file search.
+// searchTime limits the file search. It is a variable for tests.
+var searchTime = 20 * time.Second
+
+// More limits of the file search.
 const (
-	searchTime       = 20 * time.Second
 	maxSearchEntries = 1_000_000
 	maxSearchFile    = 64 << 20
 )
@@ -137,7 +137,7 @@ func search(ctx context.Context, dir string, indicators []Indicator) (*Search, e
 		}
 	}
 
-	fsys := scanner.NewFS(root, maxSearchFile)
+	h := newHasher(sctx, root, wanted)
 	entries := 0
 	err = fs.WalkDir(root.FS(), ".", func(p string, d fs.DirEntry, err error) error {
 		if sctx.Err() != nil {
@@ -185,22 +185,12 @@ func search(ctx context.Context, dir string, indicators []Indicator) (*Search, e
 		if len(algorithms) == 0 {
 			return nil
 		}
-		sums, err := digests(sctx, fsys, p, algorithms)
-		if err != nil {
-			if sctx.Err() != nil {
-				return sctx.Err()
-			}
-			s.Unread++
-			return nil
-		}
-		s.Hashed++
-		for _, sum := range sums {
-			if wanted[sum] {
-				s.byDigest[sum] = append(s.byDigest[sum], p)
-			}
-		}
+		h.add(p, algorithms)
 		return nil
 	})
+	if herr := h.finish(s); herr != nil {
+		err = herr
+	}
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
@@ -223,8 +213,8 @@ func (c ctxReader) Read(p []byte) (int, error) {
 	return c.r.Read(p)
 }
 
-// digests returns "algorithm:hex" for each algorithm.
-func digests(ctx context.Context, fsys fs.FS, name string, algorithms []string) ([]string, error) {
+// digests returns "algorithm:hex" for each algorithm. buf is scratch space.
+func digests(ctx context.Context, fsys fs.FS, name string, algorithms []string, buf []byte) ([]string, error) {
 	f, err := fsys.Open(name)
 	if err != nil {
 		return nil, err
@@ -236,7 +226,7 @@ func digests(ctx context.Context, fsys fs.FS, name string, algorithms []string) 
 		hs[i] = newHash[a]()
 		ws[i] = hs[i]
 	}
-	if _, err := io.Copy(io.MultiWriter(ws...), ctxReader{ctx, f}); err != nil {
+	if _, err := io.CopyBuffer(io.MultiWriter(ws...), ctxReader{ctx, f}, buf); err != nil {
 		return nil, err
 	}
 	out := make([]string, len(algorithms))
