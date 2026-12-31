@@ -82,7 +82,7 @@ func registerExplainCmd(a *app, root *cobra.Command) {
 				return newUsageError(cmd.CommandPath(), a.loc.T("explain_err_id", map[string]any{"Value": prose(args[0])}))
 			}
 			if q.Kind == queryRule {
-				return a.runExplainRule(cmd.Context(), cmd.OutOrStdout(), cmd.CommandPath(), q, lookupTarget(args), output)
+				return a.runExplainRule(cmd.Context(), cmd.OutOrStdout(), cmd.CommandPath(), q, lookupTarget(args), dbFile, output)
 			}
 			return a.runExplain(cmd.Context(), cmd.OutOrStdout(), cmd.CommandPath(), q, lookupTarget(args), dbFile, output)
 		},
@@ -109,8 +109,8 @@ func parseExplainQuery(s string) (explainQuery, error) {
 		q.Kind, q.ID = queryFinding, string(id)
 		return q, err
 	}
-	if upper := strings.ToUpper(s); strings.HasPrefix(upper, lockRulePrefix) {
-		if !slices.Contains(lockintegrity.Rules, upper) {
+	if upper := strings.ToUpper(s); isRuleID(upper) {
+		if _, ok := explainRules[upper]; !ok {
 			return q, fmt.Errorf("unknown rule %q", s)
 		}
 		q.Kind, q.ID = queryRule, upper
@@ -159,9 +159,12 @@ type explainReport struct {
 	// Compromise is what to do about a malicious package; absent for other
 	// advisories.
 	Compromise *scanCompromise `json:"compromise,omitempty"`
-	// Integrity says what a lockfile integrity rule examined; absent unless
-	// the query is a rule.
+	// Cooldown, Integrity, Confusion and Hardening say what the check of a
+	// rule examined. Only the one of the queried rule is present.
+	Cooldown     *scanCooldownReport  `json:"release_cooldown,omitempty"`
 	Integrity    *scanIntegrity       `json:"lockfile_integrity,omitempty"`
+	Confusion    *scanConfusion       `json:"dependency_confusion,omitempty"`
+	Hardening    *scanHardening       `json:"ci_hardening,omitempty"`
 	NotAvailable []string             `json:"not_available"`
 	Database     scanDatabase         `json:"database"`
 	Coverage     lookupCoverage       `json:"coverage"`

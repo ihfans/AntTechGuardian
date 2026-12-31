@@ -17,7 +17,7 @@
 | Perintah | Fungsi |
 | --- | --- |
 | `antguard scan [path]` | Menemukan manifest dan lockfile project lalu melaporkan cakupannya, fail-closed. Lihat [antguard scan](#antguard-scan). |
-| `antguard explain <id> [path]` | Menjelaskan kaitan suatu advisory, temuan, atau aturan lockfile dengan project. Lihat [antguard explain](#antguard-explain). |
+| `antguard explain <id> [path]` | Menjelaskan kaitan suatu advisory, temuan, atau aturan dengan project. Lihat [antguard explain](#antguard-explain). |
 | `antguard why <paket> [path]` | Menampilkan kenapa suatu paket ada di project. Lihat [antguard why](#antguard-why). |
 | `antguard version` | Menampilkan versi, commit, tanggal build, versi Go, dan platform. Bentuk teks selalu diakhiri baris atribusi `by:sumberdev · https://sumberdev.com`, termasuk dengan `--quiet`. `--output json` mencetak objek JSON yang stabil, termasuk objek `attribution` (`organization`, `url`, `text`) ([skema](../api/version.v1.schema.json)). `antguard --version` sama dengan bentuk teks. Lihat [atribusi](attribution.id.md). |
 | `antguard db update --source osv-direct --ecosystem <nama>...` | Mengunduh advisory OSV ke database kerentanan lokal. Lihat [database kerentanan](#database-kerentanan). |
@@ -841,10 +841,11 @@ Menjelaskan kaitan satu advisory atau temuan dengan project (default:
 direktori saat ini). `<id>` adalah ID advisory atau salah satu aliasnya
 (`CVE-...`, `GHSA-...`, `PYSEC-...`, `GO-...`, `RUSTSEC-...`, `MAL-...`),
 atau `id` temuan advisory (`agf1-...`) dari laporan JSON `scan`. Bisa juga
-aturan [integritas lockfile](#integritas-lockfile) (`AG-LOCK-001` sampai
-`AG-LOCK-006`): jawabannya adalah apa yang dilaporkan aturan itu, temuannya
-di project, dan apa yang tidak bisa diperiksanya. Untuk itu database
-kerentanan tidak diperlukan. Aturan dari pemeriksaan lain tidak didukung.
+aturan antguard (`AG-LOCK-...`, `AG-CI-...`, `AG-DEPCONF-...`, atau
+`AG-REL-001`): jawabannya adalah apa yang dilaporkan aturan itu, temuannya
+di project, dan apa yang tidak bisa diperiksanya. Hanya `AG-CI-002` dan
+`AG-REL-001` yang memerlukan database kerentanan, dan exit code-nya 3 bila
+database itu tidak ada.
 
 Untuk setiap versi paket yang terdampak ditampilkan aliasnya, versi
 perbaikan yang dipublikasikan beserta yang terendah di atas versi

@@ -51,9 +51,8 @@ type outputSchema struct {
 
 var outputSchemas = []outputSchema{
 	{file: explainSchemaFile, command: []string{"explain"}, typ: reflect.TypeFor[explainReport](), notWritten: []string{
-		// Only findings of the other checks have these, and explain does
-		// not evaluate the policy.
-		"report.findings[].release", "report.findings[].policy",
+		// An explanation has no verdict of the policy.
+		"report.findings[].policy",
 	}},
 	{file: whySchemaFile, command: []string{"why"}, typ: reflect.TypeFor[whyReport]()},
 	{file: versionSchemaFile, command: []string{"version"}, typ: reflect.TypeFor[versionJSON]()},

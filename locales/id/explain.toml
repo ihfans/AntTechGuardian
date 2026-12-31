@@ -5,14 +5,14 @@
 explain_short = "Jelaskan kaitan suatu kerentanan atau temuan dengan project ini"
 explain_long = '''
 Explain men-scan direktori project (default: direktori saat ini) lalu
-menjelaskan satu advisory, temuan, atau aturan lockfile: paket mana yang terdampak, buktinya,
+menjelaskan satu advisory, temuan, atau aturan: paket mana yang terdampak, buktinya,
 bagaimana paket itu masuk ke project, versi perbaikan yang dipublikasikan
 advisory, konteks risiko, dan confidence setiap kesimpulan.
 
 <id> adalah ID advisory atau salah satu aliasnya (CVE-..., GHSA-...,
 PYSEC-..., GO-..., RUSTSEC-..., MAL-...) atau ID temuan (agf1-...)
 seperti yang dicetak "antguard scan --output json". Bisa juga aturan
-integritas lockfile (AG-LOCK-001 sampai AG-LOCK-006): jawabannya adalah apa
+antguard (AG-LOCK-..., AG-CI-..., AG-DEPCONF-..., AG-REL-...): jawabannya adalah apa
 yang dilaporkan aturan itu, temuannya di project, dan apa yang tidak bisa
 diperiksanya.
 
@@ -28,7 +28,7 @@ menggagalkan build. Exit code-nya 3 bila jawabannya tidak bisa dianggap
 lengkap: ada file yang tidak dibaca, database tidak ada atau basi, versi
 yang tidak bisa diputuskan, atau ID yang tidak dikenal.'''
 explain_title = "AntTechGuardian: explain {{.ID}}"
-explain_err_id = "{{.Value}} bukan ID advisory (seperti CVE-2025-29927 atau GHSA-f82v-jwr5-mffw), ID temuan (agf1- dan 32 digit heksadesimal), atau aturan lockfile (AG-LOCK-001 sampai AG-LOCK-006)"
+explain_err_id = "{{.Value}} bukan ID advisory (seperti CVE-2025-29927 atau GHSA-f82v-jwr5-mffw), ID temuan (agf1- dan 32 digit heksadesimal), atau aturan antguard (seperti AG-LOCK-001 atau AG-CI-003)"
 explain_label_rule = "Aturan"
 
 explain_advisory = "Advisory {{.ID}}"
@@ -103,6 +103,17 @@ explain_result_unknown_finding = "Tidak ada temuan project ini saat ini dengan I
 explain_result_withdrawn = "{{.ID}} sudah ditarik oleh penerbitnya, jadi tidak dicocokkan."
 explain_result_not_affected = "Tidak terdampak sejauh yang diketahui: versi terpasang di luar range yang dipublikasikan {{.ID}}. Ini bukan bukti bahwa paketnya aman."
 explain_result_package_absent = "Tidak ada paket yang disebut {{.ID}} di file yang di-scan."
+explain_rule_confusion_public = "paket yang dideklarasikan di \"internal_packages\" diambil dari registry publik"
+explain_rule_confusion_searched = "paket yang dideklarasikan di \"internal_packages\" dicari di beberapa registry, termasuk registry publik"
+explain_rule_ci_unpinned = "action atau reusable workflow tidak di-pin ke SHA commit penuh"
+explain_rule_ci_advisory = "action punya advisory, tetapi ref-nya tidak menyebut versinya. Aturan ini hanya mencantumkan yang tidak diperiksa; versi yang terdampak menjadi temuan kerentanan"
+explain_rule_ci_checkout = "workflow yang dipicu pull_request_target, workflow_run, atau issue_comment men-checkout kode pull request dengan akses ke secret atau token yang bisa menulis"
+explain_rule_ci_permissions = "\"permissions\" tidak diatur, atau write-all"
+explain_rule_ci_injection = "teks yang bisa dipilih orang luar, misalnya judul issue, ditempelkan ke dalam skrip"
+explain_rule_cooldown = "sebuah versi dipublikasikan kurang dari minimum_release_age lalu"
+explain_rule_database = "Database yang diperlukan aturan ini tidak ada, tidak lengkap, atau basi, jadi jawaban ini mungkin tidak lengkap. Jalankan antguard db update."
+explain_rule_no_internal = "Tidak ada nama yang dideklarasikan di \"internal_packages\" dalam .antguard.yaml, jadi aturan ini tidak punya pembanding. Itu bukan berarti lulus."
+explain_rule_no_workflows = "Tidak ada file workflow atau action yang diperiksa, jadi tidak ada yang bisa diperiksa aturan ini. Itu bukan berarti lulus."
 explain_result_rule_findings = "{{.ID}} punya temuan di project ini: {{.Count}}. Policy \"antguard scan\" yang menentukan apakah temuan itu menggagalkan build."
 explain_result_rule_clear = "{{.ID}} tidak punya temuan di project ini. Yang tidak bisa diperiksanya, jika ada, tercantum di atas dan bukan berarti lulus."
 explain_incomplete_database = "Database kerentanan tidak lengkap atau basi, jadi jawaban ini juga bisa tidak lengkap. Jalankan antguard db update."

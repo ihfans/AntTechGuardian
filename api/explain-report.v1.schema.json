@@ -53,7 +53,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "finding for an agf1- identifier, rule for an AG-LOCK- identifier.",
+          "description": "finding for an agf1- identifier, rule for a rule of antguard such as AG-LOCK-006 or AG-CI-003.",
           "enum": [
             "advisory",
             "finding",
@@ -81,7 +81,7 @@
     },
     "status": {
       "type": "string",
-      "description": "The answer. With several packages it is the first that applies, in this order. unknown: neither the database nor the project knows the identifier, which can still exist. not_affected does not prove that the version is safe. For a rule: rule_findings or rule_no_findings. The second is not a pass for what lockfile_integrity.not_checked lists.",
+      "description": "The answer. With several packages it is the first that applies, in this order. unknown: neither the database nor the project knows the identifier, which can still exist. not_affected does not prove that the version is safe. For a rule: rule_findings or rule_no_findings. The second is not a pass for what not_checked of the object of its check lists, such as lockfile_integrity.",
       "enum": [
         "affected",
         "undetermined",
@@ -158,7 +158,19 @@
     },
     "lockfile_integrity": {
       "$ref": "#/$defs/lockfile_integrity",
-      "description": "Only when the query is a rule: what the rules examined, and what this rule could not check."
+      "description": "Only for an AG-LOCK- rule: what the rules examined, and what this rule could not check."
+    },
+    "release_cooldown": {
+      "$ref": "#/$defs/release_cooldown",
+      "description": "Only for AG-REL-001: what the release cooldown examined and what it could not check."
+    },
+    "dependency_confusion": {
+      "$ref": "#/$defs/dependency_confusion",
+      "description": "Only for an AG-DEPCONF- rule: what the rules examined, and what they could not check."
+    },
+    "ci_hardening": {
+      "$ref": "#/$defs/ci_hardening",
+      "description": "Only for an AG-CI- rule: what the rules examined, and what this rule could not check."
     },
     "not_available": {
       "type": "array",
@@ -2093,7 +2105,10 @@
           "type": "string",
           "enum": [
             "advisory",
-            "lockfile_integrity"
+            "release_cooldown",
+            "lockfile_integrity",
+            "dependency_confusion",
+            "ci_hardening"
           ]
         },
         "advisory_id": {
@@ -2203,6 +2218,10 @@
         "paths_total_exact": {
           "type": "boolean",
           "description": "False when there are too many paths to count."
+        },
+        "release": {
+          "$ref": "#/$defs/release",
+          "description": "Only for findings of the release cooldown."
         }
       },
       "allOf": [
@@ -2223,6 +2242,20 @@
             "required": [
               "advisory_id",
               "package"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "check": {
+                "const": "release_cooldown"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "release"
             ]
           }
         }
@@ -2336,6 +2369,624 @@
             "$ref": "#/$defs/exclusion"
           },
           "description": "Every configured exclusion with its outcome; absent when there are none."
+        }
+      }
+    },
+    "release_cooldown": {
+      "type": "object",
+      "description": "What the release cooldown examined. Its findings are in findings.",
+      "required": [
+        "enabled",
+        "rule_id",
+        "minimum_release_age",
+        "minimum_release_age_seconds",
+        "evaluated_at",
+        "enforced",
+        "indexes",
+        "summary",
+        "not_checked_counts",
+        "not_checked",
+        "not_applicable"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "rule_id": {
+          "type": "string",
+          "examples": [
+            "AG-REL-001"
+          ]
+        },
+        "minimum_release_age": {
+          "type": "string",
+          "description": "The setting as written.",
+          "examples": [
+            "3d"
+          ]
+        },
+        "minimum_release_age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "enforced": {
+          "type": "boolean",
+          "description": "True when a stale index fails the scan."
+        },
+        "indexes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/release_index"
+          }
+        },
+        "registry_lookup": {
+          "$ref": "#/$defs/registry_lookup"
+        },
+        "provenance_lookups": {
+          "type": "array",
+          "description": "One entry for each registry that there was something to ask about provenance. Present only when the user turned registry lookups on.",
+          "items": {
+            "$ref": "#/$defs/provenance_lookup"
+          }
+        },
+        "summary": {
+          "type": "object",
+          "description": "Counts of package versions. A version found in several files has one finding per file.",
+          "required": [
+            "violations",
+            "exempt",
+            "excepted",
+            "older",
+            "not_checked",
+            "not_applicable"
+          ],
+          "properties": {
+            "violations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "exempt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "excepted": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "older": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Published before the cooldown period."
+            },
+            "not_checked": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "not_applicable": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "not_checked_counts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ecosystem",
+              "reason",
+              "count"
+            ],
+            "properties": {
+              "ecosystem": {
+                "$ref": "#/$defs/ecosystem"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "not_checked": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cooldown_item"
+          },
+          "description": "Dependencies of unknown age. They did not pass the cooldown."
+        },
+        "not_applicable": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cooldown_item"
+          },
+          "description": "Git, URL and path dependencies."
+        }
+      }
+    },
+    "release_index": {
+      "type": "object",
+      "description": "Release index of an ecosystem in use.",
+      "required": [
+        "ecosystem",
+        "source",
+        "covered_from",
+        "covered_to",
+        "age_seconds",
+        "max_age_seconds",
+        "stale"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "source": {
+          "type": "string"
+        },
+        "covered_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "covered_to": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "age_seconds": {
+          "type": "integer"
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      }
+    },
+    "registry_lookup": {
+      "type": "object",
+      "description": "What the scan asked a public registry about release times. Present only when the user turned registry lookups on and a registry could be asked. The counts are of package names.",
+      "required": [
+        "registry",
+        "sent",
+        "failed",
+        "withheld",
+        "cached",
+        "skipped"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "examples": [
+            "registry.npmjs.org"
+          ]
+        },
+        "sent": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names sent to the registry."
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names that were sent without a usable answer."
+        },
+        "withheld": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names that were not sent, because they are or could be private."
+        },
+        "cached": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names that needed no request, because an earlier scan stored the answer."
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names that were not sent, because a limit was reached or the registry did not answer."
+        }
+      }
+    },
+    "provenance_lookup": {
+      "type": "object",
+      "description": "What the scan asked a public registry about provenance. The counts are of package versions.",
+      "required": [
+        "registry",
+        "sent",
+        "failed",
+        "withheld",
+        "skipped"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "examples": [
+            "registry.npmjs.org",
+            "pypi.org"
+          ]
+        },
+        "sent": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Versions sent to the registry."
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Versions that were sent without a usable answer."
+        },
+        "withheld": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Versions that were not sent, because the package is or could be private."
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Versions that were not sent, because a limit was reached or the registry did not answer."
+        }
+      }
+    },
+    "cooldown_item": {
+      "type": "object",
+      "description": "A dependency with the reason why its age was not compared.",
+      "required": [
+        "ecosystem",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "ecosystem": {
+          "$ref": "#/$defs/ecosystem"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "purl": {
+          "type": "string",
+          "description": "Package URL with version.",
+          "pattern": "^pkg:",
+          "examples": [
+            "pkg:npm/semver@7.5.1"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason": {
+          "type": "string",
+          "description": "More reasons can be added.",
+          "examples": [
+            "no_index",
+            "unresolved_version"
+          ]
+        }
+      }
+    },
+    "dependency_confusion": {
+      "type": "object",
+      "description": "What the dependency confusion rules examined. Their findings are in findings.",
+      "required": [
+        "declared",
+        "records",
+        "private_registry",
+        "other_source",
+        "not_checked"
+      ],
+      "properties": {
+        "declared": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ecosystem",
+              "pattern",
+              "names"
+            ],
+            "properties": {
+              "ecosystem": {
+                "$ref": "#/$defs/ecosystem"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "names": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Distinct package names of the scan that it covers."
+              }
+            }
+          },
+          "description": "The configured internal names. Empty when the check has nothing to compare."
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Entries of internal packages."
+        },
+        "private_registry": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "other_source": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "From git or local files."
+        },
+        "not_checked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "name",
+              "reason"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "examples": [
+                  "not_recorded"
+                ]
+              }
+            }
+          },
+          "description": "Entries whose registry is not known. This is not a pass."
+        }
+      }
+    },
+    "ci_hardening": {
+      "type": "object",
+      "description": "What the CI hardening rules examined. Their findings are in findings.",
+      "required": [
+        "workflows",
+        "actions",
+        "not_checked"
+      ],
+      "properties": {
+        "workflows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "GitHub Actions workflow files."
+        },
+        "actions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "action.yml files."
+        },
+        "not_checked": {
+          "type": "array",
+          "description": "What the rules could not check. This is not a pass.",
+          "items": {
+            "type": "object",
+            "required": [
+              "rule_id",
+              "reason",
+              "locations"
+            ],
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "examples": [
+                  "AG-CI-002"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "description": "More can be added.",
+                "examples": [
+                  "impostor_commit",
+                  "lockfile_not_understood",
+                  "advisories_not_compared",
+                  "advisory_version_not_known",
+                  "checkout_ref_not_known",
+                  "passed_to_other_file",
+                  "access_from_caller",
+                  "permissions_from_caller",
+                  "value_not_followed",
+                  "expression_not_understood"
+                ]
+              },
+              "locations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/location"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "description": "Outcome of the release cooldown.",
+      "required": [
+        "status",
+        "published",
+        "age_seconds",
+        "emergency_exemption"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "violation: too new. exempt: accepted as an emergency patch. excepted: accepted by a policy exception.",
+          "enum": [
+            "violation",
+            "exempt",
+            "excepted"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "examples": [
+            "cooldown-emergency-exempt"
+          ]
+        },
+        "published": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "age_seconds": {
+          "type": "integer",
+          "description": "Age at the time of the scan. Negative when the publication time is in the future."
+        },
+        "emergency_exemption": {
+          "description": "null when the version is not known to fix such a vulnerability.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/emergency_exemption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "emergency_exemption": {
+      "type": "object",
+      "description": "The version fixes a vulnerability that is exploited or critical.",
+      "required": [
+        "granted",
+        "advisory_id",
+        "aliases",
+        "fixed_in",
+        "cvss_rating",
+        "kev",
+        "provenance",
+        "blockers"
+      ],
+      "properties": {
+        "granted": {
+          "type": "boolean"
+        },
+        "advisory_id": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixed_in": {
+          "type": "string"
+        },
+        "cvss_rating": {
+          "$ref": "#/$defs/rating"
+        },
+        "kev": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "type": "string",
+          "description": "claimed: the registry shows an attestation that names the recorded files and a source repository, but its signature was not verified. Only verified allows the exemption, and this version of antguard never reports it.",
+          "enum": [
+            "unknown",
+            "verified",
+            "claimed",
+            "unverified"
+          ]
+        },
+        "provenance_reason": {
+          "type": "string",
+          "description": "Why the provenance is unknown or unverified. More values can be added.",
+          "examples": [
+            "lookup_off",
+            "not_supported",
+            "hash_not_recorded",
+            "lookup_failed",
+            "lookup_limit",
+            "internal_package",
+            "other_registry",
+            "registry_not_recorded",
+            "no_attestation",
+            "other_file",
+            "repository_mismatch",
+            "invalid_attestation"
+          ]
+        },
+        "provenance_claim": {
+          "$ref": "#/$defs/provenance_claim"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "examples": [
+              "provenance_unknown",
+              "provenance_claimed"
+            ]
+          },
+          "description": "Why the exemption was not granted."
+        }
+      }
+    },
+    "provenance_claim": {
+      "type": "object",
+      "description": "What the attestations say about the origin of the version. Their signatures were not verified, so this proves nothing.",
+      "required": [
+        "registry",
+        "repository",
+        "files"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "The registry that showed the attestations.",
+          "examples": [
+            "pypi.org"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "description": "URL of the source repository."
+        },
+        "workflow": {
+          "type": "string",
+          "description": "The file that is said to have built the package. Absent when it is not named or differs between files."
+        },
+        "commit": {
+          "type": "string",
+          "description": "The commit that it is said to be built from. Absent when it is not named or differs between files."
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Files whose recorded hash the attestations name: every file that the scanned files record for the version."
         }
       }
     }

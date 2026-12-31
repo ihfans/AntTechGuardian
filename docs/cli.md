@@ -17,7 +17,7 @@ English | [Bahasa Indonesia](cli.id.md)
 | Command | Purpose |
 | --- | --- |
 | `antguard scan [path]` | Find the manifests and lockfiles of a project and report coverage, fail-closed. See [antguard scan](#antguard-scan). |
-| `antguard explain <id> [path]` | Explain how an advisory, finding or lockfile rule concerns a project. See [antguard explain](#antguard-explain). |
+| `antguard explain <id> [path]` | Explain how an advisory, finding or rule concerns a project. See [antguard explain](#antguard-explain). |
 | `antguard why <package> [path]` | Show why a package is in a project. See [antguard why](#antguard-why). |
 | `antguard version` | Print version, commit, build date, Go version and platform. The text form always ends with the attribution line `by:sumberdev · https://sumberdev.com`, also with `--quiet`. `--output json` prints a stable JSON object that includes an `attribution` object (`organization`, `url`, `text`) ([schema](../api/version.v1.schema.json)). `antguard --version` is equivalent to the text form. See [attribution](attribution.md). |
 | `antguard db update --source osv-direct --ecosystem <name>...` | Download OSV advisories into the local vulnerability database. See [vulnerability database](#vulnerability-database). |
@@ -820,10 +820,11 @@ Explains how one advisory or finding concerns a project (default: the
 current directory). `<id>` is an advisory identifier or any of its aliases
 (`CVE-...`, `GHSA-...`, `PYSEC-...`, `GO-...`, `RUSTSEC-...`, `MAL-...`), or
 the `id` of an advisory finding (`agf1-...`) from the JSON report of `scan`.
-It can also be a [lockfile integrity](#lockfile-integrity) rule
-(`AG-LOCK-001` to `AG-LOCK-006`): the answer is what the rule reports, its
-findings in the project and what it could not check. That needs no
-vulnerability database. The rules of other checks are not supported.
+It can also be a rule of antguard (`AG-LOCK-...`, `AG-CI-...`,
+`AG-DEPCONF-...` or `AG-REL-001`): the answer is what the rule reports, its
+findings in the project and what it could not check. Only `AG-CI-002` and
+`AG-REL-001` need the vulnerability database, and exit with code 3 when it
+is missing.
 
 For every affected package version it shows the aliases, the published
 fixed versions with the lowest one above the installed version, the
