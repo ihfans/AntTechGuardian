@@ -174,7 +174,7 @@ func TestNotEvaluable(t *testing.T) {
 		{"invalid queried semver", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0.0"))), "1.0", ReasonInvalidVersion},
 		{"v prefix outside Go", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0.0"))), "v0.5.0", ReasonInvalidVersion},
 		{"invalid queried PEP 440", entry(domain.EcosystemPyPI, rng(domain.RangeEcosystem, intro("0"), fixed("1.0"))), "not-a-version", ReasonInvalidVersion},
-		{"invalid event", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0"))), "0.5.0", ReasonInvalidEvent},
+		{"invalid event", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0.0.1"))), "0.5.0", ReasonInvalidEvent},
 		{"invalid limit", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), limit("x"))), "0.5.0", ReasonInvalidEvent},
 		{"no introduced", entry(domain.EcosystemNPM, rng(domain.RangeSemver, fixed("1.0.0"))), "0.5.0", ReasonInvalidRange},
 		{"two fields", entry(domain.EcosystemNPM, domain.Range{Type: domain.RangeSemver, Events: []domain.RangeEvent{{Introduced: "0", Fixed: "1.0.0"}}}), "0.5.0", ReasonInvalidRange},

@@ -23,6 +23,11 @@
 // every range of releases (SEMVER and ECOSYSTEM) was evaluated and none of
 // them contains it, so callers can fail closed on uncertainty.
 //
+// A bound of a range that is not a valid version, such as "19.03.9" for a Go
+// module, is replaced by the versions it can mean, and the range is decided
+// only when all of them give the same answer. A version between two ends of a
+// range is undecided when one of them is "last_affected".
+//
 // A GIT range alone is never decided. Next to a range of releases in the same
 // entry it is set aside when every range of releases could be evaluated: those
 // state the affected versions of the package itself. [Result.SetAside] names
@@ -98,14 +103,15 @@ const (
 	// range's ordering.
 	ReasonInvalidVersion Reason = "invalid-version"
 	// ReasonInvalidEvent: an event version does not parse under the range's
-	// ordering.
+	// ordering, and its possible readings do not agree on the answer.
 	ReasonInvalidEvent Reason = "invalid-event-version"
 	// ReasonInvalidRange: the range breaks the schema (unknown type, no
 	// introduced event, an event without exactly one field).
 	ReasonInvalidRange Reason = "invalid-range"
 	// ReasonAmbiguousVersion: the advisory names a short version such as
 	// "1", which can mean one release or every release of a series, and the
-	// answer depends on it.
+	// answer depends on it; or the version lies between two ends of a range
+	// and the advisory does not say whether it is affected.
 	ReasonAmbiguousVersion Reason = "ambiguous-version"
 	// ReasonNoData: the entry has neither ranges nor versions.
 	ReasonNoData Reason = "no-ranges-or-versions"
@@ -350,6 +356,13 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 		return false, &Issue{Reason: ReasonInvalidRange, Err: err}
 	}
 	events := make([]event, 0, len(r.Events))
+	// unread holds the bounds that the ordering rejects, with their readings.
+	type unreadBound struct {
+		index    int
+		readings []any
+		err      error
+	}
+	var unread []unreadBound
 	var doubt *Issue
 	for _, e := range r.Events {
 		ev, s := event{}, ""
@@ -369,7 +382,12 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 		if !ev.zero && !ev.inf {
 			pv, err := ord.parse(s)
 			if err != nil {
-				return false, &Issue{Reason: ReasonInvalidEvent, Err: err}
+				alts := parseReadings(eco, ord, ev.kind, s)
+				if len(alts) == 0 || len(unread) == maxUnread {
+					return false, &Issue{Reason: ReasonInvalidEvent, Err: err}
+				}
+				unread = append(unread, unreadBound{index: len(events), readings: alts, err: err})
+				pv = alts[0]
 			}
 			ev.ver = pv
 		}
@@ -389,8 +407,41 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 		}
 		return ord.cmp(pv, e.ver)
 	}
-	if beforeLimits(events, cmpV) && inEvents(events, ord, cmpV) {
+	if !beforeLimits(events, cmpV) {
+		// Limits are never read loosely, so no other reading changes this.
+		return false, doubt
+	}
+	// Every combination of readings has to give the same answer.
+	status := inEvents(events, ord, cmpV)
+	combinations := 1
+	for _, u := range unread {
+		combinations *= len(u.readings)
+	}
+	for n := 1; n < combinations; n++ {
+		rest := n
+		for _, u := range unread {
+			events[u.index].ver = u.readings[rest%len(u.readings)]
+			rest /= len(u.readings)
+		}
+		if inEvents(events, ord, cmpV) != status {
+			return false, &Issue{Reason: ReasonInvalidEvent, Err: unread[0].err}
+		}
+	}
+	switch status {
+	case Affected:
 		return true, nil
+	case NotEvaluable:
+		return false, &Issue{Reason: ReasonAmbiguousVersion, Err: fmt.Errorf(
+			"%q lies between two ends of the range, and the advisory does not say whether it is affected", v)}
+	}
+	// The base of a Go pseudo-version can be older than its code, so being
+	// below a start that had to be reinterpreted proves nothing.
+	if eco == domain.EcosystemGo && golang.IsPseudoVersion(v) {
+		for _, u := range unread {
+			if e := events[u.index]; e.kind == kindIntroduced && cmpV(e) < 0 {
+				return false, &Issue{Reason: ReasonInvalidEvent, Err: u.err}
+			}
+		}
 	}
 	return false, doubt
 }
@@ -412,8 +463,12 @@ func beforeLimits(events []event, cmpV func(event) int) bool {
 }
 
 // inEvents walks the events sorted by version as the schema's
-// IncludedInRanges does.
-func inEvents(events []event, ord ordering, cmpV func(event) int) bool {
+// IncludedInRanges does, with two additions for a range that has more ends
+// than starts. A version equal to any "last_affected" is affected, because
+// the advisory names it. A version between two ends, of which at least one is
+// "last_affected", is [NotEvaluable]: the later end implies affected versions
+// below it, and the record does not say where they start.
+func inEvents(events []event, ord ordering, cmpV func(event) int) Status {
 	sorted := slices.Clone(events)
 	slices.SortFunc(sorted, func(a, b event) int {
 		if c := compareEventVersions(a, b, ord); c != 0 {
@@ -422,23 +477,44 @@ func inEvents(events []event, ord ordering, cmpV func(event) int) bool {
 		return a.kind - b.kind
 	})
 	vulnerable := false
+	closedByLast, closed := false, false // the end that v is past
 	for _, e := range sorted {
+		c := cmpV(e)
 		switch e.kind {
 		case kindIntroduced:
-			if cmpV(e) >= 0 {
-				vulnerable = true
+			if c >= 0 {
+				vulnerable, closed = true, false
 			}
 		case kindFixed:
-			if cmpV(e) >= 0 {
-				vulnerable = false
+			if c >= 0 {
+				vulnerable, closed, closedByLast = false, true, false
 			}
 		case kindLastAffected:
-			if cmpV(e) > 0 {
-				vulnerable = false
+			if c == 0 {
+				return Affected
+			}
+			if c > 0 {
+				vulnerable, closed, closedByLast = false, true, true
 			}
 		}
 	}
-	return vulnerable
+	if vulnerable {
+		return Affected
+	}
+	if !closed {
+		return NotAffected
+	}
+	// The first event above v tells whether v is between two ends.
+	for _, e := range sorted {
+		if e.kind == kindLimit || cmpV(e) >= 0 {
+			continue
+		}
+		if e.kind == kindLastAffected || e.kind == kindFixed && closedByLast {
+			return NotEvaluable
+		}
+		break
+	}
+	return NotAffected
 }
 
 func compareEventVersions(a, b event, ord ordering) int {

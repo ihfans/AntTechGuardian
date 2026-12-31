@@ -76,15 +76,16 @@ Repository itu dipilih dengan tangan, jadi jangan membacanya sebagai angka untuk
 
 ```text
 Advisory yang tidak bisa dievaluasi untuk versi terpasang (kode exit 3):
-  GHSA-6hwg-w5jg-9c6x  github.com/docker/docker v25.0.3+incompatible (Go)
-      GHSA-6hwg-w5jg-9c6x: range[0]: invalid-event-version: invalid Go version: "19.03.9" is not a semantic version
+  PYSEC-2025-196  torch 2.5.0 (PyPI)
+      PYSEC-2025-196: range[0]: invalid-event-version: invalid PEP 440 version: "2.6.0-NA"
   OSV-2021-1809  ujson 5.11.0 (PyPI)
       OSV-2021-1809: range[0]: git-range-unsupported: GIT ranges need the repository commit graph
 ```
 
-`antguard` tidak menebak bila sebuah advisory tidak menyebut dengan jelas versi mana yang terdampak. Ada dua penyebab umum:
+`antguard` tidak menebak bila sebuah advisory tidak menyebut dengan jelas versi mana yang terdampak. Ada tiga penyebab umum:
 
-- **Advisory memuat versi yang tidak valid** di ekosistemnya, seperti contoh pertama.
+- **Advisory memuat versi yang tidak valid** di ekosistemnya, seperti contoh pertama. Sebagian tetap bisa dibaca: `19.03.9` adalah 19.3.9, dan di Go, npm, dan crates.io `13.0` adalah awal seri 13.0. Bila sebuah versi bisa dibaca dengan lebih dari satu cara, `antguard` hanya memutuskan jika semuanya memberi jawaban yang sama ([detail](adr/0070-bounds-that-are-not-versions.md)).
+- **Advisory menyebut beberapa versi terdampak terakhir tetapi hanya satu versi awal.** Versi yang disebut itu terdampak. Untuk versi di antaranya, advisory tidak memberi jawaban.
 - **Advisory hanya menyebut rentang commit git,** seperti contoh kedua. `antguard` tidak mengevaluasi commit. Bila advisory juga menyebut rilis yang terdampak, rilis itulah yang menentukan, dan laporan hanya menyebutkan rentang git-nya ([detail](cli.id.md#antguard-scan)).
 
 Penyebabnya ada di advisory, jadi upgrade sering tidak menghilangkan pesan ini. Di benchmark ada 16 kasus seperti ini, dan untuk semuanya `api.osv.dev` menyatakan versinya tidak terdampak. Jadi masalah nyata kecil kemungkinannya, tetapi itu bukan bukti untuk kasus Anda. Untuk memeriksanya sendiri, buka `https://osv.dev/vulnerability/<id>` dan bandingkan versi Anda dengan rentang rilis yang dipublikasikan.

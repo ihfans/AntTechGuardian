@@ -10,7 +10,7 @@
       "id": "unparsable-bound",
       "class": "undecided",
       "match": {"antguard": "undetermined", "issue": "invalid-event-version", "api": "not affected"},
-      "reason": "A bound in the record is not a valid version of the ecosystem, for example 19.03.9 for a Go module or 13.0 for an npm package. antguard refuses to compare it; the other two tools read it leniently."
+      "reason": "A bound in the record is not a valid version of the ecosystem, and the versions it can mean do not agree on the answer, or antguard does not know what it means, for example 136 for a Go module. The other two tools read it leniently (ADR-0070)."
     },
     {
       "id": "version-list-wider-than-range",

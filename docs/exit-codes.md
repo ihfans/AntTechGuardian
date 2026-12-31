@@ -76,16 +76,17 @@ The repositories were chosen by hand, so do not read this as a rate for your pro
 
 ```text
 Advisories that could not be evaluated for the installed version (exit code 3):
-  GHSA-6hwg-w5jg-9c6x  github.com/docker/docker v25.0.3+incompatible (Go)
-      GHSA-6hwg-w5jg-9c6x: range[0]: invalid-event-version: invalid Go version: "19.03.9" is not a semantic version
+  PYSEC-2025-196  torch 2.5.0 (PyPI)
+      PYSEC-2025-196: range[0]: invalid-event-version: invalid PEP 440 version: "2.6.0-NA"
   OSV-2021-1809  ujson 5.11.0 (PyPI)
       OSV-2021-1809: range[0]: git-range-unsupported: GIT ranges need the repository commit graph
 ```
 
-`antguard` does not guess when an advisory does not say clearly which versions are affected. There are two common causes:
+`antguard` does not guess when an advisory does not say clearly which versions are affected. There are three common causes:
 
-- **The advisory contains a version that is not valid** in its ecosystem, as in the first example.
-- **The advisory gives only a range of git commits,** as in the second one. `antguard` does not evaluate commits. When the advisory also states the affected releases, those decide, and the report only mentions the git range ([details](cli.md#antguard-scan)).
+- **The advisory contains a version that is not valid** in its ecosystem, as in the first example. Some of these can be read: `19.03.9` is 19.3.9, and in Go, npm and crates.io `13.0` is the start of 13.0. When a version has more than one reading, `antguard` decides only if all of them give the same answer ([details](adr/0070-bounds-that-are-not-versions.md)).
+- **The advisory names several last affected versions but only one start.** The named versions are affected. For a version between them, the advisory gives no answer.
+- **The advisory gives only a range of git commits,** as in the second example. `antguard` does not evaluate commits. When the advisory also states the affected releases, those decide, and the report only mentions the git range ([details](cli.md#antguard-scan)).
 
 The cause is in the advisory, so an upgrade often does not remove the message. In the benchmark there were 16 such cases, and for every one of them `api.osv.dev` said that the version is not affected. That makes a real problem unlikely, but it is no proof for your case. To check one yourself, open `https://osv.dev/vulnerability/<id>` and compare your version with the published releases.
 
