@@ -329,7 +329,7 @@ func (a *app) writeSummaryText(b *strings.Builder, rep scanReport) {
 		if rep.Database.KEVAvailable {
 			kev = flag(t.KEV, "scan_summary_kev_value", map[string]any{"Count": t.KEV, "Ransomware": t.Ransomware})
 		} else {
-			kev = a.warn(a.loc.T("scan_summary_kev_missing"))
+			kev = a.warn(a.updateText("scan_summary_kev_missing"))
 		}
 		fixes = a.loc.T("scan_summary_fix_value", map[string]any{"Count": t.Fixable, "Total": t.Vulnerabilities})
 	}

@@ -239,7 +239,7 @@ func kevStatus(ctx context.Context, st *storage.Store) (*kevStatusJSON, error) {
 func (a *app) writeKEVStatus(b *strings.Builder, k *kevStatusJSON) {
 	b.WriteString("\n" + a.loc.T("db_status_kev") + "\n")
 	if k == nil {
-		b.WriteString("  " + a.loc.T("db_status_kev_none") + "\n")
+		b.WriteString("  " + a.updateText("db_status_kev_none") + "\n")
 		return
 	}
 	b.WriteString("  " + a.loc.T("db_status_kev_catalog", map[string]any{

@@ -372,11 +372,12 @@ func (a *app) cooldownText(c scanCooldownReport) string {
 		}
 	}
 	if len(stale) > 0 {
-		key := "cooldown_stale_warning"
+		data := map[string]any{"Sources": strings.Join(stale, ", ")}
 		if c.Enforced {
-			key = "cooldown_stale"
+			text += "; " + a.updateText("cooldown_stale", data)
+		} else {
+			text += "; " + a.loc.T("cooldown_stale_warning", data)
 		}
-		text += "; " + a.loc.T(key, map[string]any{"Sources": strings.Join(stale, ", ")})
 	}
 	return text
 }

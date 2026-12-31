@@ -90,7 +90,7 @@ db:
   mode: online                    # atau airgapped, yang mewajibkan max_age
 ```
 
-`max_age` yang lebih panjang berarti Anda lebih lambat tahu tentang paket berbahaya. Laporan menampilkan bahwa batasnya dilonggarkan. `max_age` 24 jam atau kurang tidak melonggarkan apa pun. Lihat [kesegaran](cli.id.md#kesegaran) dan [mode air-gapped](cli.id.md#mode-air-gapped).
+`max_age` yang lebih panjang berarti Anda lebih lambat tahu tentang paket berbahaya. Laporan menampilkan bahwa batasnya dilonggarkan. `max_age` 24 jam atau kurang tidak melonggarkan apa pun. Lihat [kesegaran](cli.id.md#kesegaran) dan [mode air-gapped](cli.id.md#mode-air-gapped). Dalam mode air-gapped, pesan tentang data yang tidak ada atau lama menyebut `antguard db import`, bukan `antguard db update`.
 
 ## Antarmuka
 

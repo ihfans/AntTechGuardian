@@ -501,7 +501,7 @@ func (a *app) dbStatus(ctx context.Context, cmd *cobra.Command, flagPath, output
 	}
 	st, err := storage.Open(ctx, file, storage.Options{ReadOnly: true})
 	if errors.Is(err, storage.ErrMissing) {
-		return exitcode.New(domain.ReasonDBMissing, errors.New(a.loc.T("db_err_missing", map[string]any{"Path": file})))
+		return exitcode.New(domain.ReasonDBMissing, errors.New(a.updateText("db_err_missing", map[string]any{"Path": file})))
 	}
 	if err != nil {
 		return err
@@ -621,7 +621,7 @@ func (a *app) freshnessVerdict(w io.Writer, r freshness.Report) error {
 		return nil
 	}
 	if r.Missing {
-		return exitcode.New(domain.ReasonDBMissing, errors.New(a.loc.T("db_err_no_sources")))
+		return exitcode.New(domain.ReasonDBMissing, errors.New(a.updateText("db_err_no_sources")))
 	}
 	var stale []string
 	for _, s := range r.Sources {

@@ -185,7 +185,7 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		return out, nil
 	}
 	if errors.Is(err, storage.ErrSchemaVersion) {
-		return nil, exitcode.New(domain.ReasonDBUnverified, fmt.Errorf("%s", a.loc.T("scan_err_db_schema", map[string]any{
+		return nil, exitcode.New(domain.ReasonDBUnverified, fmt.Errorf("%s", a.updateText("scan_err_db_schema", map[string]any{
 			"Error": err.Error(),
 		})))
 	}
@@ -432,6 +432,16 @@ func (rep *scanReport) addMatch(mo *matchOutcome) {
 	rep.Summary.NotChecked = len(rep.NotChecked)
 }
 
+// updateText returns the message id, which tells the user how to bring new
+// data into the database. In air-gapped mode, where "db update" is refused,
+// it is the variant that names "db import".
+func (a *app) updateText(id string, data ...map[string]any) string {
+	if a.cfg.DB.Airgapped() {
+		id += "_airgapped"
+	}
+	return a.loc.T(id, data...)
+}
+
 // updateCommand is the command that imports the advisories of ecos, ready
 // to be pasted into a shell.
 func updateCommand(ecos []domain.Ecosystem) string {
@@ -455,13 +465,13 @@ func (a *app) databaseText(db scanDatabase, notMatched int) string {
 		}
 		return a.loc.T("scan_db_not_needed")
 	case dbMissing:
-		return a.loc.T("scan_db_missing", map[string]any{"Path": quote(db.Path), "Command": updateCommand(db.needed)})
+		return a.updateText("scan_db_missing", map[string]any{"Path": quote(db.Path), "Command": updateCommand(db.needed)})
 	case dbIncomplete:
 		var missing []domain.Ecosystem
 		for _, e := range db.MissingEcosystems {
 			missing = append(missing, domain.Ecosystem(e))
 		}
-		return a.loc.T("scan_db_incomplete", map[string]any{
+		return a.updateText("scan_db_incomplete", map[string]any{
 			"Ecosystems": strings.Join(db.MissingEcosystems, ", "), "Command": updateCommand(missing),
 		})
 	}
@@ -481,11 +491,12 @@ func (a *app) databaseText(db scanDatabase, notMatched int) string {
 	}
 	text := a.loc.T("scan_db_fresh", map[string]any{"Count": len(db.Sources), "Fetched": fetched, "Age": formatAge(oldest)})
 	if len(stale) > 0 {
-		key := "scan_db_stale_warning"
+		data := map[string]any{"Sources": strings.Join(stale, ", ")}
 		if db.Enforced {
-			key = "scan_db_stale"
+			text = a.updateText("scan_db_stale", data)
+		} else {
+			text = a.loc.T("scan_db_stale_warning", data)
 		}
-		text = a.loc.T(key, map[string]any{"Sources": strings.Join(stale, ", ")})
 	}
 	if db.MaxAgeOverride != "" {
 		key := "scan_db_max_age"

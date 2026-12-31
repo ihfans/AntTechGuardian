@@ -203,7 +203,11 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	case domain.ReasonMatchIncomplete:
 		key = "scan_err_undetermined"
 	}
-	return exitcode.New(reasons[0].Code, fmt.Errorf("%s", a.loc.T(key, map[string]any{
+	text := a.loc.T
+	if key == "scan_err_database" {
+		text = a.updateText
+	}
+	return exitcode.New(reasons[0].Code, fmt.Errorf("%s", text(key, map[string]any{
 		"Code":  int(exit.Code()),
 		"Count": len(reasons),
 		"Files": rep.Summary.ParseErrors,

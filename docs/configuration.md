@@ -90,7 +90,7 @@ db:
   mode: online                    # or airgapped, which requires max_age
 ```
 
-A longer `max_age` means that you learn later about malicious packages. The report shows that the limit was relaxed. A `max_age` of 24 hours or less relaxes nothing. See [freshness](cli.md#freshness) and [air-gapped mode](cli.md#air-gapped-mode).
+A longer `max_age` means that you learn later about malicious packages. The report shows that the limit was relaxed. A `max_age` of 24 hours or less relaxes nothing. See [freshness](cli.md#freshness) and [air-gapped mode](cli.md#air-gapped-mode). In air-gapped mode, messages about missing or old data name `antguard db import` instead of `antguard db update`.
 
 ## Interface
 

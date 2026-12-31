@@ -293,7 +293,7 @@ func (a *app) openStore(ctx context.Context, file string) (*storage.Store, error
 	case errors.Is(err, storage.ErrMissing):
 		return nil, nil
 	case errors.Is(err, storage.ErrSchemaVersion):
-		return nil, exitcode.New(domain.ReasonDBUnverified, fmt.Errorf("%s", a.loc.T("scan_err_db_schema", map[string]any{
+		return nil, exitcode.New(domain.ReasonDBUnverified, fmt.Errorf("%s", a.updateText("scan_err_db_schema", map[string]any{
 			"Error": err.Error(),
 		})))
 	}
@@ -747,7 +747,11 @@ func (a *app) writeExplainText(w io.Writer, rep *explainReport, g *graph.Graph) 
 	if unknown, _ := splitNotChecked(rep.NotChecked); rep.Status == explainNotChecked && len(unknown) == 0 {
 		key = "explain_result_other_source"
 	}
-	result := a.loc.T(key, map[string]any{"ID": quote(rep.Query.ID), "Count": len(groups)})
+	text := a.loc.T
+	if key == "explain_result_no_database" {
+		text = a.updateText
+	}
+	result := text(key, map[string]any{"ID": quote(rep.Query.ID), "Count": len(groups)})
 	if a.colorOut && rep.Status == explainAffected {
 		result = console.Red(result)
 	}
@@ -773,7 +777,7 @@ func (a *app) writeExplainText(w io.Writer, rep *explainReport, g *graph.Graph) 
 		b.WriteString(a.warn(a.loc.T("lookup_incomplete_coverage")) + "\n")
 	}
 	if rep.Status != explainNoDatabase && (database || rep.Database.Status == dbStale) {
-		b.WriteString(a.warn(a.loc.T("explain_incomplete_database")) + "\n")
+		b.WriteString(a.warn(a.updateText("explain_incomplete_database")) + "\n")
 	}
 	return a.finishText(w, &b)
 }
@@ -1077,7 +1081,7 @@ func (a *app) writeRiskContext(b *strings.Builder, f *explainFinding) {
 	case f.Risk.KEV != nil:
 		kev = a.kevText(f.Risk.KEV)
 	case slices.Contains(f.Risk.Rules, risk.RuleKEVUnavailable):
-		kev = a.loc.T("explain_kev_unavailable")
+		kev = a.updateText("explain_kev_unavailable")
 	}
 	fields = append(fields,
 		textField{"EPSS", a.loc.T("explain_epss_unavailable")},

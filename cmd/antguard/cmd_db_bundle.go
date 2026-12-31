@@ -119,7 +119,7 @@ func (a *app) dbExport(ctx context.Context, cmd *cobra.Command, bundle, flagPath
 	case errors.Is(err, dbupdate.ErrNoDirectory):
 		return newUsageError(path, a.loc.T("db_err_export_directory", map[string]any{"Path": quote(bundle)}))
 	case errors.Is(err, storage.ErrMissing):
-		return exitcode.New(domain.ReasonDBMissing, errors.New(a.loc.T("db_err_missing", map[string]any{"Path": file})))
+		return exitcode.New(domain.ReasonDBMissing, errors.New(a.updateText("db_err_missing", map[string]any{"Path": file})))
 	default:
 		return err
 	}
