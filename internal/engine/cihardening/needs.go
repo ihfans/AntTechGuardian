@@ -11,7 +11,7 @@ import (
 
 // A job waits for the jobs it needs, but whether it also runs after one of
 // them failed or was skipped is decided by its condition. This file holds
-// what the checkout rule needs to know about that.
+// what the rules need to know about that.
 
 // ending says how a job can end for an outsider whom a check keeps out.
 type ending struct {
@@ -44,8 +44,9 @@ type stopped struct {
 
 // afterChecks returns the situations in which a job can start when the
 // checks among its needs keep an outsider out; none without such a check. A
-// check that can both fail and be skipped is looked at both ways.
-func (w *workflow) afterChecks(j *githubactions.Job, event string) []*stopped {
+// check that can both fail and be skipped is looked at both ways. checkout
+// selects what counts as a check, as in [scope.checkout].
+func (w *workflow) afterChecks(j *githubactions.Job, event string, checkout bool) []*stopped {
 	chain, failed := false, false
 	ends := map[string]ending{}
 	for _, id := range j.Needs {
@@ -53,7 +54,7 @@ func (w *workflow) afterChecks(j *githubactions.Job, event string) []*stopped {
 		if need == nil {
 			continue
 		}
-		e := w.reachable(need, event, true).end
+		e := w.reachable(need, event, checkout).end
 		chain, failed = chain || e.chain, failed || e.chainFails
 		if e.stops() {
 			ends[strings.ToLower(id)] = e

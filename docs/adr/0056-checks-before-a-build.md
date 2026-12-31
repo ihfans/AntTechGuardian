@@ -4,7 +4,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-25
-- **Amended:** 2026-12-26 (decisions 8 and 9)
+- **Amended:** 2026-12-26 (decisions 8 and 9), 2027-01-01 (decision 8 also applies to `AG-CI-005`)
 
 ## Context
 
@@ -24,7 +24,7 @@ The rule also listed a reusable workflow that checks out a pull request as not c
 8. **A job waits for a check only as far as its condition says.** GitHub skips a job when one it needs, directly or through others, failed or was skipped, unless its condition calls `success()`, `always()`, `failure()` or `cancelled()`. Such a condition is evaluated for the case that every check among the needed jobs kept the outsider out: a job whose steps check ends with `failure`, one whose own condition checks is `skipped`. If the condition can still hold, the job is not behind the check. `always() && needs.check.result == 'success'` is behind it. `always() && !contains(needs.*.result, 'failure')` is behind a check that fails, but not behind one that is skipped. A result that is not known, such as an output or the result of a job without a visible check, may come from a check and counts as one.
 9. **A fetch is followed to later steps of the job.** The rule keeps the names under which `git` stores a fetched pull request: `FETCH_HEAD`, which the next fetch replaces and which stands for the first refspec; the local branch or remote ref that a refspec names, also with `*`; branches and tags made from these; the commit; and every branch of a remote that is the repository of the pull request. A later `git checkout`, `switch`, `reset`, `merge` or `pull` of such a name is a checkout. Variables are replaced by the `env` of the step, the job and the workflow, so `pr-$NUMBER` and `pr-${{ github.event.number }}` can be the same name. A name is only forgotten when a command that certainly runs replaces it. As for other `git` commands, the finding has level medium. The same applies to `access_from_caller`.
 
-The rule about script injection (`AG-CI-005`) keeps its own, wider definition.
+The rule about script injection (`AG-CI-005`) keeps its own, wider definition of a check: any condition on who caused the event counts. Whether a job waits for such a check in a job it needs is decided as in decision 8.
 
 ## Consequences
 
@@ -33,7 +33,7 @@ The rule about script injection (`AG-CI-005`) keeps its own, wider definition.
 - The workflows of 71 public repositories (2026-12-25) gave the same results before and after. They show no side effect, but no case of the changed patterns either; the evidence for those are the fixtures.
 - Whether a step is a check is still decided by words such as `permission` in its values. An unrelated step with such a word lowers a finding. In a step that changes the mode or owner of files, such as `chmod`, the word `permission` does not count.
 - Since the amendment, findings go from medium to high for a job with `always()` or a similar function that runs although the check failed. New medium findings appear for a fetch and a checkout in two steps.
-- `AG-CI-005` still takes a job with `always()` for one behind the check.
+- Since 2027-01-01 the same holds for `AG-CI-005`: a script injection in a job that runs although the check failed goes from medium to high. A condition that is not understood still counts as waiting for the check.
 - Not detected: checkouts in scripts; names that a script computes (`SHA=$(git rev-parse FETCH_HEAD)`) or hands over through `GITHUB_ENV`; `git worktree add`, `rebase`, `cherry-pick`, `restore` and `archive`; repositories outside the workspace or in a directory that a variable names. That a later step returns to the code of the repository with `git checkout main` is not followed, and neither is `continue-on-error`.
 
 ## Alternatives considered

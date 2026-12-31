@@ -1,4 +1,4 @@
-Hardening CI (workflow diperiksa: 28, file action: 3, temuan: 158). Ini pengaturan yang perlu diperketat, bukan kerentanan yang sudah diketahui:
+Hardening CI (workflow diperiksa: 29, file action: 3, temuan: 184). Ini pengaturan yang perlu diperketat, bukan kerentanan yang sudah diketahui:
   [▲ TINGGI] AG-CI-003
       kode dari pull request di-checkout dan dijalankan di job yang punya akses ke secret atau token yang bisa menulis
       di .github/workflows/checkout-after-check.yml:38: job always, event pull_request_target, github.event.pull_request.head.sha
@@ -218,8 +218,48 @@ Hardening CI (workflow diperiksa: 28, file action: 3, temuan: 158). Ini pengatur
       policy: MENGGAGALKAN scan (severity-threshold)
   [▲ TINGGI] AG-CI-005
       teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
-      di .github/workflows/injection-outsiders.yml:14: job run, langkah one line, event issues, github.event.issue.title
+      di .github/workflows/injection-after-check.yml:44: job no-check, event issues, github.event.issue.title
       perbaikan: teruskan nilainya lewat "env" dan pakai di skrip sebagai variabel yang diberi tanda kutip
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:62: job always, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:68: job always-expression, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:74: job always-skipped, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:80: job not-cancelled, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:86: job on-failure, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:110: job always-failed, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:129: job skipped-no-failure, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:159: job transitive-always, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-after-check.yml:177: job after-ignores-always, event issues, github.event.issue.title
+      policy: MENGGAGALKAN scan (severity-threshold)
+  [▲ TINGGI] AG-CI-005
+      teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
+      di .github/workflows/injection-outsiders.yml:14: job run, langkah one line, event issues, github.event.issue.title
       policy: MENGGAGALKAN scan (severity-threshold)
   [▲ TINGGI] AG-CI-005
       teks yang bisa dipilih orang luar ditempelkan ke dalam skrip, sehingga bisa menambahkan perintah
@@ -640,6 +680,70 @@ Hardening CI (workflow diperiksa: 28, file action: 3, temuan: 158). Ini pengatur
   [● SEDANG] AG-CI-004
       token mendapat akses tulis ke semuanya (write-all)
       di .github/workflows/permissions-write-all-workflow.yml:2
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:34: job plain, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:39: job plain-skipped, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:50: job own-condition, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:56: job success, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:92: job failure-after-skipped, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:98: job always-success, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:104: job always-skipped-success, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:117: job always-other-result, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:123: job always-no-failure, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:135: job always-output, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:141: job always-actor, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:148: job not-understood, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:153: job transitive, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:165: job transitive-success, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:171: job after-ignores, event issues, github.event.issue.title
+      policy: peringatan (severity-threshold)
+  [● SEDANG] AG-CI-005
+      teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: sebuah kondisi, environment, atau pemeriksaan sebelumnya mungkin menahan orang luar; pastikan memang begitu
+      di .github/workflows/injection-after-check.yml:183: job after-ignores-result, event issues, github.event.issue.title
       policy: peringatan (severity-threshold)
   [● SEDANG] AG-CI-005
       teks yang mungkin bisa dipilih orang luar ditempelkan ke dalam skrip: teksnya masuk bersama perubahan yang diterima oleh orang dengan akses tulis

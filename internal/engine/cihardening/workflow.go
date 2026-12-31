@@ -51,7 +51,7 @@ type reach struct {
 	// guarded is true when a condition, an environment or an earlier check
 	// may exclude it.
 	guarded bool
-	// end is only set for a job in the view of [scope.checkout].
+	// end is how the job ends when the checks keep an outsider out.
 	end ending
 }
 
@@ -184,7 +184,6 @@ func (w *workflow) reachable(j *githubactions.Job, event string, checkout bool) 
 	r := cond.reach(sc)
 	end := ending{fails: j.Environment || w.hasCheck(j, checkout)}
 	end.chainFails = end.fails
-	checked := false // by a job that this one needs
 	for _, id := range j.Needs {
 		need := w.jobs[id]
 		if need == nil || !w.meter.spend(len(need.Steps)) {
@@ -194,13 +193,10 @@ func (w *workflow) reachable(j *githubactions.Job, event string, checkout bool) 
 		if n.never && !cond.ignoresFailure() {
 			r.never = true
 		}
-		checked = checked || n.guarded || w.hasCheck(need, checkout)
 		end.chain = end.chain || n.end.chain
 		end.chainFails = end.chainFails || n.end.chainFails
 	}
-	if !checkout {
-		r.guarded = r.guarded || checked
-	} else if after := w.afterChecks(j, event); len(after) > 0 {
+	if after := w.afterChecks(j, event, checkout); len(after) > 0 {
 		r.guarded = !cond.runsAfterCheck(sc, after)
 	}
 	end.skips = r.never || r.guarded

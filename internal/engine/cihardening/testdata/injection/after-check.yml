@@ -1,0 +1,183 @@
+# The same rule decides here as in checkout/after-check.yml: a job is only
+# behind a check of another job when its condition waits for the result.
+on: issues
+permissions:
+  issues: write
+jobs:
+  # This check fails for outsiders.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+  # This one is skipped for them.
+  member:
+    runs-on: ubuntu-latest
+    if: github.event.issue.author_association == 'MEMBER'
+    steps:
+      - run: echo ok
+  # Not a check: it treats everybody the same.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - run: make lint
+  # Runs although the check failed, and does not pass that on by itself.
+  ignores:
+    runs-on: ubuntu-latest
+    needs: check
+    if: always()
+    steps:
+      - run: echo done
+  plain:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  plain-skipped:
+    runs-on: ubuntu-latest
+    needs: member
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  no-check:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  own-condition:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "github.event.action == 'opened'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  success:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "success()"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  always:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always()"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  always-expression:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "${{ always() }}"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  always-skipped:
+    runs-on: ubuntu-latest
+    needs: member
+    if: "always()"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  not-cancelled:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "!cancelled()"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  on-failure:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "failure()"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  failure-after-skipped:
+    runs-on: ubuntu-latest
+    needs: member
+    if: "failure()"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  always-success:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs.check.result == 'success'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  always-skipped-success:
+    runs-on: ubuntu-latest
+    needs: member
+    if: "always() && needs.member.result == 'success'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  always-failed:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs.check.result == 'failure'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  # The result of lint does not depend on the check, but it may.
+  always-other-result:
+    runs-on: ubuntu-latest
+    needs: [check, lint]
+    if: "always() && needs.lint.result == 'success'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  always-no-failure:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && !contains(needs.*.result, 'failure')"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  skipped-no-failure:
+    runs-on: ubuntu-latest
+    needs: member
+    if: "always() && !contains(needs.*.result, 'failure')"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  always-output:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && needs.check.outputs.ok == 'true'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  always-actor:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && github.actor == 'octocat'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  # A condition that is not understood may wait for the check.
+  not-understood:
+    runs-on: ubuntu-latest
+    needs: check
+    if: "always() && ("
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  transitive:
+    runs-on: ubuntu-latest
+    needs: plain
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  transitive-always:
+    runs-on: ubuntu-latest
+    needs: plain
+    if: "always()"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  transitive-success:
+    runs-on: ubuntu-latest
+    needs: plain
+    if: "always() && needs.plain.result == 'success'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  # GitHub also skips a job when one further up failed.
+  after-ignores:
+    runs-on: ubuntu-latest
+    needs: ignores
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded
+  after-ignores-always:
+    runs-on: ubuntu-latest
+    needs: ignores
+    if: "always()"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 high
+  after-ignores-result:
+    runs-on: ubuntu-latest
+    needs: ignores
+    if: "always() && needs.ignores.result == 'success'"
+    steps:
+      - run: echo "${{ github.event.issue.title }}" # want 005 medium guarded

@@ -44,7 +44,7 @@ func TestStableIdentity(t *testing.T) {
 func TestFindings(t *testing.T) {
 	files, _ := readProject(t, "testdata/injection")
 	res := check(t, files)
-	if res.Workflows != 3 || res.Actions != 1 {
+	if res.Workflows != 4 || res.Actions != 1 {
 		t.Errorf("counted %d workflows and %d actions", res.Workflows, res.Actions)
 	}
 	for _, f := range res.Findings {
