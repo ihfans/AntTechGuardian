@@ -114,7 +114,7 @@ Baca baris penutup lebih dulu. Baris itu menjawab tiga pertanyaan terpisah:
 
 Kode exit merangkumnya: `0` lolos, `1` policy gagal, `2` perintah atau konfigurasi salah, `3` jawabannya tidak lengkap.
 
-> **Bersiaplah melihat kode exit `3` di project nyata.** Artinya bukan "rentan". Artinya ada yang tidak bisa dibaca atau diputuskan, dan laporan menyebutkan apa. Di [benchmark](benchmarks/phase1.md) kami, 20 dari 25 repository publik berakhir dengan `3`. Penyebab yang paling sering adalah file yang tidak didukung `antguard`. [Kode exit](exit-codes.id.md) menjelaskan tindakan untuk setiap alasan.
+> **Bersiaplah melihat kode exit `3` di project nyata.** Artinya bukan "rentan". Artinya ada yang tidak bisa dibaca atau diputuskan, dan laporan menyebutkan apa. Di benchmark kami, [20 dari 25](benchmarks/phase1.md) dan [10 dari 24](benchmarks/fresh-repositories.md) repository publik berakhir dengan `3`. Penyebab yang paling sering adalah file yang tidak didukung `antguard`. [Kode exit](exit-codes.id.md) menjelaskan tindakan untuk setiap alasan.
 
 ## 5. Menindaklanjuti temuan
 

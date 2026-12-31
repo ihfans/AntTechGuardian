@@ -64,13 +64,13 @@ Typical causes: a misspelled flag, a target that does not exist or is a file, an
 
 ### How often this happens
 
-Often. In the [benchmark of 2026-12-25](benchmarks/phase1.md), 20 of 25 public repositories ended with `3`, 4 with `1` and 1 with `0`. A repository can have several reasons:
+Often. In the [benchmark of 2026-12-31](benchmarks/fresh-repositories.md), 10 of 24 public repositories ended with `3`, 7 with `1` and 7 with `0`. In the [first one](benchmarks/phase1.md), with larger projects, it was 20 of 25. A repository can have several reasons; these are the numbers of the newer benchmark:
 
-- **Unsupported files: 16 repositories.** The most frequent ones are not dependencies at all: `.vscode/extensions.json` and `.pre-commit-config.yaml`. Others are real gaps, such as a Ruby lockfile.
-- **Undecided advisories: 5 repositories.** In two of them, both Go projects, they are the only reason.
-- **Files that failed to parse: 5 repositories,** mostly test fixtures and `setup.py` files.
+- **Unsupported files: 7 repositories.** The most frequent ones are not dependencies at all: `.vscode/extensions.json` and `.pre-commit-config.yaml`. Others are real gaps, such as a Ruby lockfile.
+- **Undecided advisories: 3 repositories,** all with Python packages. In one of them they are the only reason.
+- **Files that failed to parse: 2 repositories.** One is a pnpm lockfile that records a Node.js runtime, which `antguard` cannot read yet.
 
-The repositories were chosen by hand, so do not read this as a rate for your projects. But plan for `3` when you add `antguard` to CI: [Use antguard in CI](ci.md#when-every-scan-ends-with-3) shows how to do that without hiding other problems.
+24 repositories are few, so do not read this as a rate for your projects. But plan for `3` when you add `antguard` to CI: [Use antguard in CI](ci.md#when-every-scan-ends-with-3) shows how to do that without hiding other problems.
 
 ### Undecided advisories
 
@@ -88,7 +88,7 @@ Advisories that could not be evaluated for the installed version (exit code 3):
 - **The advisory names several last affected versions but only one start.** The named versions are affected. For a version between them, the advisory gives no answer.
 - **The advisory gives only a range of git commits,** as in the second example. `antguard` does not evaluate commits. When the advisory also states the affected releases, those decide, and the report only mentions the git range ([details](cli.md#antguard-scan)).
 
-The cause is in the advisory, so an upgrade often does not remove the message. In the benchmark there were 16 such cases, and for every one of them `api.osv.dev` said that the version is not affected. That makes a real problem unlikely, but it is no proof for your case. To check one yourself, open `https://osv.dev/vulnerability/<id>` and compare your version with the published releases.
+The cause is in the advisory, so an upgrade often does not remove the message. In the two benchmarks there were 16 and 23 such cases, and for every one of them `api.osv.dev` said that the version is not affected. That makes a real problem unlikely, but it is no proof for your case. To check one yourself, open `https://osv.dev/vulnerability/<id>` and compare your version with the published releases.
 
 No setting accepts an undecided advisory. The scan keeps ending with `3` until the advisory is corrected or the package is gone.
 

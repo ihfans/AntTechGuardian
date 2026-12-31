@@ -21,7 +21,7 @@
 
 AntTechGuardian adalah tool **open source Indonesia** untuk **keamanan supply chain software**: **pemindai kerentanan** (vulnerability scanner) dan software composition analysis (SCA) untuk dependency open source, dengan temuan yang bisa dijelaskan. Tujuannya mencocokkan dependency dengan advisory **CVE** dan OSV, memprioritaskan temuan memakai konteks **CISA KEV** dan EPSS, **deteksi paket berbahaya** (malicious package), hardening keamanan GitHub Actions dan pipeline CI/CD, serta membuat dan membaca **SBOM** dan VEX. Semuanya berjalan lokal (local-first): satu binary Go (`antguard`), tanpa telemetri dan tanpa akun.
 
-> **Status: pre-alpha.** Belum ada rilis, jadi `antguard` di-build dari source. Fitur di bagian "Yang sudah berfungsi" bisa dipakai, tetapi perintah dan output masih bisa berubah, dan kebanyakan scan project nyata belum berakhir dengan jawaban yang lengkap ([benchmark](docs/benchmarks/phase1.md)). Jangan jadikan satu-satunya dasar keputusan keamanan.
+> **Status: pre-alpha.** Belum ada rilis, jadi `antguard` di-build dari source. Fitur di bagian "Yang sudah berfungsi" bisa dipakai, tetapi perintah dan output masih bisa berubah, dan banyak scan project nyata belum berakhir dengan jawaban yang lengkap ([benchmark](docs/benchmarks/fresh-repositories.md)). Jangan jadikan satu-satunya dasar keputusan keamanan.
 
 <p>
   <img src="assets/AntTechGuardian-guardian.webp" alt="Penjaga AntTechGuardian: semut robotik berzirah biru dan perak" width="24%">
@@ -104,7 +104,7 @@ Dokumen teknis lainnya saat ini tersedia dalam bahasa Inggris:
 - [Format laporan JSON](api/README.md) beserta JSON Schema-nya
 - [Threat model](docs/threat-model.md)
 - [Model risiko (draf)](docs/risk-model.md)
-- [Benchmark akurasi](docs/benchmarks/phase1.md) (dalam bahasa Inggris): apa yang ditemukan, terlewat, dan tidak diputuskan `antguard` pada korpus berlabel dan 25 repository publik.
+- [Benchmark akurasi](docs/benchmarks/phase1.md) (dalam bahasa Inggris): apa yang ditemukan, terlewat, dan tidak diputuskan `antguard` pada korpus berlabel dan 25 repository publik, serta pada [24 repository lain](docs/benchmarks/fresh-repositories.md) yang belum pernah dipakai untuk memperbaikinya.
 - [Architecture decision records](docs/adr/README.md)
 - [Kontribusi](CONTRIBUTING.md), [Kebijakan keamanan](SECURITY.md), [Tata kelola](GOVERNANCE.md)
 

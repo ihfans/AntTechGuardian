@@ -64,13 +64,13 @@ Penyebab umum: flag salah ketik, target yang tidak ada atau berupa file, nilai t
 
 ### Seberapa sering ini terjadi
 
-Sering. Di [benchmark 2026-12-25](benchmarks/phase1.md), 20 dari 25 repository publik berakhir dengan `3`, 4 dengan `1`, dan 1 dengan `0`. Satu repository bisa punya beberapa alasan:
+Sering. Di [benchmark 2026-12-31](benchmarks/fresh-repositories.md), 10 dari 24 repository publik berakhir dengan `3`, 7 dengan `1`, dan 7 dengan `0`. Di [benchmark pertama](benchmarks/phase1.md), yang project-nya lebih besar, 20 dari 25. Satu repository bisa punya beberapa alasan; ini angka benchmark yang lebih baru:
 
-- **File yang tidak didukung: 16 repository.** Yang paling sering malah bukan dependency: `.vscode/extensions.json` dan `.pre-commit-config.yaml`. Yang lain memang celah nyata, misalnya lockfile Ruby.
-- **Advisory yang tidak bisa diputuskan: 5 repository.** Di dua di antaranya, keduanya project Go, hanya itu alasannya.
-- **File yang gagal di-parse: 5 repository,** kebanyakan fixture test dan file `setup.py`.
+- **File yang tidak didukung: 7 repository.** Yang paling sering malah bukan dependency: `.vscode/extensions.json` dan `.pre-commit-config.yaml`. Yang lain memang celah nyata, misalnya lockfile Ruby.
+- **Advisory yang tidak bisa diputuskan: 3 repository,** semuanya punya paket Python. Di satu di antaranya hanya itu alasannya.
+- **File yang gagal di-parse: 2 repository.** Salah satunya lockfile pnpm yang mencatat runtime Node.js, yang belum bisa dibaca `antguard`.
 
-Repository itu dipilih dengan tangan, jadi jangan membacanya sebagai angka untuk project Anda. Tetapi perhitungkan `3` saat menambahkan `antguard` ke CI: [Memakai antguard di CI](ci.id.md#jika-setiap-scan-berakhir-dengan-3) menunjukkan caranya tanpa menutupi masalah lain.
+24 repository itu sedikit, jadi jangan membacanya sebagai angka untuk project Anda. Tetapi perhitungkan `3` saat menambahkan `antguard` ke CI: [Memakai antguard di CI](ci.id.md#jika-setiap-scan-berakhir-dengan-3) menunjukkan caranya tanpa menutupi masalah lain.
 
 ### Advisory yang tidak bisa diputuskan
 
@@ -88,7 +88,7 @@ Advisory yang tidak bisa dievaluasi untuk versi terpasang (kode exit 3):
 - **Advisory menyebut beberapa versi terdampak terakhir tetapi hanya satu versi awal.** Versi yang disebut itu terdampak. Untuk versi di antaranya, advisory tidak memberi jawaban.
 - **Advisory hanya menyebut rentang commit git,** seperti contoh kedua. `antguard` tidak mengevaluasi commit. Bila advisory juga menyebut rilis yang terdampak, rilis itulah yang menentukan, dan laporan hanya menyebutkan rentang git-nya ([detail](cli.id.md#antguard-scan)).
 
-Penyebabnya ada di advisory, jadi upgrade sering tidak menghilangkan pesan ini. Di benchmark ada 16 kasus seperti ini, dan untuk semuanya `api.osv.dev` menyatakan versinya tidak terdampak. Jadi masalah nyata kecil kemungkinannya, tetapi itu bukan bukti untuk kasus Anda. Untuk memeriksanya sendiri, buka `https://osv.dev/vulnerability/<id>` dan bandingkan versi Anda dengan rentang rilis yang dipublikasikan.
+Penyebabnya ada di advisory, jadi upgrade sering tidak menghilangkan pesan ini. Di kedua benchmark ada 16 dan 23 kasus seperti ini, dan untuk semuanya `api.osv.dev` menyatakan versinya tidak terdampak. Jadi masalah nyata kecil kemungkinannya, tetapi itu bukan bukti untuk kasus Anda. Untuk memeriksanya sendiri, buka `https://osv.dev/vulnerability/<id>` dan bandingkan versi Anda dengan rentang rilis yang dipublikasikan.
 
 Tidak ada pengaturan yang menerima advisory yang tidak bisa diputuskan. Scan tetap berakhir dengan `3` sampai advisory itu diperbaiki atau paketnya tidak dipakai lagi.
 

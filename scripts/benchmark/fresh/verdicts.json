@@ -1,4 +1,141 @@
 {
- "vulnerabilities": [],
- "inventory": []
+ "vulnerabilities": [
+  {
+   "id": "git-range-only",
+   "class": "undecided",
+   "match": {
+    "antguard": "undetermined",
+    "issue": "git-range-unsupported",
+    "api": "not affected"
+   },
+   "reason": "The record states the affected versions only as a range of git commits and a list of releases, and the version is not in the list. antguard does not evaluate commits, so it does not take the list as complete (ADR-0059). osv-scanner and api.osv.dev do."
+  },
+  {
+   "id": "unparsable-bound",
+   "class": "undecided",
+   "match": {
+    "antguard": "undetermined",
+    "issue": "invalid-event-version",
+    "api": "not affected"
+   },
+   "reason": "A bound in the record is not a valid version of the ecosystem, and the versions it can mean do not agree on the answer, or antguard does not know what it means, for example 136 for a Go module. The other two tools read it leniently (ADR-0070)."
+  },
+  {
+   "id": "version-list-wider-than-range",
+   "class": "false_positive",
+   "match": {
+    "ids": "PYSEC-2024-230",
+    "antguard": "affected",
+    "name": "certifi",
+    "version": "2020\\.6\\.20"
+   },
+   "reason": "The advisory of the maintainers (GHSA-248v-346w-9cwc) covers 2021.5.30 up to 2024.7.4, and so does the range of PYSEC-2024-230. The version list of that record also names older releases. antguard and api.osv.dev follow the list, osv-scanner does not report the version."
+  },
+  {
+   "id": "lower-bound-as-version",
+   "class": "reference_error",
+   "match": {
+    "repo": [
+     "assafelovic/gpt-researcher",
+     "violit-dev/violit",
+     "mem0ai/mem0"
+    ],
+    "ecosystem": "PyPI",
+    "antguard": "not listed",
+    "reference": "affected",
+    "paths": "requirements[^/]*\\.txt$"
+   },
+   "reason": "The file gives only a lower limit, such as aiohttp>=3.12.0, checked for every one of them. osv-scanner takes the limit as the installed version, and api.osv.dev was asked about that version. pip installs the newest release that fits, so the file does not say which version is in use. antguard lists the dependency and its advisories under not_checked; the exit code does not change."
+  },
+  {
+   "id": "pnpm-runtime-entry",
+   "class": "missed_disclosed",
+   "match": {
+    "repo": "mengxi-ream/read-frog",
+    "ecosystem": "npm",
+    "antguard": "file not read",
+    "paths": "^pnpm-lock\\.yaml$"
+   },
+   "reason": "The lockfile records the Node.js runtime that pnpm installs (node@runtime:26.15.1) with a list of archives, one per platform. antguard does not know this form and rejects the whole file: parse error, exit code 3."
+  },
+  {
+   "id": "manifest-without-lockfile",
+   "class": "missed_disclosed",
+   "match": {
+    "antguard": "not compared",
+    "ecosystem": "npm",
+    "paths": "package\\.json$"
+   },
+   "reason": "An exact version in a package.json without a lockfile. antguard treats all entries of such a file as unresolved and lists the advisories under not_checked; the exit code does not change."
+  },
+  {
+   "id": "upper-bound-outside-range",
+   "class": "reference_error",
+   "match": {
+    "ids": "GHSA-fjhj-hvgg-j937",
+    "antguard": "not affected",
+    "name": "go\\.opentelemetry\\.io/otel/exporters/otlp/otlptrace",
+    "version": "1\\.48\\.0"
+   },
+   "reason": "The range has no end, but the record limits it to versions below 1.3.0 in last_known_affected_version_range, and its text says v1.0.0-RC1 through v1.2.0. antguard reads this limit (ADR-0039), the other two do not."
+  },
+  {
+   "id": "own-module-by-replace",
+   "class": "reference_error",
+   "match": {
+    "repo": "Kava-Labs/kava",
+    "name": "github\\.com/kava-labs/kava",
+    "version": "0\\.0\\.0-00010101000000-000000000000"
+   },
+   "reason": "The module of the repository itself: go.mod replaces it with ../../, and the version is the placeholder that Go writes for that. It is not an installed release."
+  }
+ ],
+ "inventory": [
+  {
+   "id": "no-exact-version",
+   "class": "reference_error",
+   "match": {
+    "only": "reference",
+    "version": "",
+    "path": "(.*/)?requirements[^/]*\\.txt"
+   },
+   "reason": "The file gives no version, or a range such as >=4.23,<5. osv-scanner lists the package without a version; antguard lists it as unresolved."
+  },
+  {
+   "id": "lower-bound-as-version",
+   "class": "reference_error",
+   "match": {
+    "only": "reference",
+    "repo": "mem0ai/mem0",
+    "name": "mem0ai",
+    "path": "server/requirements\\.txt"
+   },
+   "reason": "The file says mem0ai>=0.1.48. osv-scanner takes the lower limit as the version; antguard lists it as unresolved."
+  },
+  {
+   "id": "git-source",
+   "class": "out_of_scope",
+   "match": {
+    "only": "antguard",
+    "name": "shader-loader"
+   },
+   "reason": "A package from git. osv-scanner lists it by commit instead of by name and version."
+  },
+  {
+   "id": "own-package",
+   "class": "first_party",
+   "match": {
+    "only": "reference",
+    "name": [
+     "click",
+     "ldap-ui",
+     "github\\.com/kava-labs/kava",
+     "vectordb",
+     "@lancedb/lancedb",
+     "dist"
+    ]
+   },
+   "reason": "Packages of the scanned repository itself, taken from a local directory. antguard treats them as first-party code and leaves them out."
+  }
+ ]
 }

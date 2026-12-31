@@ -21,7 +21,7 @@ English | [Bahasa Indonesia](README.id.md)
 
 AntTechGuardian is an open-source **software supply chain security** tool: a **software composition analysis (SCA)** and **vulnerability scanner** for open-source dependencies, designed around explainable findings. It aims to match dependencies against **CVE** and OSV advisories, prioritise them with **CISA KEV** and EPSS context, detect **malicious packages**, harden **GitHub Actions security** and CI/CD pipelines, and produce and consume **SBOM** and VEX documents. It is **local-first**: a single Go binary (`antguard`) with no telemetry and no account.
 
-> **Status: pre-alpha.** There is no release yet, so you build `antguard` from source. The features under "What works today" can be used, but commands and output can still change, and most scans of real projects do not end with a complete answer yet ([benchmark](docs/benchmarks/phase1.md)). Do not make it your only basis for security decisions.
+> **Status: pre-alpha.** There is no release yet, so you build `antguard` from source. The features under "What works today" can be used, but commands and output can still change, and many scans of real projects do not end with a complete answer yet ([benchmark](docs/benchmarks/fresh-repositories.md)). Do not make it your only basis for security decisions.
 
 <p>
   <img src="assets/AntTechGuardian-guardian.webp" alt="AntTechGuardian guardian: a robotic ant in blue and silver armour" width="24%">
@@ -101,7 +101,7 @@ make test lint      # tests (with -race) and golangci-lint
 - [Threat model](docs/threat-model.md)
 - [Network behaviour](docs/network.md) ([Bahasa Indonesia](docs/network.id.md)): only `antguard db update` and `antguard db build` connect, and they send nothing about your project.
 - [Risk model (draft)](docs/risk-model.md)
-- [Accuracy benchmark](docs/benchmarks/phase1.md): what `antguard` finds, misses and leaves open on a labelled corpus and on 25 public repositories.
+- [Accuracy benchmark](docs/benchmarks/phase1.md): what `antguard` finds, misses and leaves open on a labelled corpus and on 25 public repositories, and on [24 others](docs/benchmarks/fresh-repositories.md) that were never used to improve it.
 - [Architecture decision records](docs/adr/README.md)
 - [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md), [Governance](GOVERNANCE.md)
 
