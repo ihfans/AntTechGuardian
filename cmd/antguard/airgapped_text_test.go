@@ -56,6 +56,7 @@ func TestAirgappedMessagesNameImport(t *testing.T) {
 		{"explain, missing", npm, missing, []string{"explain", "CVE-2022-25883"}, "database is missing. Import a bundle", "database kerentanan tidak ada. Impor bundel"},
 		{"explain, stale", npm, stale, []string{"explain", "CVE-2022-25883"}, "Import a current bundle", "Impor bundel terbaru"},
 		{"explain, no KEV", npm, fresh, []string{"explain", "CVE-2022-25883"}, "no catalog in the database; import", "tidak ada katalog di database; impor"},
+		{"explain, rule", python, missing, []string{"explain", "AG-REL-001"}, "database that this rule needs is missing, incomplete or stale, so this answer may be incomplete. Import", "aturan ini tidak ada, tidak lengkap, atau basi, jadi jawaban ini mungkin tidak lengkap. Impor"},
 		{"status, missing", npm, missing, []string{"db", "status"}, "Import a bundle with", "Impor bundel dengan"},
 		{"status, empty", npm, empty, []string{"db", "status"}, "from any source. Import", "dari sumber mana pun. Impor"},
 		{"status, no KEV", npm, fresh, []string{"db", "status"}, "not imported; import", "belum diimpor; impor"},

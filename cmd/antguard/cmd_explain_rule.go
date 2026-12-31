@@ -273,7 +273,7 @@ func (a *app) writeExplainRuleText(w io.Writer, rep *explainReport) error {
 		}
 	}
 	if database {
-		b.WriteString(a.warn(a.loc.T("explain_rule_database")) + "\n")
+		b.WriteString(a.warn(a.updateText("explain_rule_database")) + "\n")
 	}
 	if coverage && rep.Coverage.Files > 0 {
 		b.WriteString(a.warn(a.loc.T("lookup_incomplete_coverage")) + "\n")
