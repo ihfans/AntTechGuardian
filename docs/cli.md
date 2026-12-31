@@ -304,7 +304,8 @@ else under a familiar name. The checks read files only.
   intended: `npm:` specifiers, `overrides`, `resolutions` and catalogs. A
   lockfile that says something else is a finding. An alias that only the
   lockfile shows, usually because a published package declares it
-  (`string-width-cjs`), is listed as not checkable.
+  (`string-width-cjs`), is listed as not checkable, with the name and the
+  package behind it (the first five per file; `--verbose` shows up to 100).
 - **Missing hashes.** A single entry without a hash is what a manipulated
   lockfile looks like, so it is a finding of its own. When more than half
   of the entries of a file have none, the file was written that way: it is

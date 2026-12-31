@@ -27,6 +27,7 @@ Integritas lockfile (entri diperiksa: 5, temuan: 1):
       dipasang sebagai foo; package.json:1 meminta paket lain dengan nama itu
   Tidak bisa diperiksa (ini bukan berarti lolos):
     pnpm-lock.yaml: paket yang disebut URL: dipasang dengan nama lain, yang hanya dideklarasikan oleh lockfile (entri: 1)
+      bar adalah real-bar 1.0.0
 
 AG-LOCK-006 punya temuan di project ini: 1. Policy "antguard scan" yang menentukan apakah temuan itu menggagalkan build.
 

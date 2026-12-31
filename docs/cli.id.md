@@ -307,7 +307,9 @@ file.
   specifier `npm:`, `overrides`, `resolutions`, dan catalog. Lockfile yang
   mengatakan hal lain adalah temuan. Alias yang hanya terlihat di lockfile,
   biasanya karena dideklarasikan paket yang sudah terbit
-  (`string-width-cjs`), dicantumkan sebagai tidak bisa diperiksa.
+  (`string-width-cjs`), dicantumkan sebagai tidak bisa diperiksa, beserta
+  nama dan paket di baliknya (lima pertama per file; `--verbose` menampilkan
+  sampai 100).
 - **Hash yang hilang.** Satu entri tanpa hash adalah ciri lockfile yang
   dimanipulasi, jadi menjadi temuan tersendiri. Jika lebih dari separuh
   entri sebuah file tidak punya hash, file itu memang ditulis begitu:

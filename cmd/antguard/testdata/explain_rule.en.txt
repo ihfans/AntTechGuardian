@@ -27,6 +27,7 @@ Lockfile integrity (entries examined: 5, findings: 1):
       installed as foo; package.json:1 asks for another package under that name
   Not checkable (this is not a pass):
     pnpm-lock.yaml: package named by the URL: installed under another name, which only the lockfile declares (entries: 1)
+      bar is real-bar 1.0.0
 
 AG-LOCK-006 has findings in this project: 1. The policy of "antguard scan" decides whether they fail a build.
 

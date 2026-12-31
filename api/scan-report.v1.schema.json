@@ -2168,6 +2168,41 @@
               "packages": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "aliases": {
+                "type": "array",
+                "description": "For alias_not_confirmed: the packages that are installed under another name, at most 100. The names are text of the lockfile.",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "installed_as",
+                    "name",
+                    "version"
+                  ],
+                  "properties": {
+                    "installed_as": {
+                      "type": "string",
+                      "description": "The name the package is installed under."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "The package that is installed."
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              },
+              "aliases_total": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The number of aliases, also of those that aliases leaves out."
               }
             }
           },

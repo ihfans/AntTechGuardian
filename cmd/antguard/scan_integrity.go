@@ -29,7 +29,27 @@ type scanIntegrityGap struct {
 	Check    string `json:"check"`
 	Reason   string `json:"reason"`
 	Packages int    `json:"packages"`
+	// Aliases names the packages of the reason alias_not_confirmed, at most
+	// maxReportedAliases of AliasesTotal.
+	Aliases      []scanOpenAlias `json:"aliases,omitempty"`
+	AliasesTotal int             `json:"aliases_total,omitempty"`
 }
+
+// scanOpenAlias is a package installed under a name that only the lockfile
+// declares.
+type scanOpenAlias struct {
+	InstalledAs string `json:"installed_as"`
+	Name        string `json:"name"`
+	Version     string `json:"version"`
+	Line        int    `json:"line,omitempty"`
+}
+
+// Limits for the aliases listed per file: in the report, and in the text
+// without --verbose.
+const (
+	maxReportedAliases = 100
+	maxListedAliases   = 5
+)
 
 // checkIntegrity applies the lockfile integrity rules to a scan.
 func (a *app) checkIntegrity(res *scanner.Result, now time.Time) (*lockintegrity.Result, error) {
@@ -47,7 +67,15 @@ func (a *app) checkIntegrity(res *scanner.Result, now time.Time) (*lockintegrity
 func newIntegrityReport(r *lockintegrity.Result) scanIntegrity {
 	out := scanIntegrity{Records: r.Records, NotChecked: []scanIntegrityGap{}}
 	for _, g := range r.Gaps {
-		out.NotChecked = append(out.NotChecked, scanIntegrityGap(g))
+		gap := scanIntegrityGap{Path: g.Path, Check: g.Check, Reason: g.Reason, Packages: g.Packages}
+		if g.Reason == lockintegrity.GapAlias {
+			list := r.Aliases[g.Path]
+			gap.AliasesTotal = len(list)
+			for _, x := range list[:min(len(list), maxReportedAliases)] {
+				gap.Aliases = append(gap.Aliases, scanOpenAlias{InstalledAs: x.Name, Name: x.Package, Version: x.Version, Line: x.Line})
+			}
+		}
+		out.NotChecked = append(out.NotChecked, gap)
 	}
 	return out
 }
@@ -164,6 +192,18 @@ func (a *app) writeIntegrityText(b *strings.Builder, rep *scanReport) {
 			"Path": quote(g.Path), "Check": a.loc.T(integrityCheckKeys[g.Check]),
 			"Reason": a.loc.T(integrityGapKeys[g.Reason]), "Count": g.Packages,
 		}) + "\n")
+		shown := len(g.Aliases)
+		if a.cfg.LogLevel != config.LogInfo && a.cfg.LogLevel != config.LogDebug {
+			shown = min(shown, maxListedAliases)
+		}
+		for _, x := range g.Aliases[:shown] {
+			b.WriteString("      " + a.loc.T("integrity_open_alias", map[string]any{
+				"Name": quoteASCII(x.InstalledAs), "Package": quoteASCII(x.Name), "Version": quoteASCII(x.Version),
+			}) + "\n")
+		}
+		if rest := g.AliasesTotal - shown; rest > 0 {
+			b.WriteString("      " + a.loc.T("scan_gaps_more", map[string]any{"Count": rest}) + "\n")
+		}
 	}
 	more(len(in.NotChecked) - n)
 }

@@ -119,6 +119,28 @@ type Gap struct {
 	Packages int
 }
 
+// OpenAlias is a package that is installed under another name, which only
+// the lockfile declares. The values are untrusted text of the lockfile, with
+// credentials in URLs removed.
+type OpenAlias struct {
+	// Name is the name the package is installed under.
+	Name string
+	// Package and Version are what is installed.
+	Package string
+	Version string
+	Line    int
+}
+
+// redactName hides what can be a credential in a package name or version. A
+// valid one has no "@" except at the start, before a scope.
+func redactName(s string) string {
+	s = registryurl.RedactText(s)
+	if i := strings.LastIndexByte(s, '@'); i > 0 {
+		return "..." + s[i:]
+	}
+	return s
+}
+
 // Input is what [Check] examines.
 type Input struct {
 	Packages     []domain.Package
@@ -139,6 +161,9 @@ type Result struct {
 	Findings []domain.Finding
 	// Gaps lists what could not be checked, ordered by path.
 	Gaps []Gap
+	// Aliases names the packages behind the gaps with [GapAlias], by the
+	// path of the lockfile, ordered by name.
+	Aliases map[string][]OpenAlias
 	// Records counts the lockfile entries that were examined.
 	Records int
 }
@@ -248,10 +273,11 @@ func Check(in Input, now time.Time) (*Result, error) {
 }
 
 type checker struct {
-	in       Input
-	now      time.Time
-	findings map[string]*domain.Finding
-	gaps     map[Gap]int // keyed with Packages zero
+	aliasesOpen map[string][]OpenAlias
+	in          Input
+	now         time.Time
+	findings    map[string]*domain.Finding
+	gaps        map[Gap]int // keyed with Packages zero
 	// hashMode holds the files with at least one hash: pip then wants one
 	// for every requirement.
 	hashMode map[string]bool
@@ -355,6 +381,13 @@ func (c *checker) aliases(s subject, o *domain.Origin) {
 	for _, a := range o.Aliases {
 		if !a.Refuted {
 			open = true
+			if c.aliasesOpen == nil {
+				c.aliasesOpen = map[string][]OpenAlias{}
+			}
+			c.aliasesOpen[o.Location.Path] = append(c.aliasesOpen[o.Location.Path], OpenAlias{
+				Name: redactName(a.Name), Package: redactName(s.pkg.Name),
+				Version: redactName(s.pkg.Version), Line: a.Location.Line,
+			})
 			continue
 		}
 		declared := a.Declared.Path
@@ -894,6 +927,13 @@ func (c *checker) result() (*Result, error) {
 		g.Packages = n
 		res.Gaps = append(res.Gaps, g)
 	}
+	for _, list := range c.aliasesOpen {
+		slices.SortFunc(list, func(a, b OpenAlias) int {
+			return cmp.Or(strings.Compare(a.Name, b.Name), strings.Compare(a.Package, b.Package),
+				strings.Compare(a.Version, b.Version), cmp.Compare(a.Line, b.Line))
+		})
+	}
+	res.Aliases = c.aliasesOpen
 	slices.SortFunc(res.Gaps, func(a, b Gap) int {
 		return cmp.Or(strings.Compare(a.Path, b.Path), strings.Compare(a.Check, b.Check), strings.Compare(a.Reason, b.Reason))
 	})
