@@ -199,7 +199,7 @@ func TestErrorsAreLocalized(t *testing.T) {
 		{"YAML", "lang: [\n", nil, []string{"version"}, "YAML tidak valid"},
 		{"no mapping", "- a\n", nil, []string{"version"}, "file harus berisi pengaturan"},
 		{"type", "ci: maybe\n", nil, []string{"version"}, "ci harus true atau false"},
-		{"variable", "", []string{"ANTGUARD_CI=yes"}, []string{"version"}, invalid + "ci harus true atau false"},
+		{"variable", "", []string{"ANTGUARD_CI=yes"}, []string{"version"}, invalid + "ANTGUARD_CI: ci harus true atau false"},
 		{"log level", "log_level: loud\n", nil, []string{"version"}, `log_level "loud" tidak valid`},
 		{"database mode", "db: {mode: x}\n", nil, []string{"version"}, `db.mode "x" tidak valid`},
 		{"air-gapped", "", nil, []string{"version", "--airgapped"}, "mewajibkan db.max_age"},

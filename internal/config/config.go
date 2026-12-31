@@ -160,7 +160,8 @@ type Source struct {
 
 // Error reports an invalid configuration.
 type Error struct {
-	// Source is the configuration file; empty when there is none.
+	// Source is the configuration file, or the environment variable that
+	// has the invalid value; empty when there is neither.
 	Source string
 	Err    error
 }
@@ -301,29 +302,27 @@ func Load(src Source) (Config, error) {
 	if err := k.UnmarshalWithConf("", &cfg, koanf.UnmarshalConf{DecoderConfig: &mapstructure.DecoderConfig{
 		Metadata: &decoded, WeaklyTypedInput: true,
 	}}); err != nil {
-		return Config{}, &Error{Source: loadedFile, Err: typeErrors(err)}
+		return Config{}, typeErrors(src, loadedFile, err)
 	}
-	cfg.Warnings = slices.Concat(fileLookup(loadedFile, values), ignoredKeys(loadedFile, decoded.Unused), ignoredVariables(src.Environ))
+	cfg.Warnings = slices.Concat(misnamedFile(src, loadedFile), fileLookup(loadedFile, values), ignoredKeys(loadedFile, decoded.Unused), ignoredVariables(src.Environ))
 	cfg.File = loadedFile
 	cfg.Lang = strings.TrimSpace(cfg.Lang)
 	cfg.LogLevel = strings.ToLower(strings.TrimSpace(cfg.LogLevel))
 	switch cfg.LogLevel {
 	case LogError, LogWarn, LogInfo, LogDebug:
 	default:
-		return Config{}, &Error{
-			Source: loadedFile,
-			Err:    i18n.NewError("cfg_log_level", map[string]any{"Value": fmt.Sprintf("%q", cfg.LogLevel)}),
-		}
+		return Config{}, valueError(src, loadedFile, KeyLogLevel,
+			i18n.NewError("cfg_log_level", map[string]any{"Value": fmt.Sprintf("%q", cfg.LogLevel)}))
 	}
-	if err := cfg.DB.resolve(); err != nil {
-		return Config{}, &Error{Source: loadedFile, Err: err}
+	if key, err := cfg.DB.resolve(); err != nil {
+		return Config{}, valueError(src, loadedFile, key, err)
 	}
 	if err := cfg.Scope.resolve(); err != nil {
 		return Config{}, &Error{Source: loadedFile, Err: err}
 	}
 	age, err := parseReleaseAge(k.Get(KeyMinimumReleaseAge))
 	if err != nil {
-		return Config{}, &Error{Source: loadedFile, Err: err}
+		return Config{}, valueError(src, loadedFile, KeyMinimumReleaseAge, err)
 	}
 	cfg.MinimumReleaseAge = age
 	if cfg.RegistryLookup, err = registryLookup(src); err != nil {
@@ -345,29 +344,30 @@ func Load(src Source) (Config, error) {
 	return cfg, nil
 }
 
-// resolve validates the database settings and parses max_age.
-func (d *DB) resolve() error {
+// resolve validates the database settings and parses max_age. With an
+// error it returns the key that causes it.
+func (d *DB) resolve() (key string, err error) {
 	d.Mode = strings.ToLower(strings.TrimSpace(d.Mode))
 	switch d.Mode {
 	case "":
 		d.Mode = DBModeOnline
 	case DBModeOnline, DBModeAirgapped:
 	default:
-		return i18n.NewError("cfg_db_mode", map[string]any{"Value": fmt.Sprintf("%q", d.Mode)})
+		return KeyDBMode, i18n.NewError("cfg_db_mode", map[string]any{"Value": fmt.Sprintf("%q", d.Mode)})
 	}
 	d.MaxAgeText = strings.TrimSpace(d.MaxAgeText)
 	d.MaxAge = 0
 	if d.MaxAgeText != "" {
 		age, err := ParseAge(d.MaxAgeText)
 		if err != nil {
-			return i18n.NewError("cfg_invalid_key", map[string]any{"Key": KeyDBMaxAge, "Error": err})
+			return KeyDBMaxAge, i18n.NewError("cfg_invalid_key", map[string]any{"Key": KeyDBMaxAge, "Error": err})
 		}
 		d.MaxAge = age
 	}
 	if d.Airgapped() && d.MaxAge == 0 {
-		return i18n.NewError("cfg_airgapped_max_age")
+		return KeyDBMode, i18n.NewError("cfg_airgapped_max_age")
 	}
-	return nil
+	return "", nil
 }
 
 // maxAgeLimit bounds db.max_age; a larger value would disable the
@@ -405,8 +405,8 @@ func ParseAge(s string) (time.Duration, error) {
 
 // typeErrors replaces the errors about values of the wrong type, which name
 // Go types, with ones that say what the key accepts.
-func typeErrors(err error) error {
-	var out []error
+func typeErrors(src Source, file string, err error) error {
+	var inFile, out []error
 	var walk func(err error)
 	walk = func(err error) {
 		if list, ok := any(err).(interface{ Unwrap() []error }); ok {
@@ -421,7 +421,7 @@ func typeErrors(err error) error {
 				walk(inner)
 				return
 			}
-			out = append(out, err)
+			inFile = append(inFile, err)
 			return
 		}
 		kind := reflect.Struct
@@ -442,10 +442,46 @@ func typeErrors(err error) error {
 		case reflect.Slice:
 			id = "cfg_type_list"
 		}
-		out = append(out, i18n.NewError(id, map[string]any{"Key": d.Name()}))
+		typed := i18n.NewError(id, map[string]any{"Key": d.Name()})
+		if Variable(src, d.Name()) != "" {
+			out = append(out, valueError(src, file, d.Name(), typed))
+			return
+		}
+		inFile = append(inFile, typed)
 	}
 	walk(err)
+	if len(inFile) > 0 {
+		out = append([]error{&Error{Source: file, Err: errors.Join(inFile...)}}, out...)
+	}
 	return errors.Join(out...)
+}
+
+// Variable returns the environment variable that decides the value of key, or
+// "" when a flag, the file or the default does.
+func Variable(src Source, key string) string {
+	if _, ok := src.Flags[key]; ok || !isKnownKey(key) {
+		return ""
+	}
+	name := ""
+	for _, kv := range src.Environ {
+		if n, _, ok := strings.Cut(kv, "="); ok && strings.HasPrefix(n, EnvPrefix) && envKey(n) == key {
+			name = n // The last one wins.
+		}
+	}
+	return name
+}
+
+// valueError reports the invalid value of key and names where it comes from:
+// the variable, or file. The value of a variable is not repeated, because a
+// secret can end up in the wrong one.
+func valueError(src Source, file, key string, err error) error {
+	if _, ok := src.Flags[key]; ok {
+		return &Error{Err: err}
+	}
+	if name := Variable(src, key); name != "" {
+		return &Error{Source: name, Err: i18n.Replace(err, "Value", i18n.NewError("cfg_value_hidden"))}
+	}
+	return &Error{Source: file, Err: err}
 }
 
 func isKnownKey(key string) bool {

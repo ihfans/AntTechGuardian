@@ -8,7 +8,7 @@
 
 ## Asal pengaturan
 
-Pengaturan dibaca dari file bernama `.antguard.yaml`. Variabel lingkungan mengalahkan file, dan flag mengalahkan keduanya.
+Pengaturan dibaca dari file bernama `.antguard.yaml`. Variabel lingkungan mengalahkan file, dan flag mengalahkan keduanya. File bernama `.antguard.yml` tidak dibaca, dan ada peringatan soal itu.
 
 > **File itu dicari di direktori tempat `antguard` dijalankan, bukan di direktori yang di-scan.** `antguard scan ./shop` tidak memakai `shop/.antguard.yaml`; ada peringatan soal itu. Sebuah project tidak boleh menentukan sendiri cara ia di-scan. Jika Anda memercayai file itu, jalankan `cd shop && antguard scan`, atau sebut filenya: `antguard scan ./shop --config shop/.antguard.yaml`.
 
@@ -119,10 +119,11 @@ Variabel yang bukan milik `antguard` juga berpengaruh:
 
 ## Error
 
-Nilai yang tidak valid menghentikan proses dengan kode exit `2`, bagian `policy` yang tidak valid dengan `3`. Pesannya menyebut file dan key-nya:
+Nilai yang tidak valid menghentikan proses dengan kode exit `2`, bagian `policy` yang tidak valid dengan `3`. Pesannya menyebut file dan key-nya. Jika nilainya berasal dari variabel lingkungan, yang disebut adalah variabelnya, bukan file, dan nilainya tidak ditampilkan:
 
 ```text
 Error: konfigurasi tidak valid: /home/anda/shop/.antguard.yaml: minimum_release_age tidak valid: 3 tidak punya satuan (tulis 3d untuk hari)
+Error: konfigurasi tidak valid: ANTGUARD_DB_MAX_AGE: db.max_age tidak valid: (nilai tidak ditampilkan) bukan durasi seperti 7d atau 36h
 ```
 
 **Siapa pun yang bisa mengubah `.antguard.yaml` bisa menyembunyikan masalah.** Tinjau seperti kode.

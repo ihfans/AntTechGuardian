@@ -1057,6 +1057,7 @@ hal yang sama di `config_warnings[]`, dengan `code` dan, bila ada, `file`,
 | `file_only_key` | Variabel `ANTGUARD_*` menyebut key yang hanya bisa diatur di file. |
 | `not_from_file` | File punya key yang hanya bisa diatur lewat variabel `ANTGUARD_*` atau flag: `registry_lookup`. |
 | `unused_file` | Direktori yang di-scan punya `.antguard.yaml` yang bukan file yang dipakai. File itu tidak dibaca. |
+| `wrong_file_name` | Direktori tempat `antguard` dijalankan punya `.antguard.yml`. Hanya `.antguard.yaml` yang dibaca. |
 
 Key yang tidak dikenal di bawah `policy` adalah error (exit `3`,
 `POLICY_INVALID`). Lihat [ADR-0060](adr/0060-ignored-settings.md). File atau nilai yang tidak valid menghasilkan exit code `2` dengan alasan `CONFIG_INVALID`.

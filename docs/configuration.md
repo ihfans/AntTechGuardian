@@ -8,7 +8,7 @@ English | [Bahasa Indonesia](configuration.id.md)
 
 ## Where settings come from
 
-Settings are read from a file named `.antguard.yaml`. Environment variables override the file, and flags override both.
+Settings are read from a file named `.antguard.yaml`. Environment variables override the file, and flags override both. A file named `.antguard.yml` is not read, and a warning says so.
 
 > **The file is looked up in the directory where you run `antguard`, not in the directory you scan.** `antguard scan ./shop` does not use `shop/.antguard.yaml`; a warning says so. A project should not decide by itself how it is scanned. If you trust the file, run `cd shop && antguard scan`, or name the file: `antguard scan ./shop --config shop/.antguard.yaml`.
 
@@ -119,10 +119,11 @@ Variables that do not belong to `antguard` also have an effect:
 
 ## Errors
 
-An invalid value stops the run with exit code `2`, an invalid `policy` section with `3`. The message names the file and the key:
+An invalid value stops the run with exit code `2`, an invalid `policy` section with `3`. The message names the file and the key. When the value comes from an environment variable, it names the variable instead of the file and does not show the value:
 
 ```text
 Error: invalid configuration: /home/you/shop/.antguard.yaml: invalid minimum_release_age: 3 has no unit (write 3d for days)
+Error: invalid configuration: ANTGUARD_DB_MAX_AGE: invalid db.max_age: (value not shown) is not a duration such as 7d or 36h
 ```
 
 **Whoever can change `.antguard.yaml` can hide problems.** Review it like code.

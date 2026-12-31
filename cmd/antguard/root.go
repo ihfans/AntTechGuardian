@@ -168,16 +168,23 @@ func (a *app) setup(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	cfg, err := config.Load(config.Source{
+	src := config.Source{
 		File:    a.flags.config,
 		Dir:     a.inv.workdir,
 		Environ: a.inv.environ,
 		Flags:   flags,
-	})
+	}
+	cfg, err := config.Load(src)
 	if err != nil {
 		return exitcode.New(domain.ReasonConfigInvalid, fmt.Errorf("%s", a.loc.T("err_invalid_config", map[string]any{"Error": a.loc.Err(err)})))
 	}
 	if cfg.Lang != "" && !i18n.IsSupported(i18n.Normalize(cfg.Lang)) {
+		if name := config.Variable(src, config.KeyLang); name != "" {
+			return newUsageError(cmd.CommandPath(), a.loc.T("err_unsupported_lang_variable", map[string]any{
+				"Variable":  name,
+				"Languages": strings.Join(i18n.Supported(), ", "),
+			}))
+		}
 		return newUsageError(cmd.CommandPath(), a.loc.T("err_unsupported_lang", map[string]any{
 			"Lang":      fmt.Sprintf("%q", cfg.Lang),
 			"Languages": strings.Join(i18n.Supported(), ", "),

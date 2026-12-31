@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -74,6 +75,11 @@ func (a *app) ignoredText(w config.Warning) string {
 			return a.loc.T("cfg_warn_unused_file_explicit", data)
 		}
 		return a.loc.T("cfg_warn_unused_file", data)
+	case config.WarnFileName:
+		if a.cfg.File != "" {
+			return a.loc.T("cfg_warn_file_name_both", data)
+		}
+		return a.loc.T("cfg_warn_file_name", data)
 	case config.WarnUnknownVariable:
 		if w.Suggestion != "" {
 			return a.loc.T("cfg_warn_unknown_variable_suggestion", data)
@@ -90,15 +96,22 @@ func (a *app) ignoredText(w config.Warning) string {
 // that is not the one in use. It is not read: a scanned project must not
 // decide how it is scanned unless the user says so.
 func (a *app) warnUnusedConfig(target string) {
-	file := filepath.Join(a.targetDir(target), config.DefaultFile)
-	info, err := os.Lstat(file)
-	if err != nil || info.IsDir() {
-		return
+	for _, name := range []string{config.DefaultFile, config.MisnamedFile} {
+		file := filepath.Join(a.targetDir(target), name)
+		info, err := os.Lstat(file)
+		if err != nil || info.IsDir() {
+			continue
+		}
+		if a.cfg.File != "" && sameFile(a.targetDir(a.cfg.File), file) {
+			continue
+		}
+		if slices.ContainsFunc(a.ignored, func(w config.Warning) bool {
+			return w.Code == config.WarnFileName && sameFile(w.File, file)
+		}) {
+			continue // Reported with a better explanation.
+		}
+		a.warnIgnored(config.Warning{Code: config.WarnUnusedFile, File: filepath.Join(target, name)})
 	}
-	if a.cfg.File != "" && sameFile(a.targetDir(a.cfg.File), file) {
-		return
-	}
-	a.warnIgnored(config.Warning{Code: config.WarnUnusedFile, File: filepath.Join(target, config.DefaultFile)})
 }
 
 func sameFile(a, b string) bool {

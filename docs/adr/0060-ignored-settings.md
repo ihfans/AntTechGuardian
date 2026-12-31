@@ -3,7 +3,7 @@
 # ADR-0060: Settings that have no effect
 
 - Status: Accepted
-- Date: 2026-12-26
+- Date: 2026-12-26, amended 2027-01-01 (items 8 and 9)
 
 ## Context
 
@@ -18,6 +18,8 @@ A misspelled key such as `scope.exlude`, an unknown `ANTGUARD_*` variable and th
 5. **The file of a scanned directory is named, not read.** Reading it would let a project decide how it is scanned. The warning appears whenever the file is not the one in use, also when another was chosen with `--config`.
 6. **`CI` accepts more ways to say yes** (`yes`, `y`, `on`). CI mode only makes a run stricter. Values that say no in another way than the documented `false` and `0` stay without effect, because they would turn off a CI mode that the file turns on.
 7. **Errors carry a message ID.** A package without access to the language returns an error with the ID and data of a catalog message. Its text is English; the command line translates it. Texts of the YAML parser and of the operating system stay as they are.
+8. **`.antguard.yml` is named, not read** (`wrong_file_name`). Accepting two names would need a rule for which one wins. When `.antguard.yaml` exists as well, the warning says so, because settings may be spread over both. With `--config` no name is looked up, so there is no warning. An `.antguard.yml` in another scanned directory is an `unused_file`, like item 5.
+9. **An invalid value from a variable is reported with the name of the variable,** not with the file, and without the value, for the reason in item 4. Values from the file are still shown.
 
 ## Consequences
 

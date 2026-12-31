@@ -1032,6 +1032,7 @@ never shows the value and does not change the exit code. The JSON output of
 | `file_only_key` | An `ANTGUARD_*` variable names a key that only the file can set. |
 | `not_from_file` | The file has a key that only an `ANTGUARD_*` variable or a flag can set: `registry_lookup`. |
 | `unused_file` | The scanned directory has an `.antguard.yaml` that is not the file in use. It is not read. |
+| `wrong_file_name` | The directory where `antguard` runs has an `.antguard.yml`. Only `.antguard.yaml` is read. |
 
 An unknown key under `policy` is an error (exit `3`, `POLICY_INVALID`). See
 [ADR-0060](adr/0060-ignored-settings.md). An invalid file or value exits with code `2` and reason `CONFIG_INVALID`.

@@ -3,6 +3,8 @@
 package config
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -29,6 +31,10 @@ const (
 	// is not used. Load does not report it: it does not know what is
 	// scanned.
 	WarnUnusedFile = "unused_file"
+	// WarnFileName: the directory where antguard runs has a file whose name
+	// is almost that of the configuration file (.antguard.yml). It is not
+	// read.
+	WarnFileName = "wrong_file_name"
 )
 
 // Warning is a setting that is present but has no effect. It never holds a
@@ -47,6 +53,31 @@ type Warning struct {
 
 // maxComparedName bounds the names that are compared with the known ones.
 const maxComparedName = 64
+
+// MisnamedFile is the name that is easily mistaken for [DefaultFile].
+const MisnamedFile = ".antguard.yml"
+
+// misnamedFile returns a warning when the directory of src has a
+// [MisnamedFile] that has no effect. used is the file in use, or empty. When
+// the user chose a file, no name is looked up and nothing is mistaken.
+func misnamedFile(src Source, used string) []Warning {
+	if src.Dir == "" || src.File != "" || lookupEnv(src.Environ, EnvConfig) != "" {
+		return nil
+	}
+	file := filepath.Join(src.Dir, MisnamedFile)
+	info, err := os.Lstat(file)
+	if err != nil || info.IsDir() {
+		return nil
+	}
+	if used != "" {
+		a, errA := os.Stat(file)
+		b, errB := os.Stat(used)
+		if errA == nil && errB == nil && os.SameFile(a, b) {
+			return nil // A link to the file in use.
+		}
+	}
+	return []Warning{{Code: WarnFileName, File: file, Suggestion: DefaultFile}}
+}
 
 // internalVariables are the ANTGUARD_* variables of the tests and build
 // scripts of antguard itself, which a developer may have exported.

@@ -28,6 +28,25 @@ func NewError(id string, data ...map[string]any) error {
 	return e
 }
 
+// Replace returns err with the template value key replaced in its message and
+// in the messages it quotes. Other errors are returned as they are.
+func Replace(err error, key string, value any) error {
+	e, ok := err.(*Error) //nolint:errorlint // only the message itself, not what it wraps
+	if !ok {
+		return err
+	}
+	data := maps.Clone(e.data)
+	for k, v := range data {
+		if sub, ok := v.(error); ok {
+			data[k] = Replace(sub, key, value)
+		}
+	}
+	if _, ok := data[key]; ok {
+		data[key] = value
+	}
+	return &Error{id: e.id, data: data}
+}
+
 var english = sync.OnceValues(func() (*Localizer, error) { return New(Default) })
 
 func (e *Error) Error() string {
