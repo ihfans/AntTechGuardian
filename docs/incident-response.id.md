@@ -33,6 +33,8 @@ Perintah yang sama menampilkan salinan paket yang terpasang di bawah direktori y
 
 Bila advisory mencatat hash file paket berbahaya, keluarannya juga menyebut apakah lockfile-mu menunjuk file itu. Hash yang berbeda bukan tanda aman: advisory mungkin hanya menjelaskan satu dari beberapa file.
 
+Bila temuannya menyebut hash file paket yang dicatat "dengan nama lain", paket di lockfile-mu adalah arsip yang sama dengan yang ada di advisory. Ikuti langkah-langkah ini untuk nama di lockfile-mu. Nama, versi, dan tanggal di teks advisory adalah milik paket yang lain.
+
 Lalu daftar semua tempat yang memasang dependency pada periode itu: mesin developer, job CI (termasuk hosted runner: secret-nya sempat terjangkau walaupun mesinnya sudah tidak ada), image container yang dibangun saat itu, dan server yang memasang dependency saat deployment. Cari paket dan versi yang sama di repository lain.
 
 ## 4. Ganti secret

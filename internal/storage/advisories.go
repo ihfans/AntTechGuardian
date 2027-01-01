@@ -141,6 +141,11 @@ func (tx *Tx) PutAdvisory(ctx context.Context, a *domain.Advisory, raw []byte) e
 	}); err != nil {
 		return wrap("advisory", err)
 	}
+	if a.IsMalicious() {
+		if err := putPackageHashes(ctx, tx.q, id, raw); err != nil {
+			return wrap("package hashes", err)
+		}
+	}
 	if a.PublisherRating != "" {
 		if err := tx.q.InsertPublisherRating(ctx, queries.InsertPublisherRatingParams{AdvisoryID: id, Rating: a.PublisherRating}); err != nil {
 			return wrap("publisher rating", err)

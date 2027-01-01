@@ -236,6 +236,29 @@ Untuk setiap paket berbahaya (`MAL-...`) laporan memuat panduan:
   tercatat di advisory atau di laporan publik yang dikutip. Tidak ada yang
   cocok bukan bukti aman.
 
+**File yang sama dengan nama lain.** Hash di lockfile juga dibandingkan dengan
+semua file paket yang dicatat berbahaya oleh advisory di database, apa pun nama
+paketnya. Bila sebuah paket memuat hash file seperti itu dan advisory-nya
+tentang paket dengan nama lain, paket itu berbahaya: scan gagal dengan exit
+code `1` (aturan `block-malware`). Temuannya menyebut advisory dan file yang
+tercatat. Bila namanya sama, kecocokan itu hanya informasi: versi yang
+tercantum sudah menjadi temuan, dan versi yang tidak tercantum di advisory
+ditampilkan supaya kamu memeriksanya.
+
+- Yang dibandingkan adalah sha512, sha256, sha1, dan md5, masing-masing hanya
+  dengan jenis yang sama, dari npm, PyPI, dan ekosistem lain yang lockfile-nya
+  mencatat hash file yang dipublikasikan. Termasuk file yang dideklarasikan
+  tanpa versi yang diketahui, misalnya URL dengan hash di file requirements.
+- Yang tidak dibandingkan: checksum Yarn 2 ke atas (dari arsip hasil
+  konversi), hash modul Go, image container, dan GitHub Actions. Baris
+  "Hash paket" dan field `package_hashes` menghitung paket lain tanpa hash
+  yang bisa dibandingkan.
+- Tidak ada yang cocok bukan bukti aman: sekitar 3 dari 100 advisory paket
+  berbahaya mencatat hash, dan satu byte yang berubah menghasilkan hash lain.
+  Advisory yang sudah ditarik tidak dihitung.
+
+Lihat [ADR-0071](adr/0071-package-hashes-across-names.md) (bahasa Inggris).
+
 Panduan ini hanya informasi: tidak menambah temuan dan tidak pernah mengubah
 exit code. Scan menampilkan 5 paket pertama secara ringkas; `antguard explain
 MAL-...` menampilkan semuanya, juga ketika paketnya sudah tidak ada di
@@ -827,6 +850,7 @@ by:sumberdev · https://sumberdev.com
 | `lockfile_integrity` | `records` (entri yang diperiksa) dan `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source`, dan `not_checked[]`. |
 | `ci_hardening` | Yang diperiksa oleh aturan [hardening CI](#hardening-ci): `workflows`, `actions`, dan `not_checked[]` (`rule_id`, `reason`, `locations[]`). |
+| `package_hashes` | Perbandingan hash di lockfile dengan [file paket berbahaya](#paket-berbahaya) yang dicatat advisory: `checked` (`false` bila database tidak dipakai), `hashes`, `packages`, `packages_without_hash`, `advisories` (yang mencatat hash), `advisories_unread` (yang punya hash yang tidak bisa dibaca), dan `matches[]` (`package`, `location`, `algorithm`, `digest`, `advisory`, `recorded_ecosystem`, `recorded_name`, `file`, `same_name`, dan `finding_id`, tidak ada bila kecocokannya hanya informasi). |
 | `compromise` | Panduan untuk [paket berbahaya](#paket-berbahaya); tidak ada bila tidak ditemukan: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` dengan `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` dengan `checked[]`, `matches[]` dan `not_checkable`, `installed` dengan `searched` dan `copies[]` (`path`, `name`, `version`, `status` `malicious`, `other_version`, atau `unknown`), `archives[]` (`path`, `status` `same`, `different`, `not_in_advisory`, `not_in_lockfile`, atau `not_comparable`, dan file yang tercatat)), `general_secrets[]`, `search`, `installed_search` (`status`, `node_modules`, `site_packages`, `packages`, `unread`, `unread_paths[]`, `limit`), `removal_is_enough` (selalu `false`), `response_url` dan `error`. |
 | `not_matched[]` | Paket dari ekosistem yang tidak dicocokkan dengan advisory: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisory yang tidak bisa dievaluasi: `advisory_id`, `aliases`, `package`, `issues`. |
@@ -904,7 +928,7 @@ konfigurasi diterima seperti pada `scan`.
 `status`, `advisories[]` (record di database), `kev[]`, `kev_available`,
 `findings[]` (seperti `scan`, ditambah `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `remediations[]`, `undetermined[]`, `not_checked[]`,
-`not_affected[]` (dengan `upper_bounds[]` dan `git_ranges_set_aside[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
+`not_affected[]` (dengan `upper_bounds[]`, `git_ranges_set_aside[]`, dan `same_package_file[]`, yaitu advisory yang mencatat hash di file yang di-scan), `unnamed_dependencies`, `not_available[]`, `compromise`
 (hanya paket berbahaya, seperti pada `scan`), `lockfile_integrity` (hanya untuk aturan, seperti pada `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`,
 dan `attribution`. Formatnya dijelaskan oleh sebuah

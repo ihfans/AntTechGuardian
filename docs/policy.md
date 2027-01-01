@@ -8,7 +8,7 @@ After a scan has matched packages and checked lockfiles, the policy decides whic
 
 | Rule | Applies to | Effect |
 | --- | --- | --- |
-| `block-malware` | A package version that an advisory reports as malicious | Fails |
+| `block-malware` | A package version that an advisory reports as malicious, or a package file whose hash an advisory records as malicious under another name | Fails |
 | `kev-block` | A vulnerability in the CISA Known Exploited Vulnerabilities catalog | Fails |
 | `kev-ransomware` | A KEV entry with known ransomware use | Fails |
 | `release-cooldown` | A version published less than `minimum_release_age` ago (`AG-REL-001`, see [release cooldown](release-cooldown.md)) | Fails; a warning under the emergency exemption; accepted under an exception |

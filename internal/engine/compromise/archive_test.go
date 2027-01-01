@@ -5,10 +5,10 @@ package compromise
 import (
 	"encoding/base64"
 	"encoding/hex"
-	"slices"
 	"strings"
 	"testing"
 
+	"github.com/ihfans/AntTechGuardian/internal/archivehash"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 )
 
@@ -39,9 +39,10 @@ func TestCompareArchives(t *testing.T) {
 	other := "sha512-" + base64.StdEncoding.EncodeToString(make([]byte, 64))
 	otherSHA1 := "sha1-" + base64.StdEncoding.EncodeToString(make([]byte, 20))
 	wheel, sdist, foreign := strings.Repeat("a", 64), strings.Repeat("b", 64), strings.Repeat("c", 64)
+	hashes := archivehash.FromHashes
 	pypi := []archiveHashes{
-		{"MAL-1", "bad_pkg-1.0-py3-none-any.whl", map[string]string{"sha256": wheel, "md5": "x"}},
-		{"MAL-1", "bad-pkg-1.0.0.tar.gz", map[string]string{"sha256": strings.ToUpper(sdist)}},
+		{"MAL-1", "bad_pkg-1.0-py3-none-any.whl", hashes(map[string]string{"sha256": wheel, "md5": "x"})},
+		{"MAL-1", "bad-pkg-1.0.0.tar.gz", hashes(map[string]string{"sha256": strings.ToUpper(sdist)})},
 	}
 	in := func(v string) domain.Origin {
 		return domain.Origin{Location: domain.Location{Path: file}, Integrity: v}
@@ -91,16 +92,4 @@ func TestCompareArchives(t *testing.T) {
 			t.Errorf("%s: %+v", name, got)
 		}
 	}
-}
-
-func FuzzIntegrityDigests(f *testing.F) {
-	f.Add("sha512-AAAA sha1-x?y sha256:00,md5:d41d8cd98f00b204e9800998ecf8427e")
-	f.Fuzz(func(t *testing.T, v string) {
-		for _, d := range integrityDigests(v) {
-			a, x, _ := strings.Cut(d, ":")
-			if len(x) != digestLength[a] || !slices.Contains([]string{"md5", "sha1", "sha256", "sha512"}, a) {
-				t.Errorf("%q gives %q", v, d)
-			}
-		}
-	})
 }

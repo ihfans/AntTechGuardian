@@ -76,6 +76,7 @@ Paket          : 1 (direct 1, transitive 0)
 Cakupan        : lengkap
 Database       : 2026-12-25 08:56 UTC (segar; tertua dari 2 sumber, 3h33m lalu)
 Pencocokan     : 1 paket dicocokkan dengan 3 advisory: 1 temuan, 0 tak bisa diputuskan
+Hash paket     : 1 hash dibandingkan dengan file paket berbahaya di 7259 advisory: 0 cocok
 Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
 
 Temuan (1):

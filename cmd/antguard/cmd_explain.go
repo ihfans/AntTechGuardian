@@ -219,6 +219,9 @@ type explainNotAffectedPkg struct {
 	// UpperBounds are the ranges that contain the version as published, and
 	// the bound outside of the range that excludes it.
 	UpperBounds []explainUpperBound `json:"upper_bounds"`
+	// SameFile are the records with the hash of a malicious package file that a
+	// scanned file also has for this package.
+	SameFile []string `json:"same_package_file"`
 	// SetAside are the records with a git range that was not evaluated,
 	// because their release ranges decided.
 	SetAside []string `json:"git_ranges_set_aside"`
@@ -602,7 +605,7 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 	}
 	rep.Remediations = remediationsJSON(mo, e.findings)
 	for _, n := range e.notAffected {
-		p := explainNotAffectedPkg{Package: packageJSON(&n.Package), Locations: []scanLocation{}, UpperBounds: []explainUpperBound{}, SetAside: []string{}}
+		p := explainNotAffectedPkg{Package: packageJSON(&n.Package), Locations: []scanLocation{}, UpperBounds: []explainUpperBound{}, SetAside: []string{}, SameFile: []string{}}
 		for _, u := range matching.BoundedOut(e.records, &n.Package) {
 			p.UpperBounds = append(p.UpperBounds, explainUpperBound{
 				AdvisoryID: string(u.AdvisoryID), Source: u.Source, Range: u.Range, UpperBound: u.UpperBound,
@@ -611,6 +614,7 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 		}
 		if mo.result != nil {
 			p.SetAside = setAsideOf(mo.result.SetAside, n.Key, e.records)
+			p.SameFile = append(p.SameFile, sameFileOf(mo.result.Archives, n.Key, e.records)...)
 		}
 		for _, l := range n.Package.Locations {
 			p.Locations = append(p.Locations, scanLocation{Path: l.Path, Line: l.Line})
@@ -625,6 +629,24 @@ func newExplainReport(q explainQuery, target string, e *explanation, res *scanne
 		}
 	}
 	return rep
+}
+
+// sameFileOf returns the identifiers of the records for whose package file the
+// project has the hash in the package with the key.
+func sameFileOf(r *matching.Archives, key string, records []*domain.Advisory) []string {
+	var out []string
+	if r == nil {
+		return nil
+	}
+	for i := range r.Matches {
+		m := &r.Matches[i]
+		id := string(m.Recorded.Advisory.ID)
+		if m.Package.Key() == key && !slices.Contains(out, id) &&
+			slices.ContainsFunc(records, func(r *domain.Advisory) bool { return string(r.ID) == id }) {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 // setAsideOf returns the identifiers of the records whose git range was set
@@ -888,6 +910,11 @@ func (a *app) writeOtherPackages(b *strings.Builder, rep *explainReport) {
 					"Bound": quote(u.UpperBound), "Field": u.Field,
 				})) + "\n")
 			}
+			if len(p.SameFile) > 0 {
+				b.WriteString("    " + a.warn(a.loc.T("archives_explain_same_file", map[string]any{
+					"Advisories": quote(strings.Join(p.SameFile, ", ")),
+				})) + "\n")
+			}
 			if len(p.SetAside) > 0 {
 				b.WriteString("    " + a.loc.T("explain_git_ranges_set_aside", map[string]any{
 					"Advisories": quote(strings.Join(p.SetAside, ", ")),
@@ -930,7 +957,7 @@ func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []
 	}
 
 	b.WriteString("\n  " + a.loc.T("explain_why_heading") + "\n")
-	for _, line := range a.evidenceText(f) {
+	for _, line := range append(a.archiveEvidenceText(f.Evidence), a.evidenceText(f)...) {
 		b.WriteString("    ✓ " + line + "\n")
 	}
 	n := a.listLimit(len(grp))
@@ -939,6 +966,9 @@ func (a *app) writeExplainFinding(b *strings.Builder, rep *explainReport, grp []
 		key := "explain_evidence_origin"
 		if f.Package.Ecosystem == string(domain.EcosystemGitHubActions) {
 			key = "explain_evidence_origin_tag"
+		}
+		if len(a.archiveEvidenceText(x.Evidence)) > 0 {
+			key = "archives_explain_origin"
 		}
 		b.WriteString("    ✓ " + a.loc.T(key, map[string]any{
 			"File": location(x.Location.Path, x.Location.Line), "Finding": x.ID,

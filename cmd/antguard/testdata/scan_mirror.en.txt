@@ -6,6 +6,7 @@ Packages         : 1 (direct 1, transitive 0)
 Coverage         : complete
 Database         : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
 Matching         : 1 packages compared with 1 advisories: 0 findings, 0 undetermined
+Package hashes   : 1 hashes compared with the malicious package files in 0 advisories: 0 matches
 Public mirror    : declared for PyPI: https://pypi.example.invalid/ (no package comes from it; check the URL)
 Public mirror    : declared for npm: https://npm.example.invalid/public (packages from it: 1)
 Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1 NOT CHECKED

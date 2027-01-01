@@ -6,6 +6,7 @@ Packages          : 2 (direct 1, transitive 0)
 Coverage          : complete
 Database          : 2026-12-24 11:00 UTC (fresh; oldest of 3 sources, 1h00m ago)
 Matching          : 2 packages compared with 2 advisories: 0 findings, 0 undetermined
+Package hashes    : 2 hashes compared with the malicious package files in 0 advisories: 0 matches
 Release cooldown  : minimum age 3d: 2 too new, 0 exempt, 0 older per the index, 0 NOT CHECKED
 Provenance lookup : ON, registry.npmjs.org: 1 package versions sent (0 without a usable answer), 0 not sent because they are or could be private, 0 not sent because a limit was reached; signatures are not verified
 Provenance lookup : ON, pypi.org: 1 package versions sent (0 without a usable answer), 0 not sent because they are or could be private, 0 not sent because a limit was reached; signatures are not verified

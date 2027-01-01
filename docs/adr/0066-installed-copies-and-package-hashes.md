@@ -5,7 +5,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-26
 
-This extends [ADR-0028](0028-compromise-guidance.md).
+This extends [ADR-0028](0028-compromise-guidance.md). [ADR-0071](0071-package-hashes-across-names.md) extends it: a hash recorded for a package with another name is a finding.
 
 ## Context
 

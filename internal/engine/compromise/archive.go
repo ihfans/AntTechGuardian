@@ -3,11 +3,11 @@
 package compromise
 
 import (
-	"encoding/base64"
-	"encoding/hex"
 	"path"
+	"slices"
 	"strings"
 
+	"github.com/ihfans/AntTechGuardian/internal/archivehash"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/version"
 )
@@ -45,37 +45,25 @@ type Archive struct {
 type archiveHashes struct {
 	advisory domain.AdvisoryID
 	file     string
-	// digests are hexadecimal, by algorithm.
-	digests map[string]string
+	digests  []archivehash.Digest // the strongest first
 }
-
-// archiveAlgorithms are compared in this order. MD5 is not used by any
-// lockfile.
-var archiveAlgorithms = []string{"sha512", "sha256", "sha1"}
 
 // compareArchives compares what the lockfile records for pkg with archives.
 func compareArchives(pkg *domain.Package, lockfile string, archives []archiveHashes) Archive {
-	recorded := map[string]bool{} // "algorithm:hex"
+	recorded := map[archivehash.Digest]bool{}
+	algorithms := map[string]bool{}
 	some := false
-	add := func(v string) {
-		some = some || strings.TrimSpace(v) != ""
-		for _, d := range integrityDigests(v) {
-			recorded[d] = true
-		}
-	}
-	for _, o := range pkg.Origins {
+	for i := range pkg.Origins {
+		o := &pkg.Origins[i]
 		if o.Location.Path != lockfile {
 			continue
 		}
-		add(o.Integrity)
-		for _, a := range o.Artifacts {
-			add(a.Integrity)
+		some = some || strings.TrimSpace(o.Integrity) != "" ||
+			slices.ContainsFunc(o.Artifacts, func(a domain.Artifact) bool { return strings.TrimSpace(a.Integrity) != "" })
+		for _, d := range archivehash.OfOrigin(o) {
+			some = true
+			recorded[d], algorithms[d.Algorithm] = true, true
 		}
-	}
-	algorithms := map[string]bool{}
-	for d := range recorded {
-		a, _, _ := strings.Cut(d, ":")
-		algorithms[a] = true
 	}
 
 	out := Archive{Lockfile: lockfile, Status: ArchiveNotRecorded}
@@ -84,17 +72,13 @@ func compareArchives(pkg *domain.Package, lockfile string, archives []archiveHas
 		if ofVersion && out.Status == ArchiveNotRecorded {
 			out.Status = ArchiveNotComparable
 		}
-		for _, algorithm := range archiveAlgorithms {
-			digest := strings.ToLower(a.digests[algorithm])
-			if len(digest) != digestLength[algorithm] {
-				continue
-			}
-			found := Archive{Lockfile: lockfile, Algorithm: algorithm, Digest: digest, File: a.file, Advisory: a.advisory}
-			if recorded[algorithm+":"+digest] {
+		for _, d := range a.digests {
+			found := Archive{Lockfile: lockfile, Algorithm: d.Algorithm, Digest: d.Hex, File: a.file, Advisory: a.advisory}
+			if recorded[d] {
 				found.Status = ArchiveSame
 				return found
 			}
-			if ofVersion && algorithms[algorithm] && out.Status != ArchiveDifferent {
+			if ofVersion && algorithms[d.Algorithm] && out.Status != ArchiveDifferent {
 				found.Status = ArchiveDifferent
 				out = found
 			}
@@ -102,37 +86,6 @@ func compareArchives(pkg *domain.Package, lockfile string, archives []archiveHas
 	}
 	if !some && out.Status != ArchiveNotRecorded {
 		out.Status = ArchiveNoHash
-	}
-	return out
-}
-
-// integrityDigests returns the hashes in an integrity value of a lockfile as
-// "algorithm:hex": a Subresource Integrity text or "algorithm:hex" values.
-// Other values, such as the checksums of Yarn 2 and later, which are those
-// of a converted archive, give none.
-func integrityDigests(v string) []string {
-	var out []string
-	for _, h := range strings.FieldsFunc(v, func(r rune) bool { return r == ' ' || r == ',' || r == '\t' || r == '\n' }) {
-		algorithm, digest, ok := strings.Cut(h, ":")
-		if !ok {
-			var b64 string
-			if algorithm, b64, ok = strings.Cut(h, "-"); !ok {
-				continue
-			}
-			b64, _, _ = strings.Cut(b64, "?")
-			raw, err := base64.StdEncoding.DecodeString(b64)
-			if err != nil {
-				continue
-			}
-			digest = hex.EncodeToString(raw)
-		}
-		algorithm, digest = strings.ToLower(algorithm), strings.ToLower(digest)
-		if n := digestLength[algorithm]; n == 0 || n != len(digest) {
-			continue
-		}
-		if _, err := hex.DecodeString(digest); err == nil {
-			out = append(out, algorithm+":"+digest)
-		}
 	}
 	return out
 }

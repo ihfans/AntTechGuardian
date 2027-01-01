@@ -50,6 +50,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 			"Packages": s.Compared, "Advisories": s.Advisories, "Findings": len(rep.findingsOf(checkAdvisory)), "Undetermined": s.Undetermined,
 		})})
 	}
+	fields = append(fields, a.archivesFields(&rep.Archives)...)
 	fields = append(fields, a.mirrorFields(rep.Mirrors)...)
 	fields = append(fields, textField{a.loc.T("cooldown_label"), a.cooldownText(rep.Cooldown)})
 	fields = append(fields, a.lookupFields(&rep.Cooldown)...)
@@ -134,6 +135,7 @@ func (a *app) writeScanText(w io.Writer, rep scanReport, res *scanner.Result) er
 	}
 
 	a.writeMatchText(&b, rep)
+	a.writeArchivesText(&b, &rep.Archives)
 	a.writeRemediationText(&b, rep.Remediations, rep.Cooldown.MinimumReleaseAge)
 	a.writeCompromiseText(&b, rep.Compromise, false)
 	a.writeCooldownText(&b, &rep)

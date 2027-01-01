@@ -149,6 +149,7 @@ func (a *app) runScan(ctx context.Context, w io.Writer, target string, f scanFla
 	if rep.Mirrors, err = a.newMirrorReport(res, mo.sources); err != nil {
 		return err
 	}
+	rep.Archives = newArchivesReport(mo)
 	rep.Cooldown = newCooldownReport(mo.cooldown, pol)
 	rep.Integrity = newIntegrityReport(integrity)
 	rep.Confusion = newConfusionReport(confusion)
@@ -310,7 +311,7 @@ const (
 // names the schema file api/scan-report.v1.schema.json and changes when a
 // field is removed, renamed or changes meaning; the minor number changes
 // when a field or a value is added.
-const scanSchemaVersion = "1.3"
+const scanSchemaVersion = "1.4"
 
 // scanReport is the JSON form of "antguard scan". Field names are stable
 // and never translated. The published schema in api/ describes every field;
@@ -362,6 +363,9 @@ type scanReport struct {
 	// unnamedActions counts the GitHub Actions without a version to compare
 	// that no advisory names. Packages lists them with Compared false.
 	unnamedActions int
+	// Archives is the comparison of package hashes with the malicious package
+	// files that advisories record.
+	Archives scanArchives `json:"package_hashes"`
 	// Cooldown is the outcome of the release cooldown.
 	Cooldown scanCooldownReport `json:"release_cooldown"`
 	// Integrity is the result of the lockfile integrity rules.

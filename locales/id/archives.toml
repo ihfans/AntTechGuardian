@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pesan tentang hash paket yang dicatat advisory ("scan" dan "explain").
+
+archives_label = "Hash paket"
+archives_value = "{{.Hashes}} hash dibandingkan dengan file paket berbahaya di {{.Advisories}} advisory: {{.Matches}} cocok"
+archives_without_hash = "{{.Count}} paket tidak punya hash yang bisa dibandingkan"
+archives_unread = "{{.Count}} advisory punya hash yang tidak bisa dibaca"
+
+archives_finding = "file ini memuat hash {{.Algorithm}} dari file paket yang dicatat {{.Advisory}} sebagai berbahaya dengan nama lain: {{.Name}} ({{.Ecosystem}})"
+archives_finding_file = "file ini memuat hash {{.Algorithm}} dari file paket yang dicatat {{.Advisory}} sebagai berbahaya dengan nama lain: {{.File}} dari {{.Name}} ({{.Ecosystem}})"
+
+archives_same_name_heading = "Hash file paket berbahaya, untuk versi yang tidak tercantum di advisory (informasi, tidak menggagalkan scan; periksa):"
+archives_same_name_item = "{{.Name}} {{.Version}} ({{.Ecosystem}}) di {{.Path}}: hash {{.Algorithm}} sama dengan yang di {{.Advisory}}"
+
+archives_explain_origin = "Hash-nya tercatat di {{.File}}, temuan {{.Finding}}"
+archives_explain_same_file = "versinya tidak tercantum, tetapi hash di file yang dipindai adalah hash file paket berbahaya di {{.Advisories}}: periksa"

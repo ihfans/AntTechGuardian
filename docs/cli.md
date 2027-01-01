@@ -236,6 +236,29 @@ For every malicious package (`MAL-...`) the report adds guidance:
   recorded in the advisory or in a cited public report. No match is not
   evidence of safety.
 
+**The same file under another name.** The hashes in the lockfiles are also
+compared with every package file that an advisory in the database records as
+malicious, whatever the package is called. If a package has the hash of such a
+file and the advisory is about a package with another name, that is a
+malicious package: the scan fails with exit code `1` (rule `block-malware`).
+The finding names the advisory and the recorded file. If the name is the same,
+the match is information: a listed version is a finding already, and a version
+that the advisory does not list is shown for you to check.
+
+- Compared are sha512, sha256, sha1 and md5, each only with its own kind, of
+  npm, PyPI and the other ecosystems whose lockfiles record the hash of the
+  published file. That includes declared files without a known version, such
+  as a URL with a hash in a requirements file.
+- Not compared: checksums of Yarn 2 and later (of a converted archive), Go
+  module hashes, container images and GitHub Actions. The line
+  "Package hashes" and the field `package_hashes` count the other packages
+  without a hash that can be compared.
+- No match is not evidence of safety: about 3 in 100 malicious package
+  advisories record a hash, and one changed byte gives another hash.
+  Withdrawn advisories do not count.
+
+See [ADR-0071](adr/0071-package-hashes-across-names.md).
+
 The guidance is information only: it adds no findings and never changes the
 exit code. The scan shows the first 5 packages in short form; `antguard
 explain MAL-...` shows everything, also when the package is no longer in the
@@ -805,6 +828,7 @@ by:sumberdev · https://sumberdev.com
 | `lockfile_integrity` | `records` (entries examined) and `not_checked[]`. |
 | `dependency_confusion` | `declared[]`, `records`, `private_registry`, `other_source` and `not_checked[]`. |
 | `ci_hardening` | What the [CI hardening](#ci-hardening) rules examined: `workflows`, `actions` and `not_checked[]` (`rule_id`, `reason`, `locations[]`). |
+| `package_hashes` | The comparison of hashes in lockfiles with the [malicious package files](#malicious-packages) that advisories record: `checked` (`false` when no database was used), `hashes`, `packages`, `packages_without_hash`, `advisories` (those that record a hash), `advisories_unread` (those with a hash that could not be read), and `matches[]` (`package`, `location`, `algorithm`, `digest`, `advisory`, `recorded_ecosystem`, `recorded_name`, `file`, `same_name`, and `finding_id`, absent when the match is information only). |
 | `compromise` | Guidance for [malicious packages](#malicious-packages); absent when none was found: `guides[]` (`advisories`, `package`, `finding_ids`, `lockfiles[]` with `status`, `reason`, `introduced`, `present_by`, `environments[]`, `secrets`, `behaviors[]`, `indicators` with `checked[]`, `matches[]` and `not_checkable`, `installed` with `searched` and `copies[]` (`path`, `name`, `version`, `status` `malicious`, `other_version` or `unknown`), `archives[]` (`path`, `status` `same`, `different`, `not_in_advisory`, `not_in_lockfile` or `not_comparable`, and the recorded file)), `general_secrets[]`, `search`, `installed_search` (`status`, `node_modules`, `site_packages`, `packages`, `unread`, `unread_paths[]`, `limit`), `removal_is_enough` (always `false`), `response_url` and `error`. |
 | `not_matched[]` | Packages of ecosystems that are not matched with advisories: `ecosystem`, `name`, `version`, `purl`, `path`. |
 | `undetermined[]` | Advisories that could not be evaluated: `advisory_id`, `aliases`, `package`, `issues`. |
@@ -882,7 +906,7 @@ are accepted as in `scan`.
 `status`, `advisories[]` (the database records), `kev[]`, `kev_available`,
 `findings[]` (as in `scan`, plus `minimum_fixed_version`, `depth`,
 `paths_total`, `paths_total_exact`), `remediations[]`, `undetermined[]`, `not_checked[]`,
-`not_affected[]` (with `upper_bounds[]` and `git_ranges_set_aside[]`), `unnamed_dependencies`, `not_available[]`, `compromise`
+`not_affected[]` (with `upper_bounds[]`, `git_ranges_set_aside[]` and `same_package_file[]`, the advisories that record the hash in the scanned file), `unnamed_dependencies`, `not_available[]`, `compromise`
 (malicious packages only, as in `scan`), `lockfile_integrity` (rules only, as in `scan`), `database`,
 `coverage` (`complete`, `files`, `scanned`, `gaps[]`, `skipped[]`, `exclusions[]`), `exit`
 and `attribution`. The format is described by a

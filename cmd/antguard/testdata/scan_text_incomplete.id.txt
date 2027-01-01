@@ -6,6 +6,7 @@ Paket          : 1 (direct 1, transitive 0)
 Cakupan        : tidak lengkap (celah cakupan: 1)
 Database       : tidak ada data untuk npm; jalankan: antguard db update --source osv-direct --ecosystem npm
 Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Hash paket     : 1 hash dibandingkan dengan file paket berbahaya di 0 advisory: 0 cocok
 Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
 
 Celah cakupan:

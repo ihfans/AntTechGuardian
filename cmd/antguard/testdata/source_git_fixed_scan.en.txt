@@ -6,6 +6,7 @@ Packages         : 1 (direct 1, transitive 0)
 Coverage         : complete
 Database         : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
 Matching         : 1 packages compared with 1 advisories: 0 findings, 0 undetermined
+Package hashes   : 0 hashes compared with the malicious package files in 0 advisories: 0 matches; 1 packages have no hash that can be compared
 Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 0 NOT CHECKED
 
 Advisories exist for the public packages with these names. These packages come from elsewhere, so a version outside of the affected ranges does not show that they are unaffected:

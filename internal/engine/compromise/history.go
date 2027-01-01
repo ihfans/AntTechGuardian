@@ -96,10 +96,20 @@ type target struct {
 	version string
 }
 
+func (t target) is(p *domain.Package) bool {
+	return p.Ecosystem == t.eco && p.Version == t.version && domain.PackageNameKey(p.Ecosystem, p.Name) == t.nameKey
+}
+
 func (t target) in(res *domain.ParseResult) bool {
 	return slices.ContainsFunc(res.Graph.Keys(), func(key string) bool {
 		p, _ := res.Graph.Package(key)
-		return p.Ecosystem == t.eco && p.Version == t.version && domain.PackageNameKey(p.Ecosystem, p.Name) == t.nameKey
+		return t.is(p)
+	}) || slices.ContainsFunc(res.Requirements, func(r domain.Requirement) bool {
+		if r.Resolved() || r.Ecosystem != t.eco {
+			return false
+		}
+		p, err := r.AsPackage()
+		return err == nil && t.is(p)
 	})
 }
 

@@ -8,7 +8,7 @@ Setelah scan mencocokkan paket dan memeriksa lockfile, policy menentukan temuan 
 
 | Aturan | Berlaku untuk | Akibat |
 | --- | --- | --- |
-| `block-malware` | Versi paket yang dilaporkan berbahaya oleh advisory | Gagal |
+| `block-malware` | Versi paket yang dilaporkan berbahaya oleh advisory, atau file paket yang hash-nya dicatat berbahaya oleh advisory dengan nama lain | Gagal |
 | `kev-block` | Kerentanan di katalog CISA Known Exploited Vulnerabilities | Gagal |
 | `kev-ransomware` | Entri KEV yang diketahui dipakai ransomware | Gagal |
 | `release-cooldown` | Versi yang dipublikasikan kurang dari `minimum_release_age` lalu (`AG-REL-001`, lihat [cooldown rilis](release-cooldown.id.md)) | Gagal; peringatan jika kena pengecualian darurat; diterima lewat pengecualian |

@@ -6,6 +6,7 @@ Paket                : 2 (direct 1, transitive 0)
 Cakupan              : lengkap
 Database             : 2026-12-24 11:00 UTC (segar; tertua dari 3 sumber, 1h00m lalu)
 Pencocokan           : 2 paket dicocokkan dengan 2 advisory: 0 temuan, 0 tak bisa diputuskan
+Hash paket           : 2 hash dibandingkan dengan file paket berbahaya di 0 advisory: 0 cocok
 Cooldown rilis       : umur minimum 3d: 2 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 0 TIDAK DIPERIKSA
 Pencarian provenance : AKTIF, registry.npmjs.org: 1 versi paket dikirim (0 tanpa jawaban yang bisa dipakai), 0 tidak dikirim karena privat atau mungkin privat, 0 tidak dikirim karena batas tercapai; tanda tangan tidak diverifikasi
 Pencarian provenance : AKTIF, pypi.org: 1 versi paket dikirim (0 tanpa jawaban yang bisa dipakai), 0 tidak dikirim karena privat atau mungkin privat, 0 tidak dikirim karena batas tercapai; tanda tangan tidak diverifikasi

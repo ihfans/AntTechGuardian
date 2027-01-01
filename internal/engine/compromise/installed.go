@@ -173,8 +173,9 @@ func (s *Subject) judge(k wantedKey, v string) (string, domain.AdvisoryID) {
 			}
 		}
 	}
-	if s.Package != nil && len(s.Records) == 0 {
-		// The records could not be read. The finding still names a version.
+	if s.Package != nil && (len(s.Records) == 0 || len(s.RecordedAs) > 0 && status == CopyOther && k == keyOf(s.Package.Ecosystem, s.Package.Name)) {
+		// The records could not be read, or they list the versions of another
+		// package. The finding still names a version.
 		if n, err := c.Compare(v, s.Package.Version); err == nil && n == 0 {
 			return CopyMalicious, ""
 		}

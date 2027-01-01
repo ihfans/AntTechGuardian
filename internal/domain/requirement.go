@@ -3,12 +3,15 @@
 package domain
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"net/url"
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/package-url/packageurl-go"
 
 	"github.com/ihfans/AntTechGuardian/internal/registryurl"
 )
@@ -89,6 +92,38 @@ type Requirement struct {
 // Resolved reports whether the requirement determines exactly one package
 // version.
 func (r *Requirement) Resolved() bool { return r.Package != "" }
+
+// Origin returns the declared source and hashes.
+func (r *Requirement) Origin() Origin {
+	return Origin{Location: r.Location, Resolved: r.Source, VCS: r.Kind == RequirementVCS, Integrity: strings.Join(r.Hashes, " ")}
+}
+
+// AsPackage describes an unresolved requirement as a package, for a statement
+// about the file it names. The version is the declared source or constraint,
+// as for other packages without a known version.
+func (r *Requirement) AsPackage() (*Package, error) {
+	typ, ok := r.Ecosystem.PURLType()
+	if !ok {
+		return nil, fmt.Errorf("ecosystem %q has no package URL type", r.Ecosystem)
+	}
+	p := &Package{
+		Ecosystem: r.Ecosystem, Name: cmp.Or(r.Name, r.Source), Version: cmp.Or(r.Source, r.Specifier, "*"),
+		Scope: r.Scope, Locations: []Location{r.Location}, Unresolved: true,
+		Origins: []Origin{r.Origin()},
+	}
+	p.PURL = packageurl.PackageURL{Type: typ, Name: p.Name, Version: p.Version}
+	if i := strings.LastIndexByte(r.Name, '/'); i > 0 {
+		p.PURL.Namespace, p.PURL.Name = r.Name[:i], r.Name[i+1:] // "@scope/name"
+	}
+	if err := p.PURL.Normalize(); err != nil {
+		return nil, err
+	}
+	p.Version = p.PURL.Version
+	if err := p.Validate(); err != nil {
+		return nil, err
+	}
+	return p, nil
+}
 
 // Validate checks the requirement for internal consistency.
 func (r *Requirement) Validate() error {

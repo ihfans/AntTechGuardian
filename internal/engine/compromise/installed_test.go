@@ -357,3 +357,23 @@ func BenchmarkInstalled(b *testing.B) {
 		}
 	}
 }
+
+// TestJudgeRecordedUnderAnotherName: the advisory lists versions of the
+// package it is about, not of the one with the same package file.
+func TestJudgeRecordedUnderAnotherName(t *testing.T) {
+	rec := record(t, "MAL-2026-22022")
+	s := Subject{
+		Package: npmPackage(t, "friendly-name", "1.2.3"), Records: []Record{rec},
+		RecordedAs: []Name{{domain.EcosystemNPM, "create-shopnex-app"}},
+	}
+	for _, tc := range []struct{ name, version, want string }{
+		{"friendly-name", "1.2.3", CopyMalicious},
+		{"friendly-name", "1.2.4", CopyUnknown},
+		{"create-shopnex-app", "3.56.5", CopyMalicious},
+		{"create-shopnex-app", "1.2.3", CopyOther},
+	} {
+		if got, _ := s.judge(keyOf(domain.EcosystemNPM, tc.name), tc.version); got != tc.want {
+			t.Errorf("%s %s: %s, want %s", tc.name, tc.version, got, tc.want)
+		}
+	}
+}

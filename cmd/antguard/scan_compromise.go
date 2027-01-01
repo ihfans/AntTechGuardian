@@ -250,15 +250,16 @@ func (a *app) explainCompromise(ctx context.Context, target string, res *scanner
 }
 
 // maliciousRecords returns the active malicious package records with one of
-// the identifiers, and only those that name pkg when it is given.
-func maliciousRecords(ctx context.Context, store *advisoryStore, ids []domain.AdvisoryID, pkg *domain.Package) ([]compromise.Record, error) {
+// the identifiers, and only those that name pkg or one of also when pkg is
+// given.
+func maliciousRecords(ctx context.Context, store *advisoryStore, ids []domain.AdvisoryID, pkg *domain.Package, also []compromise.Name) ([]compromise.Record, error) {
 	advs, err := store.byIDs(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
 	var out []compromise.Record
 	for _, adv := range advs {
-		if !adv.IsMalicious() || adv.IsWithdrawn() || pkg != nil && !namesPackage(adv, pkg) {
+		if !adv.IsMalicious() || adv.IsWithdrawn() || pkg != nil && !namesPackage(adv, pkg) && !namesAny(adv, also) {
 			continue
 		}
 		raw, err := store.st.RawAdvisory(ctx, adv.Provenance.Source, adv.ID)
@@ -268,6 +269,13 @@ func maliciousRecords(ctx context.Context, store *advisoryStore, ids []domain.Ad
 		out = append(out, compromise.Record{Advisory: adv, Raw: raw})
 	}
 	return out, nil
+}
+
+// namesAny reports whether an entry of adv is about one of the packages.
+func namesAny(adv *domain.Advisory, names []compromise.Name) bool {
+	return slices.ContainsFunc(adv.Affected, func(af domain.Affected) bool {
+		return slices.ContainsFunc(names, func(n compromise.Name) bool { return n.Ecosystem == af.Ecosystem && n.Name == af.Name })
+	})
 }
 
 // compromiseFor builds the guidance for the malicious findings and, when
@@ -283,11 +291,11 @@ func (a *app) compromiseFor(ctx context.Context, target string, scan *scanner.Re
 	if st != nil {
 		store = &advisoryStore{st: st, cache: map[domain.AdvisoryID][]*domain.Advisory{}}
 	}
-	load := func(ids []domain.AdvisoryID, pkg *domain.Package) []compromise.Record {
+	load := func(ids []domain.AdvisoryID, pkg *domain.Package, also []compromise.Name) []compromise.Record {
 		err := storeErr
 		var recs []compromise.Record
 		if store != nil {
-			recs, err = maliciousRecords(ctx, store, ids, pkg)
+			recs, err = maliciousRecords(ctx, store, ids, pkg, also)
 		}
 		if err != nil {
 			rep.Error = err.Error()
@@ -310,7 +318,8 @@ func (a *app) compromiseFor(ctx context.Context, target string, scan *scanner.Re
 			index[key] = j
 			all := append([]domain.AdvisoryID{f.AdvisoryID}, f.Aliases...)
 			p := packageJSON(f.Package)
-			subjects = append(subjects, compromise.Subject{Package: f.Package, Records: load(all, f.Package)})
+			also := recordedAs(f)
+			subjects = append(subjects, compromise.Subject{Package: f.Package, Records: load(all, f.Package, also), RecordedAs: also})
 			rep.Guides = append(rep.Guides, scanGuide{Advisories: ids(all), Package: &p})
 		}
 		rep.Guides[j].FindingIDs = append(rep.Guides[j].FindingIDs, string(f.ID))
@@ -319,7 +328,7 @@ func (a *app) compromiseFor(ctx context.Context, target string, scan *scanner.Re
 		}
 	}
 	if len(subjects) == 0 {
-		subjects = append(subjects, compromise.Subject{Records: load(advisories, nil)})
+		subjects = append(subjects, compromise.Subject{Records: load(advisories, nil, nil)})
 		rep.Guides = append(rep.Guides, scanGuide{Advisories: ids(advisories), FindingIDs: []string{}})
 	}
 

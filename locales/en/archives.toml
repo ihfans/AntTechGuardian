@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Messages about package hashes that advisories record ("scan" and "explain").
+
+archives_label = "Package hashes"
+archives_value = "{{.Hashes}} hashes compared with the malicious package files in {{.Advisories}} advisories: {{.Matches}} matches"
+archives_without_hash = "{{.Count}} packages have no hash that can be compared"
+archives_unread = "{{.Count}} advisories have a hash that could not be read"
+
+archives_finding = "the file has the {{.Algorithm}} hash of a package file that {{.Advisory}} records as malicious under another name: {{.Name}} ({{.Ecosystem}})"
+archives_finding_file = "the file has the {{.Algorithm}} hash of a package file that {{.Advisory}} records as malicious under another name: {{.File}} of {{.Name}} ({{.Ecosystem}})"
+
+archives_same_name_heading = "Hashes of malicious package files, for versions that the advisory does not list (information, does not fail the scan; check them):"
+archives_same_name_item = "{{.Name}} {{.Version}} ({{.Ecosystem}}) in {{.Path}}: same {{.Algorithm}} hash as in {{.Advisory}}"
+
+archives_explain_origin = "The hash is recorded in {{.File}}, finding {{.Finding}}"
+archives_explain_same_file = "the version is not listed, but the hash in the scanned file is that of the malicious package file in {{.Advisories}}: check it"

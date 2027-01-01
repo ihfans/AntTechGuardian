@@ -60,6 +60,11 @@ const (
 	// The first item about a file without hashes has the counts "packages",
 	// "entries", "entries_examined" and "entries_hash_not_usable".
 	EvidenceLockfileSource EvidenceKind = "lockfile_source"
+	// EvidenceArchiveHash: a file records the hash of a package file that an
+	// advisory records for a malicious package with another name. Facts:
+	// "advisory", "algorithm", "digest" (hexadecimal), "ecosystem" and "name"
+	// of the recorded package, and "file" when the advisory names the file.
+	EvidenceArchiveHash EvidenceKind = "archive_hash"
 	// EvidenceWorkflow: a setting of a CI workflow and why it is reported.
 	// Facts: "issue" and "certainty" (stable identifiers) and, as far as
 	// they apply, "reason", "job", "step", "trigger", "context" (the
@@ -79,7 +84,7 @@ func (k EvidenceKind) Valid() bool {
 	case EvidencePackageIdentity, EvidenceVersionInRange, EvidenceAdvisorySource,
 		EvidenceVersionOrigin, EvidenceDependencyPath, EvidenceReachability,
 		EvidenceExploitation, EvidenceSeverity, EvidenceReleaseAge,
-		EvidenceLockfileSource, EvidenceWorkflow:
+		EvidenceLockfileSource, EvidenceArchiveHash, EvidenceWorkflow:
 		return true
 	}
 	return false

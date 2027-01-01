@@ -109,6 +109,19 @@ type KevEntry struct {
 	Notes             string
 }
 
+type PackageHash struct {
+	Algorithm  string
+	Digest     string
+	AdvisoryID string
+	Ecosystem  string
+	Name       string
+	File       string
+}
+
+type PackageHashesUnread struct {
+	AdvisoryID string
+}
+
 type Provenance struct {
 	AdvisoryID       string
 	Source           string

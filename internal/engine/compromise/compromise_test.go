@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ihfans/AntTechGuardian/internal/archivehash"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/gitrepo"
 	"github.com/ihfans/AntTechGuardian/internal/intelligence/osv"
@@ -526,7 +527,7 @@ func FuzzCollect(f *testing.F) {
 	f.Fuzz(func(t *testing.T, raw []byte, details string) {
 		rec := Record{Advisory: &domain.Advisory{ID: "MAL-0000-0001", Details: details}, Raw: raw}
 		for _, i := range collect([]Record{rec}, nil).indicators {
-			if i.Type == IndicatorHash && len(i.Digest) != digestLength[i.Algorithm] {
+			if _, ok := archivehash.New(i.Algorithm, i.Digest); i.Type == IndicatorHash && !ok {
 				t.Errorf("invalid hash %+v", i)
 			}
 			if i.Type == IndicatorPath && (strings.HasPrefix(i.Path, "/") || strings.Contains(i.Path, "../")) {
@@ -557,7 +558,7 @@ func traceLimited(t *testing.T, dir string, q *query, limit int) error {
 func TestHashesOfEmptyFilesAreNotIndicators(t *testing.T) {
 	for algorithm, h := range newHash {
 		digest := hex.EncodeToString(h().Sum(nil))
-		if !emptyDigests[digest] {
+		if !archivehash.IsEmptyFile(digest) {
 			t.Errorf("the %s hash of an empty file would match every empty file", algorithm)
 		}
 	}

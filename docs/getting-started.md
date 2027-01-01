@@ -76,6 +76,7 @@ Packages         : 1 (direct 1, transitive 0)
 Coverage         : complete
 Database         : 2026-12-25 08:56 UTC (fresh; oldest of 2 sources, 3h33m ago)
 Matching         : 1 packages compared with 3 advisories: 1 findings, 0 undetermined
+Package hashes   : 1 hashes compared with the malicious package files in 7259 advisories: 0 matches
 Release cooldown : minimum age 3d: 0 too new, 0 exempt, 0 older per the index, 1 NOT CHECKED
 
 Findings (1):

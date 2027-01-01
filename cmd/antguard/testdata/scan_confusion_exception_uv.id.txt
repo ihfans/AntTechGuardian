@@ -6,6 +6,7 @@ Paket          : 4 (direct 4, transitive 0)
 Cakupan        : lengkap
 Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
 Pencocokan     : 4 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Hash paket     : 1 hash dibandingkan dengan file paket berbahaya di 0 advisory: 0 cocok
 Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 4 TIDAK DIPERIKSA
 
 Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):

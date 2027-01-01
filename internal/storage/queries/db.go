@@ -38,6 +38,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.countLinkedRecordsStmt, err = db.PrepareContext(ctx, countLinkedRecords); err != nil {
 		return nil, fmt.Errorf("error preparing query CountLinkedRecords: %w", err)
 	}
+	if q.countPackageHashRecordsStmt, err = db.PrepareContext(ctx, countPackageHashRecords); err != nil {
+		return nil, fmt.Errorf("error preparing query CountPackageHashRecords: %w", err)
+	}
+	if q.countPackageHashUnreadStmt, err = db.PrepareContext(ctx, countPackageHashUnread); err != nil {
+		return nil, fmt.Errorf("error preparing query CountPackageHashUnread: %w", err)
+	}
 	if q.countReleasesStmt, err = db.PrepareContext(ctx, countReleases); err != nil {
 		return nil, fmt.Errorf("error preparing query CountReleases: %w", err)
 	}
@@ -46,6 +52,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.deleteKEVEntriesStmt, err = db.PrepareContext(ctx, deleteKEVEntries); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteKEVEntries: %w", err)
+	}
+	if q.deletePackageHashesStmt, err = db.PrepareContext(ctx, deletePackageHashes); err != nil {
+		return nil, fmt.Errorf("error preparing query DeletePackageHashes: %w", err)
+	}
+	if q.deletePackageHashesUnreadStmt, err = db.PrepareContext(ctx, deletePackageHashesUnread); err != nil {
+		return nil, fmt.Errorf("error preparing query DeletePackageHashesUnread: %w", err)
 	}
 	if q.deleteReleaseCoverageStmt, err = db.PrepareContext(ctx, deleteReleaseCoverage); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteReleaseCoverage: %w", err)
@@ -107,6 +119,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.insertKEVEntryStmt, err = db.PrepareContext(ctx, insertKEVEntry); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertKEVEntry: %w", err)
 	}
+	if q.insertPackageHashStmt, err = db.PrepareContext(ctx, insertPackageHash); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertPackageHash: %w", err)
+	}
+	if q.insertPackageHashUnreadStmt, err = db.PrepareContext(ctx, insertPackageHashUnread); err != nil {
+		return nil, fmt.Errorf("error preparing query InsertPackageHashUnread: %w", err)
+	}
 	if q.insertProvenanceStmt, err = db.PrepareContext(ctx, insertProvenance); err != nil {
 		return nil, fmt.Errorf("error preparing query InsertProvenance: %w", err)
 	}
@@ -160,6 +178,12 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	}
 	if q.listKEVMappedEcosystemsStmt, err = db.PrepareContext(ctx, listKEVMappedEcosystems); err != nil {
 		return nil, fmt.Errorf("error preparing query ListKEVMappedEcosystems: %w", err)
+	}
+	if q.listMaliciousWithPackageHashesStmt, err = db.PrepareContext(ctx, listMaliciousWithPackageHashes); err != nil {
+		return nil, fmt.Errorf("error preparing query ListMaliciousWithPackageHashes: %w", err)
+	}
+	if q.listPackageHashesStmt, err = db.PrepareContext(ctx, listPackageHashes); err != nil {
+		return nil, fmt.Errorf("error preparing query ListPackageHashes: %w", err)
 	}
 	if q.listPublisherRatingsStmt, err = db.PrepareContext(ctx, listPublisherRatings); err != nil {
 		return nil, fmt.Errorf("error preparing query ListPublisherRatings: %w", err)
@@ -231,6 +255,16 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing countLinkedRecordsStmt: %w", cerr)
 		}
 	}
+	if q.countPackageHashRecordsStmt != nil {
+		if cerr := q.countPackageHashRecordsStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countPackageHashRecordsStmt: %w", cerr)
+		}
+	}
+	if q.countPackageHashUnreadStmt != nil {
+		if cerr := q.countPackageHashUnreadStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing countPackageHashUnreadStmt: %w", cerr)
+		}
+	}
 	if q.countReleasesStmt != nil {
 		if cerr := q.countReleasesStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing countReleasesStmt: %w", cerr)
@@ -244,6 +278,16 @@ func (q *Queries) Close() error {
 	if q.deleteKEVEntriesStmt != nil {
 		if cerr := q.deleteKEVEntriesStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteKEVEntriesStmt: %w", cerr)
+		}
+	}
+	if q.deletePackageHashesStmt != nil {
+		if cerr := q.deletePackageHashesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deletePackageHashesStmt: %w", cerr)
+		}
+	}
+	if q.deletePackageHashesUnreadStmt != nil {
+		if cerr := q.deletePackageHashesUnreadStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing deletePackageHashesUnreadStmt: %w", cerr)
 		}
 	}
 	if q.deleteReleaseCoverageStmt != nil {
@@ -346,6 +390,16 @@ func (q *Queries) Close() error {
 			err = fmt.Errorf("error closing insertKEVEntryStmt: %w", cerr)
 		}
 	}
+	if q.insertPackageHashStmt != nil {
+		if cerr := q.insertPackageHashStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertPackageHashStmt: %w", cerr)
+		}
+	}
+	if q.insertPackageHashUnreadStmt != nil {
+		if cerr := q.insertPackageHashUnreadStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing insertPackageHashUnreadStmt: %w", cerr)
+		}
+	}
 	if q.insertProvenanceStmt != nil {
 		if cerr := q.insertProvenanceStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing insertProvenanceStmt: %w", cerr)
@@ -434,6 +488,16 @@ func (q *Queries) Close() error {
 	if q.listKEVMappedEcosystemsStmt != nil {
 		if cerr := q.listKEVMappedEcosystemsStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing listKEVMappedEcosystemsStmt: %w", cerr)
+		}
+	}
+	if q.listMaliciousWithPackageHashesStmt != nil {
+		if cerr := q.listMaliciousWithPackageHashesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listMaliciousWithPackageHashesStmt: %w", cerr)
+		}
+	}
+	if q.listPackageHashesStmt != nil {
+		if cerr := q.listPackageHashesStmt.Close(); cerr != nil {
+			err = fmt.Errorf("error closing listPackageHashesStmt: %w", cerr)
 		}
 	}
 	if q.listPublisherRatingsStmt != nil {
@@ -548,133 +612,149 @@ func (q *Queries) queryRow(ctx context.Context, stmt *sql.Stmt, query string, ar
 }
 
 type Queries struct {
-	db                           DBTX
-	tx                           *sql.Tx
-	countAdvisoriesStmt          *sql.Stmt
-	countKEVEntriesStmt          *sql.Stmt
-	countKEVRansomwareStmt       *sql.Stmt
-	countLinkedRecordsStmt       *sql.Stmt
-	countReleasesStmt            *sql.Stmt
-	deleteAdvisoryStmt           *sql.Stmt
-	deleteKEVEntriesStmt         *sql.Stmt
-	deleteReleaseCoverageStmt    *sql.Stmt
-	deleteReleaseListingsOfStmt  *sql.Stmt
-	deleteReleasesBeforeStmt     *sql.Stmt
-	deleteReleasesOfStmt         *sql.Stmt
-	getAdvisoryStmt              *sql.Stmt
-	getAdvisoryRawStmt           *sql.Stmt
-	getKEVCatalogStmt            *sql.Stmt
-	getKEVEntryStmt              *sql.Stmt
-	getMetadataStmt              *sql.Stmt
-	getProvenanceStmt            *sql.Stmt
-	getReleaseStmt               *sql.Stmt
-	getReleaseCoverageStmt       *sql.Stmt
-	getReleaseListingStmt        *sql.Stmt
-	insertAdvisoryStmt           *sql.Stmt
-	insertAffectedStmt           *sql.Stmt
-	insertAffectedVersionStmt    *sql.Stmt
-	insertAliasStmt              *sql.Stmt
-	insertCWEStmt                *sql.Stmt
-	insertKEVCWEStmt             *sql.Stmt
-	insertKEVEntryStmt           *sql.Stmt
-	insertProvenanceStmt         *sql.Stmt
-	insertPublisherRatingStmt    *sql.Stmt
-	insertRangeStmt              *sql.Stmt
-	insertRangeEventStmt         *sql.Stmt
-	insertReferenceStmt          *sql.Stmt
-	insertReleaseListingStmt     *sql.Stmt
-	insertSeverityStmt           *sql.Stmt
-	listAdvisoryIDsByAliasStmt   *sql.Stmt
-	listAdvisoryIDsByPackageStmt *sql.Stmt
-	listAffectedStmt             *sql.Stmt
-	listAffectedVersionsStmt     *sql.Stmt
-	listAliasesStmt              *sql.Stmt
-	listCWEsStmt                 *sql.Stmt
-	listDataLicensesStmt         *sql.Stmt
-	listKEVCWEsStmt              *sql.Stmt
-	listKEVIDsForAdvisoryStmt    *sql.Stmt
-	listKEVMappedStmt            *sql.Stmt
-	listKEVMappedEcosystemsStmt  *sql.Stmt
-	listPublisherRatingsStmt     *sql.Stmt
-	listRangeEventsStmt          *sql.Stmt
-	listRangesStmt               *sql.Stmt
-	listRecordKeysStmt           *sql.Stmt
-	listRecordKeysBySourceStmt   *sql.Stmt
-	listReferencesStmt           *sql.Stmt
-	listReleaseCoverageStmt      *sql.Stmt
-	listSeveritiesStmt           *sql.Stmt
-	listSourceFreshnessStmt      *sql.Stmt
-	setMetadataStmt              *sql.Stmt
-	upsertDataLicenseStmt        *sql.Stmt
-	upsertKEVCatalogStmt         *sql.Stmt
-	upsertReleaseStmt            *sql.Stmt
-	upsertReleaseCoverageStmt    *sql.Stmt
-	upsertSourceFreshnessStmt    *sql.Stmt
+	db                                 DBTX
+	tx                                 *sql.Tx
+	countAdvisoriesStmt                *sql.Stmt
+	countKEVEntriesStmt                *sql.Stmt
+	countKEVRansomwareStmt             *sql.Stmt
+	countLinkedRecordsStmt             *sql.Stmt
+	countPackageHashRecordsStmt        *sql.Stmt
+	countPackageHashUnreadStmt         *sql.Stmt
+	countReleasesStmt                  *sql.Stmt
+	deleteAdvisoryStmt                 *sql.Stmt
+	deleteKEVEntriesStmt               *sql.Stmt
+	deletePackageHashesStmt            *sql.Stmt
+	deletePackageHashesUnreadStmt      *sql.Stmt
+	deleteReleaseCoverageStmt          *sql.Stmt
+	deleteReleaseListingsOfStmt        *sql.Stmt
+	deleteReleasesBeforeStmt           *sql.Stmt
+	deleteReleasesOfStmt               *sql.Stmt
+	getAdvisoryStmt                    *sql.Stmt
+	getAdvisoryRawStmt                 *sql.Stmt
+	getKEVCatalogStmt                  *sql.Stmt
+	getKEVEntryStmt                    *sql.Stmt
+	getMetadataStmt                    *sql.Stmt
+	getProvenanceStmt                  *sql.Stmt
+	getReleaseStmt                     *sql.Stmt
+	getReleaseCoverageStmt             *sql.Stmt
+	getReleaseListingStmt              *sql.Stmt
+	insertAdvisoryStmt                 *sql.Stmt
+	insertAffectedStmt                 *sql.Stmt
+	insertAffectedVersionStmt          *sql.Stmt
+	insertAliasStmt                    *sql.Stmt
+	insertCWEStmt                      *sql.Stmt
+	insertKEVCWEStmt                   *sql.Stmt
+	insertKEVEntryStmt                 *sql.Stmt
+	insertPackageHashStmt              *sql.Stmt
+	insertPackageHashUnreadStmt        *sql.Stmt
+	insertProvenanceStmt               *sql.Stmt
+	insertPublisherRatingStmt          *sql.Stmt
+	insertRangeStmt                    *sql.Stmt
+	insertRangeEventStmt               *sql.Stmt
+	insertReferenceStmt                *sql.Stmt
+	insertReleaseListingStmt           *sql.Stmt
+	insertSeverityStmt                 *sql.Stmt
+	listAdvisoryIDsByAliasStmt         *sql.Stmt
+	listAdvisoryIDsByPackageStmt       *sql.Stmt
+	listAffectedStmt                   *sql.Stmt
+	listAffectedVersionsStmt           *sql.Stmt
+	listAliasesStmt                    *sql.Stmt
+	listCWEsStmt                       *sql.Stmt
+	listDataLicensesStmt               *sql.Stmt
+	listKEVCWEsStmt                    *sql.Stmt
+	listKEVIDsForAdvisoryStmt          *sql.Stmt
+	listKEVMappedStmt                  *sql.Stmt
+	listKEVMappedEcosystemsStmt        *sql.Stmt
+	listMaliciousWithPackageHashesStmt *sql.Stmt
+	listPackageHashesStmt              *sql.Stmt
+	listPublisherRatingsStmt           *sql.Stmt
+	listRangeEventsStmt                *sql.Stmt
+	listRangesStmt                     *sql.Stmt
+	listRecordKeysStmt                 *sql.Stmt
+	listRecordKeysBySourceStmt         *sql.Stmt
+	listReferencesStmt                 *sql.Stmt
+	listReleaseCoverageStmt            *sql.Stmt
+	listSeveritiesStmt                 *sql.Stmt
+	listSourceFreshnessStmt            *sql.Stmt
+	setMetadataStmt                    *sql.Stmt
+	upsertDataLicenseStmt              *sql.Stmt
+	upsertKEVCatalogStmt               *sql.Stmt
+	upsertReleaseStmt                  *sql.Stmt
+	upsertReleaseCoverageStmt          *sql.Stmt
+	upsertSourceFreshnessStmt          *sql.Stmt
 }
 
 func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 	return &Queries{
-		db:                           tx,
-		tx:                           tx,
-		countAdvisoriesStmt:          q.countAdvisoriesStmt,
-		countKEVEntriesStmt:          q.countKEVEntriesStmt,
-		countKEVRansomwareStmt:       q.countKEVRansomwareStmt,
-		countLinkedRecordsStmt:       q.countLinkedRecordsStmt,
-		countReleasesStmt:            q.countReleasesStmt,
-		deleteAdvisoryStmt:           q.deleteAdvisoryStmt,
-		deleteKEVEntriesStmt:         q.deleteKEVEntriesStmt,
-		deleteReleaseCoverageStmt:    q.deleteReleaseCoverageStmt,
-		deleteReleaseListingsOfStmt:  q.deleteReleaseListingsOfStmt,
-		deleteReleasesBeforeStmt:     q.deleteReleasesBeforeStmt,
-		deleteReleasesOfStmt:         q.deleteReleasesOfStmt,
-		getAdvisoryStmt:              q.getAdvisoryStmt,
-		getAdvisoryRawStmt:           q.getAdvisoryRawStmt,
-		getKEVCatalogStmt:            q.getKEVCatalogStmt,
-		getKEVEntryStmt:              q.getKEVEntryStmt,
-		getMetadataStmt:              q.getMetadataStmt,
-		getProvenanceStmt:            q.getProvenanceStmt,
-		getReleaseStmt:               q.getReleaseStmt,
-		getReleaseCoverageStmt:       q.getReleaseCoverageStmt,
-		getReleaseListingStmt:        q.getReleaseListingStmt,
-		insertAdvisoryStmt:           q.insertAdvisoryStmt,
-		insertAffectedStmt:           q.insertAffectedStmt,
-		insertAffectedVersionStmt:    q.insertAffectedVersionStmt,
-		insertAliasStmt:              q.insertAliasStmt,
-		insertCWEStmt:                q.insertCWEStmt,
-		insertKEVCWEStmt:             q.insertKEVCWEStmt,
-		insertKEVEntryStmt:           q.insertKEVEntryStmt,
-		insertProvenanceStmt:         q.insertProvenanceStmt,
-		insertPublisherRatingStmt:    q.insertPublisherRatingStmt,
-		insertRangeStmt:              q.insertRangeStmt,
-		insertRangeEventStmt:         q.insertRangeEventStmt,
-		insertReferenceStmt:          q.insertReferenceStmt,
-		insertReleaseListingStmt:     q.insertReleaseListingStmt,
-		insertSeverityStmt:           q.insertSeverityStmt,
-		listAdvisoryIDsByAliasStmt:   q.listAdvisoryIDsByAliasStmt,
-		listAdvisoryIDsByPackageStmt: q.listAdvisoryIDsByPackageStmt,
-		listAffectedStmt:             q.listAffectedStmt,
-		listAffectedVersionsStmt:     q.listAffectedVersionsStmt,
-		listAliasesStmt:              q.listAliasesStmt,
-		listCWEsStmt:                 q.listCWEsStmt,
-		listDataLicensesStmt:         q.listDataLicensesStmt,
-		listKEVCWEsStmt:              q.listKEVCWEsStmt,
-		listKEVIDsForAdvisoryStmt:    q.listKEVIDsForAdvisoryStmt,
-		listKEVMappedStmt:            q.listKEVMappedStmt,
-		listKEVMappedEcosystemsStmt:  q.listKEVMappedEcosystemsStmt,
-		listPublisherRatingsStmt:     q.listPublisherRatingsStmt,
-		listRangeEventsStmt:          q.listRangeEventsStmt,
-		listRangesStmt:               q.listRangesStmt,
-		listRecordKeysStmt:           q.listRecordKeysStmt,
-		listRecordKeysBySourceStmt:   q.listRecordKeysBySourceStmt,
-		listReferencesStmt:           q.listReferencesStmt,
-		listReleaseCoverageStmt:      q.listReleaseCoverageStmt,
-		listSeveritiesStmt:           q.listSeveritiesStmt,
-		listSourceFreshnessStmt:      q.listSourceFreshnessStmt,
-		setMetadataStmt:              q.setMetadataStmt,
-		upsertDataLicenseStmt:        q.upsertDataLicenseStmt,
-		upsertKEVCatalogStmt:         q.upsertKEVCatalogStmt,
-		upsertReleaseStmt:            q.upsertReleaseStmt,
-		upsertReleaseCoverageStmt:    q.upsertReleaseCoverageStmt,
-		upsertSourceFreshnessStmt:    q.upsertSourceFreshnessStmt,
+		db:                                 tx,
+		tx:                                 tx,
+		countAdvisoriesStmt:                q.countAdvisoriesStmt,
+		countKEVEntriesStmt:                q.countKEVEntriesStmt,
+		countKEVRansomwareStmt:             q.countKEVRansomwareStmt,
+		countLinkedRecordsStmt:             q.countLinkedRecordsStmt,
+		countPackageHashRecordsStmt:        q.countPackageHashRecordsStmt,
+		countPackageHashUnreadStmt:         q.countPackageHashUnreadStmt,
+		countReleasesStmt:                  q.countReleasesStmt,
+		deleteAdvisoryStmt:                 q.deleteAdvisoryStmt,
+		deleteKEVEntriesStmt:               q.deleteKEVEntriesStmt,
+		deletePackageHashesStmt:            q.deletePackageHashesStmt,
+		deletePackageHashesUnreadStmt:      q.deletePackageHashesUnreadStmt,
+		deleteReleaseCoverageStmt:          q.deleteReleaseCoverageStmt,
+		deleteReleaseListingsOfStmt:        q.deleteReleaseListingsOfStmt,
+		deleteReleasesBeforeStmt:           q.deleteReleasesBeforeStmt,
+		deleteReleasesOfStmt:               q.deleteReleasesOfStmt,
+		getAdvisoryStmt:                    q.getAdvisoryStmt,
+		getAdvisoryRawStmt:                 q.getAdvisoryRawStmt,
+		getKEVCatalogStmt:                  q.getKEVCatalogStmt,
+		getKEVEntryStmt:                    q.getKEVEntryStmt,
+		getMetadataStmt:                    q.getMetadataStmt,
+		getProvenanceStmt:                  q.getProvenanceStmt,
+		getReleaseStmt:                     q.getReleaseStmt,
+		getReleaseCoverageStmt:             q.getReleaseCoverageStmt,
+		getReleaseListingStmt:              q.getReleaseListingStmt,
+		insertAdvisoryStmt:                 q.insertAdvisoryStmt,
+		insertAffectedStmt:                 q.insertAffectedStmt,
+		insertAffectedVersionStmt:          q.insertAffectedVersionStmt,
+		insertAliasStmt:                    q.insertAliasStmt,
+		insertCWEStmt:                      q.insertCWEStmt,
+		insertKEVCWEStmt:                   q.insertKEVCWEStmt,
+		insertKEVEntryStmt:                 q.insertKEVEntryStmt,
+		insertPackageHashStmt:              q.insertPackageHashStmt,
+		insertPackageHashUnreadStmt:        q.insertPackageHashUnreadStmt,
+		insertProvenanceStmt:               q.insertProvenanceStmt,
+		insertPublisherRatingStmt:          q.insertPublisherRatingStmt,
+		insertRangeStmt:                    q.insertRangeStmt,
+		insertRangeEventStmt:               q.insertRangeEventStmt,
+		insertReferenceStmt:                q.insertReferenceStmt,
+		insertReleaseListingStmt:           q.insertReleaseListingStmt,
+		insertSeverityStmt:                 q.insertSeverityStmt,
+		listAdvisoryIDsByAliasStmt:         q.listAdvisoryIDsByAliasStmt,
+		listAdvisoryIDsByPackageStmt:       q.listAdvisoryIDsByPackageStmt,
+		listAffectedStmt:                   q.listAffectedStmt,
+		listAffectedVersionsStmt:           q.listAffectedVersionsStmt,
+		listAliasesStmt:                    q.listAliasesStmt,
+		listCWEsStmt:                       q.listCWEsStmt,
+		listDataLicensesStmt:               q.listDataLicensesStmt,
+		listKEVCWEsStmt:                    q.listKEVCWEsStmt,
+		listKEVIDsForAdvisoryStmt:          q.listKEVIDsForAdvisoryStmt,
+		listKEVMappedStmt:                  q.listKEVMappedStmt,
+		listKEVMappedEcosystemsStmt:        q.listKEVMappedEcosystemsStmt,
+		listMaliciousWithPackageHashesStmt: q.listMaliciousWithPackageHashesStmt,
+		listPackageHashesStmt:              q.listPackageHashesStmt,
+		listPublisherRatingsStmt:           q.listPublisherRatingsStmt,
+		listRangeEventsStmt:                q.listRangeEventsStmt,
+		listRangesStmt:                     q.listRangesStmt,
+		listRecordKeysStmt:                 q.listRecordKeysStmt,
+		listRecordKeysBySourceStmt:         q.listRecordKeysBySourceStmt,
+		listReferencesStmt:                 q.listReferencesStmt,
+		listReleaseCoverageStmt:            q.listReleaseCoverageStmt,
+		listSeveritiesStmt:                 q.listSeveritiesStmt,
+		listSourceFreshnessStmt:            q.listSourceFreshnessStmt,
+		setMetadataStmt:                    q.setMetadataStmt,
+		upsertDataLicenseStmt:              q.upsertDataLicenseStmt,
+		upsertKEVCatalogStmt:               q.upsertKEVCatalogStmt,
+		upsertReleaseStmt:                  q.upsertReleaseStmt,
+		upsertReleaseCoverageStmt:          q.upsertReleaseCoverageStmt,
+		upsertSourceFreshnessStmt:          q.upsertSourceFreshnessStmt,
 	}
 }

@@ -6,6 +6,7 @@ Packages         : 7 (direct 7, transitive 0)
 Coverage         : complete
 Database         : 2026-12-24 11:00 UTC (fresh; oldest of 1 sources, 1h00m ago)
 Matching         : 7 packages compared with 0 advisories: 0 findings, 0 undetermined
+Package hashes   : 0 hashes compared with the malicious package files in 0 advisories: 0 matches; 7 packages have no hash that can be compared
 Release cooldown : minimum age 3d: 1 too new, 0 exempt, 1 older per the index, 5 NOT CHECKED
 Registry lookup  : ON, registry.npmjs.org: 1 package names sent (0 without a usable answer), 2 known from earlier scans, 4 not sent because they are or could be private, 0 not sent because a limit was reached
 

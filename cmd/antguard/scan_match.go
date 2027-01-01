@@ -90,6 +90,9 @@ type matchOutcome struct {
 	cooldown *cooldownOutcome
 	// remediation is the advice for the packages with findings.
 	remediation []remediation.Advice
+	// archives says what the package hashes were compared with; nil when they
+	// were not.
+	archives *archiveCounts
 	// sources judges where the packages come from.
 	sources *lockintegrity.Sources
 }
@@ -247,7 +250,10 @@ func (a *app) matchScan(ctx context.Context, res *scanner.Result, flagPath strin
 		out.reasons = append(out.reasons, fr.Failing()...)
 	}
 
-	mopts := matching.Options{Ecosystems: ecos, Sources: out.sources}
+	mopts := matching.Options{Ecosystems: ecos, Sources: out.sources, Archives: st}
+	if out.archives, err = newArchiveCounts(ctx, st); err != nil {
+		return nil, err
+	}
 	if _, ok, err := st.KEVCatalog(ctx); err != nil {
 		return nil, err
 	} else if ok {
@@ -546,9 +552,16 @@ func (a *app) writeMatchText(b *strings.Builder, rep scanReport) {
 			if len(f.Aliases) > 0 {
 				b.WriteString("      " + a.loc.T("scan_finding_aliases", map[string]any{"Aliases": strings.Join(f.Aliases, ", ")}) + "\n")
 			}
-			if len(f.FixedVersions) > 0 {
+			byHash := a.archiveEvidenceText(f.Evidence)
+			for _, text := range byHash {
+				b.WriteString("      " + text + "\n")
+			}
+			switch {
+			case len(byHash) > 0:
+				// The advisory says nothing about versions of this package.
+			case len(f.FixedVersions) > 0:
 				b.WriteString("      " + a.loc.T("scan_finding_fixed", map[string]any{"Versions": quote(strings.Join(f.FixedVersions, ", "))}) + "\n")
-			} else {
+			default:
 				b.WriteString("      " + a.loc.T("scan_finding_no_fix") + "\n")
 			}
 			if text := a.fixCommitsText(f.FixCommits); text != "" {

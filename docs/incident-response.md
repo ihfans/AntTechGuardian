@@ -33,6 +33,8 @@ The same command shows installed copies of the package below the scanned directo
 
 If the advisory records the hash of the malicious package file, the output also says whether your lockfile names that very file. A different hash is not an all-clear: the advisory may describe only one of several files.
 
+If the finding says that the file has the hash of a package file recorded "under another name", the package in your lockfile is the same archive as the one in the advisory. Follow these steps for the name in your lockfile. Names, versions and dates in the advisory text are those of the other package.
+
 Then list every place that installed dependencies in that period: developer machines, CI jobs (hosted runners too: their secrets were within reach even though the machine is gone), container images built then, and servers that install at deployment. Search other repositories for the same package and version.
 
 ## 4. Rotate secrets

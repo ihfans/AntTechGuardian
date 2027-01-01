@@ -97,7 +97,8 @@ func DefaultPath(cacheDirOverride string) (string, error) {
 // Options configure [Open].
 type Options struct {
 	// ReadOnly opens an existing database without migrating it. The schema
-	// version must match [LatestSchemaVersion] exactly. Writes return
+	// version must match [LatestSchemaVersion] exactly, and the index of
+	// package hashes must be complete. Writes return
 	// [ErrReadOnly].
 	ReadOnly bool
 	// BusyTimeout is how long a connection waits for a lock held by another
@@ -189,6 +190,12 @@ func Open(ctx context.Context, path string, opts Options) (_ *Store, retErr erro
 	if v != LatestSchemaVersion() {
 		return nil, unverified(fmt.Errorf("%w: database has version %d, antguard uses %d", ErrSchemaVersion, v, LatestSchemaVersion()))
 	}
+	// Without the index every lookup of a hash would find nothing.
+	if ok, err := hasPackageHashIndex(ctx, queries.New(r)); err != nil {
+		return nil, err
+	} else if !ok {
+		return nil, unverified(fmt.Errorf("%w: the hashes of malicious package files were not indexed", ErrSchemaVersion))
+	}
 	return s, nil
 }
 
@@ -270,7 +277,8 @@ func (s *Store) SchemaVersion(ctx context.Context) (int64, error) {
 	return schemaVersion(ctx, s.read)
 }
 
-// MigrateUp applies all pending migrations.
+// MigrateUp applies all pending migrations and fills the tables that are
+// derived from stored records.
 func (s *Store) MigrateUp(ctx context.Context) error {
 	if s.write == nil {
 		return ErrReadOnly
@@ -281,6 +289,9 @@ func (s *Store) MigrateUp(ctx context.Context) error {
 	}
 	if _, err := p.Up(ctx); err != nil {
 		return classify(fmt.Errorf("migrate database: %w", err))
+	}
+	if err := s.indexPackageHashes(ctx); err != nil {
+		return fmt.Errorf("migrate database: %w", err)
 	}
 	return nil
 }

@@ -6,6 +6,7 @@ Paket          : 1 (direct 1, transitive 0)
 Cakupan        : lengkap
 Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
 Pencocokan     : 1 paket dicocokkan dengan 1 advisory: 1 temuan, 0 tak bisa diputuskan
+Hash paket     : 0 hash dibandingkan dengan file paket berbahaya di 0 advisory: 0 cocok; 1 paket tidak punya hash yang bisa dibandingkan
 Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 0 TIDAK DIPERIKSA
 
 Temuan (1):

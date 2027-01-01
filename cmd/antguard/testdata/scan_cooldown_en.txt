@@ -6,6 +6,7 @@ Packages         : 4 (direct 4, transitive 0)
 Coverage         : complete
 Database         : 2026-12-24 10:00 UTC (fresh; oldest of 2 sources, 2h00m ago)
 Matching         : 4 packages compared with 0 advisories: 0 findings, 0 undetermined
+Package hashes   : 1 hashes compared with the malicious package files in 0 advisories: 0 matches; 3 packages have no hash that can be compared
 Release cooldown : minimum age 3d: 1 too new, 0 exempt, 1 older per the index, 3 NOT CHECKED
 Unresolved       : 2 declared dependencies without a pinned version (low confidence)
 

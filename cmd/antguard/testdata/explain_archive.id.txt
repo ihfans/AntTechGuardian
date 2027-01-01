@@ -1,0 +1,72 @@
+AntTechGuardian: explain MAL-2026-22022
+
+Target   : .
+Cakupan  : lengkap
+Database : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+
+Advisory MAL-2026-22022
+  Ringkasan : Malicious code in create-shopnex-app (npm)
+  Sumber    : osv (diambil 2026-12-24 11:00 UTC)
+
+[✖ KRITIS] friendly-name 1.2.3 (npm)
+  PAKET BERBAHAYA
+  Kerentanan  : MAL-2026-22022
+  Package URL : pkg:npm/friendly-name@1.2.3
+  Hubungan    : direct, scope prod, kedalaman 1
+  Versi aman  : advisory tidak menyebut versi rilis yang memuat perbaikannya
+
+  Kenapa terdeteksi:
+    ✓ file ini memuat hash sha512 dari file paket yang dicatat MAL-2026-22022 sebagai berbahaya dengan nama lain: create-shopnex-app-3.56.5.tgz dari create-shopnex-app (npm)
+    ✓ Sumber advisory: osv, MAL-2026-22022 (diambil 2026-12-24 11:00 UTC)
+    ✓ Hash-nya tercatat di package-lock.json:1, temuan agf1-68415a87aefba406b0a7df898510971a
+
+  Dependency path (1 dari 1):
+    . (project yang di-scan)
+    └─ friendly-name@1.2.3 (direct, prod)
+
+  Konteks risiko:
+    Level risiko : kritis (risk-model/v0, aturan: base-unknown, malicious, kev-unavailable)
+    CVSS         : tidak tersedia (advisory tidak mempublikasikan vector)
+    EPSS         : tidak tersedia (antguard belum punya data EPSS)
+    CISA KEV     : tidak bisa dicek (tidak ada katalog di database; jalankan antguard db update --source cisa-kev)
+    Reachability : tidak tersedia (belum ada analisis reachability)
+    Provenance   : tidak tersedia (provenance belum dicek)
+
+  Confidence:
+    Identifikasi paket : tinggi
+    Kecocokan advisory : tinggi
+    Versi terdampak    : tinggi
+    Bukti reachability : tidak tersedia
+    Remediation        : tidak tersedia
+
+Upgrade (paket dengan temuan: 1):
+  friendly-name 1.2.3 (npm) package-lock.json:1
+      versi terpasang berbahaya: hapus dan ikuti panduan paket berbahaya; upgrade saja tidak cukup
+
+Yang harus dilakukan untuk paket berbahaya:
+  Menghapus paket tidak cukup: kodenya mungkin sudah berjalan dan menyalin secret. Anggap setiap lingkungan yang pernah memasangnya sudah disusupi.
+  Langkah respons: https://github.com/ihfans/AntTechGuardian/blob/main/docs/incident-response.id.md
+
+  friendly-name 1.2.3 (npm), MAL-2026-22022
+    Ada di package-lock.json sejak: tidak diketahui (bukan di dalam repository git)
+    Mungkin terdampak: mesin developer, runner CI, sistem tempat paket ini di-deploy
+    Ganti (disimpulkan dari teks advisory, mungkin tidak lengkap):
+      token npm
+        MAL-2026-22022: "Version 3.56.5, published 2026-12-17T21:40Z, sends the npm access token of whoever installs or runs it to a third party."
+    Pertimbangkan juga (daftar umum, tidak khusus untuk paket ini): token npm, token PyPI, token GitHub, kredensial git yang tersimpan, kredensial cloud, SSH key, kredensial Kubernetes, token Vault, kredensial registry container, secret di environment variable dan file .env, secret CI, kredensial database, API key, private key untuk signing dan TLS, password dan sesi yang tersimpan di browser, password manager dan penyimpanan kunci
+    Salinan terpasang ditemukan (1):
+      node_modules/friendly-name: versi 1.2.3, yaitu versi yang dilaporkan
+    Tempat salinan dicari: node_modules, site-packages, dan direktori lain berisi paket Python terpasang di bawah direktori yang dipindai. Tidak dicari: instalasi global, cache package manager, arsip zip seperti .yarn/cache, image container, dan mesin lain.
+    package-lock.json menunjuk file paket berbahaya itu sendiri: hash sha512 sama dengan create-shopnex-app-3.56.5.tgz di MAL-2026-22022
+    Jejak: tidak ditemukan (hash file: 5, nama file: 0, file yang dilihat: 2). Ini bukan bukti bahwa paketnya tidak berjalan.
+    Yang dicari:
+      sha256 7b2489a6693dd0f8a30831aab9fa2be3f459cf7aebb73ef60c24bccf9425f509
+      sha256 e8294d45ce1b7993b19d7b2f73a1cd3461e94a76fa34f9d50a02fca037967694 bin/postinstall.mjs
+      sha512 762013585ee9337fbe47bc72bfe686b2c658411bbc6c36f4e2048354c8e551efbd2304a166dde912cc9ce71888f8693b62df134adcf7946f7edc330227703bad create-shopnex-app-3.56.5.tgz
+      sha256 e4afe578ff1bae167ab21acfcf4c1483682d0fbdf77a69eecf4d66c4adb22a59 dist/beacon.mjs
+      sha256 b2e191fa5fae47151def63cb88664322a2f0c02a9fda762698b56d5c5b7408f0 package.json
+    Tidak diperiksa di sini, cari di log jaringan (daftarnya ada di advisory): domain 1, alamat IP 0, URL 1
+
+MAL-2026-22022 berdampak pada project ini (versi paket terdampak: 1). Ini tidak berarti kerentanannya terbukti bisa dieksploitasi di sini.
+
+by:sumberdev · https://sumberdev.com

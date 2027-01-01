@@ -652,6 +652,7 @@
             "severity",
             "release_age",
             "lockfile_source",
+            "archive_hash",
             "ci_workflow"
           ]
         },
@@ -2303,6 +2304,7 @@
         "package",
         "locations",
         "upper_bounds",
+        "same_package_file",
         "git_ranges_set_aside"
       ],
       "properties": {
@@ -2349,6 +2351,13 @@
             }
           },
           "description": "Upper bounds that an advisory states outside of its range and that exclude the version. Without them the version would be affected."
+        },
+        "same_package_file": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Advisories that record a malicious package file whose hash the scanned files have for this package, although they do not list its version."
         },
         "git_ranges_set_aside": {
           "type": "array",

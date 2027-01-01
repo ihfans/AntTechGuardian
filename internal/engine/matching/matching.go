@@ -63,6 +63,15 @@
 // confidence and the source in its evidence. A version that is not affected
 // proves nothing, so the advisories are listed in [Result.NotChecked].
 //
+// # Hashes of package files
+//
+// The comparison by name cannot see a malicious package that was published
+// again under another name. So every hash that the scanned files record is also
+// compared with the package files that advisories about malicious packages
+// record, whatever their name. The same file under another name is a finding.
+// Under the same name it is only listed in [Archives], because the comparison
+// by version already decides about that package.
+//
 // # Unresolved versions
 //
 // Packages whose version is not determined by the scanned files (a range
@@ -142,6 +151,9 @@ type Options struct {
 	// Sources judges where packages come from; nil knows no declared
 	// mirrors and no registries that files declare for all packages.
 	Sources *lockintegrity.Sources
+	// Archives looks up the hashes of malicious package files; nil leaves the
+	// comparison of hashes out.
+	Archives ArchiveSource
 	// Now is the evaluation time of the risk model; nil means time.Now.
 	Now func() time.Time
 }
@@ -216,6 +228,8 @@ type Result struct {
 	// Advisories is the number of distinct advisory records that were
 	// looked at for the compared packages, withdrawn ones excluded.
 	Advisories int
+	// Archives is the comparison of package hashes; nil when it was left out.
+	Archives *Archives
 }
 
 // ExitReasons returns one MATCH_INCOMPLETE reason per undetermined group.
@@ -351,6 +365,12 @@ feed:
 			return nil, err
 		}
 		res.NotChecked = append(res.NotChecked, nc)
+	}
+
+	if opts.Archives != nil {
+		if err := matchArchives(ctx, res, nodes, requirements, g, opts, now); err != nil {
+			return nil, err
+		}
 	}
 
 	slices.SortFunc(res.Findings, func(a, b domain.Finding) int { return strings.Compare(string(a.ID), string(b.ID)) })
@@ -678,17 +698,7 @@ func buildFindings(n graph.Node, affected []record, ids []domain.AdvisoryID, g *
 			Location: &l,
 			Facts:    origin,
 		})
-		if len(paths) > 0 {
-			ev = append(ev, domain.Evidence{
-				Kind:   domain.EvidenceDependencyPath,
-				Source: EvidenceSourceScanner,
-				Facts: map[string]string{
-					"path":  strings.Join(paths[0], " > "),
-					"depth": strconv.Itoa(len(paths[0])),
-					"paths": strconv.Itoa(len(paths)),
-				},
-			})
-		}
+		ev = append(ev, pathEvidence(paths)...)
 		f := domain.Finding{
 			Kind:          kind,
 			Package:       &pkg,
@@ -758,20 +768,42 @@ func recordEvidence(r record, p *domain.Package) []domain.Evidence {
 		}
 		out = append(out, domain.Evidence{Kind: domain.EvidenceVersionInRange, Source: src, Facts: facts})
 	}
-	facts := map[string]string{"source": src, "advisory": string(r.adv.ID)}
-	if r.adv.Provenance.URL != "" {
-		facts["url"] = r.adv.Provenance.URL
+	return append(out, sourceEvidence(r.adv))
+}
+
+// sourceEvidence says who published a record.
+func sourceEvidence(adv *domain.Advisory) domain.Evidence {
+	src := cmp.Or(adv.Provenance.Source, "unknown")
+	facts := map[string]string{"source": src, "advisory": string(adv.ID)}
+	if adv.Provenance.URL != "" {
+		facts["url"] = adv.Provenance.URL
 	}
-	if r.adv.DataLicense != "" {
-		facts["license"] = r.adv.DataLicense
+	if adv.DataLicense != "" {
+		facts["license"] = adv.DataLicense
 	}
-	out = append(out, domain.Evidence{
+	return domain.Evidence{
 		Kind:       domain.EvidenceAdvisorySource,
 		Source:     src,
 		Facts:      facts,
-		ObservedAt: r.adv.Provenance.FetchedAt,
-	})
-	return out
+		ObservedAt: adv.Provenance.FetchedAt,
+	}
+}
+
+// pathEvidence says how a package enters the project; none when that is not
+// known.
+func pathEvidence(paths [][]string) []domain.Evidence {
+	if len(paths) == 0 {
+		return nil
+	}
+	return []domain.Evidence{{
+		Kind:   domain.EvidenceDependencyPath,
+		Source: EvidenceSourceScanner,
+		Facts: map[string]string{
+			"path":  strings.Join(paths[0], " > "),
+			"depth": strconv.Itoa(len(paths[0])),
+			"paths": strconv.Itoa(len(paths)),
+		},
+	}}
 }
 
 // describeRange renders the events of a range as published, for example

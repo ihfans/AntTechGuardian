@@ -1,0 +1,54 @@
+AntTechGuardian: Laporan Keamanan
+
+Target         : .
+File           : 1 ditemukan (1 di-scan, 0 tidak didukung, 0 gagal di-parse)
+Paket          : 1 (direct 1, transitive 0)
+Cakupan        : lengkap
+Database       : 2026-12-24 11:00 UTC (segar; tertua dari 1 sumber, 1h00m lalu)
+Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 1 temuan, 0 tak bisa diputuskan
+Hash paket     : 1 hash dibandingkan dengan file paket berbahaya di 2 advisory: 1 cocok
+Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
+
+Temuan (1):
+  [✖ KRITIS] MAL-2026-22022  friendly-name 1.2.3 (npm)  PAKET BERBAHAYA
+      di package-lock.json:1 (direct)
+      file ini memuat hash sha512 dari file paket yang dicatat MAL-2026-22022 sebagai berbahaya dengan nama lain: create-shopnex-app-3.56.5.tgz dari create-shopnex-app (npm)
+      Rating CVSS: tidak tersedia; aturan risiko (risk-model/v0): base-unknown, malicious, kev-unavailable
+      policy: MENGGAGALKAN scan (block-malware, severity-threshold)
+
+Upgrade (paket dengan temuan: 1):
+  friendly-name 1.2.3 (npm) package-lock.json:1
+      versi terpasang berbahaya: hapus dan ikuti panduan paket berbahaya; upgrade saja tidak cukup
+
+Yang harus dilakukan untuk paket berbahaya:
+  Menghapus paket tidak cukup: kodenya mungkin sudah berjalan dan menyalin secret. Anggap setiap lingkungan yang pernah memasangnya sudah disusupi.
+  Langkah respons: https://github.com/ihfans/AntTechGuardian/blob/main/docs/incident-response.id.md
+
+  friendly-name 1.2.3 (npm), MAL-2026-22022
+    Ada di package-lock.json sejak: tidak diketahui (bukan di dalam repository git)
+    Mungkin terdampak: mesin developer, runner CI, sistem tempat paket ini di-deploy
+    Ganti (disimpulkan dari teks advisory, mungkin tidak lengkap): token npm
+    Salinan terpasang ditemukan (1):
+      node_modules/friendly-name: versi 1.2.3, yaitu versi yang dilaporkan
+    package-lock.json menunjuk file paket berbahaya itu sendiri: hash sha512 sama dengan create-shopnex-app-3.56.5.tgz di MAL-2026-22022
+    Jejak: tidak ditemukan (hash file: 5, nama file: 0, file yang dilihat: 2). Ini bukan bukti bahwa paketnya tidak berjalan.
+    Detail: antguard explain MAL-2026-22022
+
+Tidak diperiksa oleh cooldown rilis (umur versi ini tidak diketahui; bukan berarti lolos):
+  npm: 1, tidak ada indeks rilis untuk ekosistem ini di database
+
+Integritas lockfile (entri diperiksa: 1, temuan: 0):
+
+Ringkasan:
+  ✖ kritis 1  ▲ tinggi 0  ● sedang 0  ○ rendah 0
+  Paket berbahaya           : 1
+  Kerentanan yang diketahui : 0
+  Dieksploitasi (CISA KEV)  : TIDAK DIPERIKSA (katalog KEV tidak ada di database; jalankan antguard db update --source cisa-kev)
+  Rilis < 3d lalu           : 0 (1 TIDAK DIPERIKSA)
+  Integritas lockfile       : 0
+
+✔ Scan selesai: semua file yang ditemukan berhasil di-parse.
+✖ Temuan: 1 (1 menggagalkan policy, 0 peringatan, 0 diterima lewat pengecualian). Ini bukan hasil yang bersih.
+✖ Policy: GAGAL (block-malware, severity-threshold)
+
+by:sumberdev · https://sumberdev.com

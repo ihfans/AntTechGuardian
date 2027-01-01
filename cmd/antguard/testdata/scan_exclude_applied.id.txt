@@ -6,6 +6,7 @@ Paket          : 1 (direct 1, transitive 0)
 Cakupan        : terbatas (manifest dan lockfile yang dikecualikan: 3)
 Database       : 2026-12-24 03:00 UTC (segar; tertua dari 1 sumber, 9h00m lalu)
 Pencocokan     : 1 paket dicocokkan dengan 0 advisory: 0 temuan, 0 tak bisa diputuskan
+Hash paket     : 1 hash dibandingkan dengan file paket berbahaya di 0 advisory: 0 cocok
 Cooldown rilis : umur minimum 3d: 0 terlalu baru, 0 dikecualikan, 0 lebih lama menurut indeks, 1 TIDAK DIPERIKSA
 Belum pasti    : 1 dependency yang dideklarasikan tanpa versi yang di-pin (confidence rendah)
 

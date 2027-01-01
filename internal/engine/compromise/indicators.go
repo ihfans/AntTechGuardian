@@ -4,14 +4,13 @@ package compromise
 
 import (
 	"cmp"
-	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"path"
 	"regexp"
 	"slices"
 	"strings"
 
+	"github.com/ihfans/AntTechGuardian/internal/archivehash"
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 )
 
@@ -157,27 +156,14 @@ func (c *collected) add(i Indicator) {
 	}
 }
 
-// emptyDigests are the hashes of a file without content, which would match
-// every empty file.
-var emptyDigests = map[string]bool{
-	"d41d8cd98f00b204e9800998ecf8427e":                                 true,
-	"da39a3ee5e6b4b0d3255bfef95601890afd80709":                         true,
-	"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": true,
-	"cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce" +
-		"47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e": true,
-}
-
-// digestLength is the length of a hexadecimal digest per algorithm.
-var digestLength = map[string]int{"md5": 32, "sha1": 40, "sha256": 64, "sha512": 128}
-
 func (c *collected) hash(id domain.AdvisoryID, algorithm, digest, name string, archive bool) {
-	algorithm, digest = strings.ToLower(algorithm), strings.ToLower(strings.TrimSpace(digest))
-	if _, err := hex.DecodeString(digest); err != nil || digestLength[algorithm] != len(digest) {
+	d, ok := archivehash.New(algorithm, digest)
+	if !ok {
 		c.unread = true
 		return
 	}
-	if !emptyDigests[digest] {
-		c.add(Indicator{Type: IndicatorHash, Algorithm: algorithm, Digest: digest, Path: name, Archive: archive, Basis: BasisData, Advisory: id})
+	if !archivehash.IsEmptyFile(d.Hex) {
+		c.add(Indicator{Type: IndicatorHash, Algorithm: d.Algorithm, Digest: d.Hex, Path: name, Archive: archive, Basis: BasisData, Advisory: id})
 	}
 }
 
@@ -258,13 +244,14 @@ func (c *collected) evidence(id domain.AdvisoryID, raw json.RawMessage) {
 		}
 	}
 	for _, p := range e.Integrity {
-		if sri, ok := strings.CutPrefix(p.Hashes["sha512_sri"], "sha512-"); ok {
-			if b, err := base64.StdEncoding.DecodeString(sri); err == nil {
-				p.Hashes["sha512"] = hex.EncodeToString(b)
+		digests := archivehash.FromHashes(p.Hashes)
+		for _, d := range digests {
+			if p.Hashes[d.Algorithm] == "" {
+				p.Hashes[d.Algorithm] = d.Hex // from Subresource Integrity
 			}
 		}
 		c.strongest(id, p.Hashes, p.Filename, true)
-		c.archives = append(c.archives, archiveHashes{id, p.Filename, p.Hashes})
+		c.archives = append(c.archives, archiveHashes{id, p.Filename, digests})
 	}
 }
 
@@ -300,8 +287,13 @@ type Record struct {
 }
 
 // collect reads the indicators of the records. With a package, fields that
-// belong to other packages of a record are skipped.
-func collect(records []Record, pkg *domain.Package) collected {
+// belong to other packages of a record are skipped, except those in also.
+func collect(records []Record, pkg *domain.Package, also ...Name) collected {
+	about := func(eco domain.Ecosystem, name string) bool {
+		k := keyOf(eco, name)
+		return pkg == nil || k == keyOf(pkg.Ecosystem, pkg.Name) ||
+			slices.ContainsFunc(also, func(n Name) bool { return k == keyOf(n.Ecosystem, n.Name) })
+	}
 	var c collected
 	for _, rec := range records {
 		id := rec.Advisory.ID
@@ -314,8 +306,7 @@ func collect(records []Record, pkg *domain.Package) collected {
 			}
 			c.iocs(id, r.Specific.IOCs)
 			for _, af := range r.Affected {
-				if pkg != nil && (af.Package.Ecosystem != string(pkg.Ecosystem) ||
-					domain.PackageNameKey(pkg.Ecosystem, af.Package.Name) != domain.PackageNameKey(pkg.Ecosystem, pkg.Name)) {
+				if !about(domain.Ecosystem(af.Package.Ecosystem), af.Package.Name) {
 					continue
 				}
 				c.iocs(id, af.Specific.IOCs)
@@ -328,7 +319,7 @@ func collect(records []Record, pkg *domain.Package) collected {
 			c.add(Indicator{Type: IndicatorPath, Path: ".github/workflows/" + m[1], Basis: BasisText, Advisory: id})
 		}
 		for _, h := range hashInText.FindAllString(sourceHeading.ReplaceAllString(text, ""), 50) {
-			if h = strings.ToLower(h); !emptyDigests[h] {
+			if h = strings.ToLower(h); !archivehash.IsEmptyFile(h) {
 				c.add(Indicator{Type: IndicatorHash, Algorithm: "sha256", Digest: h, Basis: BasisText, Advisory: id})
 			}
 		}

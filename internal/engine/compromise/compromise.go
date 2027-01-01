@@ -32,6 +32,15 @@ type Subject struct {
 	Lockfiles []string
 	// Records are the malicious package advisories that apply.
 	Records []Record
+	// RecordedAs is set when the advisories are about other packages, and
+	// Package is malicious because it is the same package file as theirs.
+	RecordedAs []Name
+}
+
+// Name names a package.
+type Name struct {
+	Ecosystem domain.Ecosystem
+	Name      string
 }
 
 // Guide is the guidance for one [Subject].
@@ -88,7 +97,7 @@ func Build(ctx context.Context, dir string, subjects []Subject, excluded func(st
 	var all []Indicator
 	for i, s := range subjects {
 		g := &res.Guides[i]
-		c := collect(s.Records, s.Package)
+		c := collect(s.Records, s.Package, s.RecordedAs...)
 		g.Indicators, g.Elsewhere, g.Unread = c.indicators, c.elsewhere, c.unread
 		if s.Package != nil {
 			for _, l := range s.Lockfiles {

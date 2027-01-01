@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3",
+  "schema_version": "1.4",
   "tool": {
     "name": "AntTechGuardian",
     "version": "VERSION",
@@ -273,6 +273,15 @@
   "git_ranges_set_aside": [],
   "not_checked": [],
   "not_matched": [],
+  "package_hashes": {
+    "checked": true,
+    "hashes": 0,
+    "packages": 0,
+    "packages_without_hash": 0,
+    "advisories": 0,
+    "advisories_unread": 0,
+    "matches": []
+  },
   "release_cooldown": {
     "enabled": true,
     "rule_id": "AG-REL-001",
