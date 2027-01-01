@@ -42,10 +42,77 @@ func TestReadBounds(t *testing.T) {
 		{"same bound twice", entry(domain.EcosystemNPM, rng(eco, intro("1.0"), fixed("1.0"))), []check{{"0.9.0", NotAffected}, {"2.0.0", NotEvaluable}}},
 		{"two zeros are two digits", entry(domain.EcosystemGo, rng(eco, intro("0"), fixed("4.072"))), []check{{"v1.0.0", NotEvaluable}, {"v9.0.0", NotEvaluable}}},
 		{"one part", entry(domain.EcosystemGo, rng(eco, intro("0.0.1"), last("136"))), []check{{"v1.0.0", NotEvaluable}}},
-		{"four parts", entry(domain.EcosystemGo, rng(eco, intro("0"), fixed("0.9.1.3"))), []check{{"v0.1.0", NotEvaluable}}},
-		{"suffix without a dash", entry(domain.EcosystemGo, rng(eco, intro("0"), fixed("9.6.0b1"))), []check{{"v1.0.0", NotEvaluable}}},
+		{"four parts", entry(domain.EcosystemGo, rng(eco, intro("0"), fixed("1.0.25.1"))), []check{
+			{"v0.1.0", Affected}, {"v1.0.24", Affected}, {"v1.0.25-rc.1", NotEvaluable}, {"v1.0.25", NotEvaluable},
+			{"v1.0.26-0.20260101000000-aaaaaaaaaaaa", NotAffected}, {"v1.0.26", NotAffected},
+		}},
+		{"four parts as the start (GHSA-p845-629j-rcj6)", entry(domain.EcosystemGo, rng(eco, intro("0.9.1.3"), fixed("1.0.0-rc.7"))), []check{
+			{"v0.9.0", NotAffected}, {"v0.9.1-rc.1", NotEvaluable}, {"v0.9.1", NotEvaluable}, {"v0.9.2", Affected},
+			{"v1.0.0-rc.6", Affected}, {"v1.0.0-rc.7", NotAffected},
+			{"v0.0.0-20260101000000-aaaaaaaaaaaa", NotEvaluable},
+		}},
+		{"four parts as the last affected", entry(domain.EcosystemNPM, rng(eco, intro("0"), last("1.2.3.4"))), []check{
+			{"1.2.2", Affected}, {"1.2.3", NotEvaluable}, {"1.2.4", NotAffected},
+		}},
+		{"four parts with a leading zero", entry(domain.EcosystemGo, rng(eco, intro("0"), fixed("1.02.3.4"))), []check{{"v0.1.0", NotEvaluable}}},
+		{"no next patch version", entry(domain.EcosystemNPM, rng(eco, intro("0"), fixed("1.0.9007199254740991.1"))), []check{{"0.1.0", NotEvaluable}}},
+		{"pre-release without a dash (GHSA-92cp-5422-2mw7)", entry(domain.EcosystemGo, rng(eco, intro("9.6.0b1"), fixed("9.6.3"))), []check{
+			{"v9.5.9", NotAffected}, {"v9.6.0-beta.1", NotEvaluable}, {"v9.6.0", Affected}, {"v9.6.2", Affected}, {"v9.6.3", NotAffected},
+		}},
+		{"pre-release without a dash (GHSA-4vv7-w5fq-6r65)", entry(domain.EcosystemNPM, rng(eco, intro("0.6.0rc1"), fixed("1.0.0"))), []check{
+			{"0.5.11", NotAffected}, {"0.6.0-rc.1", NotEvaluable}, {"0.6.0", Affected}, {"1.0.0", NotAffected},
+		}},
+		{"pre-release without a dash as the fix", entry(domain.EcosystemGo, rng(eco, intro("0"), fixed("9.6.0b1"))), []check{
+			{"v9.5.9", Affected}, {"v9.6.0", NotEvaluable}, {"v9.6.1", NotAffected},
+		}},
+		{"other suffix without a dash", entry(domain.EcosystemGo, rng(eco, intro("0"), fixed("9.6.0p1"))), []check{{"v1.0.0", NotEvaluable}}},
+		{"two parts and a pre-release (GHSA-92mw-q256-5vwg)", entry(domain.EcosystemGo, rng(eco, intro("2.10.0-rc1"), fixed("2.10-rc2"))), []check{
+			{"v2.9.9", NotAffected}, {"v2.10.0-rc1", Affected}, {"v2.10.0-rc2", NotEvaluable}, {"v2.10.0", NotAffected},
+		}},
+		{"two parts and a pre-release as the last affected (GHSA-f7ff-xf87-f22q)", entry(domain.EcosystemGo, rng(eco, intro("0"), last("2.1-beta.5"))), []check{
+			{"v2.0.0", Affected}, {"v2.1.0-beta.5", Affected}, {"v2.1.0", NotEvaluable}, {"v2.1.1", NotEvaluable}, {"v2.2.0", NotAffected},
+		}},
+		{"two parts and another suffix", entry(domain.EcosystemGo, rng(eco, intro("0"), fixed("2.1-5"))), []check{{"v1.0.0", NotEvaluable}}},
+		{"build metadata (GHSA-q99m-qcv4-fpm7)", entry(domain.EcosystemGo, rng(domain.RangeSemver, intro("11.0.0"), fixed("11.0.6+security-01"))), []check{
+			{"v10.9.9", NotAffected}, {"v11.0.5", Affected}, {"v11.0.6", NotEvaluable}, {"v11.0.7", NotAffected},
+		}},
 		{"limit", entry(domain.EcosystemNPM, rng(eco, intro("0"), limit("1.0"))), []check{{"0.1.0", NotEvaluable}}},
-		{"PyPI is not read this way", entry(domain.EcosystemPyPI, rng(eco, intro("0"), fixed("1.0.0-NA"))), []check{{"0.1", NotEvaluable}}},
+		{"torch 2.6.0-NA (PYSEC-2025-196)", entry(domain.EcosystemPyPI, rng(eco, intro("0"), last("2.6.0-NA"))), []check{
+			{"2.5.1", Affected}, {"2.6.0rc1", Affected}, {"2.6.0", Affected}, {"2.6", Affected},
+			// A build of the release, which PEP 440 orders above it.
+			{"2.6.0+cu124", NotEvaluable}, {"2.6.0.post1", NotEvaluable},
+			{"2.6.1.dev0", NotAffected}, {"2.6.1", NotAffected}, {"2.7.1", NotAffected}, {"2.11.0", NotAffected},
+		}},
+		{"torch 2.5.0-NA and 2.7.1-NA (PYSEC-2025-210)", entry(domain.EcosystemPyPI, rng(eco, intro("0"), last("2.5.0-NA"), last("2.7.1-NA"))), []check{
+			{"2.5.0", Affected}, {"2.6.0", NotEvaluable}, {"2.7.0", NotEvaluable}, {"2.7.1", Affected},
+			{"2.7.1+cu126", NotEvaluable}, {"2.8.0", NotAffected},
+		}},
+		{"apache-airflow 2.9.0-NA and its pre-releases (PYSEC-2024-264)", entry(domain.EcosystemPyPI,
+			rng(eco, intro("0"), last("2.9.0-NA"), last("2.9.0-beta1"), last("2.9.0-rc3"))), []check{
+			{"2.8.4", Affected}, {"2.9.0b1", Affected}, {"2.9.0rc2", NotEvaluable}, {"2.9.0rc3", Affected}, {"2.9.0", Affected}, {"2.9.1", NotAffected},
+		}},
+		{"torch 2.6.0-cu124 (PYSEC-2025-189)", entry(domain.EcosystemPyPI, rng(eco, intro("0"), last("2.6.0-cu124"))), []check{
+			{"2.5.1", Affected}, {"2.6.0", NotEvaluable}, {"2.6.0+cu124", NotEvaluable}, {"2.6.1", NotAffected}, {"2.7.1", NotAffected},
+		}},
+		{"python-apt 0.9.3.5ubuntu3 (GHSA-rp8m-h266-53jh)", entry(domain.EcosystemPyPI,
+			rng(eco, intro("0.9.0"), fixed("0.9.3.5ubuntu3")), rng(eco, intro("1.2.0"), fixed("1.6.5ubuntu0.1"))), []check{
+			{"0.9.3.4", Affected}, {"0.9.3.5", NotEvaluable}, {"1.0.0", NotEvaluable}, {"1.6.4", Affected},
+			// The fix of a distribution says nothing about later releases.
+			{"1.6.6", NotEvaluable}, {"2.0.0", NotEvaluable},
+		}},
+		{"neutron, fixes of a distribution in one range (PYSEC-2026-686)", entry(domain.EcosystemPyPI,
+			rng(eco, intro("0"), fixed("7.2.0-12.1"), intro("8.0.0"), fixed("8.3.0-11.1"))), []check{
+			{"7.1.9", Affected}, {"7.2.0", NotEvaluable}, {"7.2.1", NotEvaluable}, {"8.1.0", Affected}, {"8.4.0", NotEvaluable}, {"25.0.0", NotEvaluable},
+		}},
+		{"buildbot 0.7.11p3 (GHSA-jqqh-999x-w26w)", entry(domain.EcosystemPyPI, rng(eco, intro("0.7.6"), fixed("0.7.11p3"))), []check{
+			{"0.7.5", NotAffected}, {"0.7.10", Affected}, {"0.7.11", NotEvaluable}, {"0.7.12", NotEvaluable},
+		}},
+		{"a later end decides above an unknown one (PYSEC-2026-1194)", entry(domain.EcosystemPyPI,
+			rng(eco, intro("0"), fixed("4.6.0.stable11"), intro("4.6.1.dev0"), fixed("4.6.1.dev138"))), []check{
+			{"4.5.0", Affected}, {"4.6.0.5", NotEvaluable}, {"4.6.1.dev100", Affected}, {"4.6.1.dev138", NotAffected}, {"4.7.0", NotAffected},
+		}},
+		{"date on PyPI (PYSEC-2025-93)", entry(domain.EcosystemPyPI, rng(eco, intro("0"), last("2024-09-25"))), []check{{"0.1", NotEvaluable}, {"2025.1", NotEvaluable}}},
+		{"invalid start on PyPI", entry(domain.EcosystemPyPI, rng(eco, intro("1.0-NA"), last("2.0"))), []check{{"0.1", NotEvaluable}, {"1.5", NotEvaluable}}},
 		{"installed versions stay strict", entry(domain.EcosystemNPM, rng(eco, intro("0"), fixed("13.0"))), []check{{"14.0", NotEvaluable}}},
 		{"too many unread bounds", entry(domain.EcosystemNPM, rng(eco, intro("1.0"), fixed("1.1"), intro("1.2"), fixed("1.3"), intro("1.4"))), []check{{"0.1.0", NotEvaluable}}},
 	}

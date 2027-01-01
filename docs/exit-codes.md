@@ -76,15 +76,15 @@ Often. In the [benchmark of 2026-12-31](benchmarks/fresh-repositories.md), 10 of
 
 ```text
 Advisories that could not be evaluated for the installed version (exit code 3):
-  PYSEC-2025-196  torch 2.5.0 (PyPI)
-      PYSEC-2025-196: range[0]: invalid-event-version: invalid PEP 440 version: "2.6.0-NA"
+  GHSA-6vhp-hp77-6w52  trac 1.6 (PyPI)
+      GHSA-6vhp-hp77-6w52: range[0]: invalid-event-version: invalid PEP 440 version: "0.9-stable"
   OSV-2021-1809  ujson 5.11.0 (PyPI)
       OSV-2021-1809: range[0]: git-range-unsupported: GIT ranges need the repository commit graph
 ```
 
 `antguard` does not guess when an advisory does not say clearly which versions are affected. There are three common causes:
 
-- **The advisory contains a version that is not valid** in its ecosystem, as in the first example. Some of these can be read: `19.03.9` is 19.3.9, and in Go, npm and crates.io `13.0` is the start of 13.0. When a version has more than one reading, `antguard` decides only if all of them give the same answer ([details](adr/0070-bounds-that-are-not-versions.md)).
+- **The advisory contains a version that is not valid** in its ecosystem, as in the first example. Some of these can be read: `19.03.9` is 19.3.9, in Go, npm and crates.io `13.0` is the start of 13.0, and on PyPI `2.6.0-NA` is 2.6.0. Others say only which versions are older: with the fix `0.9-stable`, 0.8 is affected and 1.6 is undecided. When a version has more than one reading, `antguard` decides only if all of them give the same answer ([details](adr/0070-bounds-that-are-not-versions.md)).
 - **The advisory names several last affected versions but only one start.** The named versions are affected. For a version between them, the advisory gives no answer.
 - **The advisory gives only a range of git commits,** as in the second example. `antguard` does not evaluate commits. When the advisory also states the affected releases, those decide, and the report only mentions the git range ([details](cli.md#antguard-scan)).
 

@@ -3,7 +3,8 @@
 
 Each file is an unmodified OSV record. Those of GitHub Actions are described
 below; the others were returned by
-`https://api.osv.dev/v1/vulns/<ID>` on 2026-12-23. The tests in
+`https://api.osv.dev/v1/vulns/<ID>` on 2026-12-23, the last six in the table on
+2027-01-02. The tests in
 `osvrange_test.go` evaluate chosen versions against them; the expected
 results are taken from each advisory's own text (summary, details and
 fixed versions), not from this package.
@@ -24,6 +25,12 @@ fixed versions), not from this package.
 | `GHSA-qmg3-hpqr-gqvc.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2025-10-22T19:29:23Z | CC-BY-4.0 (GitHub Advisory Database) |
 | `GHSA-5xjx-3w67-w9x9.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2026-10-30T20:30:05Z | CC-BY-4.0 (GitHub Advisory Database) |
 | `GHSA-vqf5-2xx6-9wfm.json` | GitHub Actions export of OSV, GitHub Advisory Database | 2026-04-01T17:41:21Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-92cp-5422-2mw7.json` | https://api.osv.dev/v1/vulns/GHSA-92cp-5422-2mw7, GitHub Advisory Database | 2026-09-10T03:50:23Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-p845-629j-rcj6.json` | https://api.osv.dev/v1/vulns/GHSA-p845-629j-rcj6, GitHub Advisory Database | 2026-08-18T15:11:02Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `GHSA-rp8m-h266-53jh.json` | https://api.osv.dev/v1/vulns/GHSA-rp8m-h266-53jh, GitHub Advisory Database | 2023-11-08T04:01:15Z | CC-BY-4.0 (GitHub Advisory Database) |
+| `PYSEC-2024-264.json` | https://api.osv.dev/v1/vulns/PYSEC-2024-264, https://github.com/pypa/advisory-database/blob/main/vulns/apache-airflow/PYSEC-2024-264.yaml | 2026-06-10T17:00:31Z | CC-BY-4.0 (PyPA Advisory Database) |
+| `PYSEC-2025-189.json` | https://api.osv.dev/v1/vulns/PYSEC-2025-189, https://github.com/pypa/advisory-database/blob/main/vulns/torch/PYSEC-2025-189.yaml | 2026-06-10T17:02:43Z | CC-BY-4.0 (PyPA Advisory Database) |
+| `PYSEC-2025-196.json` | https://api.osv.dev/v1/vulns/PYSEC-2025-196, https://github.com/pypa/advisory-database/blob/main/vulns/torch/PYSEC-2025-196.yaml | 2026-05-21T15:00:29Z | CC-BY-4.0 (PyPA Advisory Database) |
 
 Licenses as stated by the upstream databases:
 
@@ -46,7 +53,9 @@ Go standard library (`stdlib`, two affected entries with interleaved
 ranges), npm with three separate SEMVER entries including a pre-release
 `introduced`, PyPI with an ECOSYSTEM range plus a `versions` list, PyPI with
 a GIT range next to an ECOSYSTEM range in the same entry, and crates.io with
-two intervals in one SEMVER range.
+two intervals in one SEMVER range. The last six have bounds that are not
+versions of the ecosystem: `2.6.0-NA`, `2.6.0-cu124`, `1.6.5ubuntu0.1`,
+`0.9.1.3` and `9.6.0b1`.
 
 The records of GitHub Actions were taken on 2026-12-25 from
 `https://osv-vulnerabilities.storage.googleapis.com/GitHub%20Actions/all.zip`.

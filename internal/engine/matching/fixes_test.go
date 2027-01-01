@@ -46,6 +46,8 @@ func TestFixes(t *testing.T) {
 			synthetic("MAL-2026-1", npm, "demo", domain.RangeSemver, ev{Introduced: "0"}, ev{Fixed: "1.0.0"})}, ""},
 		{"upper bound outside of the range", "pkg:npm/demo@2.0.4", "demo", []*domain.Advisory{
 			alias, boundedAdvisory("TEST-8", "< 2.0.4", "TEST-3")}, ""},
+		{"bound that is not a version", "pkg:golang/example.com/demo@v25.0.3%2Bincompatible", "example.com/demo", []*domain.Advisory{
+			synthetic("TEST-10", golang, "example.com/demo", domain.RangeEcosystem, ev{Introduced: "0"}, ev{Fixed: "19.03.9"})}, ""},
 		{"go versions", "pkg:golang/example.com/demo@v1.2.3", "example.com/demo", []*domain.Advisory{
 			synthetic("GO-2026-0001", golang, "example.com/demo", domain.RangeSemver, ev{Introduced: "0"}, ev{Fixed: "1.2.3"})}, "1.2.3"},
 	} {

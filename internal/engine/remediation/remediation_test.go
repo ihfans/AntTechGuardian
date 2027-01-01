@@ -354,6 +354,50 @@ func acme(t testing.TB, files ...string) *graph.Graph {
 
 // TestPlanWaiting: when every safe version is too new, the first moment at
 // which one leaves the cooldown is given, and no target.
+// A bound that is not a version can decide whether a version is affected,
+// but nobody can install it, so it is never suggested in any form.
+func TestPlanNeverSuggestsInvalidBound(t *testing.T) {
+	for _, tt := range []struct {
+		eco                      domain.Ecosystem
+		purl, name, bound, valid string
+		target                   string
+	}{
+		{domain.EcosystemGo, "pkg:golang/example.com/acme@v18.9.0%2Bincompatible", "example.com/acme", "19.03.9", "", ""},
+		{domain.EcosystemGo, "pkg:golang/example.com/acme@v1.0.0", "example.com/acme", "1.07.1", "1.8.0", "v1.8.0"},
+		{domain.EcosystemGo, "pkg:golang/example.com/acme@v1.0.0", "example.com/acme", "1.0.25.1", "1.1.0", "v1.1.0"},
+		{domain.EcosystemGo, "pkg:golang/example.com/acme@v1.0.0", "example.com/acme", "1.10-rc2", "1.11.0", "v1.11.0"},
+		{domain.EcosystemGo, "pkg:golang/example.com/acme@v1.0.0", "example.com/acme", "1.0.6+security-01", "1.0.7", "v1.0.7"},
+		{domain.EcosystemNPM, "pkg:npm/acme@1.0.0", "acme", "13.0", "13.0.1", "13.0.1"},
+		{domain.EcosystemNPM, "pkg:npm/acme@1.0.0", "acme", "1.6.0b1", "1.6.1", "1.6.1"},
+		{domain.EcosystemCratesIO, "pkg:cargo/acme@0.1.0", "acme", "0.65", "0.65.1", "0.65.1"},
+		{domain.EcosystemPyPI, "pkg:pypi/acme@0.1", "acme", "0.9.3.5ubuntu3", "", ""},
+		{domain.EcosystemPyPI, "pkg:pypi/acme@0.1", "acme", "2.6.0-NA", "2.6.1", "2.6.1"},
+	} {
+		t.Run(tt.bound, func(t *testing.T) {
+			advs := []*domain.Advisory{adv("TEST-1", tt.eco, tt.name, "0,"+tt.bound)}
+			if tt.valid != "" {
+				advs = append(advs, adv("TEST-2", tt.eco, tt.name, "0,"+tt.valid))
+			}
+			if tt.eco != domain.EcosystemPyPI {
+				advs[0].Affected[0].Ranges[0].Type = domain.RangeEcosystem
+			}
+			g := build(t, spec{purl: tt.purl, name: tt.name, rel: domain.RelationshipDirect, files: []string{"lock"}})
+			out := plan(t, g, ages(nil, nil), advs...)
+			if len(out) != 1 {
+				t.Fatalf("%d advices", len(out))
+			}
+			a, want := &out[0], Recommended
+			if tt.target == "" {
+				want = NoFix
+			}
+			// A rejected version would mean that the bound was a candidate.
+			if a.Status != want || a.Target != tt.target || a.MinimumSafe != tt.target || len(a.Rejected) != 0 {
+				t.Errorf("status %s safe %q target %q rejected %q", a.Status, a.MinimumSafe, a.Target, rejections(a))
+			}
+		})
+	}
+}
+
 func TestPlanWaiting(t *testing.T) {
 	out := plan(t, acme(t, "lock"), ages(map[string]time.Duration{"1.0.1": day, "2.0.1": 2 * day}, nil),
 		adv("TEST-1", domain.EcosystemNPM, "acme", "0,1.0.1", "2.0.0,2.0.1"))

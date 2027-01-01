@@ -174,7 +174,7 @@ func TestNotEvaluable(t *testing.T) {
 		{"invalid queried semver", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0.0"))), "1.0", ReasonInvalidVersion},
 		{"v prefix outside Go", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0.0"))), "v0.5.0", ReasonInvalidVersion},
 		{"invalid queried PEP 440", entry(domain.EcosystemPyPI, rng(domain.RangeEcosystem, intro("0"), fixed("1.0"))), "not-a-version", ReasonInvalidVersion},
-		{"invalid event", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0.0.1"))), "0.5.0", ReasonInvalidEvent},
+		{"invalid event", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), fixed("1.0.0.1.2"))), "0.5.0", ReasonInvalidEvent},
 		{"invalid limit", entry(domain.EcosystemNPM, rng(domain.RangeSemver, intro("0"), limit("x"))), "0.5.0", ReasonInvalidEvent},
 		{"no introduced", entry(domain.EcosystemNPM, rng(domain.RangeSemver, fixed("1.0.0"))), "0.5.0", ReasonInvalidRange},
 		{"two fields", entry(domain.EcosystemNPM, domain.Range{Type: domain.RangeSemver, Events: []domain.RangeEvent{{Introduced: "0", Fixed: "1.0.0"}}}), "0.5.0", ReasonInvalidRange},
@@ -370,6 +370,31 @@ func TestRealRecords(t *testing.T) {
 			{"7.5.1", Affected}, {"7.0.0", Affected}, {"6.3.0", Affected}, {"5.7.1", Affected}, {"4.3.6", Affected},
 			{"7.5.2", NotAffected}, {"7.6.0", NotAffected}, {"6.3.1", NotAffected}, {"5.7.2", NotAffected},
 			{"1.0.0", NotAffected}, // before the first introduced (2.0.0-alpha)
+		}},
+		// Bounds that are not versions of the ecosystem. "found in PyTorch
+		// 2.6.0".
+		{"PYSEC-2025-196", "torch", []check{
+			{"2.5.1", Affected}, {"2.6.0", Affected}, {"2.6.0+cu124", NotEvaluable}, {"2.7.1", NotAffected}, {"2.11.0", NotAffected},
+		}},
+		// "found in PyTorch 2.6.0+cu124".
+		{"PYSEC-2025-189", "torch", []check{
+			{"2.5.1", Affected}, {"2.6.0", NotEvaluable}, {"2.6.0+cu124", NotEvaluable}, {"2.7.1", NotAffected},
+		}},
+		// "version 2.9.0 has a vulnerability", "upgrade to version 2.9.1".
+		{"PYSEC-2024-264", "apache-airflow", []check{
+			{"2.9.0rc3", Affected}, {"2.9.0", Affected}, {"2.9.1", NotAffected}, {"3.0.0", NotAffected},
+		}},
+		// Fixed in versions of Ubuntu packages and in 1.1.0.
+		{"GHSA-rp8m-h266-53jh", "python-apt", []check{
+			{"0.7.8", Affected}, {"0.9.3.4", Affected}, {"1.0.0", Affected}, {"1.6.4", Affected}, {"1.8.0", Affected},
+			{"0.8.3", NotEvaluable}, {"1.1.0", NotEvaluable}, {"1.9.0", NotEvaluable}, {"2.4.0", NotEvaluable},
+		}},
+		{"GHSA-p845-629j-rcj6", "github.com/QuantumNous/new-api", []check{
+			{"v0.9.0", NotAffected}, {"v0.9.1", NotEvaluable}, {"v0.9.2", Affected}, {"v1.0.0-rc.6", Affected}, {"v1.0.0-rc.7", NotAffected},
+		}},
+		{"GHSA-92cp-5422-2mw7", "github.com/redis/go-redis/v9", []check{
+			{"v9.5.0", NotAffected}, {"v9.5.4", Affected}, {"v9.5.5", NotAffected}, {"v9.6.0-beta.1", NotEvaluable},
+			{"v9.6.0", Affected}, {"v9.6.2", Affected}, {"v9.6.3", NotAffected}, {"v9.7.2", Affected}, {"v9.8.0", NotAffected},
 		}},
 		// requests: Proxy-Authorization leak, introduced in 2.3.0, fixed
 		// in 2.31.0.

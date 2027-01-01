@@ -24,9 +24,10 @@
 // them contains it, so callers can fail closed on uncertainty.
 //
 // A bound of a range that is not a valid version, such as "19.03.9" for a Go
-// module, is replaced by the versions it can mean, and the range is decided
-// only when all of them give the same answer. A version between two ends of a
-// range is undecided when one of them is "last_affected".
+// module or "2.6.0-NA" for a Python package, is replaced by the versions it can
+// mean, and the range is decided only when all of them give the same answer. A
+// version between two ends of a range is undecided when one of them is
+// "last_affected".
 //
 // A GIT range alone is never decided. Next to a range of releases in the same
 // entry it is set aside when every range of releases could be evaluated: those
@@ -343,8 +344,9 @@ const (
 type event struct {
 	kind int
 	zero bool // introduced "0": before every version
-	inf  bool // limit containing "*": after every version
+	inf  bool // limit containing "*", or an open reading: after every version
 	ver  any
+	from any // last_affected that names all versions from this one on, or nil
 }
 
 func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.VersionComparator, cmpErr error) (bool, *Issue) {
@@ -359,7 +361,7 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 	// unread holds the bounds that the ordering rejects, with their readings.
 	type unreadBound struct {
 		index    int
-		readings []any
+		readings []event
 		err      error
 	}
 	var unread []unreadBound
@@ -387,9 +389,10 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 					return false, &Issue{Reason: ReasonInvalidEvent, Err: err}
 				}
 				unread = append(unread, unreadBound{index: len(events), readings: alts, err: err})
-				pv = alts[0]
+				ev = alts[0]
+			} else {
+				ev.ver = pv
 			}
-			ev.ver = pv
 		}
 		events = append(events, ev)
 	}
@@ -420,7 +423,7 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 	for n := 1; n < combinations; n++ {
 		rest := n
 		for _, u := range unread {
-			events[u.index].ver = u.readings[rest%len(u.readings)]
+			events[u.index] = u.readings[rest%len(u.readings)]
 			rest /= len(u.readings)
 		}
 		if inEvents(events, ord, cmpV) != status {
@@ -490,7 +493,7 @@ func inEvents(events []event, ord ordering, cmpV func(event) int) Status {
 				vulnerable, closed, closedByLast = false, true, false
 			}
 		case kindLastAffected:
-			if c == 0 {
+			if c == 0 || c < 0 && e.from != nil && cmpV(event{ver: e.from}) >= 0 {
 				return Affected
 			}
 			if c > 0 {
