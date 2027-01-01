@@ -107,6 +107,8 @@ func (s *pinScope) decides(r requested) bool {
 // belongs to.
 func readPinScope(ctx context.Context, fsys fs.FS, dir string) (pinScope, error) {
 	var s pinScope
+	// A file in a parent directory can count for several of them.
+	seen := map[domain.RegistryRef]bool{}
 	for root := dir; ; root = path.Dir(root) {
 		// Many members ask for the same root.
 		ws, err := scanner.Once(ctx, "npm workspace "+root, func() (*workspace, error) { return readWorkspace(ctx, fsys, root) })
@@ -116,7 +118,12 @@ func readPinScope(ctx context.Context, fsys fs.FS, dir string) (pinScope, error)
 		if root == dir || ws.badPatterns || ws.dirs[strings.TrimPrefix(dir, root+"/")] {
 			s.unknown = s.unknown || ws.unknown || ws.badPatterns
 			s.rules = append(s.rules, ws.rules...)
-			s.registries = append(s.registries, ConfigRegistries(fsys, root)...)
+			for _, r := range ws.registries {
+				if !seen[r] {
+					seen[r] = true
+					s.registries = append(s.registries, r)
+				}
+			}
 			s.members = append(s.members, ws.members)
 		}
 		if root == "." {
@@ -137,6 +144,8 @@ type workspace struct {
 	badPatterns bool
 	dirs        map[string]bool // the members, relative to the directory
 	members     map[string]bool // their names
+	// registries are those of the settings files that apply to the directory.
+	registries []domain.RegistryRef
 }
 
 // pnpmWorkspaceName is the file with the members and the overrides of a pnpm
@@ -150,6 +159,7 @@ const (
 func readWorkspace(ctx context.Context, fsys fs.FS, dir string) (*workspace, error) {
 	ws := readWorkspaceFiles(fsys, dir)
 	ws.expand()
+	ws.registries = allConfigRegistries(fsys, dir)
 	dirs, err := ExpandWorkspaces(ctx, fsys, dir, ws.patterns)
 	if err := ctx.Err(); err != nil {
 		return nil, err

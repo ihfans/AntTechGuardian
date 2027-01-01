@@ -104,6 +104,8 @@ const checkEvery = 1024
 func init() {
 	scanner.Register(Adapter{})
 	npm.RegisterWorkspaceLockfileFS(lockfileName, workspaceMembers)
+	npm.RegisterConfigRegistries(yarnrcFiles)
+	npm.RegisterConfigRegistries(configRegistries)
 }
 
 // Adapter parses Yarn lockfiles. The zero value is ready to use.

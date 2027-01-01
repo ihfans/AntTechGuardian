@@ -28,16 +28,20 @@ const maxBunfigSize = 1 << 20
 // in dir name. Bun lets the latter win, but both are returned: they are only
 // reported, and the other package managers still read the .npmrc.
 func configRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
-	out := npm.ConfigRegistries(fsys, dir)
+	return append(npm.ConfigRegistries(fsys, dir), ownRegistries(fsys, dir)...)
+}
+
+// ownRegistries returns the registries of the file that only Bun reads.
+func ownRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
 	p := path.Join(dir, bunfigName)
 	data, err := fs.ReadFile(fsys, p)
 	if errors.Is(err, fs.ErrNotExist) {
-		return out
+		return nil
 	}
 	if err != nil || len(data) > maxBunfigSize {
-		return append(out, npm.ConfigRegistry(p, 0, "", ""))
+		return []domain.RegistryRef{npm.ConfigRegistry(p, 0, "", "")}
 	}
-	return append(out, bunfigRegistries(p, data)...)
+	return bunfigRegistries(p, data)
 }
 
 // bunfigRegistries reads install.registry and install.scopes. Like

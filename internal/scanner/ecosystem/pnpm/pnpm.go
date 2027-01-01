@@ -82,6 +82,7 @@ const lockfileName = "pnpm-lock.yaml"
 func init() {
 	scanner.Register(Adapter{})
 	npm.RegisterWorkspaceLockfile(lockfileName, workspaceMembers)
+	npm.RegisterConfigRegistries(ownRegistries)
 }
 
 // Adapter parses pnpm lockfiles. The zero value is ready to use.

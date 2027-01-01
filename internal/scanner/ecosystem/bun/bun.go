@@ -73,6 +73,7 @@ const lockfileName = "bun.lock"
 func init() {
 	scanner.Register(Adapter{})
 	npm.RegisterWorkspaceLockfile(lockfileName, workspaceMembers)
+	npm.RegisterConfigRegistries(ownRegistries)
 }
 
 // Adapter parses Bun lockfiles. The zero value is ready to use.

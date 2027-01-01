@@ -125,8 +125,8 @@ func siblingManifest(ctx context.Context, fsys fs.FS, lockPath string) (*manifes
 }
 
 // parseManifestFile parses a package.json. See the package documentation
-// for when it reports dependencies. The registries are those of the .npmrc
-// files that apply when it declares an exact version.
+// for when it reports dependencies. The registries are those of the
+// settings files that apply when it declares an exact version.
 func parseManifestFile(ctx context.Context, fsys fs.FS, p string, data []byte) (*domain.DependencyGraph, []domain.RegistryRef, error) {
 	m, err := parseManifest(data)
 	if err != nil {

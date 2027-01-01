@@ -27,7 +27,13 @@ const classicRCName = ".yarnrc"
 // for what the .npmrc does not set. All are returned, because they are only
 // reported.
 func classicRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
-	out := npm.ConfigRegistries(fsys, dir)
+	return append(npm.ConfigRegistries(fsys, dir), yarnrcFiles(fsys, dir)...)
+}
+
+// yarnrcFiles returns the registries of the .yarnrc files in dir and its
+// parent directories.
+func yarnrcFiles(fsys fs.FS, dir string) []domain.RegistryRef {
+	var out []domain.RegistryRef
 	for d := path.Clean(dir); ; d = path.Dir(d) {
 		p := path.Join(d, classicRCName)
 		data, err := fs.ReadFile(fsys, p)

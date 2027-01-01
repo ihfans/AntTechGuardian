@@ -46,6 +46,31 @@ func ConfigRegistry(file string, line int, scope, url string) domain.RegistryRef
 	}
 }
 
+// configReaders holds the functions of [RegisterConfigRegistries].
+var configReaders []func(fsys fs.FS, dir string) []domain.RegistryRef
+
+// RegisterConfigRegistries adds a reader for a settings file that only another
+// package manager reads. Like [ConfigRegistries], it returns the registries
+// that apply to the project in dir, and no error. It is used for a
+// package.json without a lockfile, which does not tell the package manager.
+// It must be called from an init function.
+func RegisterConfigRegistries(read func(fsys fs.FS, dir string) []domain.RegistryRef) {
+	if read == nil {
+		panic("npm: invalid settings reader registration")
+	}
+	configReaders = append(configReaders, read)
+}
+
+// allConfigRegistries returns the registries that the settings files of every
+// package manager name for the project in dir.
+func allConfigRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
+	out := ConfigRegistries(fsys, dir)
+	for _, read := range configReaders {
+		out = append(out, read(fsys, dir)...)
+	}
+	return out
+}
+
 // npmrcRegistries reads the INI format of npm: "key = value" lines, comments
 // with ";" or "#", and optional quotes. Settings below a "[section]" are not
 // top-level settings, so npm ignores them.

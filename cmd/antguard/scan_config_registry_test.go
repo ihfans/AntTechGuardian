@@ -122,3 +122,53 @@ func TestRegistryLookupHonoursSettings(t *testing.T) {
 		}
 	}
 }
+
+// TestRegistryLookupWithoutLockfile: a package.json without a lockfile does not
+// tell the package manager, so the settings files of all of them keep a name
+// from the public registry.
+func TestRegistryLookupWithoutLockfile(t *testing.T) {
+	setClock(t, textNow)
+	f := newFakeNPM(t, nil) // it knows no package, so no answer is kept
+	db := newTestDB(t, textNow.Add(-time.Hour), testEcosystems)
+	const (
+		manifest = `{"name": "demo", "version": "1.0.0", "dependencies": {"@corp/tool": "1.0.0", "plain": "1.0.0"}}`
+		url      = "https://user:hidden-secret@npm.example.invalid/"
+	)
+	for _, tt := range []struct {
+		file, scoped, all string
+	}{
+		{".npmrc", "@corp:registry=" + url + "\n", "registry=" + url + "\n"},
+		{"bunfig.toml", "[install.scopes]\ncorp = \"" + url + "\"\n", "[install]\nregistry = \"" + url + "\"\n"},
+		{".yarnrc", "\"@corp:registry\" \"" + url + "\"\n", "registry \"" + url + "\"\n"},
+		{".yarnrc.yml", "npmScopes:\n  corp:\n    npmRegistryServer: " + url + "\n", "npmRegistryServer: " + url + "\n"},
+		{"pnpm-workspace.yaml", "packages: ['apps/*']\nregistries: {'@corp': '" + url + "'}\n", "packages: ['apps/*']\nregistry: " + url + "\n"},
+	} {
+		// In the directory of the package.json, and in the root of a workspace.
+		for _, dir := range []string{"", "apps/web/"} {
+			for content, want := range map[string][]string{"": {"@corp/tool", "plain"}, tt.scoped: {"plain"}, tt.all: nil} {
+				files := map[string]string{
+					"package.json":   `{"private": true, "workspaces": ["apps/*"]}`,
+					".antguard.yaml": "registries: {npm: ['https://registry.npmjs.org/']}\n",
+				}
+				files[dir+"package.json"] = manifest
+				if content != "" {
+					files[tt.file] = content
+				}
+				r := scanIn(t, temprepo.New(t, files, temprepo.Options{}), "scan", "--db-path", db, "--registry-lookup", "--output", "json")
+				if asked := f.asked(); !slices.Equal(asked, want) {
+					t.Errorf("%s in %q, content %q: the registry was told %q, want %q", tt.file, dir, content, asked, want)
+				}
+				if strings.Contains(r.stdout+r.stderr, "hidden-secret") {
+					t.Errorf("%s: the report has a credential", tt.file)
+				}
+				var reported []string
+				if content != "" {
+					reported = []string{"005 high https://npm.example.invalid"}
+				}
+				if got := integritySummary(decodeScan(t, r)); !slices.Equal(got, reported) {
+					t.Errorf("%s in %q, content %q: findings %q, want %q", tt.file, dir, content, got, reported)
+				}
+			}
+		}
+	}
+}

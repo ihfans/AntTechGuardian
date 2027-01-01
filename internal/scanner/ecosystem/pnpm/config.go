@@ -24,13 +24,17 @@ const maxIncludes = 100
 // nearest parent directory that has one. pnpm lets it win over the .npmrc, but
 // both are returned: they are only reported, and npm still reads the .npmrc.
 func configRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
-	out := npm.ConfigRegistries(fsys, dir)
+	return append(npm.ConfigRegistries(fsys, dir), ownRegistries(fsys, dir)...)
+}
+
+// ownRegistries returns the registries of the file that only pnpm reads.
+func ownRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
 	for d := path.Clean(dir); ; d = path.Dir(d) {
 		if p := path.Join(d, workspaceName); exists(fsys, p) {
-			return append(out, workspaceRegistries(fsys, p)...)
+			return workspaceRegistries(fsys, p)
 		}
 		if d == "." || d == "/" {
-			return out
+			return nil
 		}
 	}
 }

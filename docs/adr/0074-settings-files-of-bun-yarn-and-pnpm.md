@@ -17,7 +17,7 @@ antguard reported the registries that `.npmrc` and `.yarnrc.yml` name. Three oth
 ## Decision
 
 1. **The rules of ADR-0054 apply unchanged.** The registries are reported and never trusted: they are not allowed registries, do not make an internal name safe and are no public mirrors. Only scheme, host and port are shown. A file that cannot be read is `source_unreadable`, and a URL with a variable is `environment_variable`. Variables are not expanded.
-2. **A file counts for the package manager that reads it.** The adapter of each lockfile reads the files. A `bunfig.toml` next to a `package-lock.json` has no effect.
+2. **A file counts for the package manager that reads it.** The adapter of each lockfile reads the files. A `bunfig.toml` next to a `package-lock.json` has no effect. A `package.json` without a lockfile does not tell the package manager: when it declares an exact version ([ADR-0009](0009-npm-dependency-graph.md)), the files of all of them count, for its directory and for the workspaces above that list it. The adapters register their readers with the npm adapter for this.
 3. **Precedence does not hide a registry.** When two files name different registries, both are reported. Which one wins depends on the release, on the command and on settings of the machine, and the file that loses still counts for other package managers.
 4. **Yarn's own format, then YAML.** `.yarnrc` is read with the grammar of Yarn 1, which also accepts numbers and several settings in a line. Like Yarn, antguard tries YAML when that fails. All parent directories inside the scan count.
 5. **pnpm.** Each scope of a registry is kept. Entries for `cargo` and `pypi` are compared with the registries of those ecosystems. Included files are read when they are in the scan. Settings that come from a package are listed as `source_unreadable` when they can name a registry.
@@ -28,7 +28,7 @@ antguard reported the registries that `.npmrc` and `.yarnrc.yml` name. Three oth
 - A project with a private registry in one of these files gets a medium finding until the registry is listed under `registries`, and a high one when `registries` lists others only.
 - A file that the package manager accepts and the parser of antguard does not is listed as not checkable, and does not pass in silence.
 - The line of a registry in `bunfig.toml` is that of the first place with the same text, and missing when the URL is written with escapes: the TOML parser does not tell positions.
-- Not read: settings of the user or the machine, files that a `.yarnrc` names with `--use-yarnrc` or `--cwd`, `pnprServer` of pnpm, hooks that change settings, and settings for TLS and proxies. As before, `.npmrc` and `.yarnrc.yml` are read next to the lockfile only.
+- Not read: settings of the user or the machine, files that a `.yarnrc` names with `--use-yarnrc` or `--cwd`, `pnprServer` of pnpm, hooks that change settings, and settings for TLS and proxies. As before, `.npmrc` and `.yarnrc.yml` are read next to the lockfile only, or next to the `package.json` and in the root of its workspace when there is no lockfile.
 
 ## Alternatives considered
 

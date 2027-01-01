@@ -302,7 +302,10 @@ else under a familiar name. The checks read files only.
   | `.yarnrc.yml` next to the lockfile | Yarn 2 and later | `npmRegistryServer`, also under `npmScopes` |
   | `pnpm-workspace.yaml` next to the lockfile or in the nearest parent directory, and the files it includes | pnpm | `registry`, `registries`, `namedRegistries` |
 
-  When two files of one package manager name different registries, both are
+  A `package.json` without a lockfile does not tell the package manager. When
+  it declares an exact version, all of these files count, with "next to the
+  lockfile" meaning next to the `package.json` or in the root of a workspace
+  that lists it. When two files name different registries, both are
   reported. Only files inside the scanned directory are read.
 - **Indexes of Python tools.** The same holds for the package indexes in
   `[[tool.uv.index]]` and the older options of uv, `[[tool.poetry.source]]`,

@@ -50,7 +50,10 @@
 // that they can be reported (see [ConfigRegistries]). Nothing else in it is.
 // The adapters of Bun, pnpm and Yarn add the registries of the files that only
 // their package manager reads.
-// The same is done for a package.json with exact versions.
+//
+// A package.json without a lockfile does not tell the package manager. When it
+// has exact versions, the settings files of all of them count (see
+// [RegisterConfigRegistries]).
 //
 // The adapter never executes anything and rejects malformed input,
 // including duplicate JSON keys, instead of guessing.

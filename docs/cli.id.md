@@ -305,7 +305,10 @@ file.
   | `.yarnrc.yml` di sebelah lockfile | Yarn 2 ke atas | `npmRegistryServer`, juga di bawah `npmScopes` |
   | `pnpm-workspace.yaml` di sebelah lockfile atau di direktori induk terdekat, dan file yang disertakannya | pnpm | `registry`, `registries`, `namedRegistries` |
 
-  Jika dua file milik satu package manager menyebut registry yang berbeda,
+  `package.json` tanpa lockfile tidak menunjukkan package manager-nya. Jika
+  file itu mendeklarasikan versi persis, semua file di atas berlaku, dan "di
+  sebelah lockfile" berarti di sebelah `package.json` atau di root workspace
+  yang mencantumkannya. Jika dua file menyebut registry yang berbeda,
   keduanya dilaporkan. Hanya file di dalam direktori yang dipindai yang dibaca.
 - **Indeks tool Python.** Hal yang sama berlaku untuk indeks paket di
   `[[tool.uv.index]]` dan opsi lama uv, `[[tool.poetry.source]]`,

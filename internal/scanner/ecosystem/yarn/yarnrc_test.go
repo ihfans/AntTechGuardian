@@ -12,6 +12,7 @@ import (
 	"testing/fstest"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm"
 )
 
 func shownRefs(refs []domain.RegistryRef) (out []string) {
@@ -119,4 +120,21 @@ func FuzzYarnrcRegistries(f *testing.F) {
 			}
 		}
 	})
+}
+
+// TestManifestRegistriesOnce: a file that counts for a member and for the root
+// of its workspace is reported once.
+func TestManifestRegistriesOnce(t *testing.T) {
+	fsys := fstest.MapFS{
+		".yarnrc":               {Data: []byte("registry \"https://a.example/\"\n\"@s:registry\" \"https://b.example/\"\n")},
+		"package.json":          {Data: []byte(`{"workspaces": ["apps/*"]}`)},
+		"apps/web/package.json": {Data: []byte(`{"dependencies": {"x": "1.0.0"}}`)},
+	}
+	res, err := npm.Adapter{}.Parse(context.Background(), fsys, "apps/web/package.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Registries) != 2 || res.Registries[0].Location.Line != 1 || res.Registries[1].Location.Line != 2 {
+		t.Errorf("registries = %+v", res.Registries)
+	}
 }
