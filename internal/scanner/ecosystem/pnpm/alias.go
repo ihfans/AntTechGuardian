@@ -39,7 +39,7 @@ func (b *builder) checkAliases() {
 			return nil
 		}
 		m := b.doc.nodes[t].meta
-		if m.res.typ == "directory" {
+		if m.res.typ == "directory" || m.res.variations != nil {
 			return nil
 		}
 		real, _, _, err := b.identity(m)

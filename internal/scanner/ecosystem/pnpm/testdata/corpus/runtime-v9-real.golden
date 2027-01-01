@@ -1,0 +1,7 @@
+== pnpm-lock.yaml
+packages:
+  pkg:npm/husky@9.1.7 name="husky" scope=dev root integrity=sha512-5gs5ytaNj... at=pnpm-lock.yaml:20
+edges:
+requirement node@runtime:26.15.1 (runtime from nodejs.org, unofficial-builds.nodejs.org, not an npm package: not checked) dev at=pnpm-lock.yaml:25
+== classified graph
+  pkg:npm/husky@9.1.7 direct dev depth=1

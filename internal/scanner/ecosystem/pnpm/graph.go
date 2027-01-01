@@ -28,8 +28,10 @@ type builder struct {
 	pkgs  map[string]*domain.Package // package by dependency path
 	locs  map[string]domain.Location // location by name@version
 	local map[string]bool            // dependency paths of local directories
-	edges []edge
-	roots []edge // from is empty
+	// runtimes holds the declared scope of every runtime by dependency path.
+	runtimes map[string]domain.Scope
+	edges    []edge
+	roots    []edge // from is empty
 	// firstParty holds the scope of every local directory reached so far;
 	// queue holds the ones whose dependencies still have to be added as
 	// roots.
@@ -49,6 +51,7 @@ func (b *builder) build(ctx context.Context) error {
 	b.pkgs = make(map[string]*domain.Package, len(b.doc.nodes))
 	b.locs = make(map[string]domain.Location)
 	b.local = make(map[string]bool)
+	b.runtimes = make(map[string]domain.Scope)
 	b.firstParty = make(map[string]domain.Scope)
 	b.paths = slices.SortedFunc(maps.Keys(b.doc.nodes), func(a, c string) int {
 		return cmp.Or(cmp.Compare(b.doc.nodes[a].meta.line, b.doc.nodes[c].meta.line), strings.Compare(a, c))
@@ -93,6 +96,12 @@ func (b *builder) addNode(nd *node) error {
 	if m.res.typ == "directory" {
 		b.local[nd.depPath] = true
 		return nil
+	}
+	if m.res.variations != nil {
+		return b.addRuntime(nd)
+	}
+	if strings.Contains(m.key, "@runtime:") {
+		return fmt.Errorf("line %d: runtime %q has a resolution without archives for each platform", m.line, m.key)
 	}
 	name, version, unresolved, err := b.identity(m)
 	if err != nil {
@@ -399,7 +408,7 @@ func edgeScope(nd *node, d dep) domain.Scope {
 // addEdges records the dependency edges of one package.
 func (b *builder) addEdges(nd *node) error {
 	if _, ok := b.pkgs[nd.depPath]; !ok {
-		return nil // a local directory; its dependencies become roots
+		return nil // a local directory, whose dependencies become roots, or a runtime
 	}
 	for _, d := range nd.deps {
 		t, link, err := b.resolveRef(d)
@@ -413,6 +422,9 @@ func (b *builder) addEdges(nd *node) error {
 		if b.local[t] {
 			b.markFirstParty(t, scope)
 			continue
+		}
+		if _, ok := b.runtimes[t]; ok {
+			continue // listed on its own
 		}
 		b.edges = append(b.edges, edge{from: nd.depPath, to: t, scope: scope, line: d.line})
 	}
@@ -466,6 +478,10 @@ func (b *builder) addRootDeps(deps []dep, base domain.Scope, from *node) error {
 		scope = npm.Weaker(base, scope)
 		if b.local[t] {
 			b.markFirstParty(t, scope)
+			continue
+		}
+		if _, ok := b.runtimes[t]; ok {
+			b.useRuntime(t, scope)
 			continue
 		}
 		b.roots = append(b.roots, edge{to: t, scope: scope, line: d.line})

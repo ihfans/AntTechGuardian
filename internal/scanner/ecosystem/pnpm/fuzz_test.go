@@ -30,6 +30,11 @@ func FuzzParseLockfile(f *testing.F) {
 		if err != nil {
 			return
 		}
+		for i := range res.Requirements {
+			if err := res.Requirements[i].Validate(); err != nil {
+				t.Fatalf("invalid requirement %+v: %v", res.Requirements[i], err)
+			}
+		}
 		g := res.Graph
 		for _, k := range g.Keys() {
 			p, _ := g.Package(k)

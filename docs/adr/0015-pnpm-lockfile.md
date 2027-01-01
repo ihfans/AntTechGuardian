@@ -81,6 +81,17 @@ Several choices are not dictated by the format:
    per member. A `package.json` the lockfile does not list is still
    reported on its own. `pnpm-workspace.yaml` is not read: the importers
    are the authoritative list of members.
+8. **Runtimes.** pnpm can install the JavaScript runtime of a project. Its
+   entry (`node@runtime:24.1.0`, also `bun` and `deno`) has a resolution of
+   type `variations`: a list with one archive, its URL and its hash per
+   platform. A runtime is not a package of the npm registry, and the npm
+   package called `node` is something else, so it gets no npm Package URL and
+   no graph node. It is an unresolved requirement (ADR-0011) without a name,
+   whose text gives the entry, the servers of the archives and the fact that
+   it is not checked. Like other dependencies without advisories, it does not
+   change the exit code. Only this exact shape is accepted: another key, a
+   nested kind other than `binary`, an archive format other than `tarball` and
+   `zip`, a missing hash or an unknown field stays a parse error.
 
 ## Consequences
 
@@ -94,6 +105,8 @@ Several choices are not dictated by the format:
 - Lockfiles from pnpm 6 and older (5.3 and below) and from pnpm
   development versions with a new format fail closed until they are
   supported.
+- Vulnerabilities of an installed runtime are not reported, and its archives are
+  not compared with a list of allowed servers.
 - Packages bundled inside another package's tarball are not listed by
   pnpm and stay invisible.
 - The YAML library is `go.yaml.in/yaml/v3` (MIT and Apache-2.0), which was

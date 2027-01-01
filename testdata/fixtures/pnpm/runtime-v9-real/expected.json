@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "description": "Lockfile with a Node.js runtime that pnpm installs (resolution type variations, one archive per platform), cut down from a public project. The other package of the file is read, and the runtime is listed as an unresolved dependency that is not checked.",
+  "ecosystem": "pnpm",
+  "inputs": [
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "exit_code": 0,
+  "packages": [
+    {
+      "name": "husky",
+      "version": "9.1.7",
+      "direct": true,
+      "source": "pnpm-lock.yaml"
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "status": "complete",
+    "parsed": [
+      "package.json",
+      "pnpm-lock.yaml"
+    ]
+  },
+  "tags": [
+    "pnpm",
+    "lockfile-v9",
+    "runtime"
+  ]
+}

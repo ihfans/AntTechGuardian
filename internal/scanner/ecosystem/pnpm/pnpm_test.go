@@ -117,6 +117,9 @@ func TestCorpus(t *testing.T) {
 					continue
 				}
 				dump.WriteString(dumpParse(r.Graph))
+				for _, q := range r.Requirements {
+					fmt.Fprintf(&dump, "requirement %s %s at=%s:%d\n", q.Source, scopeName(q.Scope), q.Location.Path, q.Location.Line)
+				}
 			}
 			dump.WriteString("== classified graph\n")
 			dump.WriteString(dumpGraph(res))
@@ -547,7 +550,6 @@ func TestMalformed(t *testing.T) {
 		"no resolution":       {v9 + "packages:\n  a@1.0.0: {}\n", "no resolution"},
 		"empty resolution":    {v9 + "packages:\n  a@1.0.0: {resolution: {}}\n", "neither an integrity"},
 		"unknown resolution":  {v9 + "packages:\n  a@1.0.0: {resolution: {integrity: x, mirror: y}}\n", "unknown field"},
-		"variations":          {v9 + "packages:\n  node@runtime:22.0.0: {resolution: {type: variations}}\n", `unsupported type "variations"`},
 		"git without commit":  {v9 + "packages:\n  a@git+x: {resolution: {type: git, repo: x}}\n", "repo and a commit"},
 		"dir without path":    {v9 + "packages:\n  a@file:x: {resolution: {type: directory}}\n", "needs a directory"},
 		"registry range":      {v9 + "packages:\n  a@^1.0.0: {resolution: {integrity: x}}\n", "no exact version"},
@@ -715,7 +717,7 @@ func TestParseHonoursContext(t *testing.T) {
 	for i := range 3 * checkEvery {
 		fmt.Fprintf(&b, "  p%d@1.0.0: {}\n", i)
 	}
-	_, err = parseLockfile(ctx, files(), lockfileName, []byte(b.String()))
+	_, _, err = parseLockfile(ctx, files(), lockfileName, []byte(b.String()))
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled", err)
 	}

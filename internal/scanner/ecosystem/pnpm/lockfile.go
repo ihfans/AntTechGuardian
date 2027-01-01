@@ -74,6 +74,7 @@ type importer struct {
 // resolution says where a package is fetched from.
 type resolution struct {
 	integrity, tarball, typ, directory, repo, commit, subpath string
+	variations                                                *variations
 }
 
 // meta is the metadata of one package: a "packages" entry.
@@ -103,27 +104,30 @@ type document struct {
 	nodes     map[string]*node
 }
 
-// parseLockfile parses a pnpm-lock.yaml into a dependency graph.
-func parseLockfile(ctx context.Context, fsys fs.FS, file string, data []byte) (*domain.DependencyGraph, error) {
+// parseLockfile parses a pnpm-lock.yaml into a dependency graph and the
+// dependencies that are not packages of the graph.
+func parseLockfile(ctx context.Context, fsys fs.FS, file string, data []byte) (*domain.DependencyGraph, []domain.Requirement, error) {
 	docs, err := loadDocuments(data)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	g := domain.NewDependencyGraph()
+	var reqs []domain.Requirement
 	for _, root := range docs {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		d, err := parseDocument(ctx, root)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		b := &builder{file: file, fsys: fsys, doc: d, g: g}
 		if err := b.build(ctx); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
+		reqs = append(reqs, b.runtimeRequirements()...)
 	}
-	return g, nil
+	return g, reqs, nil
 }
 
 // parseDocument reads one lockfile document.
@@ -473,7 +477,14 @@ func (m *meta) parseField(field string, f *yaml.Node, what string) error {
 // parse reads a "resolution" mapping. Unknown keys are rejected: a new
 // kind of source must not be mistaken for a registry package.
 func (r *resolution) parse(f *yaml.Node, what string) error {
+	fields := 0
 	err := eachPair(f, what, func(key string, _ int, v *yaml.Node) error {
+		fields++
+		if key == "variants" {
+			var err error
+			r.variations, err = parseVariations(v, what+"."+key)
+			return err
+		}
 		s, err := scalar(v, what+"."+key)
 		if err != nil {
 			return err
@@ -503,7 +514,14 @@ func (r *resolution) parse(f *yaml.Node, what string) error {
 	if err != nil {
 		return err
 	}
+	if r.variations != nil && r.typ != "variations" {
+		return fmt.Errorf("%s has variants but the type %q", what, r.typ)
+	}
 	switch r.typ {
+	case "variations":
+		if r.variations == nil || fields != 2 {
+			return fmt.Errorf("%s: a variations resolution needs variants and nothing else", what)
+		}
 	case "":
 		if r.integrity == "" && r.tarball == "" {
 			return fmt.Errorf("%s has neither an integrity nor a tarball", what)
