@@ -4,7 +4,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-25
-- **Amended:** 2026-12-26 (decisions 8 and 9), 2027-01-01 (decision 8 also applies to `AG-CI-005`)
+- **Amended:** 2026-12-26 (decisions 8 and 9), 2027-01-01 (decision 8 also applies to `AG-CI-005`), 2027-01-02 (decision 10)
 
 ## Context
 
@@ -23,8 +23,9 @@ The rule also listed a reusable workflow that checks out a pull request as not c
 7. **`access_from_caller` covers commands too:** `gh pr checkout`, and `git checkout`, `switch`, `reset`, `merge` or `pull` in a step that names a pull request. `git merge-base` and similar commands are not a checkout.
 8. **A job waits for a check only as far as its condition says.** GitHub skips a job when one it needs, directly or through others, failed or was skipped, unless its condition calls `success()`, `always()`, `failure()` or `cancelled()`. Such a condition is evaluated for the case that every check among the needed jobs kept the outsider out: a job whose steps check ends with `failure`, one whose own condition checks is `skipped`. If the condition can still hold, the job is not behind the check. `always() && needs.check.result == 'success'` is behind it. `always() && !contains(needs.*.result, 'failure')` is behind a check that fails, but not behind one that is skipped. A result that is not known, such as an output or the result of a job without a visible check, may come from a check and counts as one.
 9. **A fetch is followed to later steps of the job.** The rule keeps the names under which `git` stores a fetched pull request: `FETCH_HEAD`, which the next fetch replaces and which stands for the first refspec; the local branch or remote ref that a refspec names, also with `*`; branches and tags made from these; the commit; and every branch of a remote that is the repository of the pull request. A later `git checkout`, `switch`, `reset`, `merge` or `pull` of such a name is a checkout. Variables are replaced by the `env` of the step, the job and the workflow, so `pr-$NUMBER` and `pr-${{ github.event.number }}` can be the same name. A name is only forgotten when a command that certainly runs replaces it. As for other `git` commands, the finding has level medium. The same applies to `access_from_caller`.
+10. **`AG-CI-005` evaluates the condition of a step like that of a job.** After a check in the same job, the condition of a later step is evaluated as in decision 8, for the case that this check failed: `success()` is false, `always()` and `failure()` are true, `job.status` is `failure`, and so are `outcome` and `conclusion` of the check. With several checks, each is looked at on its own. `always()`, `!cancelled()` and `success() || failure()` are not behind the check; `!failure()` and `always() && steps.check.outcome == 'success'` are. A check with `continue-on-error: true` stops neither its job nor the jobs that need it, so it does not count. If `continue-on-error` is an expression whose value the file does not show, the check counts and the finding stays possible.
 
-The rule about script injection (`AG-CI-005`) keeps its own, wider definition of a check: any condition on who caused the event counts. Whether a job waits for such a check in a job it needs is decided as in decision 8.
+The rule about script injection (`AG-CI-005`) keeps its own, wider definition of a check: any condition on who caused the event counts. Whether a job waits for such a check in a job it needs is decided as in decision 8, and whether a step waits for one in its own job as in decision 10.
 
 ## Consequences
 
@@ -34,7 +35,10 @@ The rule about script injection (`AG-CI-005`) keeps its own, wider definition of
 - Whether a step is a check is still decided by words such as `permission` in its values. An unrelated step with such a word lowers a finding. In a step that changes the mode or owner of files, such as `chmod`, the word `permission` does not count.
 - Since the amendment, findings go from medium to high for a job with `always()` or a similar function that runs although the check failed. New medium findings appear for a fetch and a checkout in two steps.
 - Since 2027-01-01 the same holds for `AG-CI-005`: a script injection in a job that runs although the check failed goes from medium to high. A condition that is not understood still counts as waiting for the check.
-- Not detected: checkouts in scripts; names that a script computes (`SHA=$(git rev-parse FETCH_HEAD)`) or hands over through `GITHUB_ENV`; `git worktree add`, `rebase`, `cherry-pick`, `restore` and `archive`; repositories outside the workspace or in a directory that a variable names. That a later step returns to the code of the repository with `git checkout main` is not followed, and neither is `continue-on-error`.
+- Since 2027-01-02 the same holds for a step that runs although a check in its own job failed. The results of `AG-CI-003` did not change. On 2,975 workflow files of 120 public repositories no result changed. Among 768 public workflow files chosen by a code search for these conditions, one finding went from medium to high: a step with `always()` after a step that refuses users without write access.
+- `AG-CI-003` still decides by the words in the condition of a step (decision 4), so it takes `!failure()` for a condition that ignores a failed check.
+- For `AG-CI-005`, a step that asks for the result of a check with `continue-on-error` is always possible and never certain, also when it asks for the failure or for `conclusion`, which is then `success` for everybody. `continue-on-error` of a whole job is not looked at.
+- Not detected: checkouts in scripts; names that a script computes (`SHA=$(git rev-parse FETCH_HEAD)`) or hands over through `GITHUB_ENV`; `git worktree add`, `rebase`, `cherry-pick`, `restore` and `archive`; repositories outside the workspace or in a directory that a variable names. That a later step returns to the code of the repository with `git checkout main` is not followed, and neither is `continue-on-error` for `AG-CI-003`.
 
 ## Alternatives considered
 

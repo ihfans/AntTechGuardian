@@ -428,7 +428,11 @@ kelemahan konfigurasi, bukan kerentanan yang sudah diketahui.
   yang hanya mengecualikan bot, tidak dihitung di aturan itu. Untuk `AG-CI-003`
   dan `AG-CI-005`, pemeriksaan di job lain tidak dihitung bila job ini tetap
   berjalan, misalnya dengan `if: always()`. Tambahkan hasilnya ke kondisi:
-  `always() && needs.check.result == 'success'` ([ADR-0056](adr/0056-checks-before-a-build.md)).
+  `always() && needs.check.result == 'success'`. Hal yang sama berlaku untuk
+  step dengan kondisi seperti itu setelah pemeriksaan di job yang sama:
+  `always() && steps.check.outcome == 'success'`. Untuk `AG-CI-005`,
+  pemeriksaan dengan `continue-on-error: true` juga tidak dihitung
+  ([ADR-0056](adr/0056-checks-before-a-build.md)).
 - **Lockfile.** Action yang tercatat di `.github/workflows/actions.lock`
   dianggap sudah di-pin. Pemanggilan reusable workflow tidak dicakup file itu.
 - **Tidak diperiksa.** Laporan mencantumkan apa yang tidak bisa diputuskan,

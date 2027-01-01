@@ -9,9 +9,9 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/githubactions"
 )
 
-// A job waits for the jobs it needs, but whether it also runs after one of
-// them failed or was skipped is decided by its condition. This file holds
-// what the rules need to know about that.
+// A job waits for the jobs it needs, and a step for the steps before it, but
+// whether it also runs after one of them failed or was skipped is decided by
+// its condition. This file holds what the rules need to know about that.
 
 // ending says how a job can end for an outsider whom a check keeps out.
 type ending struct {
@@ -31,16 +31,22 @@ type ending struct {
 func (e ending) stops() bool { return e.fails || e.skips }
 
 // stopped is the situation of a job when the checks among the jobs it needs
-// keep the outsider out.
+// keep the outsider out, or of a step after a check in the same job did.
 type stopped struct {
 	// results holds needs.ID.result, by lower-case ID, of the direct needs
 	// that do not succeed.
 	results map[string]string
 	// all is true when results holds every direct need.
 	all bool
-	// failed is true when one of the jobs before failed.
+	// failed is true when one of the jobs or steps before failed.
 	failed bool
+	// step is the check that failed in the same job; nil for a job.
+	step *githubactions.Step
 }
+
+// failedStep returns the situation of the later steps of a job after a check
+// in one of its steps failed.
+func failedStep(s *githubactions.Step) *stopped { return &stopped{failed: true, step: s} }
 
 // afterChecks returns the situations in which a job can start when the
 // checks among its needs keep an outsider out; none without such a check. A
@@ -81,8 +87,8 @@ func (w *workflow) afterChecks(j *githubactions.Job, event string, checkout bool
 	return out
 }
 
-// runsAfterCheck reports whether an outsider gets a job with the condition
-// to run although a check among its needs keeps them out.
+// runsAfterCheck reports whether an outsider gets a job or a step with the
+// condition to run although a check before it keeps them out.
 func (c condition) runsAfterCheck(s scope, situations []*stopped) bool {
 	if c.expr == nil || !c.hasStatus() {
 		return false // GitHub adds "success() &&"
@@ -103,9 +109,18 @@ func (c condition) hasStatus() bool {
 	return found
 }
 
-// result returns needs.ID.result when it is known.
+// result returns needs.ID.result, or how the failed step and with it the job
+// ended, when it is known.
 func (s *stopped) result(path []string) (string, bool) {
-	if s == nil || len(path) != 3 || path[0] != "needs" || path[2] != "result" {
+	if s == nil {
+		return "", false
+	}
+	if s.step != nil {
+		failed := refText(path) == "job.status" || len(path) == 3 && path[0] == "steps" &&
+			strings.EqualFold(path[1], s.step.ID) && (path[2] == "outcome" || path[2] == "conclusion")
+		return "failure", failed
+	}
+	if len(path) != 3 || path[0] != "needs" || path[2] != "result" {
 		return "", false
 	}
 	r, ok := s.results[path[1]]

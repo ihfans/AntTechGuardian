@@ -54,6 +54,15 @@ func TestHostileFiles(t *testing.T) {
 			}
 			return b.String()
 		}(), false},
+		"many checks before steps that always run": {head + "jobs:\n  a:\n    steps:\n" + func() string {
+			var b strings.Builder
+			for i := range 4000 {
+				fmt.Fprintf(&b, "      - {id: c%d, run: gh api permission}\n      - {if: 'always() && steps.c%d.outcome == 1', run: 'echo ${{ github.event.issue.title }}'}\n", i, i)
+			}
+			return b.String()
+		}(), true},
+		"unnamed checks before steps that always run": {head + "jobs:\n  a:\n    steps:\n" +
+			many("      - run: gh api permission\n      - {if: always(), run: 'echo ${{ github.event.issue.title }}'}\n", 4000), false},
 		"git words": {head + "jobs:\n  a:\n    steps:\n      - run: " + many("git gh pr ", 100000) + "\n", false},
 	} {
 		t.Run(name, func(t *testing.T) {

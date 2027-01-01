@@ -146,7 +146,8 @@ var (
 
 // isCheck reports whether a step may stop the job for outsiders. With
 // checkout, the view of [scope.checkout], the condition of the step itself
-// does not count as one: it only skips this step.
+// does not count as one: it only skips this step. Without it, a step whose
+// failure the job certainly ignores stops nobody.
 func (w *workflow) isCheck(s *githubactions.Step, checkout bool) bool {
 	k := guardKey{s, checkout}
 	found, ok := w.guard[k]
@@ -162,6 +163,9 @@ func (w *workflow) isCheck(s *githubactions.Step, checkout bool) bool {
 			return checkRe.MatchString(t)
 		}) || (strings.Contains(s.Run.Text, "exit") || checkout && strings.Contains(with(s, "script"), "setFailed")) &&
 			parseCondition(s.If.Text).guards(scope{})
+		if !checkout && parseCondition(s.ContinueOnError.Text).eval(scope{}) == yes {
+			found = false
+		}
 		w.guard[k] = found
 	}
 	return found

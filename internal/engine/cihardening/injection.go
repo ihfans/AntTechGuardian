@@ -85,7 +85,10 @@ type verdict struct {
 func (w *workflow) injections() {
 	for _, j := range w.file.Jobs {
 		var access *bool
-		guarded := false
+		unnamed := false
+		// The situations after each earlier step that may have stopped the
+		// job for outsiders.
+		var failed []*stopped
 		for _, s := range j.Steps {
 			script := s.Run
 			if script.Text == "" && usesAction(s, "actions/github-script") {
@@ -100,20 +103,46 @@ func (w *workflow) injections() {
 					a := w.access(j)
 					access = &a
 				}
-				w.script(j, s, script, *access, guarded)
+				w.script(j, s, script, *access, failed)
 			}
-			guarded = guarded || w.isCheck(s, false)
+			// Steps without an ID cannot be told apart by a condition.
+			if w.isCheck(s, false) && (s.ID != "" || !unnamed) {
+				failed = append(failed, failedStep(s))
+				unnamed = unnamed || s.ID == ""
+			}
 		}
 	}
 }
 
 // script checks the expressions of one script. They are replaced by their
-// value before the shell or the interpreter reads the script.
-func (w *workflow) script(j *githubactions.Job, s *githubactions.Step, script githubactions.Value, access, guarded bool) {
+// value before the shell or the interpreter reads the script. failed holds the
+// situations after the checks in earlier steps of the job.
+func (w *workflow) script(j *githubactions.Job, s *githubactions.Step, script githubactions.Value, access bool, failed []*stopped) {
 	cond := parseCondition(s.If.Text)
 	envs := []map[string]githubactions.Value{s.Env, j.Env, w.file.Env}
 	if !w.meter.spend(len(script.Text)) {
 		return
+	}
+	// The events with which an outsider may reach the step.
+	type view struct {
+		scope
+		guarded bool
+	}
+	var views []view
+	for _, event := range w.events {
+		if !w.meter.spend(len(s.If.Text) * len(failed)) {
+			return
+		}
+		sc := scope{event: event, envs: envs, meter: w.meter}
+		r := w.reachable(j, event, false)
+		if r.never || cond.eval(sc) == no {
+			continue
+		}
+		guarded := cond.mayExclude(sc)
+		if len(failed) > 0 {
+			guarded = !cond.runsAfterCheck(sc, failed)
+		}
+		views = append(views, view{sc, r.guarded || guarded})
 	}
 	for _, p := range split(script.Text) {
 		if p.expr == nil && !p.bad {
@@ -129,16 +158,12 @@ func (w *workflow) script(j *githubactions.Job, s *githubactions.Step, script gi
 		}
 		// The strongest verdict per context over all events.
 		found := map[string]verdict{}
-		for _, event := range w.events {
+		for _, at := range views {
 			if !w.meter.spend(partCost + len(p.text)) {
 				return
 			}
-			sc := scope{event: event, envs: envs, meter: w.meter}
-			r := w.reachable(j, event, false)
-			if r.never || cond.eval(sc) == no {
-				continue
-			}
-			for _, f := range sc.flows(p.expr) {
+			event := at.event
+			for _, f := range at.flows(p.expr) {
 				if f.path != nil && followable(f.path, event) {
 					w.c.gap(RuleInjection, GapValue, loc)
 				}
@@ -146,7 +171,7 @@ func (w *workflow) script(j *githubactions.Job, s *githubactions.Step, script gi
 				if len(events) == 0 || event != "" && !slices.Contains(events, event) {
 					continue
 				}
-				v := w.judge(event, access, r.guarded || guarded || cond.mayExclude(sc))
+				v := w.judge(event, access, at.guarded)
 				if name := refText(f.path); v.level > found[name].level {
 					found[name] = v
 				}

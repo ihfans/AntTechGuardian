@@ -1,0 +1,26 @@
+# Steps that no outsider gets to run, although they do not wait for the check.
+on: [issues, workflow_dispatch]
+permissions:
+  issues: write
+jobs:
+  manual:
+    runs-on: ubuntu-latest
+    steps:
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - if: always() && github.event_name == 'workflow_dispatch'
+        run: echo "${{ github.event.issue.title }}"
+      - if: ${{ !cancelled() && github.event_name != 'issues' }}
+        run: echo "${{ github.event.issue.title }}"
+      - if: (success() || failure()) && github.event_name == 'workflow_dispatch'
+        run: echo "${{ github.event.issue.title }}"
+  # The text is not pasted into the script.
+  env:
+    runs-on: ubuntu-latest
+    steps:
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - if: always()
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        run: echo "$TITLE"

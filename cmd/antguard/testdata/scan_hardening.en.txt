@@ -1,4 +1,4 @@
-CI hardening (workflows examined: 29, action files: 3, findings: 184). These are settings to tighten, not known vulnerabilities:
+CI hardening (workflows examined: 30, action files: 3, findings: 225). These are settings to tighten, not known vulnerabilities:
   [▲ HIGH] AG-CI-003
       code of a pull request is checked out and run in a job that has access to secrets or a writable token
       in .github/workflows/checkout-after-check.yml:38: job always, event pull_request_target, github.event.pull_request.head.sha
@@ -218,8 +218,92 @@ CI hardening (workflows examined: 29, action files: 3, findings: 184). These are
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-005
       text that an outsider can choose is pasted into a script, where it can add commands
-      in .github/workflows/injection-after-check.yml:44: job no-check, event issues, github.event.issue.title
+      in .github/workflows/injection-after-check-step.yml:35: job always, event issues, github.event.issue.title
       fix: pass the value through "env" and use it in the script as a quoted variable
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:42: job always-expression, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:49: job not-cancelled, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:56: job not-cancelled-expression, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:64: job cancelled, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:71: job on-failure, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:78: job success-or-failure, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:85: job not-success, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:114: job not-not-always, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:122: job always-action, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:129: job always-or, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:150: job always-failed, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:157: job failed-index, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:178: job always-job-failed, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:208: job ignored, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:215: job ignored-expression, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:262: job second-check, step explain, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:268: job order, step before, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:273: job order, step always, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:278: job order, step script, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check-step.yml:291: job needs-ignored, event issues, github.event.issue.title
+      policy: FAILS the scan (severity-threshold)
+  [▲ HIGH] AG-CI-005
+      text that an outsider can choose is pasted into a script, where it can add commands
+      in .github/workflows/injection-after-check.yml:44: job no-check, event issues, github.event.issue.title
       policy: FAILS the scan (severity-threshold)
   [▲ HIGH] AG-CI-005
       text that an outsider can choose is pasted into a script, where it can add commands
@@ -683,6 +767,86 @@ CI hardening (workflows examined: 29, action files: 3, findings: 184). These are
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-005
       text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:13: job default, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:20: job success, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:28: job own-condition, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:93: job not-failure, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:100: job always-success, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:107: job not-failure-nor-cancelled, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:136: job always-outcome, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:143: job always-conclusion, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:164: job always-output, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:171: job always-job-status, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:185: job always-actor, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:192: job always-association, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:200: job not-understood, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:222: job not-ignored, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:230: job maybe-ignored, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:239: job ignored-outcome, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:249: job other-outcome, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:259: job second-check, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:270: job order, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
+      in .github/workflows/injection-after-check-step.yml:285: job needs-check, event issues, github.event.issue.title
+      policy: warning (severity-threshold)
+  [● MEDIUM] AG-CI-005
+      text that an outsider may be able to choose is pasted into a script: a condition, an environment or an earlier check may keep outsiders out; check that it does
       in .github/workflows/injection-after-check.yml:34: job plain, event issues, github.event.issue.title
       policy: warning (severity-threshold)
   [● MEDIUM] AG-CI-005
@@ -856,7 +1020,7 @@ CI hardening (workflows examined: 29, action files: 3, findings: 184). These are
       in .github/workflows/permissions-not-set.yml:6: job second
       policy: warning (severity-threshold)
   Not checked (this is not a pass):
-    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 114)
+    AG-CI-001: whether a pinned commit belongs to the named repository and not to a fork of it, which needs the network (places: 115)
     AG-CI-003: a reusable workflow or an action checks out a pull request; its caller decides whether secrets are within reach (places: 7)
     AG-CI-003: which code is checked out is only known when the workflow runs (places: 3)
     AG-CI-003: the commit of a pull request is passed to another workflow or a local action, which is not followed (places: 3)

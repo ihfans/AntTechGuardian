@@ -419,7 +419,11 @@ weaknesses of the configuration, not known vulnerabilities.
   does not count there. For `AG-CI-003` and `AG-CI-005`, a check in another
   job does not count when the job runs anyway, as with `if: always()`. Add the
   result to the condition:
-  `always() && needs.check.result == 'success'` ([ADR-0056](adr/0056-checks-before-a-build.md)).
+  `always() && needs.check.result == 'success'`. The same applies to a step
+  with such a condition after a check in its own job:
+  `always() && steps.check.outcome == 'success'`. For `AG-CI-005`, a check with
+  `continue-on-error: true` does not count either
+  ([ADR-0056](adr/0056-checks-before-a-build.md)).
 - **Lockfile.** Actions recorded in `.github/workflows/actions.lock` count as
   pinned. Calls of reusable workflows are not covered by that file.
 - **Not checked.** The report lists what the rules could not decide, for

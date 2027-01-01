@@ -38,6 +38,7 @@ jobs:
         id: r
         if: always()
         working-directory: sub
+        continue-on-error: true
         env: { B: "2" }
         run: |
           one
@@ -67,10 +68,10 @@ jobs:
 		t.Fatalf("job = %+v", j)
 	}
 	s := j.Steps[0]
-	if s.ID != "r" || s.Name != "run" || s.If.Text != "always()" || s.WorkingDirectory != "sub" || s.Env["B"].Text != "2" || s.Run.Text != "one\ntwo\n" {
+	if s.ID != "r" || s.Name != "run" || s.If.Text != "always()" || s.WorkingDirectory != "sub" || s.ContinueOnError.Text != "true" || s.Env["B"].Text != "2" || s.Run.Text != "one\ntwo\n" {
 		t.Errorf("step = %+v", s)
 	}
-	if a, b := s.Run.LineAt(0), s.Run.LineAt(strings.Index(s.Run.Text, "two")); a != 23 || b != 24 {
+	if a, b := s.Run.LineAt(0), s.Run.LineAt(strings.Index(s.Run.Text, "two")); a != 24 || b != 25 {
 		t.Errorf("lines of the script: %d, %d", a, b)
 	}
 	if u := j.Steps[1]; u.Uses.Text != "a/b@v1" || u.With["ref"].Text != "main" || j.Steps[3].Run.Text != "three" {

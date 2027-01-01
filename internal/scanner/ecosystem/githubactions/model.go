@@ -111,6 +111,9 @@ type Step struct {
 	Env      map[string]Value
 	// WorkingDirectory is the directory of the step itself.
 	WorkingDirectory string
+	// ContinueOnError says whether the job goes on after the step failed. It
+	// can be an expression.
+	ContinueOnError Value
 	// Strings are all values of the step.
 	Strings []string
 
@@ -349,13 +352,14 @@ func (w *walker) step(n *yaml.Node, line int) (*Step, error) {
 	if s := w.stepOf[n]; s != nil {
 		return s, w.readText(line, s.size)
 	}
-	es, err := lookup(n, "id", "name", "if", "uses", "with", "run", "env", "working-directory")
+	es, err := lookup(n, "id", "name", "if", "uses", "with", "run", "env", "working-directory", "continue-on-error")
 	if err != nil {
 		return nil, err
 	}
 	s := &Step{
 		ID: value(es[0].val).Text, Name: value(es[1].val).Text, Line: line,
 		Uses: value(es[3].val), With: values(es[4].val), Env: values(es[6].val), WorkingDirectory: value(es[7].val).Text,
+		ContinueOnError: value(es[8].val),
 	}
 	if s.If, err = scalar(es[2].val, "if"); err != nil {
 		return nil, err
