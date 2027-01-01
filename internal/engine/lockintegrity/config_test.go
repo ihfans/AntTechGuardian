@@ -74,6 +74,12 @@ func TestRegistryOfConfigurationFileAllowed(t *testing.T) {
 	if got := outcome(check(t, in)); !slices.Equal(got, []string{"005 high registry_not_configured"}) {
 		t.Errorf("public registry instead of the configured one: %q", got)
 	}
+	// A line that names a registry for several scopes is one piece of evidence.
+	one, two := configRef("https://npm.example.invalid/"), configRef("https://npm.example.invalid/")
+	one.Scope, two.Scope = "@a", "@b"
+	if res := check(t, Input{Registries: []domain.RegistryRef{one, two}}); len(res.Findings) != 1 || len(res.Findings[0].Evidence) != 1 {
+		t.Errorf("two scopes: %+v", res.Findings)
+	}
 	// The file adds no trust: a package from its registry is still foreign.
 	in = Input{Registries: []domain.RegistryRef{configRef("https://npm.example.invalid/")}, Packages: []domain.Package{pkg(t, domain.EcosystemNPM, "a", "1.0.0",
 		at("package-lock.json", domain.Origin{Resolved: "https://npm.example.invalid/a/-/a-1.0.0.tgz", Integrity: sri}))}}

@@ -47,6 +47,8 @@
 // The registries that an .npmrc next to a lockfile names are returned, for
 // this adapter and those of the other package managers that read the file, so
 // that they can be reported (see [ConfigRegistries]). Nothing else in it is.
+// The adapters of Bun, pnpm and Yarn add the registries of the files that only
+// their package manager reads.
 //
 // The adapter never executes anything and rejects malformed input,
 // including duplicate JSON keys, instead of guessing.

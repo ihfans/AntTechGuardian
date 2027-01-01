@@ -144,9 +144,9 @@ const (
 	// without verifying its TLS certificate.
 	RegistryTrustedHost RegistryKind = "trusted_host"
 	// RegistryConfig: a registry named by a configuration file of a package
-	// manager (.npmrc, .yarnrc.yml). It is only reported, and never used to
-	// decide where a package comes from. The URL is empty when the file could
-	// not be read.
+	// manager (such as .npmrc, .yarnrc.yml or bunfig.toml). It is only
+	// reported, and never used to decide where a package comes from. The URL
+	// is empty when the file could not be read.
 	RegistryConfig RegistryKind = "package_manager_config"
 )
 

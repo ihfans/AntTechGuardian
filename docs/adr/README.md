@@ -69,6 +69,7 @@ Each ADR uses the same sections: Title, Status, Date, Context, Decision, Consequ
 | [0068](0068-npm-release-dates.md) | Release dates of npm packages from the registry | Accepted |
 | [0069](0069-provenance-claims.md) | Provenance of the registries is shown, not trusted | Accepted |
 | [0070](0070-bounds-that-are-not-versions.md) | Bounds that are not versions, and ranges with several ends | Accepted |
+| [0074](0074-settings-files-of-bun-yarn-and-pnpm.md) | Settings files of Bun, Yarn 1 and pnpm | Accepted |
 
 ## Adding an ADR
 

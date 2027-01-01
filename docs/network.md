@@ -86,7 +86,7 @@ antguard uses the proxy in `HTTPS_PROXY`, except for hosts in `NO_PROXY`. If the
 | --- | --- |
 | is declared under [`internal_packages`](cli.md#dependency-confusion) | `internal_package` |
 | comes from another registry, a mirror (also a declared or a public one), git, a file or a URL | `other_registry` |
-| has a scope for which an `.npmrc` or `.yarnrc.yml` next to the lockfile names another registry, or that file names another one for all packages, or cannot be read | `other_registry` |
+| has a scope for which a [settings file](cli.md#lockfile-integrity) of npm, pnpm, Yarn or Bun in the project names another registry, or that file names another one for all packages, or cannot be read | `other_registry` |
 | is in a file that does not record where packages come from, such as `pnpm-lock.yaml`, `bun.lock` and the `yarn.lock` of Yarn 2 and later | `registry_not_recorded` |
 
 If all npm packages of the project come from the public registry, say so with `registries: {npm: ["https://registry.npmjs.org"]}` in `.antguard.yaml`. Names of the last row are then sent too. The same holds for PyPI: `poetry.lock` and `pdm.lock` can leave the index out, and `registries: {pypi: ["https://pypi.org/simple"]}` states it. If a scanned file names another index as well, such names are still not sent.

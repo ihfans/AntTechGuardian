@@ -265,7 +265,17 @@ func Check(in Input, now time.Time) (*Result, error) {
 	for i := range in.Requirements {
 		c.requirement(&in.Requirements[i])
 	}
+	configured := map[domain.RegistryRef]bool{}
 	for _, r := range in.Registries {
+		if r.Kind == domain.RegistryConfig {
+			// One line can name a registry for several scopes.
+			line := r
+			line.Scope = ""
+			if configured[line] {
+				continue
+			}
+			configured[line] = true
+		}
 		c.declared(r)
 	}
 	c.reportHashes()

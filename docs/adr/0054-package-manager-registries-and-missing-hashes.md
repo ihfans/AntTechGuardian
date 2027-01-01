@@ -24,7 +24,7 @@ Three reports of the lockfile integrity rules ([ADR-0023](0023-lockfile-integrit
 - A file-level finding that was accepted covers further missing hashes in that file. Regenerating the lockfile is the better answer.
 - An attacker who removes most hashes of a file gets one finding of the same level instead of many.
 - A project whose `.npmrc` names a private registry gets a medium finding until the registry is configured, also when no lockfile entry shows its host. That is a warning under the default policy.
-- Not read: `.yarnrc` of Yarn 1, `bunfig.toml`, registries in `pnpm-workspace.yaml`, settings of the user or the machine, and settings such as `strict-ssl`.
+- Not read: settings of the user or the machine, and settings such as `strict-ssl`. `.yarnrc` of Yarn 1, `bunfig.toml` and `pnpm-workspace.yaml` are read since [ADR-0074](0074-settings-files-of-bun-yarn-and-pnpm.md).
 
 ## Alternatives considered
 

@@ -1,0 +1,22 @@
+# Synthetic settings of pnpm. The hosts do not exist.
+packages:
+  - packages/*
+catalog:
+  semver: ^7.6.0
+registries:
+  https://npm.example.invalid/hunter2/npm/:
+    serverType: artifactory
+    scopes: ["@acme", "@tools"]
+    prefix: work
+  https://mirror.example.invalid/:
+    scopes: ["@"]
+    supportsTimeField: true
+  https://pypi.example.invalid/simple/:
+    ecosystem: pypi
+    packages: ["acme-*"]
+  https://index.crates.io/:
+    ecosystem: cargo
+namedRegistries:
+  old: https://bot:hunter2@old.example.invalid/
+include:
+  ./config/registry.yaml: [registry]

@@ -109,7 +109,7 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	return &domain.ParseResult{Graph: g, Registries: npm.ConfigRegistries(fsys, path.Dir(p))}, nil
+	return &domain.ParseResult{Graph: g, Registries: configRegistries(fsys, path.Dir(p))}, nil
 }
 
 // workspaceMembers returns the directories a lockfile describes, for the

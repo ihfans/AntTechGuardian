@@ -136,7 +136,7 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err != nil {
 		return nil, err
 	}
-	registries := npm.ConfigRegistries
+	registries := classicRegistries
 	if isBerry(data) {
 		registries = configRegistries
 	}

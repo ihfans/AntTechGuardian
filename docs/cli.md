@@ -275,7 +275,7 @@ else under a familiar name. The checks read files only.
 | `AG-LOCK-002` | installed from a version control repository | medium with a commit, otherwise high |
 | `AG-LOCK-003` | fetched without encryption (`http://`, `git://`) or without verifying the server (`--trusted-host`, `verify_ssl: false`) | high |
 | `AG-LOCK-004` | no usable hash although the format records one; one finding for the file when most of its entries have none | medium |
-| `AG-LOCK-005` | the file, a `.npmrc` or `.yarnrc.yml` next to a lockfile, or a table of uv, Poetry, Pixi, Hatch or Rye names a registry that is not configured | medium; high when registries are configured |
+| `AG-LOCK-005` | the file, a settings file of npm, pnpm, Yarn or Bun, or a table of uv, Poetry, Pixi, Hatch or Rye names a registry that is not configured | medium; high when registries are configured |
 | `AG-LOCK-006` | the URL or file name belongs to another package or version, or a package is installed under a name for which a declaration asks for another package | critical |
 
 - **Files.** `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
@@ -285,13 +285,25 @@ else under a familiar name. The checks read files only.
   own under `registries` (see [configuration](#configuration)). The list
   replaces the default of that ecosystem. `https://pypi.python.org`, the
   former address of PyPI, counts as `https://pypi.org`.
-- **`.npmrc` and `.yarnrc.yml`.** They never make a registry trusted:
-  whoever can change the lockfile can change them too. The files next to a
-  lockfile are read only to report the registries they name (`registry`,
-  `@scope:registry`, `npmRegistryServer`) that are not configured in
-  antguard. Such a report shows the scheme and the host of the URL and
-  nothing else of the file, since it can hold credentials. A file that
-  cannot be read is listed as not checkable.
+- **Settings files of npm, pnpm, Yarn and Bun.** They never make a registry
+  trusted: whoever can change the lockfile can change them too. They are read
+  only to report the registries they name that are not configured in antguard.
+  Such a report shows the scheme and the host of the URL and nothing else of
+  the file, since it can hold credentials. A file that cannot be read is listed
+  as not checkable, and so is a URL with an environment variable, which
+  antguard does not expand. A file counts only for the lockfile of a package
+  manager that reads it:
+
+  | File | Lockfile | Settings |
+  |---|---|---|
+  | `.npmrc` next to the lockfile | npm, pnpm, Yarn 1, Bun | `registry`, `@scope:registry` |
+  | `bunfig.toml` next to the lockfile | Bun | `registry` and `scopes` under `[install]` |
+  | `.yarnrc` next to the lockfile or in a parent directory | Yarn 1 | `registry`, `"@scope:registry"`, `--registry`, `--<command>.registry` |
+  | `.yarnrc.yml` next to the lockfile | Yarn 2 and later | `npmRegistryServer`, also under `npmScopes` |
+  | `pnpm-workspace.yaml` next to the lockfile or in the nearest parent directory, and the files it includes | pnpm | `registry`, `registries`, `namedRegistries` |
+
+  When two files of one package manager name different registries, both are
+  reported. Only files inside the scanned directory are read.
 - **Indexes of Python tools.** The same holds for the package indexes in
   `[[tool.uv.index]]` and the older options of uv, `[[tool.poetry.source]]`,
   `[tool.pixi.pypi-options]`, `[[tool.rye.sources]]`, the variables that

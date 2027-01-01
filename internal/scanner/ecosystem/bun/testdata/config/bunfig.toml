@@ -1,0 +1,13 @@
+# Synthetic settings of Bun. The hosts do not exist.
+preload = ["./preload.ts"]
+
+[install]
+exact = true
+registry = { url = "https://npm.example.invalid/", token = "hunter2" }
+
+[install.scopes]
+acme = { username = "bot", password = "$NPM_PASSWORD", url = "https://acme.example.invalid/npm/" }
+"@tools" = "https://bot:hunter2@tools.example.invalid/"
+
+[test]
+coverage = true

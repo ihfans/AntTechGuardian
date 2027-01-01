@@ -86,7 +86,7 @@ antguard memakai proxy di `HTTPS_PROXY`, kecuali untuk host di `NO_PROXY`. Jika 
 | --- | --- |
 | dideklarasikan di [`internal_packages`](cli.id.md#dependency-confusion) | `internal_package` |
 | berasal dari registry lain, mirror (juga yang dideklarasikan atau yang publik), git, file, atau URL | `other_registry` |
-| punya scope yang diarahkan ke registry lain oleh `.npmrc` atau `.yarnrc.yml` di samping lockfile, atau file itu menyebut registry lain untuk semua paket, atau tidak bisa dibaca | `other_registry` |
+| punya scope yang diarahkan ke registry lain oleh [file pengaturan](cli.id.md#integritas-lockfile) npm, pnpm, Yarn, atau Bun di dalam project, atau file itu menyebut registry lain untuk semua paket, atau tidak bisa dibaca | `other_registry` |
 | ada di file yang tidak mencatat asal paket, seperti `pnpm-lock.yaml`, `bun.lock`, dan `yarn.lock` dari Yarn 2 ke atas | `registry_not_recorded` |
 
 Jika semua paket npm di project berasal dari registry publik, nyatakan dengan `registries: {npm: ["https://registry.npmjs.org"]}` di `.antguard.yaml`. Nama di baris terakhir lalu ikut dikirim. Hal yang sama berlaku untuk PyPI: `poetry.lock` dan `pdm.lock` bisa tidak menyebut index-nya, dan `registries: {pypi: ["https://pypi.org/simple"]}` menyatakannya. Jika ada file yang di-scan juga menyebut index lain, nama seperti itu tetap tidak dikirim.

@@ -277,7 +277,7 @@ file.
 | `AG-LOCK-002` | dipasang dari repositori version control | sedang jika ada commit, selain itu tinggi |
 | `AG-LOCK-003` | diambil tanpa enkripsi (`http://`, `git://`) atau tanpa memverifikasi server (`--trusted-host`, `verify_ssl: false`) | tinggi |
 | `AG-LOCK-004` | tidak ada hash yang bisa dipakai, padahal formatnya mencatat hash; satu temuan untuk satu file jika sebagian besar entrinya begitu | sedang |
-| `AG-LOCK-005` | file itu, `.npmrc` atau `.yarnrc.yml` di sebelah lockfile, atau tabel uv, Poetry, Pixi, Hatch, atau Rye menyebut registry yang tidak dikonfigurasi | sedang; tinggi jika registry sudah dikonfigurasi |
+| `AG-LOCK-005` | file itu, file pengaturan npm, pnpm, Yarn, atau Bun, atau tabel uv, Poetry, Pixi, Hatch, atau Rye menyebut registry yang tidak dikonfigurasi | sedang; tinggi jika registry sudah dikonfigurasi |
 | `AG-LOCK-006` | URL atau nama file milik paket atau versi lain, atau sebuah paket dipasang dengan nama yang menurut deklarasi merujuk ke paket lain | kritis |
 
 - **File.** `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
@@ -287,14 +287,26 @@ file.
   milikmu di `registries` (lihat [konfigurasi](#konfigurasi)). Daftar itu
   menggantikan nilai bawaan ekosistem tersebut. `https://pypi.python.org`,
   alamat lama PyPI, dianggap sama dengan `https://pypi.org`.
-- **`.npmrc` dan `.yarnrc.yml`.** Kedua file ini tidak pernah membuat sebuah
-  registry dipercaya: siapa pun yang bisa mengubah lockfile juga bisa
-  mengubahnya. File di sebelah lockfile hanya dibaca untuk melaporkan
-  registry yang disebutnya (`registry`, `@scope:registry`,
-  `npmRegistryServer`) yang tidak dikonfigurasi di antguard. Laporannya
-  hanya menampilkan skema dan host dari URL dan tidak ada isi lain dari file
-  itu, karena bisa memuat kredensial. File yang tidak bisa dibaca dicantumkan
-  sebagai tidak bisa diperiksa.
+- **File pengaturan npm, pnpm, Yarn, dan Bun.** File ini tidak pernah membuat
+  sebuah registry dipercaya: siapa pun yang bisa mengubah lockfile juga bisa
+  mengubahnya. File ini hanya dibaca untuk melaporkan registry yang disebutnya
+  dan tidak dikonfigurasi di antguard. Laporannya hanya menampilkan skema dan
+  host dari URL dan tidak ada isi lain dari file itu, karena bisa memuat
+  kredensial. File yang tidak bisa dibaca dicantumkan sebagai tidak bisa
+  diperiksa, begitu juga URL dengan variabel lingkungan, yang tidak diisi oleh
+  antguard. Sebuah file hanya berlaku untuk lockfile milik package manager yang
+  membacanya:
+
+  | File | Lockfile | Pengaturan |
+  |---|---|---|
+  | `.npmrc` di sebelah lockfile | npm, pnpm, Yarn 1, Bun | `registry`, `@scope:registry` |
+  | `bunfig.toml` di sebelah lockfile | Bun | `registry` dan `scopes` di bawah `[install]` |
+  | `.yarnrc` di sebelah lockfile atau di direktori induk | Yarn 1 | `registry`, `"@scope:registry"`, `--registry`, `--<perintah>.registry` |
+  | `.yarnrc.yml` di sebelah lockfile | Yarn 2 ke atas | `npmRegistryServer`, juga di bawah `npmScopes` |
+  | `pnpm-workspace.yaml` di sebelah lockfile atau di direktori induk terdekat, dan file yang disertakannya | pnpm | `registry`, `registries`, `namedRegistries` |
+
+  Jika dua file milik satu package manager menyebut registry yang berbeda,
+  keduanya dilaporkan. Hanya file di dalam direktori yang dipindai yang dibaca.
 - **Indeks tool Python.** Hal yang sama berlaku untuk indeks paket di
   `[[tool.uv.index]]` dan opsi lama uv, `[[tool.poetry.source]]`,
   `[tool.pixi.pypi-options]`, `[[tool.rye.sources]]`, variabel yang diatur
