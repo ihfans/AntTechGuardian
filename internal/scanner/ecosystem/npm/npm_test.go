@@ -282,7 +282,7 @@ func TestManifestWithoutLockfile(t *testing.T) {
   "dependencies": {"a": "^1.2.0", "b": "", "c": "npm:@s/c@~2.0.0", "local": "file:../lib", "ws": "workspace:*"},
   "devDependencies": {"d": "latest"},
   "peerDependencies": {"p": ">=1"},
-  "optionalDependencies": {"o": "1.0.0"}
+  "optionalDependencies": {"o": "1.0"}
 }`), "app/package.json")
 	got := map[string]string{}
 	for _, k := range g.Roots() {
@@ -294,7 +294,7 @@ func TestManifestWithoutLockfile(t *testing.T) {
 	}
 	want := map[string]string{
 		"a@^1.2.0": "prod", "b@*": "prod", "@s/c@~2.0.0": "prod",
-		"d@latest": "dev", "p@>=1": "peer", "o@1.0.0": "optional",
+		"d@latest": "dev", "p@>=1": "peer", "o@1.0": "optional",
 	}
 	if d := cmp.Diff(want, got); d != "" {
 		t.Errorf("manifest packages (-want +got):\n%s", d)
@@ -495,8 +495,8 @@ func FuzzParseManifest(f *testing.F) {
 		}
 		checkGraph(t, res.Graph)
 		for _, k := range res.Graph.Keys() {
-			if p, _ := res.Graph.Package(k); !p.Unresolved || !res.Graph.IsRoot(k) {
-				t.Fatalf("manifest package %s is not an unresolved root", k)
+			if p, _ := res.Graph.Package(k); !p.Unresolved && !exactVersion(p.Version) || !res.Graph.IsRoot(k) {
+				t.Fatalf("manifest package %s is not a root, or has a version that is not exact", k)
 			}
 		}
 	})

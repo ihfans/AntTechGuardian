@@ -186,7 +186,7 @@ func workspaceMembers(fsys fs.FS, dir string, data []byte) []string {
 	if err != nil || m == nil {
 		return nil
 	}
-	members, err := expandWorkspaces(context.Background(), fsys, dir, m.Workspaces)
+	members, err := npm.ExpandWorkspaces(context.Background(), fsys, dir, m.Workspaces)
 	if err != nil {
 		return nil
 	}

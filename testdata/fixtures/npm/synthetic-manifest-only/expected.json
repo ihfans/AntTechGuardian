@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Synthetic package.json without any lockfile. Its direct dependencies are reported with the declared requirement as version, marked unresolved (low confidence); local file: dependencies are first-party and skipped. Package names are fictitious.",
+  "description": "Synthetic package.json without any lockfile. Its direct dependencies are reported with the declared requirement as version, marked unresolved (low confidence) unless that is an exact version; local file: dependencies are first-party and skipped. Package names are fictitious.",
   "ecosystem": "npm",
   "synthetic": true,
   "inputs": [

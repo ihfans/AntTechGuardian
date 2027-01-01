@@ -3,6 +3,7 @@
 package npm
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -124,48 +125,59 @@ func siblingManifest(ctx context.Context, fsys fs.FS, lockPath string) (*manifes
 }
 
 // parseManifestFile parses a package.json. See the package documentation
-// for when it reports dependencies.
-func parseManifestFile(ctx context.Context, fsys fs.FS, p string, data []byte) (*domain.DependencyGraph, error) {
+// for when it reports dependencies. The registries are those of the .npmrc
+// files that apply when it declares an exact version.
+func parseManifestFile(ctx context.Context, fsys fs.FS, p string, data []byte) (*domain.DependencyGraph, []domain.RegistryRef, error) {
 	m, err := parseManifest(data)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	g := domain.NewDependencyGraph()
 	dir := path.Dir(p)
 	for _, name := range lockfileNames {
 		if exists(fsys, path.Join(dir, name)) {
-			return g, nil
+			return g, nil, nil
 		}
 	}
 	if covered, err := coveredByWorkspace(ctx, fsys, dir); err != nil {
-		return nil, err
+		return nil, nil, err
 	} else if covered {
-		return g, nil
+		return g, nil, nil
 	}
+	var reqs []requested
+	pinned := false
 	for _, d := range m.declarations() {
-		name, spec := d.name, d.spec
-		if real, aliased, ok, err := parseAlias(spec); err != nil {
-			return nil, err
-		} else if ok {
-			name, spec = real, aliased
+		r, err := request(d)
+		if err != nil {
+			return nil, nil, err
 		}
-		if localSpec(spec) {
+		if localSpec(r.spec) {
 			continue // first-party code, not a package
 		}
-		spec = strings.TrimSpace(spec)
-		if spec == "" {
-			spec = "*" // npm reads an empty requirement as any version
-		}
-		pkg, err := newPackage(name, spec, d.scope, domain.Location{Path: p, Line: d.line})
-		if err != nil {
-			return nil, err
-		}
-		pkg.Unresolved = true
-		if err := addRoot(g, pkg, d.scope); err != nil {
-			return nil, err
+		pinned = pinned || r.version != ""
+		reqs = append(reqs, r)
+	}
+	var ps pinScope
+	if pinned {
+		if ps, err = readPinScope(ctx, fsys, dir); err != nil {
+			return nil, nil, err
 		}
 	}
-	return g, nil
+	for _, r := range reqs {
+		version := r.version
+		if version != "" && !ps.decides(r) {
+			version = ""
+		}
+		pkg, err := newPackage(r.name, cmp.Or(version, r.spec), r.scope, domain.Location{Path: p, Line: r.line})
+		if err != nil {
+			return nil, nil, err
+		}
+		pkg.Unresolved = version == ""
+		if err := addRoot(g, pkg, r.scope); err != nil {
+			return nil, nil, err
+		}
+	}
+	return g, ps.registries, nil
 }
 
 // coveredByWorkspace reports whether an npm lockfile in an ancestor

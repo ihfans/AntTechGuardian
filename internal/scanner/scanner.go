@@ -338,6 +338,7 @@ func Scan(ctx context.Context, dir string, opts Options) (*Result, error) {
 		}
 	}
 	opts.Progress.found(named)
+	ctx = withMemo(ctx)
 	fsys := &safeFS{root: root, maxSize: opts.MaxFileSize}
 	outs, err := processAll(ctx, fsys, cands, excl, opts)
 	if err != nil {

@@ -220,7 +220,7 @@ func (b *builder) loadManifests(ctx context.Context) error {
 	if root.Name != "" {
 		b.members[root.Name] = true
 	}
-	dirs, err := expandWorkspaces(ctx, b.fsys, b.dir, root.Workspaces)
+	dirs, err := npm.ExpandWorkspaces(ctx, b.fsys, b.dir, root.Workspaces)
 	if err != nil {
 		return fmt.Errorf("%s: %w", p, err)
 	}

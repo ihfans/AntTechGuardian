@@ -44,7 +44,7 @@ Exit code `0` means passed, `1` that the policy failed, `2` a wrong command, and
 ## What works today
 
 - `antguard version` (text or `--output json`), `antguard completion` and `antguard help`.
-- `antguard scan` for npm: `package-lock.json` and `npm-shrinkwrap.json` (lockfile versions 1-3, workspaces) and, without a lockfile, the direct dependencies of `package.json` (unresolved, low confidence).
+- `antguard scan` for npm: `package-lock.json` and `npm-shrinkwrap.json` (lockfile versions 1-3, workspaces) and, without a lockfile, the direct dependencies of `package.json` (exact versions are checked, ranges are unresolved with low confidence).
 - pnpm: `pnpm-lock.yaml` (lockfileVersion 5.4, 6.0 and 9.0), including workspaces, peer dependency variants, aliases and git or tarball dependencies.
 - Bun: `bun.lock` (lockfileVersion 0 to 3), including workspaces, nested copies, aliases and git, GitHub or tarball dependencies; the binary `bun.lockb` is reported as unsupported.
 - Yarn: `yarn.lock` in the Yarn 1 format and the Yarn 2 to 4 format (`__metadata.version` 4 to 10), including workspaces, `resolutions`, catalogs, aliases, patches and git or tarball dependencies; the project's `package.json` files give the direct dependencies and their dev, optional and peer scopes.

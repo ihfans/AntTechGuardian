@@ -62,6 +62,17 @@ dictated by the file formats:
    `Unresolved`. Local `file:`, `link:` and `workspace:` specifiers are
    first-party and skipped. Conclusions about unresolved packages must carry
    low confidence.
+   An exact version (`3.0.5`, `=3.0.5`, `v3.0.5`, also behind an `npm:`
+   alias) is not marked `Unresolved`: every package manager installs that
+   release, and an exact pin in a `pyproject.toml` is read the same way
+   (ADR-0011). It stays `Unresolved` when the project can replace it: an
+   override for direct dependencies (`overrides`, `pnpm.overrides`,
+   `resolutions`, or `overrides` in `pnpm-workspace.yaml`, in the directory or
+   in a workspace above it that lists the directory) asks for something else,
+   a workspace member has the same name, or one of these files cannot be read.
+   Which package manager is used is not known, so the rules of all of them
+   count, and ranges in selectors are not compared. The `.npmrc` files of
+   those directories are read as they are next to a lockfile.
 7. **Strictness.** Duplicate JSON keys, unknown lockfile versions, entries
    without a version and invalid names or locations are parse errors, so
    the scan fails closed instead of choosing one interpretation.

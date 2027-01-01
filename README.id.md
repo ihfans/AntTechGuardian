@@ -44,7 +44,7 @@ Kode exit `0` berarti lolos, `1` policy gagal, `2` perintah salah, dan `3` tidak
 ## Yang sudah berfungsi
 
 - `antguard version` (teks atau `--output json`), `antguard completion`, dan `antguard help`.
-- `antguard scan` untuk npm: `package-lock.json` dan `npm-shrinkwrap.json` (lockfile versi 1-3, workspace) serta, tanpa lockfile, dependency langsung di `package.json` (belum ter-resolve, confidence rendah).
+- `antguard scan` untuk npm: `package-lock.json` dan `npm-shrinkwrap.json` (lockfile versi 1-3, workspace) serta, tanpa lockfile, dependency langsung di `package.json` (versi persis diperiksa, range belum ter-resolve dengan confidence rendah).
 - pnpm: `pnpm-lock.yaml` (lockfileVersion 5.4, 6.0, dan 9.0), termasuk workspace, varian peer dependency, alias, dan dependency git atau tarball.
 - Bun: `bun.lock` (lockfileVersion 0 sampai 3), termasuk workspace, salinan bersarang, alias, dan dependency git, GitHub, atau tarball; lockfile biner `bun.lockb` dilaporkan tidak didukung.
 - Yarn: `yarn.lock` dalam format Yarn 1 dan format Yarn 2 sampai 4 (`__metadata.version` 4 sampai 10), termasuk workspace, `resolutions`, catalog, alias, patch, dan dependency git atau tarball; file `package.json` milik project menentukan dependency langsung beserta scope dev, optional, dan peer-nya.

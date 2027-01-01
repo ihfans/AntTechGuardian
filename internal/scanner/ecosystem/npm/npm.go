@@ -38,9 +38,10 @@
 // workspace that an npm lockfile, or a lockfile registered by another
 // adapter with [RegisterWorkspaceLockfile], higher up already describes,
 // adds nothing: the lockfile is the source of truth. Otherwise its direct
-// dependencies are reported with the declared requirement as version and
-// marked unresolved, because the installed versions are not known.
-// Nothing is resolved and no registry is contacted.
+// dependencies are reported. An exact version is taken as it is, unless an
+// override or a workspace member can replace it. Any other requirement is
+// reported as version and marked unresolved, because the installed version is
+// not known. Nothing is resolved and no registry is contacted.
 //
 // # Configuration
 //
@@ -49,6 +50,7 @@
 // that they can be reported (see [ConfigRegistries]). Nothing else in it is.
 // The adapters of Bun, pnpm and Yarn add the registries of the files that only
 // their package manager reads.
+// The same is done for a package.json with exact versions.
 //
 // The adapter never executes anything and rejects malformed input,
 // including duplicate JSON keys, instead of guessing.
@@ -112,7 +114,7 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 		g, err = parseLockfile(ctx, fsys, p, data)
 		registries = ConfigRegistries(fsys, path.Dir(p))
 	case manifestName:
-		g, err = parseManifestFile(ctx, fsys, p, data)
+		g, registries, err = parseManifestFile(ctx, fsys, p, data)
 	default:
 		return nil, fmt.Errorf("%s: not an npm lockfile or manifest", p)
 	}

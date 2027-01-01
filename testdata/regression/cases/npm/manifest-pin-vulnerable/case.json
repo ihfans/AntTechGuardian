@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "description": "An exact version in a package.json without a lockfile has a critical vulnerability.",
+  "ecosystem": "npm",
+  "kind": "positive",
+  "covers": [
+    "advisory",
+    "severity-threshold"
+  ],
+  "counterpart": "npm/manifest-pin-patched",
+  "origin": {
+    "type": "edited",
+    "detail": "package.json of the case minimist-vulnerable, without its lockfile"
+  },
+  "packages": [
+    {
+      "name": "minimist",
+      "version": "1.2.5"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "package": "minimist",
+      "version": "1.2.5",
+      "ids": [
+        "GHSA-vh95-rmgr-6w4m"
+      ],
+      "status": "not_affected"
+    },
+    {
+      "package": "minimist",
+      "version": "1.2.5",
+      "ids": [
+        "GHSA-xvch-5gv4-984h"
+      ],
+      "status": "affected",
+      "fixed_in": "1.2.6",
+      "severity": "critical",
+      "policy": {
+        "action": "fail",
+        "rules": [
+          "severity-threshold"
+        ]
+      }
+    }
+  ],
+  "rules": [],
+  "exit_code": 1,
+  "exit_reasons": [
+    "POLICY_FAIL severity-threshold"
+  ],
+  "references": [
+    "https://github.com/advisories/GHSA-xvch-5gv4-984h"
+  ]
+}
