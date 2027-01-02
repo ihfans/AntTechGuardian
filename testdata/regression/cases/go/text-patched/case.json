@@ -50,6 +50,7 @@
       "package": "golang.org/x/text",
       "version": "v0.41.0",
       "ids": [
+        "GHSA-jpjm-c3r5-q96r",
         "GO-2026-5970"
       ],
       "status": "not_affected"

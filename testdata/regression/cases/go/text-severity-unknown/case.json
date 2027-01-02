@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Vulnerabilities whose records have no CVSS vector. Missing data is not low risk.",
+  "description": "A vulnerability whose record has no CVSS vector, next to one with a rating. Missing data is not low risk.",
   "ecosystem": "go",
   "kind": "positive",
   "covers": [
@@ -50,15 +50,16 @@
       "package": "golang.org/x/text",
       "version": "v0.3.8",
       "ids": [
+        "GHSA-jpjm-c3r5-q96r",
         "GO-2026-5970"
       ],
       "status": "affected",
       "fixed_in": "0.39.0",
-      "severity": "unknown",
+      "severity": "high",
       "policy": {
         "action": "fail",
         "rules": [
-          "severity-unknown"
+          "severity-threshold"
         ]
       }
     },
@@ -82,9 +83,11 @@
   "rules": [],
   "exit_code": 1,
   "exit_reasons": [
+    "POLICY_FAIL severity-threshold",
     "POLICY_FAIL severity-unknown"
   ],
   "references": [
+    "https://github.com/advisories/GHSA-jpjm-c3r5-q96r",
     "https://pkg.go.dev/vuln/GO-2026-5970",
     "https://pkg.go.dev/vuln/GO-2026-6629",
     "https://github.com/ihfans/AntTechGuardian/blob/main/docs/policy.md"

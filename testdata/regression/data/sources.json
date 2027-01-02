@@ -1,5 +1,5 @@
 {
- "retrieved": "2026-12-25",
+ "retrieved": "2027-01-02",
  "records": [
   {
    "file": "osv/github-actions/GHSA-cxww-7g56-2vh6.json",
@@ -92,6 +92,24 @@
    }
   },
   {
+   "file": "osv/go/GHSA-jpjm-c3r5-q96r.json",
+   "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GHSA-jpjm-c3r5-q96r.json",
+   "modified": "2026-12-30T20:14:46.122690686Z",
+   "source": "GitHub Advisory Database",
+   "license": "CC-BY-4.0",
+   "github": {
+    "url": "https://github.com/advisories/GHSA-jpjm-c3r5-q96r",
+    "severity": "high",
+    "vulnerabilities": [
+     {
+      "package": "golang.org/x/text",
+      "range": "< 0.39.0",
+      "first_patched": "0.39.0"
+     }
+    ]
+   }
+  },
+  {
    "file": "osv/go/GHSA-mh63-6h87-95cp.json",
    "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GHSA-mh63-6h87-95cp.json",
    "modified": "2026-09-10T03:50:56.801646453Z",
@@ -175,7 +193,7 @@
   {
    "file": "osv/go/GO-2026-5970.json",
    "url": "https://osv-vulnerabilities.storage.googleapis.com/Go/GO-2026-5970.json",
-   "modified": "2026-12-19T13:12:48.073289301Z",
+   "modified": "2026-12-30T20:14:46.122690686Z",
    "source": "Go Vulnerability Database",
    "license": "CC-BY-4.0"
   },
