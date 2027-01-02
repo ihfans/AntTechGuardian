@@ -167,6 +167,7 @@ manager has an option for that:
 | `yarn.lock` (Yarn 1) | `yarn upgrade X@V --ignore-scripts` |
 | `yarn.lock` (Yarn 2 and later) | `yarn up X@V --mode=skip-build` |
 | `bun.lock` | `bun add X@V --ignore-scripts` |
+| `package.json` without a lockfile | `npm pkg set "dependencies.X=V"`, whichever package manager the project uses |
 | Requirements files | `pip install --only-binary :all: X==V`; change the pin in the file as well |
 | `poetry.lock` | `poetry add X==V --lock [--group G]` |
 | `uv.lock` | `uv lock --upgrade-package X==V --no-build` |
@@ -174,6 +175,10 @@ manager has an option for that:
 | `go.mod` | `go get X@V` |
 | `Cargo.lock` | `cargo update X@OLD --precise V` |
 
+- The command for a `package.json` changes the version there and installs
+  nothing. There is none when `devEngines` makes npm refuse to run, or when an
+  override asks for another version (`overridden`). See
+  [ADR-0073](adr/0073-upgrade-command-without-a-lockfile.md).
 - The commands for Poetry, uv, Pipenv and Cargo only change files. Building
   or installing afterwards runs the build scripts of the packages as usual.
 - Poetry and Pipenv have no option that prevents the build script of a

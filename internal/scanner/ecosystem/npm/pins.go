@@ -103,6 +103,29 @@ func (s *pinScope) decides(r requested) bool {
 	return true
 }
 
+// Overridden reports whether an override in dir, or in a directory above it,
+// asks for something else than version when the package.json in dir declares
+// name as that exact version, or whether that cannot be told. Unlike for an
+// installed version, a parent directory counts without listing dir as a
+// workspace member: the members are not looked up.
+func Overridden(fsys fs.FS, dir, name, version string) bool {
+	var s pinScope
+	for root := path.Clean(dir); ; root = path.Dir(root) {
+		ws := readWorkspaceFiles(fsys, root)
+		for i, o := range ws.rules {
+			if root == path.Clean(dir) && o.spec == "$"+name {
+				ws.rules[i].spec = version // it follows the declaration
+			}
+		}
+		ws.expand()
+		s.unknown = s.unknown || ws.unknown
+		s.rules = append(s.rules, ws.rules...)
+		if root == "." || root == "/" {
+			return !s.decides(requested{declared: name, raw: version, name: name, spec: version, version: version})
+		}
+	}
+}
+
 // readPinScope reads the package.json in dir and the workspaces that it
 // belongs to.
 func readPinScope(ctx context.Context, fsys fs.FS, dir string) (pinScope, error) {

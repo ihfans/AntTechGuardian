@@ -3,6 +3,7 @@
 package remediation
 
 import (
+	"cmp"
 	"regexp"
 	"slices"
 	"strings"
@@ -224,6 +225,82 @@ func TestSetCommand(t *testing.T) {
 	}
 }
 
+// TestPackageJSONCommand: without a lockfile only the version in the
+// package.json has to change, which the same command does for every package
+// manager.
+func TestPackageJSONCommand(t *testing.T) {
+	const (
+		pin    = `"dependencies":{"acme":"1.0.0"}`
+		simple = `npm pkg set "dependencies.acme=1.0.1"`
+	)
+	for _, tt := range []struct {
+		name, pkg string // pkg is "acme" when empty
+		fsys      fstest.MapFS
+		manager   Manager
+		command   string
+		none      NoCommand
+	}{
+		{name: "no manager named", fsys: files("web/package.json", `{`+pin+`}`), command: simple},
+		{name: "written with a sign", fsys: files("web/package.json", `{"dependencies":{"acme":"=v1.0.0"}}`), command: simple},
+		{name: "dev", fsys: files("web/package.json", `{"devDependencies":{"acme":"1.0.0"}}`), command: `npm pkg set "devDependencies.acme=1.0.1"`},
+		{name: "optional", fsys: files("web/package.json", `{"optionalDependencies":{"acme":"1.0.0"}}`), command: `npm pkg set "optionalDependencies.acme=1.0.1"`},
+		{name: "scope", pkg: "@acme/lib", fsys: files("web/package.json", `{"dependencies":{"@acme/lib":"1.0.0"}}`), command: `npm pkg set "dependencies.@acme/lib=1.0.1"`},
+		{name: "dot", pkg: "@acme/lib.js", fsys: files("web/package.json", `{"dependencies":{"@acme/lib.js":"1.0.0"}}`), command: `npm pkg set "dependencies[@acme/lib.js]=1.0.1"`},
+		{name: "peer allows it", fsys: files("web/package.json", `{"devDependencies":{"acme":"1.0.0"},"peerDependencies":{"acme":"^1.0.0"}}`), command: `npm pkg set "devDependencies.acme=1.0.1"`},
+
+		{name: "npm", fsys: files("web/package.json", `{"packageManager":"npm@11.0.0",`+pin+`}`), manager: NPM, command: simple},
+		{name: "pnpm", fsys: files("web/package.json", `{"packageManager":"pnpm@10.1.0+sha512.00",`+pin+`}`), manager: PNPM, command: simple},
+		{name: "Yarn 1", fsys: files("web/package.json", `{"packageManager":"yarn@1.22.22",`+pin+`}`), manager: YarnClassic, command: simple},
+		{name: "Yarn 4", fsys: files("web/package.json", `{"packageManager":"yarn@4.1.0",`+pin+`}`), manager: YarnBerry, command: simple},
+		{name: "Yarn of no release", fsys: files("web/package.json", `{"packageManager":"yarn",`+pin+`}`), command: simple},
+		{name: "Bun of a parent", fsys: files("web/package.json", `{`+pin+`}`, "package.json", `{"packageManager":"bun@1.2.0"}`), manager: Bun, command: simple},
+		{name: "nearest wins", fsys: files("web/package.json", `{"packageManager":"yarn@4.1.0",`+pin+`}`, "package.json", `{"packageManager":"bun@1.2.0"}`), manager: YarnBerry, command: simple},
+		{name: "unknown manager", fsys: files("web/package.json", `{"packageManager":"vlt@1.0.0",`+pin+`}`), command: simple},
+		{name: "engines npm", fsys: files("web/package.json", `{"devEngines":{"packageManager":{"name":"npm"},"runtime":{"name":"node"}},`+pin+`}`), manager: NPM, command: simple},
+		{name: "engines list", fsys: files("web/package.json", `{"devEngines":{"packageManager":[{"name":"npm"},{"name":"yarn"}]},`+pin+`}`), command: simple},
+
+		// npm refuses to run in these.
+		{name: "engines pnpm", fsys: files("web/package.json", `{"devEngines":{"packageManager":{"name":"pnpm"}},`+pin+`}`), manager: PNPM, none: EditManifest},
+		{name: "engines Yarn 1 of a parent", fsys: files("web/package.json", `{`+pin+`}`, "package.json", `{"devEngines":{"packageManager":{"name":"yarn","version":"^1.22.0"}}}`), manager: YarnClassic, none: EditManifest},
+		{name: "engines runtime", fsys: files("web/package.json", `{"devEngines":{"runtime":{"name":"bun"}},`+pin+`}`), none: EditManifest},
+		{name: "engines unreadable", fsys: files("web/package.json", `{"devEngines":{"packageManager":"npm"},`+pin+`}`), none: EditManifest},
+
+		// Changing the one version would not be the upgrade.
+		{name: "two groups", fsys: files("web/package.json", `{`+pin+`,"devDependencies":{"acme":"1.0.0"}}`), none: SpecialDeclaration},
+		{name: "optional repeated", fsys: files("web/package.json", `{`+pin+`,"optionalDependencies":{"acme":"1.0.0"}}`), none: SpecialDeclaration},
+		{name: "alias", fsys: files("web/package.json", `{"dependencies":{"other":"npm:acme@1.0.0"}}`), none: SpecialDeclaration},
+		{name: "alias as well", fsys: files("web/package.json", `{"dependencies":{"other":"npm:acme@1.0.0","acme":"1.0.0"}}`), none: SpecialDeclaration},
+		{name: "another package under the name", fsys: files("web/package.json", `{"dependencies":{"acme":"npm:other@1.0.0"}}`), none: SpecialDeclaration},
+		{name: "a range next to an alias", fsys: files("web/package.json", `{"dependencies":{"acme":"^1.0.0"}}`), none: SpecialDeclaration},
+		{name: "peer only", fsys: files("web/package.json", `{"peerDependencies":{"acme":"1.0.0"}}`), none: SpecialDeclaration},
+		{name: "peer excludes it", fsys: files("web/package.json", `{"devDependencies":{"acme":"1.0.0"},"peerDependencies":{"acme":"1.0.0"}}`), none: SpecialDeclaration},
+		{name: "override", fsys: files("web/package.json", `{`+pin+`,"overrides":{"acme":"1.0.0"}}`), none: Overridden},
+		{name: "resolution of a parent", fsys: files("web/package.json", `{`+pin+`}`, "package.json", `{"resolutions":{"acme":"1.0.0"}}`), none: Overridden},
+		{name: "pnpm override of a parent", fsys: files("web/package.json", `{`+pin+`}`, "pnpm-workspace.yaml", "overrides: {acme: 1.0.0}\n"), none: Overridden},
+		{name: "override unreadable", fsys: files("web/package.json", `{`+pin+`}`, "pnpm-workspace.yaml", "overrides: [\n"), none: Overridden},
+		{name: "override for it", fsys: files("web/package.json", `{`+pin+`,"overrides":{"acme":"1.0.1"}}`), command: simple},
+		{name: "override that follows", fsys: files("web/package.json", `{`+pin+`,"overrides":{"acme":"$acme"}}`), command: simple},
+		{name: "override that follows a parent", fsys: files("web/package.json", `{`+pin+`}`, "package.json", `{"dependencies":{"acme":"1.0.0"},"overrides":{"acme":"$acme"}}`), none: Overridden},
+		{name: "other override", fsys: files("web/package.json", `{`+pin+`,"overrides":{"other":"1.0.0","parent":{"acme":"1.0.0"}}}`), command: simple},
+		{name: "broken", fsys: files("web/package.json", `{`), none: ManifestUnreadable},
+		{name: "missing", fsys: files(), none: ManifestUnreadable},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			name := cmp.Or(tt.pkg, "acme")
+			g := build(t, spec{purl: "pkg:npm/" + strings.Replace(name, "@", "%40", 1) + "@1.0.0", name: name, rel: domain.RelationshipDirect, files: []string{"web/package.json"}})
+			a := advise(t, g, name, "1.0.0", "web/package.json", "1.0.1")
+			a.SetCommand(tt.fsys, g)
+			var notes []Note
+			if tt.command != "" {
+				notes = []Note{NoteManifestOnly}
+			}
+			if a.Manager != tt.manager || a.Command != tt.command || a.NoCommand != tt.none || !slices.Equal(a.Notes, notes) {
+				t.Errorf("manager %q command %q none %q notes %v", a.Manager, a.Command, a.NoCommand, a.Notes)
+			}
+		})
+	}
+}
+
 // TestTransitive: a transitive package gets no command, but the direct
 // dependencies of the same file that bring it in.
 func TestTransitive(t *testing.T) {
@@ -352,6 +429,7 @@ func TestHostileVersionHasNoCommand(t *testing.T) {
 		{"pkg:npm/acme@1.0.0", "acme", "pnpm-lock.yaml"},
 		{"pkg:npm/acme@1.0.0", "acme", "yarn.lock"},
 		{"pkg:npm/acme@1.0.0", "acme", "bun.lock"},
+		{"pkg:npm/acme@1.0.0", "acme", "package.json"},
 		{"pkg:pypi/acme@1.0.0", "acme", "requirements.txt"},
 		{"pkg:pypi/acme@1.0.0", "acme", "poetry.lock"},
 		{"pkg:pypi/acme@1.0.0", "acme", "uv.lock"},
@@ -381,6 +459,7 @@ func FuzzCommand(f *testing.F) {
 		f.Add("acme", "1.0.1", s, uint8(5))
 	}
 	f.Add("@acme/lib", "1.0.1", "docs", uint8(1))
+	f.Add("@acme/lib.js", "1.0.1", "docs", uint8(10))
 	kinds := []struct {
 		eco  domain.Ecosystem
 		file string
@@ -395,8 +474,9 @@ func FuzzCommand(f *testing.F) {
 		{domain.EcosystemPyPI, "Pipfile.lock"},
 		{domain.EcosystemGo, "go.mod"},
 		{domain.EcosystemCratesIO, "Cargo.lock"},
+		{domain.EcosystemNPM, "package.json"},
 	}
-	word := regexp.MustCompile(`^("@[A-Za-z0-9._/@+-]+"|[A-Za-z0-9:=][A-Za-z0-9._/@+=:-]*)$`)
+	word := regexp.MustCompile(`^("@[A-Za-z0-9._/@+-]+"|"dependencies[.[][A-Za-z0-9._/@+-]+\]?=[A-Za-z0-9.+-]+"|[A-Za-z0-9:=][A-Za-z0-9._/@+=:-]*)$`)
 	options := []string{
 		"--ignore-scripts", "--mode=skip-build", "--recursive", "--only-binary", "--lock", "--group", "--upgrade-package", "--no-build", "--dev", "--precise",
 	}
@@ -413,8 +493,12 @@ func FuzzCommand(f *testing.F) {
 		if k.eco == domain.EcosystemGo {
 			a.Package.Version = "v1.0.0"
 		}
+		declared := "^1.0.0"
+		if k.file == "package.json" {
+			declared = "1.0.0"
+		}
 		a.SetCommand(files(
-			"package.json", `{"dependencies":{`+jsonText(name)+`:"^1.0.0"}}`,
+			"package.json", `{"dependencies":{`+jsonText(name)+`:"`+declared+`"}}`,
 			"go.mod", "module example.com/app\n\nrequire "+name+" v1.0.0\n",
 			"pyproject.toml", "[tool.poetry.group."+jsonText(group)+".dependencies]\n"+jsonText(name)+" = \"1\"\n",
 			"Pipfile", "[packages]\n"+jsonText(name)+" = \"*\"\n",

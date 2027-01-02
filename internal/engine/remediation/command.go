@@ -13,6 +13,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/engine/cooldown"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/graph"
 )
 
@@ -56,9 +57,13 @@ const (
 	SeveralVersions NoCommand = "several_versions"
 	// Replaced: go.mod replaces the module.
 	Replaced NoCommand = "replaced"
+	// Overridden: an override of the project or its workspace sets the version
+	// too, so a new version in the manifest alone would not be installed.
+	Overridden NoCommand = "overridden"
 	// ManifestUnreadable: the manifest is missing or cannot be read.
 	ManifestUnreadable NoCommand = "manifest_unreadable"
-	// EditManifest: there is no lockfile, only a manifest to edit.
+	// EditManifest: there is no lockfile, only a manifest to edit, and no
+	// command is known that would do it.
 	EditManifest NoCommand = "edit_manifest"
 	// EditReference: the version is a git ref in a workflow.
 	EditReference NoCommand = "edit_reference"
@@ -93,6 +98,9 @@ const (
 	// NoteWorkspaces: the command changes the root of the project only;
 	// workspace members can declare the package too.
 	NoteWorkspaces Note = "workspaces"
+	// NoteManifestOnly: the command changes the version in the manifest and
+	// installs nothing.
+	NoteManifestOnly Note = "manifest_only"
 )
 
 // SetCommand sets the package manager and the command that upgrades the
@@ -116,6 +124,9 @@ func (a *Advice) SetCommand(fsys fs.FS, g *graph.Graph) {
 		if data, err := fs.ReadFile(fsys, a.Location.Path); err == nil && !bytes.Contains(data, []byte("__metadata:")) {
 			a.Manager = YarnClassic
 		}
+	}
+	if a.Package.Ecosystem == domain.EcosystemNPM && file == packageJSON {
+		a.Manager, _ = declaredManager(fsys, path.Dir(a.Location.Path))
 	}
 	if a.Target != "" {
 		a.Command, a.Notes, a.NoCommand = a.command(fsys, g, file)
@@ -158,6 +169,8 @@ func managerOf(eco domain.Ecosystem, file string) Manager {
 
 func (a *Advice) command(fsys fs.FS, g *graph.Graph, file string) (string, []Note, NoCommand) {
 	p := &a.Package
+	// A package.json has packages of its own only without a lockfile.
+	manifestOnly := p.Ecosystem == domain.EcosystemNPM && file == packageJSON
 	none := func(r NoCommand) (string, []Note, NoCommand) { return "", nil, r }
 	switch {
 	case p.Ecosystem == domain.EcosystemGitHubActions:
@@ -168,7 +181,7 @@ func (a *Advice) command(fsys fs.FS, g *graph.Graph, file string) (string, []Not
 		return none(NotARelease)
 	case a.Relationship == domain.RelationshipTransitive:
 		return none(Transitive)
-	case a.Manager == "":
+	case a.Manager == "" && !manifestOnly:
 		return none(UnsupportedManager)
 	case a.Relationship != domain.RelationshipDirect:
 		return none(RelationshipUnknown)
@@ -176,6 +189,8 @@ func (a *Advice) command(fsys fs.FS, g *graph.Graph, file string) (string, []Not
 		return none(UnsafeText)
 	case file == "Pipfile" || file == "Cargo.toml":
 		return none(EditManifest)
+	case manifestOnly:
+		return packageJSONCommand(fsys, a.Location.Path, p, a.Target)
 	}
 
 	at, eq := p.Name+"@"+a.Target, p.Name+"=="+a.Target
@@ -255,6 +270,31 @@ func (a *Advice) javaScriptCommand(fsys fs.FS, g *graph.Graph, at string) (strin
 		return shell("pnpm", "update", "--recursive", at, "--ignore-scripts"), nil, ""
 	}
 	return shell("pnpm", "update", at, "--ignore-scripts"), nil, ""
+}
+
+// packageJSONCommand returns the command for a package.json without a lockfile.
+// It is the same for every package manager, whether the project names one or
+// not. Their own commands for an upgrade would also install everything and
+// write a lockfile, which the project does not have, and some need one. What
+// has to change is one version in one file.
+func packageJSONCommand(fsys fs.FS, file string, p *domain.Package, target string) (string, []Note, NoCommand) {
+	group, r := packageJSONPin(fsys, file, p, target)
+	if r != "" {
+		return "", nil, r
+	}
+	dir := path.Dir(file)
+	if npm.Overridden(fsys, dir, p.Name, target) {
+		return "", nil, Overridden
+	}
+	if _, npmRuns := declaredManager(fsys, dir); !npmRuns {
+		return "", nil, EditManifest
+	}
+	key := group + "." + p.Name
+	if strings.Contains(p.Name, ".") {
+		key = group + "[" + p.Name + "]" // a dot separates keys
+	}
+	// Some shells expand the brackets.
+	return shell("npm", "pkg", "set") + ` "` + key + "=" + target + `"`, []Note{NoteManifestOnly}, ""
 }
 
 // fromElsewhere reports whether a package comes from git, a URL or a path.

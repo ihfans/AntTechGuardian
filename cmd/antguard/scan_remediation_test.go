@@ -346,3 +346,30 @@ func TestRemediationTexts(t *testing.T) {
 		}
 	}
 }
+
+// TestScanRemediationWithoutLockfile: the exact version of a package.json gets
+// a command that changes only that file.
+func TestScanRemediationWithoutLockfile(t *testing.T) {
+	setClock(t, textNow)
+	db := newTestDB(t, textNow.Add(-time.Hour), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"))
+	for _, tt := range []struct{ fields, manager, command, reason, text string }{
+		{``, "", `npm pkg set "dependencies.semver=7.5.2"`, "", "then install with the package manager of the project"},
+		{`, "packageManager": "yarn@4.1.0"`, "yarn", `npm pkg set "dependencies.semver=7.5.2"`, "", "run in web: npm pkg set"},
+		{`, "devEngines": {"packageManager": {"name": "pnpm"}}`, "pnpm", "", "edit_manifest", "no command: change the version in web/package.json"},
+		{`, "resolutions": {"semver": "7.5.1"}`, "", "", "overridden", "no command: an override"},
+	} {
+		dir := temprepo.New(t, map[string]string{"web/package.json": `{"name": "demo", "dependencies": {"semver": "7.5.1"}` + tt.fields + `}`}, temprepo.Options{})
+		r := scanIn(t, dir, "scan", "--db-path", db, "--output", "json")
+		rep := decodeScan(t, r)
+		if r.code != domain.ExitPolicyFail || len(rep.Remediations) != 1 {
+			t.Fatalf("%s: exit %d, %d remediations; stderr: %s", tt.fields, r.code, len(rep.Remediations), r.stderr)
+		}
+		m := rep.Remediations[0]
+		if m.Target != "7.5.2" || m.Manager != tt.manager || m.Command != tt.command || m.NoCommand != tt.reason {
+			t.Errorf("%s: %+v", tt.fields, m)
+		}
+		if text := scanIn(t, dir, "scan", "--db-path", db).stdout; !strings.Contains(text, tt.text) {
+			t.Errorf("%s: no %q in\n%s", tt.fields, tt.text, text)
+		}
+	}
+}

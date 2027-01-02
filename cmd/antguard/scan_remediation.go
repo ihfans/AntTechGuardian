@@ -395,6 +395,7 @@ var (
 		remediation.SpecialDeclaration:  "remediation_none_special",
 		remediation.SeveralVersions:     "remediation_none_several",
 		remediation.Replaced:            "remediation_none_replaced",
+		remediation.Overridden:          "remediation_none_overridden",
 		remediation.ManifestUnreadable:  "remediation_none_unreadable",
 		remediation.EditManifest:        "remediation_none_edit_manifest",
 		remediation.EditReference:       "remediation_none_edit_reference",
@@ -404,10 +405,11 @@ var (
 		remediation.UnsupportedManager:  "remediation_none_unsupported",
 	}
 	remediationNoteKeys = map[remediation.Note]string{
-		remediation.NoteLockOnly:   "remediation_note_lock_only",
-		remediation.NoteConstraint: "remediation_note_constraint",
-		remediation.NoteEditPin:    "remediation_note_edit_pin",
-		remediation.NoteMayBuild:   "remediation_note_may_build",
-		remediation.NoteWorkspaces: "remediation_note_workspaces",
+		remediation.NoteLockOnly:     "remediation_note_lock_only",
+		remediation.NoteConstraint:   "remediation_note_constraint",
+		remediation.NoteEditPin:      "remediation_note_edit_pin",
+		remediation.NoteMayBuild:     "remediation_note_may_build",
+		remediation.NoteWorkspaces:   "remediation_note_workspaces",
+		remediation.NoteManifestOnly: "remediation_note_manifest_only",
 	}
 )

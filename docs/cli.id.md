@@ -168,6 +168,7 @@ install script paket berjalan bila package manager punya opsinya:
 | `yarn.lock` (Yarn 1) | `yarn upgrade X@V --ignore-scripts` |
 | `yarn.lock` (Yarn 2 ke atas) | `yarn up X@V --mode=skip-build` |
 | `bun.lock` | `bun add X@V --ignore-scripts` |
+| `package.json` tanpa lockfile | `npm pkg set "dependencies.X=V"`, apa pun package manager project itu |
 | File requirements | `pip install --only-binary :all: X==V`; ubah juga pin di filenya |
 | `poetry.lock` | `poetry add X==V --lock [--group G]` |
 | `uv.lock` | `uv lock --upgrade-package X==V --no-build` |
@@ -175,6 +176,10 @@ install script paket berjalan bila package manager punya opsinya:
 | `go.mod` | `go get X@V` |
 | `Cargo.lock` | `cargo update X@LAMA --precise V` |
 
+- Perintah untuk `package.json` hanya mengubah versi di sana dan tidak
+  memasang apa pun. Tidak ada perintah bila `devEngines` membuat npm menolak
+  berjalan, atau bila sebuah override meminta versi lain (`overridden`). Lihat
+  [ADR-0073](adr/0073-upgrade-command-without-a-lockfile.md).
 - Perintah untuk Poetry, uv, Pipenv, dan Cargo hanya mengubah file. Build
   atau instalasi sesudahnya tetap menjalankan build script paket.
 - Poetry dan Pipenv tidak punya opsi untuk mencegah build script paket tanpa

@@ -3,6 +3,7 @@
 package remediation
 
 import (
+	"encoding/json"
 	"io/fs"
 	"path"
 	"slices"
@@ -22,11 +23,148 @@ import (
 // declares a direct dependency. They return the reason against a command, or
 // "" when there is none.
 
+// packageJSON is the manifest of a JavaScript project.
+const packageJSON = "package.json"
+
+// packageJSONPin finds the field of a package.json without a lockfile that
+// declares exactly the installed version of p, if changing that one place to
+// target is the whole upgrade.
+func packageJSONPin(fsys fs.FS, file string, p *domain.Package, target string) (group string, r NoCommand) {
+	data, err := fs.ReadFile(fsys, file)
+	if err != nil {
+		return "", ManifestUnreadable
+	}
+	pkg, err := npm.ParseManifest(data)
+	if err != nil {
+		return "", ManifestUnreadable
+	}
+	for _, g := range []struct {
+		name string
+		deps map[string]string
+	}{
+		{"dependencies", pkg.Dependencies}, {"devDependencies", pkg.DevDependencies},
+		{"optionalDependencies", pkg.OptionalDependencies}, {"peerDependencies", pkg.PeerDependencies},
+	} {
+		for name, spec := range g.deps {
+			if name != p.Name {
+				// The same package under another name needs the upgrade too.
+				if real, _, ok, err := npm.ParseAlias(strings.TrimSpace(spec)); err != nil || ok && real == p.Name {
+					return "", SpecialDeclaration
+				}
+				continue
+			}
+			if g.name == "peerDependencies" {
+				// What the project asks of its users is not an upgrade, but it
+				// must not exclude the new version.
+				if ok, err := npmversion.Satisfies(target, spec, npmversion.Options{}); err != nil || !ok {
+					return "", SpecialDeclaration
+				}
+				continue
+			}
+			exact := strings.TrimPrefix(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(spec), "=")), "v")
+			if group != "" || exact != p.Version {
+				return "", SpecialDeclaration
+			}
+			group = g.name
+		}
+	}
+	if group == "" {
+		return "", SpecialDeclaration // only asked of its users
+	}
+	return group, ""
+}
+
+// declaredManager returns the package manager that the package.json in dir, or
+// the nearest one above it that names any, declares in "packageManager" or
+// "devEngines"; "" when there is none or it is not clear. npmRuns is false when
+// one of these files makes npm refuse to run, which it does for "devEngines"
+// that name another package manager or runtime.
+func declaredManager(fsys fs.FS, dir string) (m Manager, npmRuns bool) {
+	npmRuns = true
+	named := false
+	for d := path.Clean(dir); ; d = path.Dir(d) {
+		data, err := fs.ReadFile(fsys, path.Join(d, packageJSON))
+		if err == nil {
+			var f struct {
+				PackageManager string `json:"packageManager"`
+				DevEngines     struct {
+					PackageManager engines `json:"packageManager"`
+					Runtime        engines `json:"runtime"`
+				} `json:"devEngines"`
+			}
+			if json.Unmarshal(data, &f) != nil {
+				return "", false
+			}
+			pm := f.DevEngines.PackageManager
+			npmRuns = npmRuns && pm.allow("npm") && f.DevEngines.Runtime.allow("node")
+			if !named && (f.PackageManager != "" || len(pm) > 0) {
+				named = true
+				if name, version, _ := strings.Cut(f.PackageManager, "@"); name != "" {
+					m = managerNamed(name, version)
+				} else if len(pm) == 1 {
+					m = managerNamed(pm[0].Name, pm[0].Version)
+				}
+			}
+		} else if !missing(err) {
+			return "", false
+		}
+		if d == "." || d == "/" {
+			return m, npmRuns
+		}
+	}
+}
+
+// engines is a field of "devEngines": one object or a list of them.
+type engines []struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+}
+
+// UnmarshalJSON implements [json.Unmarshaler].
+func (e *engines) UnmarshalJSON(data []byte) error {
+	type list engines
+	if len(data) > 0 && data[0] == '{' {
+		data = slices.Concat([]byte{'['}, data, []byte{']'})
+	}
+	return json.Unmarshal(data, (*list)(e))
+}
+
+// allow reports whether name is accepted: nothing else is asked for.
+func (e engines) allow(name string) bool {
+	for _, x := range e {
+		if x.Name == name {
+			return true
+		}
+	}
+	return len(e) == 0
+}
+
+// managerNamed returns the package manager with a name and a version or range.
+func managerNamed(name, version string) Manager {
+	switch name {
+	case "npm":
+		return NPM
+	case "pnpm":
+		return PNPM
+	case "bun":
+		return Bun
+	case "yarn":
+		major, _, _ := strings.Cut(strings.TrimLeft(version, "^~=v "), ".")
+		switch {
+		case major == "1":
+			return YarnClassic
+		case len(major) == 1 && major >= "2" && major <= "9":
+			return YarnBerry
+		}
+	}
+	return ""
+}
+
 // packageJSONDeclares checks the package.json next to a lockfile, and
 // whether the project has workspaces.
 func packageJSONDeclares(fsys fs.FS, lock string, p *domain.Package, m Manager) (workspace bool, r NoCommand) {
 	dir := path.Dir(lock)
-	data, err := fs.ReadFile(fsys, path.Join(dir, "package.json"))
+	data, err := fs.ReadFile(fsys, path.Join(dir, packageJSON))
 	if err != nil {
 		return false, ManifestUnreadable
 	}

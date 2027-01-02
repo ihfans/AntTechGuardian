@@ -1585,6 +1585,7 @@
             "special_declaration",
             "several_versions",
             "replaced",
+            "overridden",
             "manifest_unreadable",
             "edit_manifest",
             "edit_reference",
@@ -1603,10 +1604,11 @@
               "constraint",
               "edit_pin",
               "may_build",
-              "workspaces"
+              "workspaces",
+              "manifest_only"
             ]
           },
-          "description": "lock_only: nothing is installed. constraint: the command fails when the manifest does not allow the version. edit_pin: the pin in the file must be changed by hand. may_build: the package manager can run build code of a package without a wheel. workspaces: workspace members are not changed."
+          "description": "lock_only: nothing is installed. constraint: the command fails when the manifest does not allow the version. edit_pin: the pin in the file must be changed by hand. may_build: the package manager can run build code of a package without a wheel. workspaces: workspace members are not changed. manifest_only: only the version in the manifest changes, and nothing is installed."
         },
         "introduced_by": {
           "type": "array",
