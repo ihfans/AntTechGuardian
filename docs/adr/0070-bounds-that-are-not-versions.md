@@ -69,5 +69,5 @@ An earlier draft read `0.7.11p3` as a patch level, so that 0.7.12 and later were
 - Projects with a current version of these packages get an answer, and affected versions are now a finding instead of an undecided advisory.
 - A version between two `last_affected` ends was "not affected" and is now undecided, which gives exit code 3. `api.osv.dev` reports such versions as affected.
 - Some records name a single version as `last_affected` and start at `0`. Older versions are then reported as affected, as the record says, even when another record about the same vulnerability starts later. PYSEC-2024-264 (`apache-airflow` 2.9.0) is such a case. The same happens with valid bounds.
-- `2.6.0+cu124` is undecided for a bound `2.6.0-NA`: PEP 440 orders a local build above its release.
+- `2.6.0+cu124` is affected for a bound `2.6.0-NA`, like 2.6.0 itself ([ADR-0072](0072-local-builds-of-python-releases.md)). It was undecided before.
 - If a publisher means something else by a bound than the readings above, the answer can be wrong.

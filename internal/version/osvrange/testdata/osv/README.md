@@ -3,7 +3,7 @@
 
 Each file is an unmodified OSV record. Those of GitHub Actions are described
 below; the others were returned by
-`https://api.osv.dev/v1/vulns/<ID>` on 2026-12-23, the last six in the table on
+`https://api.osv.dev/v1/vulns/<ID>` on 2026-12-23, the last seven in the table on
 2027-01-02. The tests in
 `osvrange_test.go` evaluate chosen versions against them; the expected
 results are taken from each advisory's own text (summary, details and
@@ -31,6 +31,7 @@ fixed versions), not from this package.
 | `PYSEC-2024-264.json` | https://api.osv.dev/v1/vulns/PYSEC-2024-264, https://github.com/pypa/advisory-database/blob/main/vulns/apache-airflow/PYSEC-2024-264.yaml | 2026-06-10T17:00:31Z | CC-BY-4.0 (PyPA Advisory Database) |
 | `PYSEC-2025-189.json` | https://api.osv.dev/v1/vulns/PYSEC-2025-189, https://github.com/pypa/advisory-database/blob/main/vulns/torch/PYSEC-2025-189.yaml | 2026-06-10T17:02:43Z | CC-BY-4.0 (PyPA Advisory Database) |
 | `PYSEC-2025-196.json` | https://api.osv.dev/v1/vulns/PYSEC-2025-196, https://github.com/pypa/advisory-database/blob/main/vulns/torch/PYSEC-2025-196.yaml | 2026-05-21T15:00:29Z | CC-BY-4.0 (PyPA Advisory Database) |
+| `GHSA-f4hp-rmr7-r7v8.json` | https://api.osv.dev/v1/vulns/GHSA-f4hp-rmr7-r7v8, GitHub Advisory Database | 2026-06-09T22:11:09Z | CC-BY-4.0 (GitHub Advisory Database) |
 
 Licenses as stated by the upstream databases:
 

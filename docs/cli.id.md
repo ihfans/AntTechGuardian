@@ -87,6 +87,11 @@ memilih file database lain. Scan tidak pernah memakai jaringan.
   mengatakannya: satu baris berisi jumlah advisory seperti itu, daftarnya
   dengan `--verbose` dan di `git_ranges_set_aside` pada laporan JSON. Jika
   range rilisnya tidak bisa dibaca, advisory itu tetap tidak bisa diputuskan.
+- **Build lokal paket Python.** Advisory yang menyebut sebuah rilis sebagai
+  versi terakhir yang terdampak, atau mencantumkannya dalam daftar, juga
+  berlaku untuk build lokalnya: dengan `2.6.0`, `torch 2.6.0+cu124`
+  terdampak. Buktinya menyebut rilis itu
+  ([ADR-0072](adr/0072-local-builds-of-python-releases.md)).
 - **Risiko.** Setiap temuan mendapat level risiko (`critical`, `high`,
   `medium`, `low`, `informational`, `unknown`) dari aturan
   [`risk-model/v0`](risk-model.md) (dalam bahasa Inggris): rating CVSS

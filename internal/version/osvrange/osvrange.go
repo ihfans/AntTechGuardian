@@ -29,6 +29,10 @@
 // version between two ends of a range is undecided when one of them is
 // "last_affected".
 //
+// A local build of a Python release, such as "2.6.0+cu124", is affected when
+// the advisory names the release ("2.6.0") as the last affected or as a listed
+// version, although PEP 440 orders the build above it.
+//
 // A GIT range alone is never decided. Next to a range of releases in the same
 // entry it is set aside when every range of releases could be evaluated: those
 // state the affected versions of the package itself. [Result.SetAside] names
@@ -139,6 +143,10 @@ type Result struct {
 	// Range is the index of the range that contains the version when
 	// Reason is ReasonInRange, otherwise -1.
 	Range int
+	// Release is the release that the version is a local build of, when an
+	// [Affected] result rests on what the advisory says about that release.
+	// Empty otherwise.
+	Release string
 	// Unevaluated lists the ranges that could not be evaluated, in order.
 	// It may be non-empty for an [Affected] result (another range or the
 	// versions list decided) and is always non-empty for [NotEvaluable]
@@ -182,12 +190,16 @@ func (r Result) Err() error {
 // toolchain versions can be passed as reported.
 func Evaluate(af domain.Affected, v string) Result {
 	cmp, cmpErr := version.ForEcosystem(af.Ecosystem)
+	release := releaseOf(af, v, cmp)
 	if listed(af, v, cmp) {
 		return Result{Status: Affected, Reason: ReasonListed, Range: -1}
 	}
+	if release != "" && listed(af, release, cmp) {
+		return Result{Status: Affected, Reason: ReasonListed, Range: -1, Release: release}
+	}
 	res := Result{Range: -1}
 	for i, r := range af.Ranges {
-		in, issue := evalRange(af.Ecosystem, r, v, cmp, cmpErr)
+		in, issue := evalRange(af.Ecosystem, r, v, release, cmp, cmpErr)
 		if issue != nil {
 			issue.Range = i
 			res.Unevaluated = append(res.Unevaluated, *issue)
@@ -195,6 +207,11 @@ func Evaluate(af domain.Affected, v string) Result {
 		}
 		if in && res.Status != Affected {
 			res.Status, res.Reason, res.Range = Affected, ReasonInRange, i
+			if release != "" {
+				if own, _ := evalRange(af.Ecosystem, r, v, "", cmp, cmpErr); !own {
+					res.Release = release
+				}
+			}
 		}
 	}
 	if res.Status != Affected {
@@ -248,6 +265,46 @@ func listed(af domain.Affected, v string, cmp domain.VersionComparator) bool {
 		}
 	}
 	return false
+}
+
+// buildComparator is a comparator of an ecosystem in which a build of a
+// release has a version of its own that sorts above the release.
+type buildComparator interface {
+	// Release returns the release that v is a build of, or false.
+	Release(v string) (string, bool)
+}
+
+// releaseOf returns the release that v is a local build of, or "" when v is
+// none. What an advisory says about the release as the last affected or a
+// listed version also holds for its builds: PEP 440 ignores the local label of
+// a candidate for "<=" and "==".
+//
+// It is also "" when af names a build of that release, at or below v, as
+// fixed. Such an advisory tells the builds apart.
+func releaseOf(af domain.Affected, v string, cmp domain.VersionComparator) string {
+	bc, ok := cmp.(buildComparator)
+	if !ok {
+		return ""
+	}
+	release, ok := bc.Release(v)
+	if !ok {
+		return ""
+	}
+	for _, r := range af.Ranges {
+		for _, e := range r.Events {
+			fixed, ok := bc.Release(e.Fixed)
+			if !ok {
+				continue
+			}
+			// All of these were parsed by Release.
+			same, _ := cmp.Compare(fixed, release)
+			order, _ := cmp.Compare(e.Fixed, v)
+			if same == 0 && order <= 0 {
+				return ""
+			}
+		}
+	}
+	return release
 }
 
 // seriesComparator is a comparator of an ecosystem in which a short version
@@ -349,7 +406,9 @@ type event struct {
 	from any // last_affected that names all versions from this one on, or nil
 }
 
-func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.VersionComparator, cmpErr error) (bool, *Issue) {
+// evalRange reports whether v lies within r. release is the result of
+// [releaseOf] for v.
+func evalRange(eco domain.Ecosystem, r domain.Range, v, release string, cmp domain.VersionComparator, cmpErr error) (bool, *Issue) {
 	ord, issue := orderingFor(eco, r.Type, cmp, cmpErr)
 	if issue != nil {
 		return false, issue
@@ -400,13 +459,22 @@ func evalRange(eco domain.Ecosystem, r domain.Range, v string, cmp domain.Versio
 	if err != nil {
 		return false, &Issue{Reason: ReasonInvalidVersion, Err: err}
 	}
-	// cmpV returns the comparison of v with the event version.
+	var build any // the release that v is a build of, or nil
+	if release != "" {
+		if build, err = ord.parse(release); err != nil {
+			return false, &Issue{Reason: ReasonInvalidVersion, Err: err}
+		}
+	}
+	// cmpV returns the comparison of v with the event version. A build equals
+	// its release when that is the last affected version.
 	cmpV := func(e event) int {
 		switch {
 		case e.zero:
 			return 1
 		case e.inf:
 			return -1
+		case e.kind == kindLastAffected && build != nil && ord.cmp(build, e.ver) == 0:
+			return 0
 		}
 		return ord.cmp(pv, e.ver)
 	}

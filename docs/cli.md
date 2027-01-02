@@ -87,6 +87,10 @@ selects another database file. The scan never uses the network.
   and the report says so: one line with the number of such advisories, the
   list with `--verbose` and in `git_ranges_set_aside` of the JSON report. If
   the range of releases cannot be read, the advisory stays undecided.
+- **Local builds of Python packages.** An advisory that names a release as the
+  last affected, or lists it, also covers its local builds: with `2.6.0`,
+  `torch 2.6.0+cu124` is affected. The evidence names the release
+  ([ADR-0072](adr/0072-local-builds-of-python-releases.md)).
 - **Risk.** Each finding gets a risk level (`critical`, `high`, `medium`,
   `low`, `informational`, `unknown`) from the rules of
   [`risk-model/v0`](risk-model.md): the most severe CVSS rating of its

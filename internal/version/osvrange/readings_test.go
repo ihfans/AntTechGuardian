@@ -79,13 +79,12 @@ func TestReadBounds(t *testing.T) {
 		{"limit", entry(domain.EcosystemNPM, rng(eco, intro("0"), limit("1.0"))), []check{{"0.1.0", NotEvaluable}}},
 		{"torch 2.6.0-NA (PYSEC-2025-196)", entry(domain.EcosystemPyPI, rng(eco, intro("0"), last("2.6.0-NA"))), []check{
 			{"2.5.1", Affected}, {"2.6.0rc1", Affected}, {"2.6.0", Affected}, {"2.6", Affected},
-			// A build of the release, which PEP 440 orders above it.
-			{"2.6.0+cu124", NotEvaluable}, {"2.6.0.post1", NotEvaluable},
+			{"2.6.0+cu124", Affected}, {"2.6.0.post1+cu124", NotEvaluable}, {"2.6.0.post1", NotEvaluable},
 			{"2.6.1.dev0", NotAffected}, {"2.6.1", NotAffected}, {"2.7.1", NotAffected}, {"2.11.0", NotAffected},
 		}},
 		{"torch 2.5.0-NA and 2.7.1-NA (PYSEC-2025-210)", entry(domain.EcosystemPyPI, rng(eco, intro("0"), last("2.5.0-NA"), last("2.7.1-NA"))), []check{
 			{"2.5.0", Affected}, {"2.6.0", NotEvaluable}, {"2.7.0", NotEvaluable}, {"2.7.1", Affected},
-			{"2.7.1+cu126", NotEvaluable}, {"2.8.0", NotAffected},
+			{"2.7.1+cu126", Affected}, {"2.8.0", NotAffected},
 		}},
 		{"apache-airflow 2.9.0-NA and its pre-releases (PYSEC-2024-264)", entry(domain.EcosystemPyPI,
 			rng(eco, intro("0"), last("2.9.0-NA"), last("2.9.0-beta1"), last("2.9.0-rc3"))), []check{

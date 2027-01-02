@@ -756,7 +756,7 @@ func recordEvidence(r record, p *domain.Package) []domain.Evidence {
 		switch h.res.Reason {
 		case osvrange.ReasonListed:
 			facts["range_type"] = "versions"
-			facts["range"] = "listed version " + p.Version
+			facts["range"] = "listed version " + cmp.Or(h.res.Release, p.Version)
 		default:
 			rg := h.af.Ranges[h.res.Range]
 			facts["range_type"] = string(rg.Type)
@@ -765,6 +765,9 @@ func recordEvidence(r record, p *domain.Package) []domain.Evidence {
 				facts["upper_bound"] = h.af.LastKnownAffected
 				facts["upper_bound_source"] = UpperBoundSource
 			}
+		}
+		if h.res.Release != "" {
+			facts["build_of"] = h.res.Release
 		}
 		out = append(out, domain.Evidence{Kind: domain.EvidenceVersionInRange, Source: src, Facts: facts})
 	}

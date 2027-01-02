@@ -374,7 +374,12 @@ func TestRealRecords(t *testing.T) {
 		// Bounds that are not versions of the ecosystem. "found in PyTorch
 		// 2.6.0".
 		{"PYSEC-2025-196", "torch", []check{
-			{"2.5.1", Affected}, {"2.6.0", Affected}, {"2.6.0+cu124", NotEvaluable}, {"2.7.1", NotAffected}, {"2.11.0", NotAffected},
+			{"2.5.1", Affected}, {"2.6.0", Affected}, {"2.6.0+cu124", Affected}, {"2.7.1", NotAffected}, {"2.11.0", NotAffected},
+		}},
+		// "found in PyTorch 2.6.0", with that release as the last affected.
+		{"GHSA-f4hp-rmr7-r7v8", "torch", []check{
+			{"2.5.1+cu121", Affected}, {"2.6.0", Affected}, {"2.6.0+cu124", Affected}, {"2.6.0+cpu", Affected},
+			{"2.7.1", NotAffected}, {"2.7.1+cu126", NotAffected},
 		}},
 		// "found in PyTorch 2.6.0+cu124".
 		{"PYSEC-2025-189", "torch", []check{

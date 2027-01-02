@@ -198,6 +198,35 @@ func TestExplainGitRange(t *testing.T) {
 
 // TestExplainIgnoresOtherAdvisories: what the scan cannot decide about
 // another advisory does not make this answer incomplete.
+// An advisory about a release also covers its local builds, and the evidence
+// names the release instead of claiming that the advisory names the build.
+func TestExplainLocalBuild(t *testing.T) {
+	listed := osvRecord(t, "GHSA-f4hp-rmr7-r7v8")
+	ranged := osvRecord(t, "GHSA-f4hp-rmr7-r7v8")
+	for i := range ranged.Affected {
+		ranged.Affected[i].Versions = nil
+	}
+	for _, tt := range []struct {
+		name     string
+		adv      *domain.Advisory
+		lang     string
+		evidence string
+	}{
+		{"listed", listed, "en", "The release 2.6.0 is listed as affected (GHSA-f4hp-rmr7-r7v8); the installed 2.6.0+cu124 is a build of 2.6.0"},
+		{"range", ranged, "en", `The release 2.6.0 is in the affected range ">=0, <=2.6.0" (GHSA-f4hp-rmr7-r7v8); the installed 2.6.0+cu124 is a build of 2.6.0`},
+		{"listed", listed, "id", "Rilis 2.6.0 tercantum sebagai terdampak (GHSA-f4hp-rmr7-r7v8); 2.6.0+cu124 yang terpasang adalah build dari 2.6.0"},
+	} {
+		t.Run(tt.name+"/"+tt.lang, func(t *testing.T) {
+			db := newTestDB(t, time.Now(), testEcosystems, tt.adv)
+			dir := temprepo.New(t, map[string]string{"requirements.txt": "torch==2.6.0+cu124\n"}, temprepo.Options{})
+			r := explainText(t, dir, db, "GHSA-f4hp-rmr7-r7v8", "--lang", tt.lang)
+			if r.code != 0 || !strings.Contains(r.stdout, tt.evidence) {
+				t.Errorf("exit %d, want 0 and %q in:\n%s", r.code, tt.evidence, r.stdout)
+			}
+		})
+	}
+}
+
 func TestExplainIgnoresOtherAdvisories(t *testing.T) {
 	db := newTestDB(t, time.Now(), testEcosystems, osvRecord(t, "GHSA-c2qf-rxjj-qqgw"), gitOnlyRecord(t))
 	files := npmLock("7.5.1")

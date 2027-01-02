@@ -1015,12 +1015,25 @@ func (a *app) evidenceText(f *explainFinding) []string {
 		switch domain.EvidenceKind(e.Kind) {
 		case domain.EvidenceVersionInRange:
 			data["Version"] = quote(e.Facts["installed"])
+			build := ""
+			if release := e.Facts["build_of"]; release != "" {
+				data["Version"] = quote(release)
+				build = "; " + a.loc.T("explain_evidence_build", map[string]any{"Version": quote(e.Facts["installed"]), "Release": quote(release)})
+			}
 			if e.Facts["range_type"] == "versions" {
-				add(&ranges, a.loc.T("explain_evidence_listed", data))
+				key := "explain_evidence_listed"
+				if build != "" {
+					key = "explain_evidence_listed_release"
+				}
+				add(&ranges, a.loc.T(key, data)+build)
 				continue
 			}
 			data["Range"] = prose(rangeText(e.Facts["range"]))
-			line := a.loc.T("explain_evidence_range", data)
+			key := "explain_evidence_range"
+			if build != "" {
+				key = "explain_evidence_range_release"
+			}
+			line := a.loc.T(key, data) + build
 			if bound := e.Facts["upper_bound"]; bound != "" {
 				line += "; " + a.loc.T("explain_evidence_bound", map[string]any{"Bound": quote(bound), "Field": quote(e.Facts["upper_bound_source"])})
 			}
