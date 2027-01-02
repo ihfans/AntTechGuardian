@@ -61,6 +61,12 @@ type FileReference struct {
 	Name string
 	// Location is where the file is named.
 	Location Location
+	// Constraint is set for a file that only limits the versions of what other
+	// files install.
+	Constraint bool
+	// Constraints are the paths of such files that apply to this one where it
+	// is named.
+	Constraints []string
 }
 
 // VersionComparator orders versions of one ecosystem according to that

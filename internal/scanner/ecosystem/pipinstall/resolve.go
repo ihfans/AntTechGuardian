@@ -4,9 +4,11 @@ package pipinstall
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
@@ -40,23 +42,61 @@ func NewCollector(fsys fs.FS, res *domain.ParseResult) *Collector {
 	return &Collector{fsys: fsys, res: res, seen: map[string]bool{}}
 }
 
-// Add records the file that ref names on loc. paths are where it can be,
-// relative to the scan root, the most likely first. Paths that leave the scan
-// root are ignored. known is false when the commands do not determine all of
-// the places. A name that leads to no file is an unresolved requirement: what
-// it installs is not known, and it can be made while the commands run.
-func (c *Collector) Add(ref Ref, loc domain.Location, paths []string, known bool) {
-	if c.count++; c.count > maxRefs+1 {
-		return
+// Place returns where a file that a command names can be: its location in the
+// file with the command and the paths relative to the scan root, the most
+// likely first. Paths that leave the scan root are ignored. known is false when
+// the commands do not determine all of the places.
+type Place func(Ref) (loc domain.Location, paths []string, known bool)
+
+// Add records the files that a command names. A name of a file to install that
+// leads to none is an unresolved requirement: what it installs is not known,
+// and it can be made while the commands run. Constraints install nothing. What
+// they would have pinned stays unresolved where it is required, so nothing is
+// said about those that are not found.
+func (c *Collector) Add(in Install, place Place) {
+	var constraints []string
+	for _, ref := range in.Constraints {
+		if c.count++; c.count > maxRefs {
+			break
+		}
+		loc, paths, known := place(ref)
+		if p, _ := c.find(ref, paths, known); p != "" {
+			constraints = append(constraints, p)
+			c.include(domain.FileReference{Path: p, Location: loc, Name: shown(ref), Constraint: true})
+		}
 	}
-	if c.count > maxRefs {
-		c.unresolved(ref, loc, tooMany)
-		return
+	slices.Sort(constraints)
+	constraints = slices.Compact(constraints)
+	for _, ref := range in.Files {
+		loc, paths, known := place(ref)
+		if c.count++; c.count > maxRefs {
+			c.unresolved(ref, loc, tooMany)
+			return
+		}
+		if p, reason := c.find(ref, paths, known); p != "" {
+			c.include(domain.FileReference{Path: p, Location: loc, Name: shown(ref), Constraints: constraints})
+		} else {
+			c.unresolved(ref, loc, reason)
+		}
 	}
-	reason := notFound
+}
+
+// include adds a file once for each way in which it is used.
+func (c *Collector) include(r domain.FileReference) {
+	r.Ecosystem = domain.EcosystemPyPI
+	id := fmt.Sprintf("\x00%s\x00%t\x00%s", r.Path, r.Constraint, strings.Join(r.Constraints, "\x00"))
+	if !c.seen[id] {
+		c.seen[id] = true
+		c.res.Includes = append(c.res.Includes, r)
+	}
+}
+
+// find returns the first of the paths with a file, or why there is none.
+func (c *Collector) find(ref Ref, paths []string, known bool) (found, reason string) {
+	reason = notFound
 	switch {
 	case strings.Contains(ref.Raw, "://"):
-		reason, paths = remote, nil
+		return "", remote
 	case !known:
 		reason = notKnown
 	}
@@ -83,22 +123,16 @@ func (c *Collector) Add(ref Ref, loc domain.Location, paths []string, known bool
 			}
 		}
 		// A file that cannot be read is for the scanner to report.
-		if id := "\x00" + p; !c.seen[id] {
-			c.seen[id] = true
-			c.res.Includes = append(c.res.Includes, domain.FileReference{
-				Ecosystem: domain.EcosystemPyPI, Path: p, Name: shown(ref.Raw), Location: loc,
-			})
-		}
-		return
+		return p, ""
 	}
-	c.unresolved(ref, loc, reason)
+	return "", reason
 }
 
 var userRe = regexp.MustCompile(`://[^/\s]*@`)
 
 func (c *Collector) unresolved(ref Ref, loc domain.Location, reason string) {
 	req := scan.UnresolvedInclude(domain.FileReference{
-		Ecosystem: domain.EcosystemPyPI, Name: shown(ref.Raw), Location: loc,
+		Ecosystem: domain.EcosystemPyPI, Name: shown(ref), Location: loc,
 	}, reason)
 	if !c.seen[req.Source] {
 		c.seen[req.Source] = true
@@ -106,12 +140,12 @@ func (c *Collector) unresolved(ref Ref, loc domain.Location, reason string) {
 	}
 }
 
-// shown returns the name of a file for a report, without credentials.
-func shown(name string) string {
-	name = strings.Join(strings.Fields(strings.Trim(name, `"'`)), " ")
+// shown returns how a command names a file for a report, without credentials.
+func shown(ref Ref) string {
+	name := strings.Join(strings.Fields(strings.Trim(ref.Raw, `"'`)), " ")
 	name = userRe.ReplaceAllString(registryurl.RedactText(name), "://")
 	if len(name) > maxRaw {
 		name = strings.ToValidUTF8(name[:maxRaw], "") + "..."
 	}
-	return "-r " + name
+	return ref.Option + " " + name
 }

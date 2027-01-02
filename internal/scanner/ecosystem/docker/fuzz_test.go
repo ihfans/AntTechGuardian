@@ -72,6 +72,7 @@ func FuzzDockerfile(f *testing.F) {
 		"# escape=`\nFROM `\n  alpine\n",
 		"ARG R\nFROM ${R}/x:1\nFROM scratch\nCOPY --from=gcr.io/a/b@sha256:" + hex64 + " / /\n",
 		"FROM a AS b\nARG F=x\nCOPY [\"$F\", \"/r/\"]\nFROM b\nCOPY --from=b /r /q\nRUN --mount=type=bind,source=.,target=/m <<E\npip install -r /q/x -r /m/y\nE\n",
+		"FROM a AS b\nONBUILD COPY r /r\nONBUILD RUN <<E\npip-sync /r\nE\nFROM b\nRUN uv pip sync -c /r /r\nONBUILD RUN pip install -r /r\n",
 	} {
 		f.Add([]byte(s))
 	}

@@ -7,11 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
+	"github.com/ihfans/AntTechGuardian/internal/scanner"
 	"github.com/ihfans/AntTechGuardian/internal/version/pep440"
 )
 
@@ -28,6 +31,8 @@ type reqEntry struct {
 	set        pep440.SpecifierSet
 	version    string // pinned version, empty when unresolved
 	constraint bool
+	// pin is the constraint of a command that the version comes from.
+	pin *reqEntry
 	// separate is set for a dependency of another environment than that of
 	// the project, such as the build. Constraints do not apply to it.
 	separate bool
@@ -73,6 +78,16 @@ var (
 // parseRequirements parses a pip requirements file
 // (https://pip.pypa.io/en/stable/reference/requirements-file-format/).
 func parseRequirements(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
+	rp, err := readRequirements(ctx, fsys, p)
+	if err != nil {
+		return nil, err
+	}
+	return rp.build()
+}
+
+// readRequirements reads a file that its name and content make a requirements
+// file.
+func readRequirements(ctx context.Context, fsys fs.FS, p string) (*reqParser, error) {
 	kind := requirementsKindOf(p)
 	switch kind {
 	case notRequirements:
@@ -94,7 +109,7 @@ func parseRequirements(ctx context.Context, fsys fs.FS, p string) (*domain.Parse
 			return nil, fmt.Errorf("%s: %w", p, domain.ErrNotDependencyFile)
 		}
 	}
-	rp := &reqParser{ctx: ctx, fsys: fsys, visited: map[string]bool{}}
+	rp := newReqParser(ctx, fsys)
 	err := rp.file(p, kind == maybeConstraints, 0)
 	if isInput(p) && kind != maybeConstraints {
 		err = rp.leaveCompiled(p, err)
@@ -102,18 +117,109 @@ func parseRequirements(ctx context.Context, fsys fs.FS, p string) (*domain.Parse
 	if err != nil {
 		return nil, err
 	}
-	return rp.build()
+	return rp, nil
+}
+
+func newReqParser(ctx context.Context, fsys fs.FS) *reqParser {
+	return &reqParser{ctx: ctx, fsys: fsys, visited: map[string]bool{}}
 }
 
 // ParseNamed implements [scanner.NamedParser]: it reads a requirements file
-// that a command names with "-r". Neither its name nor its content is asked
-// whether it is one, and nothing is left out for a compiled file next to it.
-func (Adapter) ParseNamed(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
-	rp := &reqParser{ctx: ctx, fsys: fsys, visited: map[string]bool{}}
-	if err := rp.file(p, false, 0); err != nil {
+// that a command names. Neither its name nor its content is asked whether it
+// is one. The constraints of the command apply to it, but not to a file with
+// another format, such as the pyproject.toml that uv takes as well.
+func (Adapter) ParseNamed(ctx context.Context, fsys fs.FS, p string, use scanner.NamedUse) (*domain.ParseResult, error) {
+	if parse := parserOf(p); parse != nil {
+		return parse(ctx, fsys, p)
+	}
+	// A file that is found without the command as well is read in the same way.
+	rp, err := readRequirements(ctx, fsys, p)
+	if use.Constraint || errors.Is(err, domain.ErrNotDependencyFile) {
+		rp = newReqParser(ctx, fsys)
+		err = rp.file(p, use.Constraint, 0)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := rp.constrain(use.Constraints); err != nil {
 		return nil, err
 	}
 	return rp.build()
+}
+
+// constrain applies constraints files to the requirements without a version.
+// Each of sets has those of one way to install the file, and what one of them
+// pins is a version that gets installed. A requirement that one leaves open
+// stays open as well.
+func (rp *reqParser) constrain(sets [][]string) error {
+	files := map[string][]*reqEntry{}
+	pins := make([]map[string][]*reqEntry, len(sets))
+	for i, set := range sets {
+		pins[i] = map[string][]*reqEntry{}
+		for _, p := range set {
+			if _, ok := files[p]; !ok {
+				c := newReqParser(rp.ctx, rp.fsys)
+				if err := c.file(p, true, 0); err != nil {
+					if rp.ctx.Err() != nil {
+						return rp.ctx.Err()
+					}
+					c = newReqParser(rp.ctx, rp.fsys) // reported on its own
+				}
+				files[p] = c.entries
+				// Its indexes are asked for all files of the command.
+				for _, r := range c.regs {
+					if !rp.visited[r.Location.Path] {
+						rp.regs = append(rp.regs, r)
+					}
+				}
+				maps.Copy(rp.visited, c.visited)
+			}
+			addPins(pins[i], files[p])
+		}
+		addPins(pins[i], rp.entries)
+	}
+	if len(files) == 0 {
+		return nil
+	}
+	var out []*reqEntry
+	for _, e := range rp.entries {
+		if err := rp.ctx.Err(); err != nil {
+			return err
+		}
+		if e.constraint || e.separate || e.version != "" || e.req.Kind != domain.RequirementRegistry {
+			out = append(out, e)
+			continue
+		}
+		open := false
+		var pinned []*reqEntry
+		for _, byName := range pins {
+			c := constraintPin(byName[normalizeName(e.req.Name)], e.set)
+			switch {
+			case c == nil:
+				open = true
+			case !slices.ContainsFunc(pinned, func(o *reqEntry) bool { return o.version == c.version }):
+				with := *e
+				with.version, with.pin = c.version, c
+				pinned = append(pinned, &with)
+			}
+		}
+		if open {
+			out = append(out, e) // first: equal entries are reported like this one
+		}
+		out = append(out, pinned...)
+	}
+	rp.entries = out
+	return nil
+}
+
+// addPins adds the constraints among entries that pin a version to pins.
+func addPins(pins map[string][]*reqEntry, entries []*reqEntry) {
+	for _, e := range entries {
+		if e.constraint && e.version != "" {
+			n := normalizeName(e.req.Name)
+			pins[n] = append(pins[n], e)
+		}
+	}
 }
 
 // file parses one file. constraint is set for files included with -c.
@@ -588,12 +694,7 @@ func (rp *reqParser) build() (*domain.ParseResult, error) {
 	// Constraints pin the version of a requirement that does not pin one
 	// itself, exactly like pip uses them.
 	pins := map[string][]*reqEntry{}
-	for _, e := range rp.entries {
-		if e.constraint && e.version != "" {
-			n := normalizeName(e.req.Name)
-			pins[n] = append(pins[n], e)
-		}
-	}
+	addPins(pins, rp.entries)
 	keys := make([]string, len(rp.entries))
 	byName := map[string][]string{}
 	for i, e := range rp.entries {
@@ -602,6 +703,9 @@ func (rp *reqParser) build() (*domain.ParseResult, error) {
 		}
 		version := e.version
 		locs := []domain.Location{e.req.Location}
+		if e.pin != nil {
+			locs = append(locs, e.pin.req.Location)
+		}
 		if version == "" && !e.separate {
 			if c := constraintPin(pins[normalizeName(e.req.Name)], e.set); c != nil {
 				version = c.version

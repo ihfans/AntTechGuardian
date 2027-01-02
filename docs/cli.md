@@ -557,7 +557,8 @@ such as `install/names.txt` is therefore only found through a command.
 **Files named by a command** are read whatever they are called: those that a
 `RUN` instruction of a Dockerfile, or a `run` step of a workflow or composite
 action, hands to `pip install -r` (also `pip download`, `pip wheel` and
-`uv pip install`). The commands are read as text and never run.
+`uv pip install`), `uv pip sync` or `pip-sync`. The commands are read as text
+and never run.
 
 - In a Dockerfile, `COPY`, `ADD`, bind mounts and `WORKDIR` say which file of
   the project is meant. The directory of the Dockerfile counts as the build
@@ -570,15 +571,21 @@ action, hands to `pip install -r` (also `pip download`, `pip wheel` and
   code does not change: `-r /tmp/all.txt (not among the scanned files)`. The
   file can be made by an earlier command. The same goes for a name that depends
   on a variable, a URL (never fetched), and a file that is excluded.
-- Constraints (`-c`), `uv pip sync`, scripts that the command calls, Compose
-  files and other CI systems are not followed.
+- Constraints that the command names with `-c` or `--constraint` install
+  nothing, so their packages are not reported. They give a version to what the
+  requirements files of the same command leave open. When another command
+  installs such a file without them, the requirement stays unresolved as well.
+- `ONBUILD` instructions count for the stages of the file that are based on
+  theirs. Without such a stage, the file is looked for in the same project.
+- Scripts that the command calls, Compose files and other CI systems are not
+  followed.
 
 If a text is taken for requirements, exclude it with
 [`scope.exclude`](#configuration).
 
 - **Constraints.** A file with `constraints` in its name, or in a directory of
   that name, only limits versions. When its content decides as above, it adds
-  no packages by itself; it applies where another file names it with `-c`.
+  no packages by itself; it applies where another file or a command names it with `-c`.
 - **Includes.** A file that another one includes with `-r` is read on its own
   as well. Its packages are counted once.
 - **Scope.** The name of a file does not set the scope: packages from

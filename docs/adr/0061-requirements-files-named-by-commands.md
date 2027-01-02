@@ -53,6 +53,43 @@ treats the files that tox names in the same way. A symbolic link is a gap, like
 one named `requirements.txt`. URLs are never fetched, and are shown without
 credentials.
 
+## Synchronizing, constraints and triggers (added 2027-01-02)
+
+**`uv pip sync` and `pip-sync`** install the files that they name without an
+option. Which of their options have a value of their own is a fixed list, so the
+value of an option that is not in it is taken for a file, and listed when there
+is none. pip-sync takes `requirements.txt` when no file is named. An unresolved
+entry starts with the command: `pip-sync dev.lst (not among the scanned files)`.
+
+**Constraints** of a command are `-c` and `--constraint`, for uv also
+`--constraints`. For [pip](https://pip.pypa.io/en/stable/user_guide/#constraints-files)
+and [uv](https://docs.astral.sh/uv/reference/cli/#uv-pip-sync) they control which
+version is installed, and not whether something is. This is what follows:
+
+- The file is read and in the coverage, but reports no packages. If it cannot be
+  read, that is a gap, since the command fails as well. It does not hide the
+  packages of the files that are installed.
+- It gives a version to the requirements without one in the files that the same
+  command names with `-r`, by the same rules as `-c` inside of a requirements
+  file (ADR-0051). This also holds for a file with a usual name, which is then
+  read again. Index options in it count for these files.
+- Different commands can install one file with different constraints. Each
+  version is reported. If one of the commands leaves the version open, the
+  requirement is an unresolved entry as well.
+- A constraints file that is not found gives no entry of its own. Nothing is
+  missing but versions, and the requirements without one are listed.
+- What is only constrained can still be installed as a dependency of something
+  else. That cannot be known without resolving, so it is not reported.
+
+`NamedParser` is told these uses, and `FileReference` names the constraints.
+
+**`ONBUILD`** instructions [run right after `FROM`](https://docs.docker.com/reference/dockerfile/#onbuild)
+in a build that is based on the image, and not in those based on that one. When
+stages of the same file are based on it, they run there. Otherwise the image is
+for other Dockerfiles, and they run in an assumed stage with the same build
+context. A file that is then not found is an unresolved entry like any other. A
+Dockerfile in which more than 10,000 of them run is not read.
+
 ## Consequences
 
 - Packages of such files are found. The exit code of a scan can change from 0 to
@@ -66,12 +103,14 @@ credentials.
 
 ## Not covered
 
-- Constraints named with `-c`: they install nothing, and the versions they set
-  for a file named with `-r` are not applied.
+- Constraints for a project (`pip install -c FILE .`) or for names in the
+  command, `PIP_CONSTRAINT` and `UV_CONSTRAINT`, constraints for builds, and
+  `--override` and `--exclude` of uv.
+- `--directory` of uv, and scripts with inline metadata that uv reads like a
+  requirements file.
 - A file called like constraints below a `requirements` directory stays a
   constraints file, also when a command installs it.
-- `uv pip sync`, `pip-sync`, scripts and Makefiles that a command runs, `ONBUILD`,
-  Compose files and other CI systems.
+- Scripts and Makefiles that a command runs, Compose files and other CI systems.
 
 ## Alternatives considered
 

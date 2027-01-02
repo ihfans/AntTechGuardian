@@ -71,37 +71,46 @@ func (Adapter) Parse(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRe
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	if parse := parserOf(p); parse != nil {
+		return parse(ctx, fsys, p)
+	}
+	return parseRequirements(ctx, fsys, p)
+}
+
+// parserOf returns the parser for a file with a format of its own, and nil for
+// one that can only be a requirements file.
+func parserOf(p string) func(context.Context, fs.FS, string) (*domain.ParseResult, error) {
 	base := path.Base(p)
 	if domain.IsPylock(base) {
-		return parsePylock(ctx, fsys, p)
+		return parsePylock
 	}
 	switch base {
 	case setupPy:
-		return parseSetupPy(ctx, fsys, p)
+		return parseSetupPy
 	case setupCfg:
-		return parseSetupCfg(ctx, fsys, p)
+		return parseSetupCfg
 	case poetryLock:
-		return parsePoetry(ctx, fsys, p)
+		return parsePoetry
 	case uvLock:
-		return parseUV(ctx, fsys, p)
+		return parseUV
 	case pipfileLock:
-		return parsePipfileLock(ctx, fsys, p)
+		return parsePipfileLock
 	case pipfile:
-		return parsePipfile(ctx, fsys, p)
+		return parsePipfile
 	case pdmLock:
-		return parsePDM(ctx, fsys, p)
+		return parsePDM
 	case pyproject:
-		return parsePyproject(ctx, fsys, p)
+		return parsePyproject
 	case pixiLock:
-		return parsePixiLock(ctx, fsys, p)
+		return parsePixiLock
 	case hatchTOML, pixiTOML, uvTOML, toxTOML:
-		return parseToolFile(ctx, fsys, p)
+		return parseToolFile
 	case toxINI:
-		return parseToxINI(ctx, fsys, p)
+		return parseToxINI
 	case noxfile:
-		return parseNoxfile(ctx, fsys, p)
+		return parseNoxfile
 	}
-	return parseRequirements(ctx, fsys, p)
+	return nil
 }
 
 // readFile reads a file from fsys and strips a UTF-8 byte order mark.

@@ -9,9 +9,11 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
@@ -23,7 +25,7 @@ import (
 // is named there.
 type namedAdapter struct{ *scannertest.Adapter }
 
-func (a namedAdapter) ParseNamed(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
+func (a namedAdapter) ParseNamed(ctx context.Context, fsys fs.FS, p string, _ scanner.NamedUse) (*domain.ParseResult, error) {
 	return a.Parse(ctx, fsys, p)
 }
 
@@ -102,5 +104,66 @@ func TestScanIncludesBounded(t *testing.T) {
 	res := scan(t, temprepo.New(t, files, temprepo.Options{}), scanner.Options{Registry: named(t)})
 	if n, u := len(res.Coverage.Files), len(res.Unresolved()); n != 1001 || u != 10 {
 		t.Errorf("%d files and %d entries", n, u)
+	}
+}
+
+// usesAdapter records how its files are used.
+type usesAdapter struct {
+	*scannertest.Adapter
+	mu   *sync.Mutex
+	uses map[string]scanner.NamedUse
+}
+
+func (a usesAdapter) ParseNamed(ctx context.Context, fsys fs.FS, p string, use scanner.NamedUse) (*domain.ParseResult, error) {
+	a.mu.Lock()
+	a.uses[p] = use
+	a.mu.Unlock()
+	return a.Parse(ctx, fsys, p)
+}
+
+func TestScanIncludesConstraints(t *testing.T) {
+	lock := usesAdapter{fakeLock(), &sync.Mutex{}, map[string]scanner.NamedUse{}}
+	list := &scannertest.Adapter{AdapterName: "names", Base: "names", ParseFunc: func(_ context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
+		data, err := fs.ReadFile(fsys, p)
+		res := &domain.ParseResult{Graph: domain.NewDependencyGraph()}
+		for i, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+			f := strings.Fields(l)
+			r := domain.FileReference{Ecosystem: lock.Ecosystem(), Path: f[1], Name: f[0] + " " + f[1], Location: domain.Location{Path: p, Line: i + 1}}
+			r.Constraint, r.Constraints = f[0] == "-c", f[2:]
+			res.Includes = append(res.Includes, r)
+		}
+		return res, err
+	}}
+	dir := temprepo.New(t, map[string]string{
+		"a/names": "-c c1\n-c both\n-c node_modules/c\n-c gone\n" +
+			"-r x c1 node_modules/c gone\n-r y gone\n-r both\n-r fake.lock c1\n-r d/fake.lock gone\n",
+		"b/names": "-c c1\n-c bad\n-r x c1\n-r y\n-r z bad c1\n-r z\n",
+		"c1":      "", "x": "x@1.0.0\n", "y": "y@1.0.0\n", "z": "z@1.0.0\n", "both": "both@1.0.0\n", "bad": "error\n",
+		"fake.lock": "a@1.0.0\n", "d/fake.lock": "b@1.0.0\n", "node_modules/c": "",
+	}, temprepo.Options{})
+	res := scan(t, dir, scanner.Options{Registry: registry(t, lock, list), Now: now})
+	want := map[string]scanner.NamedUse{
+		"c1": {Constraint: true}, "bad": {Constraint: true}, "both": {}, "y": {},
+		"x":         {Constraints: [][]string{{"c1"}}},
+		"z":         {Constraints: [][]string{nil, {"bad", "c1"}}},
+		"fake.lock": {Constraints: [][]string{{"c1"}}},
+	}
+	if diff := cmp.Diff(want, lock.uses, cmpopts.EquateEmpty()); diff != "" {
+		t.Error(diff)
+	}
+	if s := res.Unresolved(); len(s) != 0 {
+		t.Errorf("constraints install nothing, but there are entries: %v", s)
+	}
+	seen := map[string]bool{}
+	for _, f := range res.Coverage.Files {
+		if seen[f.Path] {
+			t.Errorf("%s is reported twice", f.Path)
+		}
+		if seen[f.Path] = true; f.Status != domain.FileScanned && f.Path != "bad" {
+			t.Errorf("%s: %s %s", f.Path, f.Status, f.Detail)
+		}
+	}
+	if len(seen) != 10 {
+		t.Errorf("%d files: %v", len(seen), seen)
 	}
 }

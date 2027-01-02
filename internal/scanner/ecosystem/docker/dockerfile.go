@@ -69,7 +69,8 @@ type instruction struct {
 	cmd   string // instruction name in lower case
 	flags []string
 	args  string // the rest after the flags, trimmed
-	// heredocs are the here-documents of a RUN instruction.
+	// heredocs are the here-documents of a RUN instruction, also as an
+	// ONBUILD trigger.
 	heredocs []string
 }
 
@@ -169,6 +170,7 @@ func lexDockerfile(ctx context.Context, data []byte) (*dockerfile, error) {
 			return nil, fmt.Errorf("line %d: unknown instruction %q", lineNo, ins.cmd)
 		}
 		if canContainHeredoc(ins, df.escape) {
+			keep := ins.cmd == "run" || ins.cmd == "onbuild"
 			for _, h := range heredocs(buf.String(), df.escape) {
 				terminated := false
 				var body strings.Builder
@@ -182,14 +184,14 @@ func lexDockerfile(ctx context.Context, data []byte) (*dockerfile, error) {
 						terminated = true
 						break
 					}
-					if ins.cmd == "run" {
+					if keep {
 						body.WriteString(r + "\n")
 					}
 				}
 				if !terminated {
 					return nil, fmt.Errorf("line %d: unterminated here-document %q", lineNo, h.name)
 				}
-				if ins.cmd == "run" {
+				if keep {
 					ins.heredocs = append(ins.heredocs, body.String())
 				}
 			}

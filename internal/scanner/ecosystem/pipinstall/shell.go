@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package pipinstall finds the requirements files that shell commands hand to
-// pip, such as "pip install -r deps/base.lst" in a Dockerfile or a workflow.
-// pip takes a file of any name, so the commands can be the only place that
-// says what a file is.
+// pip, uv and pip-sync, such as "pip install -r deps/base.lst" in a Dockerfile
+// or a workflow. These tools take a file of any name, so the commands can be
+// the only place that says what a file is.
 //
 // The reader is no shell. It runs nothing, follows no conditions or loops, and
 // only knows variables with a plain value. A path that depends on anything
@@ -33,8 +33,18 @@ const (
 	maxDirs = 64
 )
 
-// Ref is a requirements file that a command names.
+// Install is a command that names requirements files or constraints files.
+type Install struct {
+	// Files are what the command installs.
+	Files []Ref
+	// Constraints limit the versions of what it installs.
+	Constraints []Ref
+}
+
+// Ref is a file that a command names.
 type Ref struct {
+	// Option is the option or command in front of the name, such as "-r".
+	Option string
 	// Raw is the name as written.
 	Raw string
 	// Paths are the readings of the name, joined with the working directory.
@@ -57,18 +67,20 @@ type Env struct {
 	Expr func(string) string
 }
 
-// Refs returns the requirements files that the commands of a script name.
-func Refs(script string, env Env) []Ref {
+// Installs returns the commands of a script that name files. Together they
+// have at most one file more than a [Collector] takes, so that it can report
+// that there are too many.
+func Installs(script string, env Env) []Install {
 	if len(script) > maxScript || !strings.Contains(strings.ToLower(script), "pip") || strings.Contains(script, Unknown) {
 		return nil
 	}
 	s := newShell(env)
 	s.script(script, 0, -1)
-	return s.refs
+	return s.installs
 }
 
-// ArgsRefs is like [Refs] for a command that runs without a shell.
-func ArgsRefs(args []string, env Env) []Ref {
+// ArgsInstalls is like [Installs] for a command that runs without a shell.
+func ArgsInstalls(args []string, env Env) []Install {
 	s := newShell(env)
 	cmd := make([]word, len(args))
 	size := 0
@@ -79,7 +91,7 @@ func ArgsRefs(args []string, env Env) []Ref {
 		cmd[i] = word{raw: a, val: a}
 	}
 	s.command(cmd, 0, 0)
-	return s.refs
+	return s.installs
 }
 
 // word is a word of a command.
@@ -96,7 +108,8 @@ type shell struct {
 	vars      map[string]string // set by the script
 	outer     func(string) (string, bool)
 	expr      func(string) string
-	refs      []Ref
+	installs  []Install
+	named     int // files in installs
 }
 
 func newShell(env Env) *shell {
@@ -150,7 +163,7 @@ type heredoc struct {
 
 func (s *shell) script(text string, depth, base int) {
 	sc := &scanner{shell: s, text: text, depth: depth, base: base, start: -1}
-	for i := 0; i < len(text) && len(s.refs) < maxRefs; {
+	for i := 0; i < len(text) && !s.full(); {
 		i = sc.next(i)
 	}
 	sc.endCommand(len(text))
@@ -450,12 +463,14 @@ var (
 	assignRe = regexp.MustCompile(`^(?:\$env:)?([A-Za-z_][A-Za-z0-9_]*)=`)
 	pipRe    = regexp.MustCompile(`(?i)^pip[0-9.]*(?:\.exe)?$`)
 	shellRe  = regexp.MustCompile(`^(?:ba|da|a|z|k)?sh$`)
+	// syncRe matches the command of pip-tools.
+	syncRe   = regexp.MustCompile(`(?i)^pip-sync(?:\.exe)?$`)
 	shellCRe = regexp.MustCompile(`^-[a-z]*c$`)
-	// requirementRe matches "-r" with the options without a value that can be
-	// in front of it, and a name that follows directly.
-	requirementRe = regexp.MustCompile(`^-[qvUI]*r(.*)$`)
-	cmdVarRe      = regexp.MustCompile(`%[A-Za-z_][A-Za-z0-9_]*%`)
-	driveRe       = regexp.MustCompile(`^[A-Za-z]:`)
+	// fileOptionRe matches "-r" and "-c" with the options without a value that
+	// can be in front of them, and a name that follows directly.
+	fileOptionRe = regexp.MustCompile(`^-[qvUI]*([rc])(.*)$`)
+	cmdVarRe     = regexp.MustCompile(`%[A-Za-z_][A-Za-z0-9_]*%`)
+	driveRe      = regexp.MustCompile(`^[A-Za-z]:`)
 )
 
 // base returns the name of the program that a word stands for.
@@ -526,15 +541,19 @@ func (s *shell) command(cmd []word, depth, nested int) {
 			s.pip(cmd[i+1:])
 			return
 		}
+		if args, ok := syncArgs(cmd, i); ok {
+			s.pipSync(args, w.off)
+			return
+		}
 	}
 }
 
 // nested reads the script of "sh -c". What it changes ends with it.
 func (s *shell) nested(w word, depth int) {
 	inner := newShell(Env{Dir: s.dir, Var: s.value, Expr: s.expr})
-	inner.refs = s.refs
+	inner.installs, inner.named = s.installs, s.named
 	inner.script(w.val, depth, w.off)
-	s.refs = inner.refs
+	s.installs, s.named = inner.installs, inner.named
 }
 
 func isKeyword(s string) bool {
@@ -593,11 +612,54 @@ func readings(w word) []string {
 	return []string{w.val}
 }
 
-// pip handles the arguments of pip.
+// full reports whether no more files are read. One more than the limit is, for
+// the [Collector] to report.
+func (s *shell) full() bool { return s.named > maxRefs }
+
+// file adds the file that w names after option to list.
+func (s *shell) file(list *[]Ref, option string, w word) {
+	if w.val == "" || s.full() {
+		return
+	}
+	s.named++
+	r := Ref{Option: option, Raw: w.raw, Offset: w.off}
+	if strings.Contains(w.val, "://") {
+		r.Paths = []string{Unknown}
+	} else {
+		for _, p := range readings(w) {
+			r.Paths = append(r.Paths, Join(s.dir, p))
+		}
+	}
+	*list = append(*list, r)
+}
+
+func (s *shell) add(in Install) {
+	if len(in.Files)+len(in.Constraints) > 0 {
+		s.installs = append(s.installs, in)
+	}
+}
+
+// after returns the part of a word that is its value, such as "a" of "-ra".
+func after(w word, value string) word {
+	w.raw, w.val = strings.TrimPrefix(w.raw, strings.TrimSuffix(w.val, value)), value
+	return w
+}
+
+// fileOptions are the long options of pip and uv that name a file, by what
+// they are reported as.
+var fileOptions = map[string]string{
+	"--requirement": "-r", "--requirements": "-r", "--constraint": "-c", "--constraints": "-c",
+}
+
+// pip handles the arguments of pip and of "uv pip".
 func (s *shell) pip(args []word) {
 	option := false
 	for len(args) > 0 {
 		v := args[0].val
+		if v == "sync" { // pip itself has no such command
+			s.uvSync(args[1:])
+			return
+		}
 		if v == "install" || v == "download" || v == "wheel" {
 			break
 		}
@@ -607,38 +669,155 @@ func (s *shell) pip(args []word) {
 		option = strings.HasPrefix(v, "-")
 		args = args[1:]
 	}
-	for i := 1; i < len(args); i++ {
+	var in Install
+	for i := 1; i < len(args) && args[i].val != "--"; i++ {
 		w := args[i]
-		if w.val == "--" {
-			return
-		}
 		name, value, has := strings.Cut(w.val, "=")
-		m := requirementRe.FindStringSubmatch(w.val)
-		switch {
-		case (name == "--requirement" || name == "--requirements") && has:
-			_, raw, _ := strings.Cut(w.raw, "=")
-			w.raw, w.val = raw, value
-		case m != nil && m[1] != "":
-			w.raw, w.val = strings.TrimPrefix(w.raw, strings.TrimSuffix(w.val, m[1])), m[1]
-		case m != nil || name == "--requirement" || name == "--requirements":
-			if i++; i == len(args) {
-				return
-			}
-			w = args[i]
-		default:
-			continue
-		}
-		if w.val == "" || len(s.refs) >= maxRefs {
-			continue
-		}
-		r := Ref{Raw: w.raw, Offset: w.off}
-		if strings.Contains(w.val, "://") {
-			r.Paths = []string{Unknown}
+		option := fileOptions[name]
+		if option != "" && has {
+			w = after(w, value)
 		} else {
-			for _, p := range readings(w) {
-				r.Paths = append(r.Paths, Join(s.dir, p))
+			if m := fileOptionRe.FindStringSubmatch(w.val); m != nil {
+				option, value = "-"+m[1], m[2]
+			}
+			switch {
+			case option == "":
+				continue
+			case value != "":
+				w = after(w, value)
+			default:
+				if i++; i == len(args) {
+					continue
+				}
+				w = args[i]
 			}
 		}
-		s.refs = append(s.refs, r)
+		if option == "-c" {
+			s.file(&in.Constraints, option, w)
+		} else {
+			s.file(&in.Files, option, w)
+		}
 	}
+	s.add(in)
+}
+
+// syncOptions says which options of a command that takes names of files
+// without an option have a value of their own.
+type syncOptions struct {
+	long  map[string]bool
+	short string
+}
+
+func longOptions(names string) map[string]bool {
+	out := map[string]bool{}
+	for n := range strings.FieldsSeq(names) {
+		out["--"+n] = true
+	}
+	return out
+}
+
+var (
+	// https://docs.astral.sh/uv/reference/cli/#uv-pip-sync
+	uvSyncOptions = syncOptions{short: "cbptifC", long: longOptions(`
+		constraint constraints build-constraint build-constraints extra group python target prefix python-version
+		python-platform output-format torch-backend index default-index index-url extra-index-url find-links
+		index-strategy keyring-provider config-setting config-settings config-settings-package link-mode
+		exclude-newer exclude-newer-package refresh-package reinstall-package no-binary only-binary no-build-package
+		no-binary-package no-build-isolation-package no-sources-package cache-dir config-file color
+		python-preference allow-insecure-host trusted-host preview-features preview-feature directory project`)}
+	// https://pip-tools.readthedocs.io/en/stable/cli/pip-sync/
+	pipSyncOptions = syncOptions{short: "fi", long: longOptions(`
+		find-links index-url extra-index-url trusted-host python-executable cert client-cert pip-args config`)}
+)
+
+// uvSync handles the arguments of "uv pip sync".
+func (s *shell) uvSync(args []word) {
+	in, _ := s.sync("uv pip sync", args, uvSyncOptions)
+	s.add(in)
+}
+
+// pipSync handles the arguments of pip-sync, which is at off. Without a file it
+// takes requirements.txt.
+func (s *shell) pipSync(args []word, off int) {
+	in, ok := s.sync("pip-sync", args, pipSyncOptions)
+	if ok && len(in.Files) == 0 {
+		s.file(&in.Files, "pip-sync", word{raw: "requirements.txt", val: "requirements.txt", off: off})
+	}
+	s.add(in)
+}
+
+// sync reads the arguments of a command that installs the files it names. ok
+// is false when it only prints something.
+func (s *shell) sync(command string, args []word, opts syncOptions) (in Install, ok bool) {
+	for i := 0; i < len(args); i++ {
+		w := args[i]
+		switch {
+		case w.val == "--":
+			for _, w := range args[i+1:] {
+				s.file(&in.Files, command, w)
+			}
+			return in, true
+		case w.val == "--help" || w.val == "-h" || w.val == "--version":
+			return Install{}, false
+		case strings.HasPrefix(w.val, "--"):
+			name, value, has := strings.Cut(w.val, "=")
+			switch {
+			case !opts.long[name]:
+				continue
+			case has:
+				w = after(w, value)
+			default:
+				if i++; i == len(args) {
+					continue
+				}
+				w = args[i]
+			}
+			if fileOptions[name] == "-c" {
+				s.file(&in.Constraints, "-c", w)
+			}
+		case len(w.val) > 1 && w.val[0] == '-':
+			at := strings.IndexAny(w.val, opts.short)
+			if at < 0 {
+				continue
+			}
+			letter := w.val[at]
+			if at+1 < len(w.val) {
+				w = after(w, w.val[at+1:])
+			} else {
+				if i++; i == len(args) {
+					continue
+				}
+				w = args[i]
+			}
+			if letter == 'c' {
+				s.file(&in.Constraints, "-c", w)
+			}
+		default:
+			s.file(&in.Files, command, w)
+		}
+	}
+	return in, true
+}
+
+// syncArgs returns the arguments of pip-sync when the word i of a command runs
+// it. It runs without arguments, so more has to be asked than for pip: the
+// word can be a file that another program works on.
+func syncArgs(cmd []word, i int) ([]word, bool) {
+	name := base(cmd[i])
+	if i > 0 {
+		if strings.ContainsAny(cmd[i].val, " \t\n") || strings.HasPrefix(cmd[0].val, "-") { // "command -v"
+			return nil, false
+		}
+		switch base(cmd[0]) {
+		case "which", "where", "type", "hash", "test", "[", "[[", "ls", "cat", "rm", "ln", "cp", "mv", "chmod", "chown", "touch", "git", "install":
+			return nil, false
+		}
+	}
+	switch {
+	case syncRe.MatchString(name):
+		return cmd[i+1:], true
+	case name == "piptools" && i+1 < len(cmd) && cmd[i+1].val == "sync":
+		return cmd[i+2:], true
+	}
+	return nil, false
 }

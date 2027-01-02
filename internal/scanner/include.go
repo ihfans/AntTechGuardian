@@ -19,7 +19,43 @@ type NamedParser interface {
 	// ParseNamed is like Parse of [domain.EcosystemAdapter], but does not ask
 	// whether path is a dependency file. It must not return
 	// [domain.ErrNotDependencyFile].
-	ParseNamed(ctx context.Context, fsys fs.FS, path string) (*domain.ParseResult, error)
+	ParseNamed(ctx context.Context, fsys fs.FS, path string, use NamedUse) (*domain.ParseResult, error)
+}
+
+// NamedUse is how the files that name a file use it.
+type NamedUse struct {
+	// Constraint is set when it only limits the versions of what others
+	// install.
+	Constraint bool
+	// Constraints are the paths of the constraints files that apply to it, one
+	// list for each way in which it is installed. An empty one stands for an
+	// installation without any. A constraints file that cannot be read is
+	// reported on its own and must not hide what this file installs.
+	Constraints [][]string
+}
+
+// namedUse collects the uses of one file.
+type namedUse struct {
+	installed bool
+	sets      [][]string
+}
+
+// use returns the uses of a file. Constraints files that are not read count as
+// if they were not named.
+func (n *namedUse) use(settled map[string]bool) NamedUse {
+	out := NamedUse{Constraint: !n.installed}
+	constrained := false
+	for _, set := range n.sets {
+		set = slices.DeleteFunc(slices.Clone(set), func(p string) bool { return !settled[p] })
+		constrained = constrained || len(set) > 0
+		out.Constraints = append(out.Constraints, set)
+	}
+	if !constrained {
+		out.Constraints = nil
+	}
+	slices.SortFunc(out.Constraints, slices.Compare)
+	out.Constraints = slices.CompactFunc(out.Constraints, slices.Equal)
+	return out
 }
 
 // maxIncluded bounds the files that are only read because others name them.
@@ -35,7 +71,8 @@ func UnresolvedInclude(r domain.FileReference, reason string) domain.Requirement
 }
 
 // included returns the files that the outcomes name and that were not read,
-// ordered by path, and entries for those that are not read either.
+// ordered by path, and entries for those that are not read either. A file that
+// was read is returned as well when constraints apply to it where it is named.
 func included(ctx context.Context, fsys *safeFS, outs []outcome, opts Options) ([]candidate, []domain.Requirement, error) {
 	settled := map[string]bool{}
 	for i := range outs {
@@ -48,11 +85,19 @@ func included(ctx context.Context, fsys *safeFS, outs []outcome, opts Options) (
 	var more []candidate
 	var unread []domain.Requirement
 	names := map[string]map[string]bool{}
+	uses := map[string]*namedUse{}
 	for i := range outs {
 		if outs[i].parsed == nil {
 			continue
 		}
 		for _, r := range outs[i].parsed.Includes {
+			if uses[r.Path] == nil {
+				uses[r.Path] = &namedUse{}
+			}
+			if u := uses[r.Path]; !r.Constraint {
+				u.installed = true
+				u.sets = append(u.sets, r.Constraints)
+			}
 			if settled[r.Path] {
 				continue
 			}
@@ -70,7 +115,9 @@ func included(ctx context.Context, fsys *safeFS, outs []outcome, opts Options) (
 				reason = "too many files are named"
 			}
 			if reason != "" {
-				unread = append(unread, UnresolvedInclude(r, reason))
+				if !r.Constraint { // it installs nothing
+					unread = append(unread, UnresolvedInclude(r, reason))
+				}
 				continue
 			}
 			settled[r.Path] = true
@@ -85,6 +132,20 @@ func included(ctx context.Context, fsys *safeFS, outs []outcome, opts Options) (
 				}
 			}
 			more = append(more, c)
+		}
+	}
+	for i := range more {
+		more[i].use = uses[more[i].path].use(settled)
+	}
+	for i := range outs {
+		if u := uses[outs[i].path]; u != nil && outs[i].parsed != nil {
+			c := outs[i].candidate
+			if p, ok := c.adapter.(NamedParser); ok {
+				if c.use = u.use(settled); len(c.use.Constraints) > 0 {
+					c.parser = p
+					more = append(more, c)
+				}
+			}
 		}
 	}
 	slices.SortFunc(more, func(a, b candidate) int { return strings.Compare(a.path, b.path) })

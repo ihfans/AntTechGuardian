@@ -32,7 +32,8 @@ type checkedOut struct {
 	own bool
 }
 
-// addInstalls adds the requirements files that the steps of f hand to pip.
+// addInstalls adds the requirements files that the steps of f hand to pip,
+// uv and pip-sync.
 func addInstalls(ctx context.Context, fsys fs.FS, f *File, res *domain.ParseResult) error {
 	found := pipinstall.NewCollector(fsys, res)
 	for _, j := range f.Jobs {
@@ -59,17 +60,19 @@ func addInstalls(ctx context.Context, fsys fs.FS, f *File, res *domain.ParseResu
 					break
 				}
 			}
-			for _, ref := range pipinstall.Refs(s.Run.Text, pipinstall.Env{Dir: dir, Var: func(n string) (string, bool) { return env.value(n, 0) }, Expr: expr}) {
-				var paths []string
-				known := true
-				for _, p := range ref.Paths {
-					if strings.Contains(p, pipinstall.Unknown) {
-						known = false
-						continue
+			for _, in := range pipinstall.Installs(s.Run.Text, pipinstall.Env{Dir: dir, Var: func(n string) (string, bool) { return env.value(n, 0) }, Expr: expr}) {
+				found.Add(in, func(ref pipinstall.Ref) (domain.Location, []string, bool) {
+					var paths []string
+					known := true
+					for _, p := range ref.Paths {
+						if strings.Contains(p, pipinstall.Unknown) {
+							known = false
+							continue
+						}
+						paths = append(paths, installPaths(f, p, repos)...)
 					}
-					paths = append(paths, installPaths(f, p, repos)...)
-				}
-				found.Add(ref, domain.Location{Path: f.Path, Line: s.Run.LineAt(ref.Offset)}, paths, known)
+					return domain.Location{Path: f.Path, Line: s.Run.LineAt(ref.Offset)}, paths, known
+				})
 			}
 		}
 	}

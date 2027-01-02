@@ -569,8 +569,8 @@ seperti `install/names.txt` hanya ditemukan lewat perintah.
 
 **File yang disebut sebuah perintah** dibaca apa pun namanya: file yang
 diberikan ke `pip install -r` (juga `pip download`, `pip wheel`, dan
-`uv pip install`) oleh instruksi `RUN` di Dockerfile, atau oleh langkah `run`
-di workflow atau composite action. Perintahnya dibaca sebagai teks dan tidak
+`uv pip install`), `uv pip sync`, atau `pip-sync` oleh instruksi `RUN` di
+Dockerfile, atau oleh langkah `run` di workflow atau composite action. Perintahnya dibaca sebagai teks dan tidak
 pernah dijalankan.
 
 - Di Dockerfile, `COPY`, `ADD`, bind mount, dan `WORKDIR` menentukan file proyek
@@ -585,8 +585,15 @@ pernah dijalankan.
   `-r /tmp/all.txt (not among the scanned files)`. File itu bisa saja dibuat
   oleh perintah sebelumnya. Hal yang sama berlaku untuk nama yang bergantung
   pada variabel, URL (tidak pernah diunduh), dan file yang dikecualikan.
-- Constraints (`-c`), `uv pip sync`, skrip yang dipanggil perintah, file
-  Compose, dan sistem CI lain tidak diikuti.
+- Constraints yang disebut perintah dengan `-c` atau `--constraint` tidak
+  memasang apa pun, jadi paketnya tidak dilaporkan. Isinya memberi versi untuk
+  yang belum ditentukan di file requirements dari perintah yang sama. Jika
+  perintah lain memasang file itu tanpa constraints, requirement-nya juga tetap
+  tercantum sebagai tidak ditentukan.
+- Instruksi `ONBUILD` berlaku untuk stage di file yang sama yang berbasis pada
+  stage-nya. Jika tidak ada stage seperti itu, file yang disebut dicari di
+  proyek yang sama.
+- Skrip yang dipanggil perintah, file Compose, dan sistem CI lain tidak diikuti.
 
 Jika sebuah teks dianggap requirements, kecualikan dengan
 [`scope.exclude`](#konfigurasi).
@@ -594,7 +601,7 @@ Jika sebuah teks dianggap requirements, kecualikan dengan
 - **Constraints.** File dengan `constraints` di namanya, atau di direktori
   bernama demikian, hanya membatasi versi. Jika isinya yang menentukan seperti
   di atas, file itu sendiri tidak menambah paket; file itu berlaku ketika file
-  lain menyebutnya dengan `-c`.
+  lain atau sebuah perintah menyebutnya dengan `-c`.
 - **Include.** File yang di-include file lain dengan `-r` juga dibaca
   tersendiri. Paketnya dihitung sekali.
 - **Scope.** Nama file tidak menentukan scope: paket dari

@@ -8,10 +8,13 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/ihfans/AntTechGuardian/internal/domain"
 )
 
 // installs parses a Dockerfile and returns the files it names, and the entries
-// for those it does not determine.
+// for those it does not determine. Constraints files have "c:" in front, and a
+// file to which some apply lists them.
 func installs(t testing.TB, p, dockerfile string, files ...string) string {
 	t.Helper()
 	fsys := fstest.MapFS{p: {Data: []byte(dockerfile)}}
@@ -24,13 +27,17 @@ func installs(t testing.TB, p, dockerfile string, files ...string) string {
 	}
 	var out []string
 	for _, r := range res.Includes {
-		out = append(out, fmt.Sprintf("%s:%d", r.Path, r.Location.Line))
+		s := fmt.Sprintf("%s:%d", r.Path, r.Location.Line)
+		if r.Constraint {
+			s = "c:" + s
+		}
+		out = append(out, strings.Join(append([]string{s}, r.Constraints...), " < "))
 	}
 	for _, r := range res.Requirements {
 		if err := r.Validate(); err != nil {
 			t.Error(err)
 		}
-		if strings.HasPrefix(r.Source, "-r ") {
+		if r.Ecosystem == domain.EcosystemPyPI {
 			out = append(out, r.Source)
 		}
 	}
@@ -88,8 +95,56 @@ func TestInstalls(t *testing.T) {
 			want: "-r https://example.invalid/r.txt?... (never fetched)",
 		},
 		"leaves the context": {text: "COPY ../../x.lst /x\nRUN pip install -r /x", files: []string{"x.lst"}, want: "x.lst:3"},
-		"no pip":             {text: "RUN npm install -r x"},
-		"comment":            {text: "# pip install -r x\nRUN true"},
+		"uv pip sync": {
+			text:  "COPY a.lst b.lst /r/\nRUN uv pip sync --system /r/a.lst /r/b.lst /r/c.lst",
+			files: []string{"a.lst", "b.lst"}, want: "a.lst:3; b.lst:3; uv pip sync /r/c.lst (not among the scanned files)",
+		},
+		"pip-sync":           {text: "COPY a.lst /r\nRUN pip-sync /r", files: []string{"a.lst"}, want: "a.lst:3"},
+		"pip-sync, no name":  {text: "WORKDIR /w\nCOPY a.txt requirements.txt\nRUN pip-sync", files: []string{"a.txt"}, want: "a.txt:4"},
+		"pip-sync, not made": {text: "RUN pip-sync", want: "pip-sync requirements.txt (not among the scanned files)"},
+		"constraints": {
+			text:  "COPY a c1 c2 /\nRUN pip install -c /c2 -r /a -c /c1 -c /gone -c https://example.invalid/c -c $C",
+			files: []string{"a", "c1", "c2"}, want: "c:c2:3; c:c1:3; a:3 < c1 < c2",
+		},
+		"constraints of one command": {
+			text:  "COPY a c /\nRUN pip install -c /c -r /a\nRUN pip install -r /a",
+			files: []string{"a", "c"}, want: "c:c:3; a:3 < c; a:4",
+		},
+		"constraints only": {text: "COPY c /\nRUN pip install -c /c x", files: []string{"c"}, want: "c:c:3"},
+		"trigger for another file": {
+			text:  "ONBUILD ARG F=x.lst\nONBUILD WORKDIR /w\nONBUILD COPY $F .\nONBUILD RUN pip install -r $F",
+			files: []string{"x.lst"}, want: "x.lst:5",
+		},
+		"trigger, no such file": {
+			text: "ONBUILD COPY x.lst /\nONBUILD RUN pip install -r /x.lst", want: "-r /x.lst (not among the scanned files)",
+		},
+		"trigger does not run in its own stage": {
+			text:  "ONBUILD COPY x.lst /r\nRUN pip install -r /r\nFROM scratch",
+			files: []string{"x.lst"}, want: "-r /r (not among the scanned files)",
+		},
+		"trigger in a stage": {
+			text:  "WORKDIR /w\nONBUILD COPY x.lst r\nONBUILD RUN [\"pip\", \"install\", \"-r\", \"r\", \"-c\", \"/c\"]\nCOPY c /c\nFROM build\nRUN uv pip sync r",
+			files: []string{"x.lst", "c"}, want: "c:c:4; x.lst:4 < c; x.lst:7",
+		},
+		"trigger runs once": {
+			text:  "ONBUILD COPY x.lst /r\nFROM build AS b\nRUN rm /r\nFROM b AS c\nCOPY y.lst /r\nRUN pip install -r /r",
+			files: []string{"y.lst"}, want: "y.lst:7",
+		},
+		"trigger, here-document": {
+			text:  "ONBUILD COPY x.lst /r\nONBUILD RUN <<E\npip-sync /r\nE",
+			files: []string{"x.lst"}, want: "x.lst:3",
+		},
+		"trigger, stage of another file": {
+			text:  "COPY x.lst /r\nONBUILD COPY --from=0 /r /q\nONBUILD RUN pip install -r /q",
+			files: []string{"x.lst"}, want: "-r /q (not among the scanned files)",
+		},
+		"trigger, bind mount": {
+			text:  "ONBUILD RUN --mount=type=bind,source=x.lst,target=/r pip install -r /r",
+			files: []string{"x.lst"}, want: "x.lst:2",
+		},
+		"trigger, not allowed": {text: "ONBUILD ONBUILD RUN pip install -r x\nONBUILD FROM pip\nONBUILD"},
+		"no pip":               {text: "RUN npm install -r x"},
+		"comment":              {text: "# pip install -r x\nRUN true"},
 	} {
 		if tt.path == "" {
 			tt.path = "Dockerfile"
@@ -97,6 +152,14 @@ func TestInstalls(t *testing.T) {
 		if got := installs(t, tt.path, "FROM python:3 AS build\n"+tt.text+"\n", tt.files...); got != tt.want {
 			t.Errorf("%s:\n got %s\nwant %s", name, got, tt.want)
 		}
+	}
+}
+
+func TestTriggersBounded(t *testing.T) {
+	text := "FROM a AS a\n" + strings.Repeat("ONBUILD RUN pip\n", 1000) + strings.Repeat("FROM a\n", 1000)
+	_, err := Adapter{}.Parse(context.Background(), fstest.MapFS{"Dockerfile": {Data: []byte(text)}}, "Dockerfile")
+	if err == nil || !strings.Contains(err.Error(), "ONBUILD instructions run") {
+		t.Errorf("error %v", err)
 	}
 }
 

@@ -288,6 +288,7 @@ type candidate struct {
 	// parser is set for a file that another file names as a dependency file,
 	// see [NamedParser]. Its own name does not matter then.
 	parser NamedParser
+	use    NamedUse
 }
 
 // outcome is what became of a candidate.
@@ -589,7 +590,9 @@ func parse(ctx context.Context, fsys fs.FS, c candidate, timeout time.Duration) 
 		}()
 		read := c.adapter.Parse
 		if c.parser != nil {
-			read = c.parser.ParseNamed
+			read = func(ctx context.Context, fsys fs.FS, p string) (*domain.ParseResult, error) {
+				return c.parser.ParseNamed(ctx, fsys, p, c.use)
+			}
 		}
 		res, err := read(pctx, fsys, c.path)
 		done <- outcome{res: res, err: err}
