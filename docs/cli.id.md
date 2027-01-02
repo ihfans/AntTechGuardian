@@ -327,10 +327,10 @@ file.
 
   | File | Lockfile | Pengaturan |
   |---|---|---|
-  | `.npmrc` di sebelah lockfile | npm, pnpm, Yarn 1, Bun | `registry`, `@scope:registry` |
+  | `.npmrc` di sebelah lockfile, untuk Yarn 1 juga di direktori induk | npm, pnpm, Yarn 1, Bun | `registry`, `@scope:registry` |
   | `bunfig.toml` di sebelah lockfile | Bun | `registry` dan `scopes` di bawah `[install]` |
   | `.yarnrc` di sebelah lockfile atau di direktori induk | Yarn 1 | `registry`, `"@scope:registry"`, `--registry`, `--<perintah>.registry` |
-  | `.yarnrc.yml` di sebelah lockfile | Yarn 2 ke atas | `npmRegistryServer`, juga di bawah `npmScopes` |
+  | `.yarnrc.yml` di sebelah lockfile atau di direktori induk | Yarn 2 ke atas | `npmRegistryServer`, juga di bawah `npmScopes` |
   | `pnpm-workspace.yaml` di sebelah lockfile atau di direktori induk terdekat, dan file yang disertakannya | pnpm | `registry`, `registries`, `namedRegistries` |
   | `.npmrc` di sebelah `pnpm-workspace.yaml` itu | pnpm | `registry`, `@scope:registry` |
 
@@ -338,7 +338,9 @@ file.
   file itu mendeklarasikan versi persis, semua file di atas berlaku, dan "di
   sebelah lockfile" berarti di sebelah `package.json` atau di root workspace
   yang mencantumkannya. Jika dua file menyebut registry yang berbeda,
-  keduanya dilaporkan. Hanya file di dalam direktori yang dipindai yang dibaca.
+  keduanya dilaporkan. Hanya file di dalam direktori yang dipindai yang dibaca:
+  jika direktori induk di atasnya mengarahkan scope privat ke registry lain,
+  pindai dari sana, atau cantumkan scope itu di `internal_packages`.
 - **Indeks tool Python.** Hal yang sama berlaku untuk indeks paket di
   `[[tool.uv.index]]` dan opsi lama uv, `[[tool.poetry.source]]`,
   `[tool.pixi.pypi-options]`, `[[tool.rye.sources]]`, variabel yang diatur

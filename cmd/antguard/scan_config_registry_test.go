@@ -172,3 +172,75 @@ func TestRegistryLookupWithoutLockfile(t *testing.T) {
 		}
 	}
 }
+
+// TestRegistryLookupHonoursParentSettings: Yarn also reads the settings files of
+// parent directories that are not the root of a workspace. A name that one of
+// them sends elsewhere is not asked for at the public registry, with a lockfile
+// and without one.
+func TestRegistryLookupHonoursParentSettings(t *testing.T) {
+	setClock(t, textNow)
+	f := newFakeNPM(t, nil) // it knows no package, so no answer is kept
+	db := newTestDB(t, textNow.Add(-time.Hour), testEcosystems)
+	const url = "https://user:hidden-secret@npm.example.invalid/"
+	all := []string{"@corp/tool"}
+	for _, tt := range []struct {
+		file, scoped, other, manager string
+	}{
+		{".npmrc", "@corp:registry=" + url + "\n", "@else:registry=" + url + "\n", "yarn 1"},
+		{".yarnrc", "\"@corp:registry\" \"" + url + "\"\n", "\"@else:registry\" \"" + url + "\"\n", "yarn 1"},
+		{".yarnrc.yml", "npmScopes:\n  corp:\n    npmRegistryServer: " + url + "\n", "npmScopes:\n  else:\n    npmRegistryServer: " + url + "\n", "yarn 2"},
+	} {
+		for _, manager := range []string{"", "yarn 1", "yarn 2", "npm"} {
+			// Without a lockfile the files of every package manager count.
+			reads := manager == "" || manager == tt.manager
+			for content, private := range map[string]bool{"": false, tt.other: false, tt.scoped: reads} {
+				files := map[string]string{".antguard.yaml": "registries: {npm: ['https://registry.npmjs.org/']}\n"}
+				files["group/app/package.json"] = `{"name": "demo", "version": "1.0.0", "dependencies": {"@corp/tool": "1.0.0"}}`
+				for name, text := range settingsProjects[manager] {
+					files["group/app/"+name] = text
+				}
+				if content != "" {
+					files[tt.file] = content
+				}
+				want := all
+				if private {
+					want = nil
+				}
+				dir := temprepo.New(t, files, temprepo.Options{})
+				r := scanIn(t, dir, "scan", "--db-path", db, "--registry-lookup", "--output", "json")
+				if asked := f.asked(); !slices.Equal(asked, want) {
+					t.Errorf("%s above %q, content %q: the registry was told %q, want %q", tt.file, manager, content, asked, want)
+				}
+				if strings.Contains(r.stdout+r.stderr, "hidden-secret") {
+					t.Errorf("%s: the report has a credential", tt.file)
+				}
+				var reported []string
+				if content != "" && reads {
+					reported = []string{"005 high https://npm.example.invalid"}
+				}
+				if got := integritySummary(decodeScan(t, r)); !slices.Equal(got, reported) {
+					t.Errorf("%s above %q, content %q: findings %q, want %q", tt.file, manager, content, got, reported)
+				}
+			}
+		}
+	}
+}
+
+// TestSettingsAboveTheScanAreNotRead: a scan of a subdirectory never opens the
+// settings files above it, so it says nothing about them.
+func TestSettingsAboveTheScanAreNotRead(t *testing.T) {
+	db := newTestDB(t, time.Now(), testEcosystems)
+	files := map[string]string{
+		"group/app/package.json": `{"name": "demo", "version": "1.0.0", "dependencies": {"@corp/tool": "1.0.0"}}`,
+		".npmrc":                 "registry=https://npm.example.invalid/\n",
+		".yarnrc":                "registry \"https://npm.example.invalid/\"\n",
+		".yarnrc.yml":            "npmRegistryServer: https://npm.example.invalid/\n",
+	}
+	dir := temprepo.New(t, files, temprepo.Options{})
+	for target, want := range map[string]int{".": 3, "group": 0, "group/app": 0} {
+		r := scanIn(t, dir, "scan", target, "--db-path", db, "--output", "json")
+		if got := integritySummary(decodeScan(t, r)); len(got) != want {
+			t.Errorf("scan of %s: findings %q, want %d", target, got, want)
+		}
+	}
+}

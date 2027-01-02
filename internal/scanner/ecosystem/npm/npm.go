@@ -53,7 +53,8 @@
 //
 // A package.json without a lockfile does not tell the package manager. When it
 // has exact versions, the settings files of all of them count (see
-// [RegisterConfigRegistries]).
+// [RegisterConfigRegistries]). The adapter of Yarn adds the .npmrc files of
+// parent directories, which npm itself does not read.
 //
 // The adapter never executes anything and rejects malformed input,
 // including duplicate JSON keys, instead of guessing.

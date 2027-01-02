@@ -323,10 +323,10 @@ else under a familiar name. The checks read files only.
 
   | File | Lockfile | Settings |
   |---|---|---|
-  | `.npmrc` next to the lockfile | npm, pnpm, Yarn 1, Bun | `registry`, `@scope:registry` |
+  | `.npmrc` next to the lockfile, for Yarn 1 also in a parent directory | npm, pnpm, Yarn 1, Bun | `registry`, `@scope:registry` |
   | `bunfig.toml` next to the lockfile | Bun | `registry` and `scopes` under `[install]` |
   | `.yarnrc` next to the lockfile or in a parent directory | Yarn 1 | `registry`, `"@scope:registry"`, `--registry`, `--<command>.registry` |
-  | `.yarnrc.yml` next to the lockfile | Yarn 2 and later | `npmRegistryServer`, also under `npmScopes` |
+  | `.yarnrc.yml` next to the lockfile or in a parent directory | Yarn 2 and later | `npmRegistryServer`, also under `npmScopes` |
   | `pnpm-workspace.yaml` next to the lockfile or in the nearest parent directory, and the files it includes | pnpm | `registry`, `registries`, `namedRegistries` |
   | `.npmrc` next to that `pnpm-workspace.yaml` | pnpm | `registry`, `@scope:registry` |
 
@@ -334,7 +334,9 @@ else under a familiar name. The checks read files only.
   it declares an exact version, all of these files count, with "next to the
   lockfile" meaning next to the `package.json` or in the root of a workspace
   that lists it. When two files name different registries, both are
-  reported. Only files inside the scanned directory are read.
+  reported. Only files inside the scanned directory are read: when a parent
+  directory above it sends a private scope to another registry, scan from
+  there, or list the scope under `internal_packages`.
 - **Indexes of Python tools.** The same holds for the package indexes in
   `[[tool.uv.index]]` and the older options of uv, `[[tool.poetry.source]]`,
   `[tool.pixi.pypi-options]`, `[[tool.rye.sources]]`, the variables that

@@ -72,6 +72,13 @@
 // lockfile: a package.json in a directory that is a workspace of an
 // ancestor yarn.lock adds nothing, because the lockfile already describes
 // its dependencies with their resolved versions.
+//
+// # Configuration
+//
+// The registries that the settings files name are returned: .yarnrc.yml for
+// Yarn 2 and later, .npmrc and .yarnrc for Yarn 1, each from the directory of
+// the lockfile and from all its parent directories inside the scan, as Yarn
+// merges them.
 package yarn
 
 import (
@@ -104,7 +111,7 @@ const checkEvery = 1024
 func init() {
 	scanner.Register(Adapter{})
 	npm.RegisterWorkspaceLockfileFS(lockfileName, workspaceMembers)
-	npm.RegisterConfigRegistries(yarnrcFiles)
+	npm.RegisterConfigRegistries(classicRegistries)
 	npm.RegisterConfigRegistries(configRegistries)
 }
 

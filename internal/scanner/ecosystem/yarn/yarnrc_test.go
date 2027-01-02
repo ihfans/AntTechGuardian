@@ -70,9 +70,12 @@ func TestClassicRegistries(t *testing.T) {
 			[]string{"web/.yarnrc:5 @acme https://acme.example.invalid/npm/", "web/.yarnrc:10 https://bot:hunter2@npm.example.invalid/", "web/.yarnrc:13 https://add.example.invalid/"}},
 		"all": {fstest.MapFS{"web/.npmrc": file("registry=a"), "web/.yarnrc": file("registry b"), ".yarnrc": file("registry c")},
 			[]string{"web/.npmrc:1 a", "web/.yarnrc:1 b", ".yarnrc:1 c"}},
-		"too large": {fstest.MapFS{"web/.yarnrc": file(strings.Repeat("#", maxRCSize+1))}, []string{"web/.yarnrc:0"}},
-		"directory": {fstest.MapFS{"web/.yarnrc/x": file("")}, []string{"web/.yarnrc:0"}},
-		"others":    {fstest.MapFS{"web/.yarnrc.yml": file("npmRegistryServer: a"), "web/bunfig.toml": file("install.registry = 'a'"), "web/pnpm-workspace.yaml": file("registry: a"), "web/app/.yarnrc": file("registry a")}, nil},
+		"parents": {fstest.MapFS{".npmrc": file("@a:registry=a"), ".yarnrc": file("registry b"), "web/app/.npmrc": file("registry=c"), "other/.npmrc": file("registry=d")},
+			[]string{".npmrc:1 @a a", ".yarnrc:1 b"}},
+		"unreadable parent": {fstest.MapFS{".npmrc/x": file("")}, []string{".npmrc:0"}},
+		"too large":         {fstest.MapFS{"web/.yarnrc": file(strings.Repeat("#", maxRCSize+1))}, []string{"web/.yarnrc:0"}},
+		"directory":         {fstest.MapFS{"web/.yarnrc/x": file("")}, []string{"web/.yarnrc:0"}},
+		"others":            {fstest.MapFS{"web/.yarnrc.yml": file("npmRegistryServer: a"), "web/bunfig.toml": file("install.registry = 'a'"), "web/pnpm-workspace.yaml": file("registry: a"), "web/app/.yarnrc": file("registry a")}, nil},
 	} {
 		if got := shownRefs(classicRegistries(tt.fsys, "web")); !slices.Equal(got, tt.want) {
 			t.Errorf("%s: got %q, want %q", name, got, tt.want)
@@ -87,14 +90,16 @@ func TestRegistriesOfTheRightRelease(t *testing.T) {
 		v1Header + "\n":               {".npmrc:1 n", ".yarnrc:1 c"},
 		"__metadata:\n  version: 8\n": {".yarnrc.yml:1 b"},
 	} {
-		fsys := fstest.MapFS{"package.json": {Data: []byte("{}")}, lockfileName: {Data: []byte(lock)},
-			".npmrc": {Data: []byte("registry=n")}, ".yarnrc": {Data: []byte("registry c")}, rcName: {Data: []byte("npmRegistryServer: b")}}
-		res, err := Adapter{}.Parse(context.Background(), fsys, lockfileName)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := shownRefs(res.Registries); !slices.Equal(got, want) {
-			t.Errorf("%q: got %q, want %q", lock, got, want)
+		for _, dir := range []string{"", "apps/web/"} { // a parent counts like the directory itself
+			fsys := fstest.MapFS{dir + "package.json": {Data: []byte("{}")}, dir + lockfileName: {Data: []byte(lock)},
+				".npmrc": {Data: []byte("registry=n")}, ".yarnrc": {Data: []byte("registry c")}, rcName: {Data: []byte("npmRegistryServer: b")}}
+			res, err := Adapter{}.Parse(context.Background(), fsys, dir+lockfileName)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := shownRefs(res.Registries); !slices.Equal(got, want) {
+				t.Errorf("%q in %q: got %q, want %q", lock, dir, got, want)
+			}
 		}
 	}
 }

@@ -21,33 +21,27 @@ import (
 // read it.
 const classicRCName = ".yarnrc"
 
-// classicRegistries returns the registries that the .npmrc in dir and the
-// .yarnrc files name. Yarn 1 merges the .yarnrc files of all parent
-// directories (https://classic.yarnpkg.com/en/docs/yarnrc), and asks them only
-// for what the .npmrc does not set. All are returned, because they are only
-// reported.
+// classicRegistries returns the registries that the .npmrc and .yarnrc files in
+// dir and its parent directories name. Yarn 1 merges the files of each name up
+// the file tree, where the nearest one wins, and asks .yarnrc only for what no
+// .npmrc sets (https://github.com/yarnpkg/yarn/blob/master/src/registries/npm-registry.js,
+// getPossibleConfigLocations and getRegistry). All are returned, because a name
+// that one of them sends to another registry can be private.
 func classicRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
-	return append(npm.ConfigRegistries(fsys, dir), yarnrcFiles(fsys, dir)...)
+	return append(upwards(fsys, dir, npm.ConfigRegistries), upwards(fsys, dir, yarnrcFile)...)
 }
 
-// yarnrcFiles returns the registries of the .yarnrc files in dir and its
-// parent directories.
-func yarnrcFiles(fsys fs.FS, dir string) []domain.RegistryRef {
-	var out []domain.RegistryRef
-	for d := path.Clean(dir); ; d = path.Dir(d) {
-		p := path.Join(d, classicRCName)
-		data, err := fs.ReadFile(fsys, p)
-		switch {
-		case errors.Is(err, fs.ErrNotExist):
-		case err != nil || len(data) > maxRCSize:
-			out = append(out, npm.ConfigRegistry(p, 0, "", ""))
-		default:
-			out = append(out, yarnrcRegistries(p, data)...)
-		}
-		if d == "." || d == "/" {
-			return out
-		}
+// yarnrcFile returns the registries of the .yarnrc in dir.
+func yarnrcFile(fsys fs.FS, dir string) []domain.RegistryRef {
+	p := path.Join(dir, classicRCName)
+	data, err := fs.ReadFile(fsys, p)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return nil
+	case err != nil || len(data) > maxRCSize:
+		return []domain.RegistryRef{npm.ConfigRegistry(p, 0, "", "")}
 	}
+	return yarnrcRegistries(p, data)
 }
 
 // yarnrcRegistries reads the keys "registry" and "@scope:registry", and the

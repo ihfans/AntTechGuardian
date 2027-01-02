@@ -30,10 +30,21 @@ antguard reported the registries that `.npmrc` and `.yarnrc.yml` name. Three oth
 - A project with a private registry in one of these files gets a medium finding until the registry is listed under `registries`, and a high one when `registries` lists others only.
 - A file that the package manager accepts and the parser of antguard does not is listed as not checkable, and does not pass in silence.
 - The line of a registry in `bunfig.toml` is that of the first place with the same text, and missing when the URL is written with escapes: the TOML parser does not tell positions.
-- Not read: settings of the user or the machine, files that a `.yarnrc` names with `--use-yarnrc` or `--cwd`, `pnprServer` of pnpm (a server that resolves the dependencies and returns the lockfile), hooks that change settings, and settings for TLS (`strict-ssl`) and proxies. As before, apart from the root of a pnpm workspace, `.npmrc` and `.yarnrc.yml` are read next to the lockfile only, or next to the `package.json` and in the root of its workspace when there is no lockfile.
+- Not read: settings of the user or the machine, files that a `.yarnrc` names with `--use-yarnrc` or `--cwd`, `pnprServer` of pnpm (a server that resolves the dependencies and returns the lockfile), hooks that change settings, and settings for TLS (`strict-ssl`) and proxies. Apart from the root of a pnpm workspace, `.npmrc` is read next to the lockfile only, or next to the `package.json` and in the root of its workspace when there is no lockfile; for Yarn see the amendment.
 
 ## Alternatives considered
 
 - **Report only the registry that wins.** Rejected, see 3.
 - **Read `.yarnrc` with the parser for `yarn.lock`.** Rejected: it is strict on purpose and refuses common settings such as `network-timeout 600000`.
 - **Ignore a pnpm registry that only has a prefix in the registry lookup.** Rejected: a private name could then be sent to the public registry.
+
+## Amendment: parent directories of Yarn projects (2027-01-02)
+
+Yarn also reads settings above the project, without a workspace there. A scope that only such a file sends to a private registry was asked for at the public one by the registry lookup.
+
+- **Yarn 2 and later** read the `.yarnrc.yml` of the directory and of [every parent](https://yarnpkg.com/configuration/yarnrc), and [merge them key by key](https://github.com/yarnpkg/berry/blob/master/packages/yarnpkg-core/sources/configUtils.ts): the nearest file wins, and `onConflict` can discard what is above. `onConflict`, with or without `value`, is read like the plain setting.
+- **Yarn 1** reads the `.npmrc` of every parent as well as `.yarnrc` ([`getPossibleConfigLocations`](https://github.com/yarnpkg/yarn/blob/master/src/registries/npm-registry.js)). Those of the user and of the machine come before the ones of parent directories.
+
+All of these files count, up to the root of the scan, and for a `package.json` without a lockfile too. Decision 3 holds: a file that loses, or that `onConflict` discards, is still reported and still keeps its names from the public registry. The cost is a lookup that is not made for a public name; the other way a private name would leave the machine.
+
+Nothing above the scanned directory is read. A scan of a subdirectory therefore does not know the settings above it. Scan from the directory with the settings, or list the names under `internal_packages`.
