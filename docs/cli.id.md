@@ -332,6 +332,7 @@ file.
   | `.yarnrc` di sebelah lockfile atau di direktori induk | Yarn 1 | `registry`, `"@scope:registry"`, `--registry`, `--<perintah>.registry` |
   | `.yarnrc.yml` di sebelah lockfile | Yarn 2 ke atas | `npmRegistryServer`, juga di bawah `npmScopes` |
   | `pnpm-workspace.yaml` di sebelah lockfile atau di direktori induk terdekat, dan file yang disertakannya | pnpm | `registry`, `registries`, `namedRegistries` |
+  | `.npmrc` di sebelah `pnpm-workspace.yaml` itu | pnpm | `registry`, `@scope:registry` |
 
   `package.json` tanpa lockfile tidak menunjukkan package manager-nya. Jika
   file itu mendeklarasikan versi persis, semua file di atas berlaku, dan "di
@@ -347,7 +348,8 @@ file.
   dicantumkan di `registries`.
 - **Alias.** npm, pnpm, Yarn, dan Bun bisa memasang paket dengan nama lain.
   File `package.json` milik project menentukan apakah itu disengaja:
-  specifier `npm:`, `overrides`, `resolutions`, dan catalog. Lockfile yang
+  specifier `npm:`, `overrides`, `resolutions`, dan catalog, untuk pnpm juga
+  yang ada di `pnpm-workspace.yaml` dan file yang disertakannya. Lockfile yang
   mengatakan hal lain adalah temuan. Alias yang hanya terlihat di lockfile,
   biasanya karena dideklarasikan paket yang sudah terbit
   (`string-width-cjs`), dicantumkan sebagai tidak bisa diperiksa, beserta

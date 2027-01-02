@@ -16,22 +16,27 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm"
 )
 
-// maxIncludes bounds the files that a pnpm-workspace.yaml includes.
-const maxIncludes = 100
-
 // configRegistries returns the registries that the .npmrc in dir and the
-// pnpm-workspace.yaml of the workspace name. That file is in dir or in the
-// nearest parent directory that has one. pnpm lets it win over the .npmrc, but
-// both are returned: they are only reported, and npm still reads the .npmrc.
+// files of the workspace name. pnpm lets pnpm-workspace.yaml win over the
+// .npmrc, but both are returned: they are only reported, and npm still reads
+// the .npmrc.
 func configRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
 	return append(npm.ConfigRegistries(fsys, dir), ownRegistries(fsys, dir)...)
 }
 
-// ownRegistries returns the registries of the file that only pnpm reads.
+// ownRegistries returns the registries that pnpm reads from other files than
+// the .npmrc in dir: the pnpm-workspace.yaml in dir or in the nearest parent
+// directory that has one, and the .npmrc next to it. Recent releases do so
+// only if the workspace lists dir, older ones always.
 func ownRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
-	for d := path.Clean(dir); ; d = path.Dir(d) {
+	dir = path.Clean(dir)
+	for d := dir; ; d = path.Dir(d) {
 		if p := path.Join(d, workspaceName); exists(fsys, p) {
-			return workspaceRegistries(fsys, p)
+			refs := workspaceRegistries(fsys, p)
+			if d != dir {
+				refs = append(npm.ConfigRegistries(fsys, d), refs...)
+			}
+			return refs
 		}
 		if d == "." || d == "/" {
 			return nil
@@ -45,7 +50,7 @@ func ownRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
 // setting and no error: what cannot be read gives a reference without URL.
 func workspaceRegistries(fsys fs.FS, file string) []domain.RegistryRef {
 	r := registryReader{file: file}
-	data, err := fs.ReadFile(fsys, file)
+	data, err := readSettings(fsys, file)
 	if err != nil {
 		r.unreadable()
 		return r.refs
@@ -54,34 +59,18 @@ func workspaceRegistries(fsys fs.FS, file string) []domain.RegistryRef {
 	if includes == nil {
 		return r.refs
 	}
-	sources := 0
-	r.pairs(includes, func(source, delegated *yaml.Node) {
-		if sources++; sources > maxIncludes {
-			r.unreadable()
-			return
-		}
-		if !strings.HasPrefix(source.Value, "./") && !strings.HasPrefix(source.Value, "../") {
-			if delegatesRegistries(delegated) {
-				r.unreadable() // in a package, which is not part of the project
+	for _, in := range readIncludes(fsys, file, includes) {
+		switch {
+		case in.file != "":
+			included := registryReader{file: in.file}
+			if included.read(in.data) != nil {
+				included.unreadable() // pnpm does not allow another level
 			}
-			return
-		}
-		p := path.Join(path.Dir(file), source.Value)
-		if !fs.ValidPath(p) {
+			r.refs = append(r.refs, included.refs...)
+		case !in.pkg || delegatesRegistries(in.settings):
 			r.unreadable()
-			return
 		}
-		data, err := fs.ReadFile(fsys, p)
-		if err != nil {
-			r.unreadable()
-			return
-		}
-		included := registryReader{file: p}
-		if included.read(data) != nil {
-			included.unreadable() // pnpm does not allow another level
-		}
-		r.refs = append(r.refs, included.refs...)
-	})
+	}
 	return r.refs
 }
 

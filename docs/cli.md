@@ -328,6 +328,7 @@ else under a familiar name. The checks read files only.
   | `.yarnrc` next to the lockfile or in a parent directory | Yarn 1 | `registry`, `"@scope:registry"`, `--registry`, `--<command>.registry` |
   | `.yarnrc.yml` next to the lockfile | Yarn 2 and later | `npmRegistryServer`, also under `npmScopes` |
   | `pnpm-workspace.yaml` next to the lockfile or in the nearest parent directory, and the files it includes | pnpm | `registry`, `registries`, `namedRegistries` |
+  | `.npmrc` next to that `pnpm-workspace.yaml` | pnpm | `registry`, `@scope:registry` |
 
   A `package.json` without a lockfile does not tell the package manager. When
   it declares an exact version, all of these files count, with "next to the
@@ -343,7 +344,8 @@ else under a familiar name. The checks read files only.
   under `registries`.
 - **Aliases.** npm, pnpm, Yarn and Bun can install a package under another
   name. The `package.json` files of the project decide whether that is
-  intended: `npm:` specifiers, `overrides`, `resolutions` and catalogs. A
+  intended: `npm:` specifiers, `overrides`, `resolutions` and catalogs, for
+  pnpm also those in `pnpm-workspace.yaml` and the files it includes. A
   lockfile that says something else is a finding. An alias that only the
   lockfile shows, usually because a published package declares it
   (`string-width-cjs`), is listed as not checkable, with the name and the
