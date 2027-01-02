@@ -471,8 +471,10 @@ kelemahan konfigurasi, bukan kerentanan yang sudah diketahui.
   berjalan, misalnya dengan `if: always()`. Tambahkan hasilnya ke kondisi:
   `always() && needs.check.result == 'success'`. Hal yang sama berlaku untuk
   step dengan kondisi seperti itu setelah pemeriksaan di job yang sama:
-  `always() && steps.check.outcome == 'success'`. Untuk `AG-CI-005`,
-  pemeriksaan dengan `continue-on-error: true` juga tidak dihitung
+  `always() && steps.check.outcome == 'success'`. Pemeriksaan
+  dengan `continue-on-error: true` juga tidak dihitung, begitu pula pemeriksaan
+  di job lain yang memakai `continue-on-error: true`: bagi job yang
+  membutuhkannya, GitHub melaporkan job itu sebagai `success`
   ([ADR-0056](adr/0056-checks-before-a-build.md)).
 - **Lockfile.** Action yang tercatat di `.github/workflows/actions.lock`
   dianggap sudah di-pin. Pemanggilan reusable workflow tidak dicakup file itu.

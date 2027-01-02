@@ -49,6 +49,7 @@ jobs:
           - run: three
   call:
     uses: ./.github/workflows/x.yml
+    continue-on-error: ${{ inputs.x }}
     with: { y: z }
     secrets: { T: "${{ secrets.T }}" }
 `)
@@ -77,7 +78,7 @@ jobs:
 	if u := j.Steps[1]; u.Uses.Text != "a/b@v1" || u.With["ref"].Text != "main" || j.Steps[3].Run.Text != "three" {
 		t.Errorf("steps = %+v, %+v", u, j.Steps[3])
 	}
-	if c := f.Jobs[1]; c.Uses.Text != "./.github/workflows/x.yml" || c.With["y"].Text != "z" || !strings.Contains(strings.Join(c.Strings, " "), "secrets.T") {
+	if c := f.Jobs[1]; c.Uses.Text != "./.github/workflows/x.yml" || c.With["y"].Text != "z" || c.ContinueOnError.Text != "${{ inputs.x }}" || j.ContinueOnError.Text != "" || !strings.Contains(strings.Join(c.Strings, " "), "secrets.T") {
 		t.Errorf("calling job = %+v", c)
 	}
 }

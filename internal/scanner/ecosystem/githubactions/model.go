@@ -85,7 +85,10 @@ type Job struct {
 	Environment bool
 	// Permissions is nil when the job does not set them.
 	Permissions *Permissions
-	Env         map[string]Value
+	// ContinueOnError says whether jobs that need this one go on after it
+	// failed. It can be an expression.
+	ContinueOnError Value
+	Env             map[string]Value
 	// Outputs are the values that jobs which need this one can read.
 	Outputs map[string]Value
 	// WorkingDirectory is defaults.run.working-directory.
@@ -374,14 +377,14 @@ func (w *walker) step(n *yaml.Node, line int) (*Step, error) {
 
 // readJob returns the model of the job mapping n without its steps.
 func (w *walker) readJob(id string, n *yaml.Node, line int) (*Job, error) {
-	es, err := lookup(n, "if", "needs", "environment", "permissions", "env", "defaults", "uses", "with", "outputs")
+	es, err := lookup(n, "if", "needs", "environment", "permissions", "env", "defaults", "uses", "with", "outputs", "continue-on-error")
 	if err != nil {
 		return nil, err
 	}
 	j := &Job{
 		ID: id, Line: line, Environment: es[2].val != nil && !isNull(es[2].val), Env: values(es[4].val),
 		WorkingDirectory: workingDirectory(es[5].val), Uses: value(es[6].val), With: values(es[7].val),
-		Outputs: values(es[8].val),
+		Outputs: values(es[8].val), ContinueOnError: value(es[9].val),
 	}
 	if j.If, err = scalar(es[0].val, "if"); err != nil {
 		return nil, err

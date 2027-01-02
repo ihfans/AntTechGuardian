@@ -61,6 +61,13 @@ func TestHostileFiles(t *testing.T) {
 			}
 			return b.String()
 		}(), true},
+		"many checks before builds that always run": {head + "jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v3.0.0\n        with: {ref: '${{ github.event.pull_request.head.sha }}'}\n" + func() string {
+			var b strings.Builder
+			for i := range 4000 {
+				fmt.Fprintf(&b, "      - {id: c%d, run: gh api permission}\n      - {if: 'always() && steps.c%d.outcome == 1', run: make}\n", i, i)
+			}
+			return b.String()
+		}(), true},
 		"unnamed checks before steps that always run": {head + "jobs:\n  a:\n    steps:\n" +
 			many("      - run: gh api permission\n      - {if: always(), run: 'echo ${{ github.event.issue.title }}'}\n", 4000), false},
 		"git words": {head + "jobs:\n  a:\n    steps:\n      - run: " + many("git gh pr ", 100000) + "\n", false},

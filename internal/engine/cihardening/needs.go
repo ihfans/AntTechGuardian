@@ -19,6 +19,9 @@ type ending struct {
 	fails bool
 	// skips: the job does not start.
 	skips bool
+	// ignored: a step ends the job, but "continue-on-error" of the job makes
+	// its result "success" for the jobs that need it.
+	ignored bool
 	// chain is true when that holds for the job or for one it waits for,
 	// directly or not. GitHub skips a job without a condition of its own on
 	// the status after any of them.
@@ -34,12 +37,15 @@ func (e ending) stops() bool { return e.fails || e.skips }
 // keep the outsider out, or of a step after a check in the same job did.
 type stopped struct {
 	// results holds needs.ID.result, by lower-case ID, of the direct needs
-	// that do not succeed.
+	// with a check.
 	results map[string]string
 	// all is true when results holds every direct need.
 	all bool
 	// failed is true when one of the jobs or steps before failed.
 	failed bool
+	// passed is true when the checks end their jobs without an effect on
+	// this one.
+	passed bool
 	// step is the check that failed in the same job; nil for a job.
 	step *githubactions.Step
 }
@@ -47,6 +53,19 @@ type stopped struct {
 // failedStep returns the situation of the later steps of a job after a check
 // in one of its steps failed.
 func failedStep(s *githubactions.Step) *stopped { return &stopped{failed: true, step: s} }
+
+// addCheck adds the situation after the step to those after the checks before
+// it, when the step may stop the job for outsiders.
+func (w *workflow) addCheck(failed []*stopped, s *githubactions.Step, checkout bool) []*stopped {
+	if !w.isCheck(s, checkout) {
+		return failed
+	}
+	// Steps without an ID cannot be told apart by a condition.
+	if s.ID == "" && slices.ContainsFunc(failed, func(x *stopped) bool { return x.step.ID == "" }) {
+		return failed
+	}
+	return append(failed, failedStep(s))
+}
 
 // afterChecks returns the situations in which a job can start when the
 // checks among its needs keep an outsider out; none without such a check. A
@@ -62,18 +81,20 @@ func (w *workflow) afterChecks(j *githubactions.Job, event string, checkout bool
 		}
 		e := w.reachable(need, event, checkout).end
 		chain, failed = chain || e.chain, failed || e.chainFails
-		if e.stops() {
+		if e.stops() || e.ignored {
 			ends[strings.ToLower(id)] = e
 		}
 	}
-	if !chain {
+	if !chain && len(ends) == 0 {
 		return nil
 	}
 	var out []*stopped
 	for _, prefer := range []string{"failure", "skipped"} {
-		s := &stopped{results: map[string]string{}, all: len(ends) == len(j.Needs), failed: failed}
+		s := &stopped{results: map[string]string{}, all: len(ends) == len(j.Needs), failed: failed, passed: !chain}
 		for id, e := range ends {
 			switch {
+			case !e.stops():
+				s.results[id] = "success"
 			case !e.fails:
 				s.results[id] = "skipped"
 			case !e.skips:
@@ -90,18 +111,32 @@ func (w *workflow) afterChecks(j *githubactions.Job, event string, checkout bool
 // runsAfterCheck reports whether an outsider gets a job or a step with the
 // condition to run although a check before it keeps them out.
 func (c condition) runsAfterCheck(s scope, situations []*stopped) bool {
-	if c.expr == nil || !c.hasStatus() {
-		return false // GitHub adds "success() &&"
-	}
+	waits := !c.hasStatus() // GitHub adds "success() &&"
 	return slices.ContainsFunc(situations, func(x *stopped) bool {
+		if waits && !x.passed {
+			return false
+		}
 		s.after = x
 		return c.reach(s) == reach{}
 	})
 }
 
+// reachAfter says whether an outsider gets past the condition of a job or a
+// step, given the situations after the checks before it.
+func (c condition) reachAfter(s scope, situations []*stopped) reach {
+	r := c.reach(s)
+	if len(situations) > 0 {
+		r.guarded = !c.runsAfterCheck(s, situations)
+	}
+	return r
+}
+
 // hasStatus reports whether the condition calls a status function. GitHub
 // adds "success() &&" to every other one.
 func (c condition) hasStatus() bool {
+	if c.expr == nil {
+		return false
+	}
 	found := false
 	c.expr.walk(func(e *expr) {
 		found = found || e.kind == exprCall && slices.Contains([]string{"success", "always", "failure", "cancelled"}, e.text)
@@ -134,8 +169,10 @@ func (s *stopped) call(e *expr) tri {
 	case s == nil:
 	case e.text == "always":
 		return yes
-	case e.text == "success":
+	case e.text == "success" && !s.passed:
 		return no
+	case e.text == "success" && s.all:
+		return yes
 	case e.text == "failure" && s.failed:
 		return yes
 	case e.text == "failure" && s.all:

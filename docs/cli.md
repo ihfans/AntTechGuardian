@@ -461,8 +461,10 @@ weaknesses of the configuration, not known vulnerabilities.
   result to the condition:
   `always() && needs.check.result == 'success'`. The same applies to a step
   with such a condition after a check in its own job:
-  `always() && steps.check.outcome == 'success'`. For `AG-CI-005`, a check with
-  `continue-on-error: true` does not count either
+  `always() && steps.check.outcome == 'success'`. A check with
+  `continue-on-error: true` does not count either, and neither does one in
+  another job with `continue-on-error: true`: GitHub reports that job as
+  `success` to the jobs that need it
   ([ADR-0056](adr/0056-checks-before-a-build.md)).
 - **Lockfile.** Actions recorded in `.github/workflows/actions.lock` count as
   pinned. Calls of reusable workflows are not covered by that file.

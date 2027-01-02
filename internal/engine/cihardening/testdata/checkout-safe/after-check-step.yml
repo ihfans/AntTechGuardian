@@ -1,0 +1,44 @@
+# Steps and jobs that no outsider gets to run, although a check before them
+# does not stop them.
+on: [pull_request_target, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  manual:
+    runs-on: ubuntu-latest
+    steps:
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - if: always()
+        run: make
+  ignored:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+  same-repository:
+    runs-on: ubuntu-latest
+    needs: ignored
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+        if: always()
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - if: always()
+        run: make
+  # The code of the repository itself.
+  trusted:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - if: always()
+        uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - if: always()
+        run: make

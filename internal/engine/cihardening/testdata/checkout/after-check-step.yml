@@ -1,0 +1,395 @@
+# A build after a check in the same job waits for it, unless its condition says
+# that it also runs after a failed step. The same conditions for jobs are in
+# after-check.yml, and for script injection in ../injection/after-check-step.yml.
+on: pull_request_target
+permissions:
+  contents: write
+jobs:
+  default:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+  success:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "success()"
+  # GitHub adds success() to a condition without a status function.
+  own-condition:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "github.event.action == 'opened'"
+  always:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "always()"
+  always-expression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "${{ always() }}"
+  not-cancelled:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "!cancelled()"
+  cancelled:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "cancelled()"
+  on-failure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "failure()"
+  success-or-failure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "success() || failure()"
+  not-success:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "!success()"
+  # A failed check makes these conditions false.
+  not-failure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "!failure()"
+  not-failure-expression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "${{ !failure() && !cancelled() }}"
+  not-failure-nor-cancelled:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "!(failure() || cancelled())"
+  always-success:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "always() && success()"
+  always-job-status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "always() && job.status == 'success'"
+  not-cancelled-job-status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "!cancelled() && job.status != 'failure'"
+  always-outcome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "always() && steps.check.outcome == 'success'"
+  always-conclusion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "!cancelled() && steps.check.conclusion != 'failure'"
+  # These hold because the check failed.
+  always-job-failed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "always() && job.status == 'failure'"
+  always-failed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "always() && steps.check.outcome == 'failure'"
+  always-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "always() && github.event.action == 'opened'"
+  # These may depend on the check, or on who caused the event.
+  always-output:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "always() && steps.check.outputs.ok == 'true'"
+  always-actor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "always() && github.actor == 'octocat'"
+  always-label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "always() && contains(github.event.pull_request.labels.*.name, 'safe')"
+  not-understood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "always() && ("
+  # The job goes on after this check failed.
+  ignored:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        continue-on-error: true
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+  ignored-expression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        continue-on-error: ${{ true }}
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+  not-ignored:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        continue-on-error: false
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+  ignored-not-failure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        continue-on-error: true
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 high
+        if: "!failure()"
+  # Whether the job goes on is not known.
+  maybe-ignored:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        continue-on-error: ${{ matrix.experimental }}
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+  # This step asks for the result that the job ignores.
+  ignored-outcome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        continue-on-error: true
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - run: make # want 003 medium guarded
+        if: "steps.check.outcome == 'success'"
+  # One of two checks is enough to stop the job, and either may fail.
+  second-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - id: check
+        continue-on-error: true
+        run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - id: team
+        run: gh api "orgs/x/memberships/$ACTOR"
+      - run: make # want 003 medium guarded
+        if: "!failure()"
+  # The checkout runs in spite of the check, and the build does too.
+  both-always:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - if: always()
+        uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 high
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 high
+        if: always()
+  # The checkout waits for the check, so there is nothing to build without it.
+  checkout-waits:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api "repos/x/collaborators/$ACTOR/permission" --jq .permission | grep -qx admin
+      - if: "!failure()"
+        uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # want 003 medium guarded
+        with:
+          allow-unsafe-pr-checkout: true
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: make # want 003 medium guarded
+        if: always()

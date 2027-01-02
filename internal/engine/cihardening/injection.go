@@ -85,7 +85,6 @@ type verdict struct {
 func (w *workflow) injections() {
 	for _, j := range w.file.Jobs {
 		var access *bool
-		unnamed := false
 		// The situations after each earlier step that may have stopped the
 		// job for outsiders.
 		var failed []*stopped
@@ -105,11 +104,7 @@ func (w *workflow) injections() {
 				}
 				w.script(j, s, script, *access, failed)
 			}
-			// Steps without an ID cannot be told apart by a condition.
-			if w.isCheck(s, false) && (s.ID != "" || !unnamed) {
-				failed = append(failed, failedStep(s))
-				unnamed = unnamed || s.ID == ""
-			}
+			failed = w.addCheck(failed, s, false)
 		}
 	}
 }
@@ -135,14 +130,11 @@ func (w *workflow) script(j *githubactions.Job, s *githubactions.Step, script gi
 		}
 		sc := scope{event: event, envs: envs, meter: w.meter}
 		r := w.reachable(j, event, false)
-		if r.never || cond.eval(sc) == no {
+		here := cond.reachAfter(sc, failed)
+		if r.never || here.never {
 			continue
 		}
-		guarded := cond.mayExclude(sc)
-		if len(failed) > 0 {
-			guarded = !cond.runsAfterCheck(sc, failed)
-		}
-		views = append(views, view{sc, r.guarded || guarded})
+		views = append(views, view{sc, r.guarded || here.guarded})
 	}
 	for _, p := range split(script.Text) {
 		if p.expr == nil && !p.bad {

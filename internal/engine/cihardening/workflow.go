@@ -146,8 +146,8 @@ var (
 
 // isCheck reports whether a step may stop the job for outsiders. With
 // checkout, the view of [scope.checkout], the condition of the step itself
-// does not count as one: it only skips this step. Without it, a step whose
-// failure the job certainly ignores stops nobody.
+// does not count as one: it only skips this step. A step whose failure the
+// job certainly ignores stops nobody.
 func (w *workflow) isCheck(s *githubactions.Step, checkout bool) bool {
 	k := guardKey{s, checkout}
 	found, ok := w.guard[k]
@@ -163,7 +163,7 @@ func (w *workflow) isCheck(s *githubactions.Step, checkout bool) bool {
 			return checkRe.MatchString(t)
 		}) || (strings.Contains(s.Run.Text, "exit") || checkout && strings.Contains(with(s, "script"), "setFailed")) &&
 			parseCondition(s.If.Text).guards(scope{})
-		if !checkout && parseCondition(s.ContinueOnError.Text).eval(scope{}) == yes {
+		if parseCondition(s.ContinueOnError.Text).eval(scope{}) == yes {
 			found = false
 		}
 		w.guard[k] = found
@@ -180,29 +180,31 @@ func (w *workflow) reachable(j *githubactions.Job, event string, checkout bool) 
 	}
 	// For jobs that need each other.
 	w.reach[k] = reach{guarded: true, end: ending{skips: true, chain: true}}
-	if !w.meter.spend(partCost + len(j.If.Text) + len(w.file.Triggers) + len(j.Needs) + len(j.Steps)) {
+	if !w.meter.spend(partCost + len(j.If.Text) + len(j.ContinueOnError.Text) + len(w.file.Triggers) + len(j.Needs) + len(j.Steps)) {
 		return w.reach[k]
 	}
 	cond := parseCondition(j.If.Text)
 	sc := scope{event: event, checkout: checkout}
-	r := cond.reach(sc)
-	end := ending{fails: j.Environment || w.hasCheck(j, checkout)}
+	end := ending{fails: w.hasCheck(j, checkout)}
+	if end.fails && parseCondition(j.ContinueOnError.Text).eval(sc) == yes {
+		end.fails, end.ignored = false, true
+	}
+	// Nothing says that it also holds for a refused deployment.
+	end.fails = end.fails || j.Environment
 	end.chainFails = end.fails
+	never := false // a job that it waits for never runs
 	for _, id := range j.Needs {
 		need := w.jobs[id]
 		if need == nil || !w.meter.spend(len(need.Steps)) {
 			continue
 		}
 		n := w.reachable(need, event, checkout)
-		if n.never && !cond.ignoresFailure() {
-			r.never = true
-		}
+		never = never || n.never && !cond.ignoresFailure()
 		end.chain = end.chain || n.end.chain
 		end.chainFails = end.chainFails || n.end.chainFails
 	}
-	if after := w.afterChecks(j, event, checkout); len(after) > 0 {
-		r.guarded = !cond.runsAfterCheck(sc, after)
-	}
+	r := cond.reachAfter(sc, w.afterChecks(j, event, checkout))
+	r.never = r.never || never
 	end.skips = r.never || r.guarded
 	end.chain = end.chain || end.stops()
 	r.end = end

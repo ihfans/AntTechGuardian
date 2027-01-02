@@ -132,22 +132,22 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 	var all []*checkout
 	base.noCheck = noCheck(j.Steps)
 	git := newGitState()
-	stopped := false // an earlier step may have stopped the job for outsiders
+	// The situations after each earlier step that may have stopped the job for
+	// outsiders.
+	var failed []*stopped
 	for _, s := range j.Steps {
 		cond := parseCondition(s.If.Text)
 		sc := base
 		sc.envs = []map[string]githubactions.Value{s.Env, j.Env, w.file.Env}
-		if !w.meter.spend((partCost+len(s.Run.Text))*(1+len(all))*(1+len(trusted)) + len(s.If.Text)) {
+		if !w.meter.spend((partCost+len(s.Run.Text))*(1+len(all))*(1+len(trusted)) + len(s.If.Text)*(1+len(failed))) {
 			return nil
 		}
-		here := cond.reach(sc)
+		here := cond.reachAfter(sc, failed)
 		if here.never {
 			continue
 		}
 		always := s.If.Text == "" || cond.always(sc)
-		// A check may keep outsiders from this step. An earlier step that
-		// fails does not, when this one runs anyway.
-		checked := r.guarded || here.guarded || stopped && !cond.ignoresFailure()
+		checked := r.guarded || here.guarded // a check may keep outsiders from this step
 		found := func(dir string, co *checkout) {
 			co.step, co.guarded = s, checked
 			if always && !co.possible {
@@ -220,7 +220,7 @@ func (w *workflow) checkoutsOf(j *githubactions.Job, base scope, r reach) []repo
 				runs(cos, s, executes(script, from, d, trusted), checked)
 			}
 		}
-		stopped = stopped || w.isCheck(s, true)
+		failed = w.addCheck(failed, s, true)
 	}
 	var out []report
 	for _, co := range all {
