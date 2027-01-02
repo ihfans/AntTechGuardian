@@ -14,6 +14,7 @@ import (
 
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm/pnpmworkspace"
 )
 
 // configRegistries returns the registries that the .npmrc in dir and the
@@ -50,7 +51,7 @@ func ownRegistries(fsys fs.FS, dir string) []domain.RegistryRef {
 // setting and no error: what cannot be read gives a reference without URL.
 func workspaceRegistries(fsys fs.FS, file string) []domain.RegistryRef {
 	r := registryReader{file: file}
-	data, err := readSettings(fsys, file)
+	data, err := pnpmworkspace.ReadFile(fsys, file)
 	if err != nil {
 		r.unreadable()
 		return r.refs
@@ -59,15 +60,15 @@ func workspaceRegistries(fsys fs.FS, file string) []domain.RegistryRef {
 	if includes == nil {
 		return r.refs
 	}
-	for _, in := range readIncludes(fsys, file, includes) {
+	for _, in := range pnpmworkspace.ReadIncludes(fsys, file, includes) {
 		switch {
-		case in.file != "":
-			included := registryReader{file: in.file}
-			if included.read(in.data) != nil {
+		case in.File != "":
+			included := registryReader{file: in.File}
+			if included.read(in.Data) != nil {
 				included.unreadable() // pnpm does not allow another level
 			}
 			r.refs = append(r.refs, included.refs...)
-		case !in.pkg || delegatesRegistries(in.settings):
+		case !in.Package || delegatesRegistries(in.Settings):
 			r.unreadable()
 		}
 	}
@@ -77,12 +78,12 @@ func workspaceRegistries(fsys fs.FS, file string) []domain.RegistryRef {
 // delegatesRegistries reports whether the settings that a package of settings
 // may define can name a registry.
 func delegatesRegistries(n *yaml.Node) bool {
-	n = target(n)
+	n = pnpmworkspace.Target(n)
 	if n.Kind != yaml.SequenceNode {
 		return true
 	}
 	for _, s := range n.Content {
-		switch s = target(s); {
+		switch s = pnpmworkspace.Target(s); {
 		case s.Kind != yaml.ScalarNode, s.Value == "*", s.Value == "registry", s.Value == "registries", s.Value == "namedRegistries":
 			return true
 		}
@@ -128,7 +129,7 @@ func (r *registryReader) read(data []byte) (includes *yaml.Node) {
 			// releases do not note it in the lockfile.
 			r.pairs(v, func(_, v *yaml.Node) { r.url("", v) })
 		case "include":
-			if !isNull(v) {
+			if !pnpmworkspace.IsNull(v) {
 				includes = v
 			}
 		}
@@ -139,7 +140,7 @@ func (r *registryReader) read(data []byte) (includes *yaml.Node) {
 // registry reads an entry of "registries": a URL with a table that says what
 // the registry is for or, in the older form, a scope with a URL.
 func (r *registryReader) registry(key, v *yaml.Node) {
-	if t := target(v); t.Kind == yaml.ScalarNode && !isNull(t) {
+	if t := pnpmworkspace.Target(v); t.Kind == yaml.ScalarNode && !pnpmworkspace.IsNull(t) {
 		scope := ""
 		switch {
 		case strings.HasPrefix(key.Value, "@"):
@@ -153,11 +154,11 @@ func (r *registryReader) registry(key, v *yaml.Node) {
 	eco := domain.EcosystemNPM
 	scopes := []string{}
 	r.pairs(v, func(field, v *yaml.Node) {
-		v = target(v)
+		v = pnpmworkspace.Target(v)
 		switch field.Value {
 		case "ecosystem":
 			switch {
-			case v.Kind == yaml.ScalarNode && v.Value == "npm", isNull(v):
+			case v.Kind == yaml.ScalarNode && v.Value == "npm", pnpmworkspace.IsNull(v):
 			case v.Kind == yaml.ScalarNode && v.Value == "cargo":
 				eco = domain.EcosystemCratesIO
 			case v.Kind == yaml.ScalarNode && v.Value == "pypi":
@@ -167,13 +168,13 @@ func (r *registryReader) registry(key, v *yaml.Node) {
 			}
 		case "scopes":
 			if v.Kind != yaml.SequenceNode {
-				if !isNull(v) {
+				if !pnpmworkspace.IsNull(v) {
 					r.unreadable()
 				}
 				return
 			}
 			for _, s := range v.Content {
-				if s = target(s); s.Kind != yaml.ScalarNode || !strings.HasPrefix(s.Value, "@") {
+				if s = pnpmworkspace.Target(s); s.Kind != yaml.ScalarNode || !strings.HasPrefix(s.Value, "@") {
 					r.unreadable()
 					continue
 				}
@@ -194,8 +195,8 @@ func (r *registryReader) registry(key, v *yaml.Node) {
 // url adds the registry that a value names.
 func (r *registryReader) url(scope string, v *yaml.Node) {
 	line := v.Line
-	switch v = target(v); {
-	case isNull(v):
+	switch v = pnpmworkspace.Target(v); {
+	case pnpmworkspace.IsNull(v):
 	case v.Kind != yaml.ScalarNode:
 		r.unreadable()
 	case v.Value != "":
@@ -206,7 +207,7 @@ func (r *registryReader) url(scope string, v *yaml.Node) {
 // pairs calls fn for the entries of a mapping. Anything else than a mapping
 // or nothing, and keys that stand for other content, cannot be read.
 func (r *registryReader) pairs(n *yaml.Node, fn func(key, v *yaml.Node)) {
-	if n = target(n); isNull(n) {
+	if n = pnpmworkspace.Target(n); pnpmworkspace.IsNull(n) {
 		return
 	}
 	if n.Kind != yaml.MappingNode {
@@ -214,7 +215,7 @@ func (r *registryReader) pairs(n *yaml.Node, fn func(key, v *yaml.Node)) {
 		return
 	}
 	for i := 0; i+1 < len(n.Content); i += 2 {
-		k := target(n.Content[i])
+		k := pnpmworkspace.Target(n.Content[i])
 		if k.Kind != yaml.ScalarNode || k.Tag == "!!merge" || k.Value == "" {
 			r.unreadable()
 			continue
@@ -222,13 +223,3 @@ func (r *registryReader) pairs(n *yaml.Node, fn func(key, v *yaml.Node)) {
 		fn(k, n.Content[i+1])
 	}
 }
-
-// target returns the node that an alias stands for, or n itself.
-func target(n *yaml.Node) *yaml.Node {
-	if n.Kind == yaml.AliasNode && n.Alias != nil {
-		return n.Alias
-	}
-	return n
-}
-
-func isNull(n *yaml.Node) bool { return n.Kind == yaml.ScalarNode && n.Tag == "!!null" }

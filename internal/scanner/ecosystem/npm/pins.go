@@ -11,10 +11,9 @@ import (
 	"slices"
 	"strings"
 
-	"go.yaml.in/yaml/v3"
-
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/scanner"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm/pnpmworkspace"
 	npmversion "github.com/ihfans/AntTechGuardian/internal/version/npm"
 )
 
@@ -162,8 +161,8 @@ type workspace struct {
 	patterns []string
 	rules    []replacement
 	unknown  bool
-	// badPatterns is set when the patterns cannot be expanded, so that the
-	// members are not known.
+	// badPatterns is set when the patterns cannot be read or expanded, so that
+	// the members are not known.
 	badPatterns bool
 	dirs        map[string]bool // the members, relative to the directory
 	members     map[string]bool // their names
@@ -172,11 +171,8 @@ type workspace struct {
 }
 
 // pnpmWorkspaceName is the file with the members and the overrides of a pnpm
-// workspace, and maxPNPMWorkspaceSize its largest size.
-const (
-	pnpmWorkspaceName    = "pnpm-workspace.yaml"
-	maxPNPMWorkspaceSize = 1 << 20
-)
+// workspace.
+const pnpmWorkspaceName = pnpmworkspace.Name
 
 // readWorkspace reads the files of dir and the names of the members.
 func readWorkspace(ctx context.Context, fsys fs.FS, dir string) (*workspace, error) {
@@ -187,7 +183,7 @@ func readWorkspace(ctx context.Context, fsys fs.FS, dir string) (*workspace, err
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	ws.badPatterns = err != nil
+	ws.badPatterns = ws.badPatterns || err != nil
 	ws.dirs, ws.members = map[string]bool{}, map[string]bool{}
 	for _, d := range dirs {
 		if err := ctx.Err(); err != nil {
@@ -215,18 +211,13 @@ func readWorkspaceFiles(fsys fs.FS, dir string) workspace {
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		ws.unknown = true
 	}
-	data, err := fs.ReadFile(fsys, path.Join(dir, pnpmWorkspaceName))
-	if errors.Is(err, fs.ErrNotExist) {
+	p := path.Join(dir, pnpmWorkspaceName)
+	if _, err := fs.Stat(fsys, p); errors.Is(err, fs.ErrNotExist) {
 		return ws
 	}
-	var f struct {
-		Packages  []string          `yaml:"packages"`
-		Overrides map[string]string `yaml:"overrides"`
-	}
-	if err != nil || len(data) > maxPNPMWorkspaceSize || yaml.Unmarshal(data, &f) != nil {
-		ws.unknown = true
-		return ws
-	}
+	f := pnpmworkspace.Read(fsys, p)
+	ws.unknown = ws.unknown || f.Unknown || f.PackagesUnknown
+	ws.badPatterns = f.PackagesUnknown
 	ws.patterns = append(ws.patterns, f.Packages...)
 	for selector, spec := range f.Overrides {
 		ws.addRule(selector, spec)

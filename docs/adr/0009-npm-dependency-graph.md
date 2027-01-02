@@ -71,7 +71,10 @@ dictated by the file formats:
    in a workspace above it that lists the directory) asks for something else,
    a workspace member has the same name, or one of these files cannot be read.
    Which package manager is used is not known, so the rules of all of them
-   count, and ranges in selectors are not compared. For the same
+   count, and ranges in selectors are not compared. Files that
+   `pnpm-workspace.yaml` includes count as ADR-0074 says, also for the list of
+   the workspace members. When that list cannot be read, every directory below
+   can be a member. For the same
    reason the registries of every settings file count: `.npmrc`,
    `bunfig.toml`, `.yarnrc`, `.yarnrc.yml` and `pnpm-workspace.yaml`, each
    found from those directories as ADR-0074 says for a lockfile.

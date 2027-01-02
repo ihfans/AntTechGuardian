@@ -8,17 +8,18 @@ import (
 	"path"
 	"slices"
 
-	"go.yaml.in/yaml/v3"
-
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm"
+	"github.com/ihfans/AntTechGuardian/internal/scanner/ecosystem/npm/pnpmworkspace"
 )
 
-// workspaceName is the file with the catalogs and overrides of a workspace.
-const workspaceName = "pnpm-workspace.yaml"
-
-// maxWorkspaceSize bounds the workspace file.
-const maxWorkspaceSize = 1 << 20
+// The file with the settings of a workspace, and its bounds.
+const (
+	workspaceName    = pnpmworkspace.Name
+	maxWorkspaceSize = pnpmworkspace.MaxSize
+	maxIncludes      = pnpmworkspace.MaxIncludes
+	maxIncludedSize  = pnpmworkspace.MaxIncludedSize
+)
 
 // checkAliases compares the packages that the dependencies of the projects
 // are locked to with the package.json of each project. The specifiers in the
@@ -121,68 +122,17 @@ func exists(fsys fs.FS, name string) bool {
 	return !errors.Is(err, fs.ErrNotExist)
 }
 
-// workspaceRules are the settings of a pnpm-workspace.yaml, or of a file that
-// it includes, which replace dependencies.
-type workspaceRules struct {
-	Overrides map[string]string            `yaml:"overrides"`
-	Catalog   map[string]string            `yaml:"catalog"`
-	Catalogs  map[string]map[string]string `yaml:"catalogs"`
-	Pnpmfile  yaml.Node                    `yaml:"pnpmfile"`
-	Config    yaml.Node                    `yaml:"configDependencies"`
-	Include   yaml.Node                    `yaml:"include"`
-}
-
 // addWorkspaceRules adds the overrides and catalogs of a pnpm-workspace.yaml
 // and of the files it includes. It returns false if there can be others: a
 // file cannot be read, pnpm refuses it, or the settings name hooks or a
 // package of settings.
 func addWorkspaceRules(fsys fs.FS, p string, rules *npm.Replacements) bool {
-	data, err := readSettings(fsys, p)
-	var ws workspaceRules
-	if err != nil || len(data) > maxWorkspaceSize || yaml.Unmarshal(data, &ws) != nil {
-		return false
-	}
-	known := ws.Pnpmfile.IsZero() && ws.Config.IsZero()
+	ws := pnpmworkspace.Read(fsys, p)
 	for selector, spec := range ws.Overrides {
 		rules.AddOverride(selector, spec)
 	}
-	rules.AddCatalog("", ws.Catalog)
-	// Each catalog, and the overrides, have one owner.
-	owned := map[string]bool{"overrides": ws.Overrides != nil, "catalogs.default": ws.Catalog != nil}
 	for name, c := range ws.Catalogs {
 		rules.AddCatalog(name, c)
-		owned["catalogs."+name] = true
 	}
-	for _, in := range readIncludes(fsys, p, &ws.Include) {
-		var f workspaceRules
-		if in.file == "" || len(in.data) > maxWorkspaceSize || yaml.Unmarshal(in.data, &f) != nil {
-			known = false
-			continue
-		}
-		known = known && f.Pnpmfile.IsZero() && f.Config.IsZero() && f.Include.IsZero()
-		own := func(setting string, names ...string) bool {
-			ok := !owned[setting] && in.permits(append(names, setting)...)
-			owned[setting] = true
-			known = known && ok
-			return ok
-		}
-		if f.Overrides != nil && own("overrides") {
-			for selector, spec := range f.Overrides {
-				rules.AddOverride(selector, spec)
-			}
-		}
-		if f.Catalog != nil && own("catalogs.default", "catalog", "catalogs") {
-			rules.AddCatalog("", f.Catalog)
-		}
-		for name, c := range f.Catalogs {
-			names := []string{"catalogs"}
-			if name == "default" {
-				names = append(names, "catalog")
-			}
-			if own("catalogs."+name, names...) {
-				rules.AddCatalog(name, c)
-			}
-		}
-	}
-	return known
+	return !ws.Unknown && !ws.Hooks
 }
