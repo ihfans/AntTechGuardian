@@ -230,6 +230,7 @@ dev = ["a==1", "b==1", "c==1"]
 
 func FuzzManifest(f *testing.F) {
 	addSeeds(f, "pyproject.toml")
+	fuzzseed.AddBytes(f, "[project]\ndependencies = [\"a\"]\n[[tool.pdm.source]]\nname = \"pypi\"\nurl = \"https://x.invalid\"\ninclude_packages = [\"a*\", \"[\"]\n")
 	fuzzseed.AddBytes(f,
 		"[tool.uv.sources]\na = [{ git = \"https://u:p@h/x\", rev = \"1\" }]\n[project]\ndependencies = [\"a==1\"]\n",
 		"[project]\ndynamic = [\"dependencies\"]\n[tool.setuptools.dynamic]\ndependencies = { file = \"b.txt\" }\n",

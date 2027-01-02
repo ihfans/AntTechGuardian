@@ -231,7 +231,7 @@ func parsePyproject(ctx context.Context, fsys fs.FS, p string) (*domain.ParseRes
 	m.readIndexes(data, tool)
 	// Before the declarations, which add sources of Poetry. Those do not
 	// apply to the build.
-	m.asks = m.tools.uv
+	m.asks = onlyIndexes(m.tools.uv, m.tools.pdm)
 	if err := m.buildRequires(x.BuildSystem.Requires); err != nil {
 		return fail(err)
 	}
@@ -325,7 +325,7 @@ func (m *manifestParser) declarations(f *pyprojectFile) error {
 			return err
 		}
 	}
-	m.asks = nil
+	m.asks = m.tools.pdm
 	for _, g := range sortedKeys(f.Tool.PDM.DevDependencies) {
 		for _, s := range f.Tool.PDM.DevDependencies[g] {
 			if target, ok := strings.CutPrefix(s, "-e "); ok {

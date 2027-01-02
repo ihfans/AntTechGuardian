@@ -37,6 +37,14 @@ uv, Poetry, Pixi, Hatch and Rye declare package indexes in tables of their own.
 6. **Hatch** has no setting for indexes. What counts are the variables that it sets for the installer of an environment, with those of the environment it is based on.
 7. **A lockfile is not judged by these tables.** `poetry.lock` names no index for a package of PyPI. Taking the indexes of the `pyproject.toml` for it would let a changed entry pass as private.
 
+### PDM (added 2027-01-02)
+
+1. The [sources of PDM](https://pdm-project.org/latest/usage/config/#configure-the-package-indexes) in `[[tool.pdm.source]]` are reported and judged like those above. `verify_ssl = false` is `AG-LOCK-003`.
+2. **PyPI** is asked as well, unless a source has exactly the name `pypi`. One with that name and no URL only adds settings to it. Any other source without a URL gets it from the machine, so it is not known.
+3. **`include_packages` and `exclude_packages`** decide per package, as in PDM: a package that an include pattern matches comes only from the sources with such a pattern. Otherwise all sources are asked that do not exclude it. With a pattern that cannot be read, the entry stays `not_checked`.
+4. **Pages with links** (`type = "find_links"`) count as well, because PDM treats all sources as equal. `respect-source-order` does not matter, for the same reason as the order in uv.
+5. **The build requirements** get the indexes of uv or PDM, whichever declares some, and stay `not_checked` when both do.
+
 ## Consequences
 
 - A project that declares a private index, or the one of PyTorch, for these tools gets a medium finding until it is listed under `registries`, and a high one when `registries` lists others only.
@@ -47,7 +55,7 @@ uv, Poetry, Pixi, Hatch and Rye declare package indexes in tables of their own.
 - A `[patch]` of a workspace root outside of the scan is not seen either.
 - A path with a long identifier, such as a registry named by a hash, is not recognised under `registries` and stays `not_checked`. A short token in a path cannot be told from a name.
 - The lockfile integrity rules still do not judge the dependencies in manifests.
-- Not read: the sources of PDM, `overrides` of variables in Hatch, the settings of a uv workspace in the project of a member, and `username` and `password` next to an index.
+- Not read: the sources in the `pdm.toml` of PDM, `overrides` of variables in Hatch, the settings of a uv workspace in the project of a member, and `username` and `password` next to an index.
 
 ## Alternatives considered
 

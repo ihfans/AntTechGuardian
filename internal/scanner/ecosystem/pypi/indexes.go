@@ -4,6 +4,7 @@ package pypi
 
 import (
 	"bytes"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -13,8 +14,8 @@ import (
 	"github.com/ihfans/AntTechGuardian/internal/domain"
 )
 
-// The package indexes that the tables of uv, Poetry, Pixi, Hatch and Rye
-// declare are used in two ways. Each is reported as a registry that a
+// The package indexes that the tables of uv, Poetry, PDM, Pixi, Hatch and
+// Rye declare are used in two ways. Each is reported as a registry that a
 // configuration file names, whatever it is for. And a dependency that no
 // lockfile records gets the indexes that its tool asks for it, as
 // [domain.RegistryURL] keeps them.
@@ -31,6 +32,9 @@ type indexes struct {
 	byName map[string][]string // by name in lower case
 	// named holds the indexes that dependencies select, by normalized name.
 	named map[string][]string
+	// pick returns the indexes for a dependency by its normalized name, for a
+	// tool whose indexes select the packages.
+	pick func(name string) []string
 }
 
 func (x *indexes) add(name, url string, everywhere bool) {
@@ -90,6 +94,9 @@ func (x *indexes) choose(name, key string, ts []map[string]any) {
 func (x *indexes) of(name string) []string {
 	if x == nil || !x.declared {
 		return nil
+	}
+	if x.pick != nil {
+		return x.pick(normalizeName(name))
 	}
 	if urls, ok := x.named[normalizeName(name)]; ok {
 		return slices.Clone(urls)
@@ -277,6 +284,87 @@ func (m *manifestParser) poetryIndexes(t map[string]any, r *indexRefs) *indexes 
 	return x
 }
 
+// pdmPatternRe matches what PDM replaces in the patterns for package names.
+var pdmPatternRe = regexp.MustCompile(`[^A-Za-z0-9?*\[\]-]+`)
+
+// pdmIndexes reads the sources of PDM
+// (https://pdm-project.org/latest/usage/config/#configure-the-package-indexes).
+// All are asked alike, also pages with links. PyPI is one of them unless a
+// source has the name "pypi". A package that "include_packages" of a source
+// matches only comes from such sources, and "exclude_packages" takes a source
+// away from the packages that it matches.
+func pdmIndexes(t map[string]any, r *indexRefs) *indexes {
+	type source struct {
+		url              string
+		include, exclude []string
+	}
+	patterns := func(v any) []string {
+		out := texts(v)
+		for i, p := range out {
+			out[i] = strings.ToLower(pdmPatternRe.ReplaceAllString(p, "-"))
+		}
+		return out
+	}
+	// matches reports whether a pattern matches, and known is false when one
+	// is not understood.
+	matches := func(list []string, name string) (match, known bool) {
+		known = true
+		for _, p := range list {
+			ok, err := path.Match(p, name)
+			match, known = match || ok, known && err == nil
+		}
+		return match, known || match
+	}
+	x := &indexes{}
+	list, _ := tables(t["source"])
+	sources := make([]source, 0, len(list)+1)
+	replaced := false
+	for _, e := range list {
+		name, url := text(e["name"]), text(e["url"])
+		if name == "pypi" {
+			replaced = true
+			if url == "" {
+				url = pypiIndex // only adds settings to it
+			}
+		}
+		r.index(url)
+		if e["verify_ssl"] == false {
+			r.insecure([]string{url})
+		}
+		// The one variable that PDM expands here.
+		if rest, ok := strings.CutPrefix(url, "file:///${PROJECT_ROOT}"); ok {
+			url = "file:///" + strings.TrimPrefix(rest, "/")
+		}
+		x.add(name, url, true)
+		sources = append(sources, source{x.asked[len(x.asked)-1], patterns(e["include_packages"]), patterns(e["exclude_packages"])})
+	}
+	if !replaced {
+		sources = append(sources, source{url: pypiIndex})
+	}
+	x.pick = func(name string) []string {
+		var only, rest []string
+		for _, s := range sources {
+			in, known := matches(s.include, name)
+			if in {
+				only = append(only, s.url)
+				continue
+			}
+			out, knownOut := matches(s.exclude, name)
+			if !known || !knownOut {
+				return []string{""}
+			}
+			if !out {
+				rest = append(rest, s.url)
+			}
+		}
+		if len(only) > 0 {
+			return only
+		}
+		return rest
+	}
+	return x
+}
+
 // ryeIndexes reads the sources of Rye
 // (https://rye.astral.sh/guide/sources/). One named "default" replaces PyPI.
 func ryeIndexes(t map[string]any, r *indexRefs) *indexes {
@@ -436,9 +524,9 @@ func hatchIndexes(t map[string]any, r *indexRefs) map[string]*indexes {
 
 // toolIndexes are the indexes that the tables of one file declare.
 type toolIndexes struct {
-	uv, poetry, rye, pixi *indexes
-	hatch                 map[string]*indexes // by environment
-	project               *indexes            // for [project] and the dependency groups
+	uv, poetry, pdm, rye, pixi *indexes
+	hatch                      map[string]*indexes // by environment
+	project                    *indexes            // for [project] and the dependency groups
 }
 
 // readIndexes reads the indexes in the [tool] table of a pyproject.toml.
@@ -446,6 +534,7 @@ func (m *manifestParser) readIndexes(data []byte, tool map[string]any) {
 	r := &indexRefs{path: m.path, data: data}
 	m.tools = toolIndexes{
 		uv: uvIndexes(table(tool["uv"]), r), poetry: m.poetryIndexes(table(tool["poetry"]), r),
+		pdm: pdmIndexes(table(tool["pdm"]), r),
 		rye: ryeIndexes(table(tool["rye"]), r), pixi: pixiIndexes(table(tool["pixi"]), r),
 		hatch: hatchIndexes(table(tool["hatch"]), r),
 	}
@@ -461,5 +550,5 @@ func (m *manifestParser) readIndexes(data []byte, tool map[string]any) {
 		}
 	}
 	hatch := hatchIndexes(table(m.withHatchTOML(tool)["hatch"]), &indexRefs{})
-	m.tools.project = onlyIndexes(m.tools.uv, m.tools.poetry, m.tools.rye, m.tools.pixi, hatch["default"])
+	m.tools.project = onlyIndexes(m.tools.uv, m.tools.poetry, m.tools.pdm, m.tools.rye, m.tools.pixi, hatch["default"])
 }

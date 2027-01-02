@@ -307,7 +307,7 @@ else under a familiar name. The checks read files only.
 | `AG-LOCK-002` | installed from a version control repository | medium with a commit, otherwise high |
 | `AG-LOCK-003` | fetched without encryption (`http://`, `git://`) or without verifying the server (`--trusted-host`, `verify_ssl: false`) | high |
 | `AG-LOCK-004` | no usable hash although the format records one; one finding for the file when most of its entries have none | medium |
-| `AG-LOCK-005` | the file, a settings file of npm, pnpm, Yarn or Bun, or a table of uv, Poetry, Pixi, Hatch or Rye names a registry that is not configured | medium; high when registries are configured |
+| `AG-LOCK-005` | the file, a settings file of npm, pnpm, Yarn or Bun, or a table of uv, Poetry, PDM, Pixi, Hatch or Rye names a registry that is not configured | medium; high when registries are configured |
 | `AG-LOCK-006` | the URL or file name belongs to another package or version, or a package is installed under a name for which a declaration asks for another package | critical |
 
 - **Files.** `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`,
@@ -344,7 +344,8 @@ else under a familiar name. The checks read files only.
   there, or list the scope under `internal_packages`.
 - **Indexes of Python tools.** The same holds for the package indexes in
   `[[tool.uv.index]]` and the older options of uv, `[[tool.poetry.source]]`,
-  `[tool.pixi.pypi-options]`, `[[tool.rye.sources]]`, the variables that
+  `[[tool.pdm.source]]`, `[tool.pixi.pypi-options]`, `[[tool.rye.sources]]`,
+  the variables that
   Hatch sets for pip and uv (`PIP_INDEX_URL`, `UV_INDEX` and similar), and in
   `uv.toml`, `pixi.toml` and `hatch.toml`. A project that takes wheels from
   `https://download.pytorch.org` gets a medium finding until that address is
@@ -418,8 +419,8 @@ registries:
   it names another registry, whose URL is read from `.cargo/config.toml`
   inside the scanned directory. A Pipfile entry is judged by the
   `[[source]]` that its `index` names, and by all of them without one. The
-  indexes that a project declares for uv, Poetry, Pixi, Hatch or Rye count in
-  the same way, together with PyPI unless one of them replaces it. What these
+  indexes that a project declares for uv, Poetry, PDM, Pixi, Hatch or Rye count
+  in the same way, together with PyPI unless one of them replaces it. What these
   files leave open, such as a registry that is not defined or a crate with a
   `[patch]`, is listed as not known. See
   [ADR-0058](adr/0058-registries-named-by-manifests.md).
